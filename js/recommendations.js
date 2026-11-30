@@ -1,3 +1,4 @@
+import {stationLockers,lockerSizes} from '../data/station-lockers.js';
 import {createRouteMap} from './leaflet-route-map.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const routeLink=id=>'#/run/'+encodeURIComponent(id);
@@ -21,16 +22,40 @@ export const serviceNeedsInquiry=s=>s.runnerAccessConfirmed!==true && s.type!=='
 export const openingHours=(p,res)=>p.googleHours?.text||res?.display?.hours||p.venueHours||'未列固定時段，請查看地點資訊';
 const external=(url,label)=>url?`<a class="btn outline" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`:'';
 export function groupResources(data,route){
- const groups=new Map();for(const item of data.resources){if(!route.stopIds.includes(item.poiId)&&!item.nearPoiIds?.some(id=>route.stopIds.includes(id))&&!(route.variantId==='harbor-108'&&['gym','qianjin'].includes(item.poiId)))continue;
- const id=item.canonicalPoiId||item.poiId;if(!groups.has(id))groups.set(id,{...item,poiId:id,services:[],records:[]});const g=groups.get(id);g.records.push(item);for(const service of item.services){const prior=g.services.find(s=>s.type===service.type);if(!prior)g.services.push(service);else if(serviceKnown(service)&&!serviceKnown(prior))g.services[g.services.indexOf(prior)]=service;}}
+ const groups=new Map();
+ for(const item of data.resources){
+   if(!item.routeIds?.includes(route.variantId)&&!route.stopIds.includes(item.poiId)&&!item.nearPoiIds?.some(id=>route.stopIds.includes(id)))continue;
+   const id=item.canonicalPoiId||item.poiId;
+   const publicServices=item.services.filter(s=>s.runnerAccessConfirmed===true||s.type==='transit');
+   if(!publicServices.length)continue;
+   if(!groups.has(id))groups.set(id,{...item,poiId:id,services:[],records:[]});
+   const group=groups.get(id);
+   group.records.push(item);
+   for(const service of publicServices){
+     if(!group.services.some(s=>s.type===service.type))group.services.push(service);
+   }
+ }
  return [...groups.values()];
+}
+function renderLockers(rows){
+ const lines=rows.map(([location,bins])=>{
+   const fees=new Map();
+   for(const [code,count] of Object.entries(bins)){
+     const [size,,,,price,hours]=lockerSizes[code];
+     const label=size+'櫃 '+price+' 元／'+hours+' 小時';
+     fees.set(label,(fees.get(label)||0)+count);
+   }
+   return '<li><strong>'+esc(location)+'</strong><br>'+[...fees].map(([label,count])=>label+'（'+count+' 格）').join('<br>')+'</li>';
+ }).join('');
+ const sizes=[...new Set(rows.flatMap(([,bins])=>Object.keys(bins)))];
+ return '<section><h3>寄物櫃 · 地下 1 樓</h3><ul>'+lines+'</ul><small>未滿一個計費時段，以一個時段計。格數為設置數量。</small><details><summary>櫃內尺寸（高 × 寬 × 深）</summary>'+rows.map(([location,bins])=>'<p>'+esc(location)+'：'+Object.entries(bins).map(([code,count])=>code+' × '+count+' 格').join('、')+'</p>').join('')+sizes.map(code=>'<p>'+code+'　'+lockerSizes[code].slice(1,4).join(' × ')+' 公分</p>').join('')+'</details></section>';
 }
 export function recommendationsPage(){return '<section id="run-app" class="wrap run-app" aria-busy="true"><p role="status">正在載入路線…</p></section>';}
 export function mountRecommendations(id,initialResources=false){
  const host=document.getElementById('run-app');let stopped=false,map=null,selected=null,filter=initialResources?'toilet':'all',mapAttempt=0;const abort=new AbortController();
  const dispose=()=>{stopped=true;mapAttempt++;map?.destroy();abort.abort();};
  (async()=>{
- const response=await fetch(new URL('../data/recommendations.json?v=services-20261127',import.meta.url),{signal:abort.signal});if(!response.ok)throw Error();const d=await response.json();if(stopped)return;
+ const response=await fetch(new URL('../data/recommendations.json?v=services-20261130',import.meta.url),{signal:abort.signal});if(!response.ok)throw Error();const d=await response.json();if(stopped)return;
  const pois=new Map(d.pois.map(p=>[p.poiId,p.stationCoordinates?{...p,coordinates:p.stationCoordinates}:p])),r=d.routes.find(r=>r.variantId===id),label=p=>pois.get(p)?.name||p;
  const featured=['harbor-108','central-52','heart-5'];
  const routeCard=route=>`<article class="run-route-card"><img alt="" loading="lazy" src="${route.variantId==='harbor-108'?'assets/kaohsiung-pier.jpg':'assets/routes/photo-'+route.variantId+'.jpg'}"><div><h2>${esc(route.name)}</h2><p>${esc(route.display.description)}</p><a class="btn dark" href="${routeLink(route.variantId)}" aria-label="看路線：${esc(route.name)}">看路線</a></div></article>`;
@@ -54,12 +79,25 @@ export function mountRecommendations(id,initialResources=false){
  host.removeAttribute('aria-busy');
  const message=t=>host.querySelector('#run-message').textContent=t;
  const filtered=()=>resources.filter(p=>filter==='all'||p.services.some(s=>s.type===filter));
- const displayHours=openingHours;
- const serviceLabel=s=>esc(d.serviceTypes[s.type])+(serviceNeedsInquiry(s)?'（使用條件待確認）':'');
- function selectPoi(pid){const p=pois.get(pid);if(!p)return;selected=pid;const resource=byResource.get(pid)||resources.find(x=>x.records.some(y=>y.poiId===pid));const copy=resource?.display;
- host.querySelector('#run-selection').innerHTML=`<h2>${esc(p.name)}</h2>${resource?`<p class="run-service-types">${resource.services.map(serviceLabel).join(' · ')}</p>`:''}<p>${esc(copy?.entrance||p.address)}</p><dl><dt>開放時間</dt><dd>${esc(displayHours(p,resource))}</dd><dt>費用與條件</dt><dd>${esc(copy?.fee||'費用未公布，使用前請先詢問。')} ${esc(copy?.condition||'依現場開放情形前往。')}</dd></dl>${resource?.services?.some(s=>s.runnerAccessConfirmed)?`<ul class="run-service-details">${resource.services.filter(s=>s.runnerAccessConfirmed).map(s=>`<li><strong>${esc(d.serviceTypes[s.type])}</strong>：${esc(s.fee)}${s.restrictions?'；'+esc(s.restrictions):''}</li>`).join('')}</ul>`:''}${(resource?.serviceLinks||[]).map(link=>external(link.url,link.label)).join('')}${placeActions(p)}${p.phone?`<a class="btn outline" href="tel:${esc(p.phone)}">電話詢問</a>`:''}`;
+ function selectPoi(pid){
+   const p=pois.get(pid);if(!p)return;selected=pid;
+   const resource=byResource.get(pid)||resources.find(x=>x.records.some(y=>y.poiId===pid));
+   const lockerRows=stationLockers[pid];
+   const entrance=resource?.display?.entrance||p.address;
+   const hours=p.googleHours?.text||resource?.display?.hours||p.venueHours;
+   const details=(resource?.services||[]).filter(s=>!(lockerRows&&s.type==='storage')&&s.type!=='transit').map(s=>{
+     const notes=s.publicNote||[s.fee,s.restrictions].filter(Boolean).join('。');
+     return '<li><strong>'+esc(d.serviceTypes[s.type])+'</strong>　'+esc(notes)+'</li>';
+   }).join('');
+   const locker=lockerRows?renderLockers(lockerRows):'';
+   host.querySelector('#run-selection').innerHTML=
+     '<h2>'+esc(p.name)+'</h2>'+
+     (entrance&&entrance!=='入口待確認'?'<p>'+esc(entrance)+'</p>':'')+
+     (hours?'<p><strong>開放時間</strong>　'+esc(hours)+'</p>':'')+
+     (details?'<ul class="run-service-details">'+details+'</ul>':'')+
+     locker+placeActions(p)+(p.phone?'<a class="btn outline" href="tel:'+esc(p.phone)+'">電話詢問</a>':'');
  host.querySelectorAll('.run-resource').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.poi===(resource?.poiId||pid))));map?.focus(pid);host.querySelector('#run-resource-dialog').showModal();}
- function draw(){const list=filtered();host.querySelectorAll('[data-filter]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.filter===filter)));host.querySelector('#run-resources').innerHTML=list.length?list.map(x=>{const p=pois.get(x.poiId);return `<button class="run-resource" data-poi="${esc(x.poiId)}" aria-pressed="${selected===x.poiId}"><strong>${esc(p.name)}</strong><span>${x.services.map(s=>esc(d.serviceTypes[s.type])).join(' · ')}</span><small>${esc(p.venueHours||x.display?.condition||'使用前請先詢問')}</small></button>`}).join(''):'<p class="empty-box">這條路線目前沒有此類資源紀錄。可切換其他條件。</p>';map?.update([...(filter==='all'?r.stopIds:[]),...list.map(x=>x.poiId)]);}
+ function draw(){const list=filtered();host.querySelectorAll('[data-filter]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.filter===filter)));host.querySelector('#run-resources').innerHTML=list.length?list.map(x=>{const p=pois.get(x.poiId);return `<button class="run-resource" data-poi="${esc(x.poiId)}" aria-pressed="${selected===x.poiId}"><strong>${esc(p.name)}</strong><span>${x.services.map(s=>esc(d.serviceTypes[s.type])).join(' · ')}</span></button>`}).join(''):'<p class="empty-box">這條路線目前沒有此類資源紀錄。可切換其他條件。</p>';map?.update([...(filter==='all'?r.stopIds:[]),...list.map(x=>x.poiId)]);}
  async function initMap(){const attempt=++mapAttempt;host.querySelector('#run-map-failure').hidden=true;host.querySelector('#run-map').hidden=false;host.querySelector('#run-map').innerHTML='<p role="status">正在載入地圖…</p>';try{map?.destroy();const instance=await createRouteMap(host.querySelector('#run-map'),r,pois,selectPoi);if(stopped||attempt!==mapAttempt){instance.destroy();return;}map=instance;draw();}catch{if(stopped||attempt!==mapAttempt)return;host.querySelector('#run-map').hidden=true;host.querySelector('#run-map-failure').hidden=false;}}
  draw();host.querySelector('#run-retry').onclick=initMap;
  host.addEventListener('click',e=>{const view=e.target.closest('[data-view]');if(view){const geo=view.dataset.view==='geo';host.querySelector('#run-card-panel').hidden=geo;host.querySelector('#run-geo-panel').hidden=!geo;host.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===view)));if(geo){if(map)map.resize();else initMap();}}const poi=e.target.closest('[data-poi]');if(poi)selectPoi(poi.dataset.poi);const f=e.target.closest('[data-filter]');if(f){filter=f.dataset.filter;selected=null;draw();}const close=e.target.closest('[data-close]');if(close)host.querySelector('#'+close.dataset.close).close();});

@@ -39,9 +39,23 @@ for(const id of ['shihjia','kaixuan','hamasen']){
  assert.match(r.display.condition,/2 小時/);
 }
 assert.equal(serviceNeedsInquiry(resources.get('decathlon').services[0]),false);
-assert.match(resources.get('decathlon').display.entrance,/左手邊/);
+assert.match(resources.get('decathlon').services[0].publicNote,/左手邊/);
 assert.match(resources.get('decathlon').display.condition,/不用進賣場/);
 assert.equal(serviceNeedsInquiry(resources.get('ruh5').services[0]),true);
 assert.equal(openingHours(poi.get('exhibition'),{display:{hours:'過期時段'}}),'每日 10:00–18:00');
 assert.match(poi.get('gym').googleHours.text,/週日休息/);
 console.log('Service access / MRT pricing scope / Google hours precedence PASS');
+
+const {groupResources}=await import('../js/recommendations.js');
+const {stationLockers}=await import('../data/station-lockers.js');
+const visible=id=>groupResources(d,d.routes.find(r=>r.variantId===id));
+assert(!visible('harbor-108').some(r=>r.poiId==='ruh5'));
+assert(visible('central-52').find(r=>r.poiId==='gym').services.some(s=>s.type==='shower'));
+assert(!visible('heart-5').some(r=>r.poiId==='gym'));
+for(const r of d.routes)for(const item of visible(r.variantId)){
+  assert(item.services.every(s=>s.type==='transit'||s.runnerAccessConfirmed));
+}
+for(const [station,total] of Object.entries({shihjia:40,kaixuan:72,hamasen:68,r9:92,aozihdi:76})){
+  assert.equal(stationLockers[station].flatMap(([,bins])=>Object.values(bins)).reduce((a,b)=>a+b,0),total);
+}
+assert(visible('heart-5').find(r=>r.poiId==='aozihdi').services.some(s=>s.type==='storage'));
