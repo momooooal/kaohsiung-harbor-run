@@ -173,12 +173,3 @@
 以六條推薦路線所有去回程的地理線段建立查詢範圍。scripts/compile-corridor-details.py 從既有 OpenStreetMap XML 摘錄選出地面軌道、圍牆、碼頭、球場、站牌等，按 OSM ID 去重。場景內的物件為辨識類型的原創模型，精確外觀與現況仍需現勘。建物高度優先採明列的公尺數；僅有樓層時，每層以 3.15 公尺估算。第三方圖資 © OpenStreetMap contributors (ODbL)。
 
 全程街景比對索引為 data/corridor-viewpoints.json。每筆分開保存推薦位置、實際街景位置、影像日期與偏移；同一路段的不同方向分開記錄。2025 年 11 月旅運中心至光榮碼頭的地面視點補核輕軌草軌。沿線綠地與停車場依 OSM 面狀輪廓渲染。
-# 三條推薦線移動方式查核（2026-11-30）
-
-完整區段、修改原因與來源列於 [mobility-audit-20261130.md](docs/mobility-audit-20261130.md)，機器可讀資料為 `data/mobility-audit.js`。本次重新取得、比對 OpenStreetMap 原始節點與 way、官方場域／車站資料及具日期的報導；未另做現地丈量或即時街景通行驗證。既有建模街景紀錄不可當作本次無障礙認證。
-
-新增的旅運中心外圍地面路徑、民生二路及中山二路人行線、愛河之心西湖地面路徑，逐邊對照 OSM 相鄰節點，沒有以直線補接道路。圖資中未記錄階梯、通行禁止或高架，仍不等於輪椅坡度、橫坡、淨寬及路緣合格。社群圖資可能過時；各來源分開記錄編輯／發布日期與本次資料查核日期。© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL。
-
-關鍵原始圖資為階梯 [way 914568045](https://www.openstreetmap.org/way/914568045)、輪椅限制小徑 [way 597010992](https://www.openstreetmap.org/way/597010992)、駁遊路車阻 [node 8311176610](https://www.openstreetmap.org/node/8311176610)，以及改線採用的西湖地面步道 [way 753276554](https://www.openstreetmap.org/way/753276554)。移除前兩者於適用三線的導航幾何；駁遊路車阻處仍未查得可供自行車通行的替代，保留停止預覽。
-
-自行車規則依[道路交通安全規則第 124、124-1 條](https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0040013)及各區段告示、圖資與管理方資訊判別。海豚步道上下坡牽行依據為 2026-08-10 報導引述高流，並非本次現場告示檢查；大港橋並不在推薦主線上。站體電梯使用高捷官方站圖，見逐段報告來源；車站有電梯不代表站外到起點已完整無障礙。

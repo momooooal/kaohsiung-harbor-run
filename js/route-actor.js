@@ -2,12 +2,6 @@ import {makeActor} from './explore.js';
 
 // Actor-local metres. The existing models face -Z and the axle runs along X.
 export function routeActor(mode) {
-  if(mode==='push'){
-    const walker=routeActor('walk'),bike=makeActor('bike');
-    bike.userData.person.visible=false;bike.position.set(.76,0,.13);
-    walker.root.add(bike);walker.root.name='route-avatar-push';
-    return {root:walker.root,pose(travel,active){walker.pose(travel,active);for(const wheel of bike.userData.wheels||[])wheel.rotation.z=-travel/wheel.geometry.parameters.radius;},dispose:()=>walker.dispose()};
-  }
   const root = makeActor(mode), person = root.userData.person || root;
   root.name='route-avatar-'+mode;
   const kit = new Map(), up = new THREE.Vector3(0,1,0);
