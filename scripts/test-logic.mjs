@@ -27,6 +27,19 @@ assert.ok(MODES.run.speed > MODES.walk.speed);
 assert.ok(MODES.bike.turn < MODES.walk.turn);
 assert.ok(MODES.wheelchair.eye < MODES.run.eye);
 
+// The new dismount actor must construct and animate without depending on a
+// browser WebGL context. It keeps the rider hidden and the bicycle beside a walker.
+const {routeActor}=await import('../js/route-actor.js');
+const pushed=routeActor('push');
+const bicycle=pushed.root.children.find(o=>o.userData.wheels?.length===2);
+assert(bicycle&&bicycle.userData.person.visible===false);
+assert(bicycle.position.x>.5);
+for(const distance of [0,.25,2,10]){
+ pushed.pose(distance,true);pushed.root.updateMatrixWorld(true);
+ pushed.root.traverse(o=>assert(o.matrixWorld.elements.every(Number.isFinite),'push actor transform'));
+}
+pushed.dispose();
+
 const runner = { position: {x:0,z:14}, rotation: {y:0} };
 const walker = { position: {x:0,z:14}, rotation: {y:0} };
 stepMovement(runner,'run',{left:false,right:false,forward:true,back:false},1);

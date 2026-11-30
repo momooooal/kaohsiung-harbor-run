@@ -1,5 +1,6 @@
 import {stationLockers,lockerSizes} from '../data/station-lockers.js';
 import {createRouteMap} from './leaflet-route-map.js';
+import {mobilityPanel,mountMobility,stationMobilityNote,savedMobilityMode,arrivalSource,stationArrivalSource} from './mobility.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const routeLink=id=>'#/run/'+encodeURIComponent(id);
 export function mapsUrl(poi,directions=false){
@@ -9,13 +10,15 @@ export function mapsUrl(poi,directions=false){
  const params=new URLSearchParams({api:'1',destination:String(destination),travelmode:'walking'});
  return 'https://www.google.com/maps/dir/?'+params;
 }
-function placeActions(p){
+function placeActions(p,mode){
  const places=p.mapPlaces||[];
+ const elevator=['wheelchair','cane'].includes(mode)&&stationArrivalSource(p.poiId);
  return places.map(place=>{
    const label=places.length>1?'<strong>'+esc(place.name)+'</strong>':'';
    if(!place.infoUrl)return label?'<div class="place-actions">'+label+'</div>':'';
-   return '<div class="place-actions">'+label+external(place.infoUrl,'查看地點資訊')+external(mapsUrl(place,true),'導航前往')+'</div>';
- }).join('')+(p.exits?'<details><summary>各出口位置</summary>'+p.exits.map(e=>external(mapsUrl({coordinates:e.coordinates},true),e.number+' 號出口')).join('')+'</details>':'');
+   const station=elevator&&/站|哈瑪星/.test(place.name);
+   return '<div class="place-actions">'+label+external(place.infoUrl,'查看地點資訊')+external(station?elevator.url:mapsUrl(place,true),station?'查看官方電梯位置':'導航前往')+'</div>';
+ }).join('')+(p.exits&&!elevator?'<details><summary>各出口位置（不代表皆有電梯）</summary>'+p.exits.map(e=>external(mapsUrl({coordinates:e.coordinates},true),e.number+' 號出口')).join('')+'</details>':'');
 }
 export const serviceKnown=s=>s.existenceVerified===true||s.status==='verified';
 export const serviceNeedsInquiry=s=>s.runnerAccessConfirmed!==true && s.type!=='transit';
@@ -52,11 +55,12 @@ function renderLockers(rows){
 }
 export function recommendationsPage(){return '<section id="run-app" class="wrap run-app" aria-busy="true"><p role="status">正在載入路線…</p></section>';}
 export function mountRecommendations(id,initialResources=false){
- const host=document.getElementById('run-app');let stopped=false,map=null,selected=null,filter=initialResources?'toilet':'all',mapAttempt=0;const abort=new AbortController();
- const dispose=()=>{stopped=true;mapAttempt++;map?.destroy();abort.abort();};
+ const host=document.getElementById('run-app');let stopped=false,map=null,mobility=null,selected=null,filter=initialResources?'toilet':'all',mapAttempt=0;const abort=new AbortController();
+ const dispose=()=>{stopped=true;mapAttempt++;map?.destroy();mobility?.destroy();abort.abort();};
  (async()=>{
- const response=await fetch(new URL('../data/recommendations.json?v=services-20261130',import.meta.url),{signal:abort.signal});if(!response.ok)throw Error();const d=await response.json();if(stopped)return;
- const pois=new Map(d.pois.map(p=>[p.poiId,p.stationCoordinates?{...p,coordinates:p.stationCoordinates}:p])),r=d.routes.find(r=>r.variantId===id),label=p=>pois.get(p)?.name||p;
+ const response=await fetch(new URL('../data/recommendations.json?v=mobility-20261130',import.meta.url),{signal:abort.signal});if(!response.ok)throw Error();const d=await response.json();if(stopped)return;
+ const canonicalPois=new Map(d.pois.map(p=>[p.poiId,p.stationCoordinates?{...p,coordinates:p.stationCoordinates}:p])),pois=new Map(canonicalPois),r=d.routes.find(r=>r.variantId===id),label=p=>pois.get(p)?.name||p;
+ for(const [id,override] of Object.entries(r?.stopOverrides||{})){const p=pois.get(id);if(p)pois.set(id,{...p,...override,arrival:{...p.arrival,coordinates:override.coordinates}});}
  const featured=['harbor-108','central-52','heart-5'];
  const routeCard=route=>`<article class="run-route-card"><img alt="" loading="lazy" src="${route.variantId==='harbor-108'?'assets/kaohsiung-pier.jpg':'assets/routes/photo-'+route.variantId+'.jpg'}"><div><h2>${esc(route.name)}</h2><p>${esc(route.display.description)}</p><a class="btn dark" href="${routeLink(route.variantId)}" aria-label="看路線：${esc(route.name)}">看路線</a></div></article>`;
  if(!r){document.title='友善地圖｜跑出你的高雄';host.innerHTML=`<div class="run-heading"><p class="breadcrumbs"><a href="#/">首頁</a> / 友善地圖</p><h1>友善地圖</h1><p>選一條喜歡的路線，準備出發。</p></div>${id?'<p role="status">找不到這條路線，請重新選擇。</p>':''}<div class="route-picks">${featured.map(id=>routeCard(d.routes.find(r=>r.variantId===id))).join('')}</div>`;host.removeAttribute('aria-busy');return;}
@@ -68,20 +72,22 @@ export function mountRecommendations(id,initialResources=false){
  };
  const stopList=ids=>`<ol class="run-stops">${ids.map((pid,i)=>`<li><button data-poi="${esc(pid)}"><span>${i+1}</span>${esc(label(pid))}</button></li>`).join('')}</ol>`;
 
- host.innerHTML=`<div class="run-heading"><p class="breadcrumbs"><a href="#/map">友善地圖</a> / ${esc(r.name)}</p><h1>${esc(r.name)}</h1><p class="run-journey"><strong>${esc(r.display.distance)}</strong> · ${esc(r.display.journey)}</p><p>${esc(r.display.description)}</p><div class="run-actions">${external(mapsUrl(pois.get(r.stopIds[0]),true),'前往起點')}<a class="btn outline" href="#/explore/run/${r.variantId}">3D 探索</a><button class="btn dark" id="run-share-open">分享</button></div></div>
+ host.innerHTML=`<div class="run-heading"><p class="breadcrumbs"><a href="#/map">友善地圖</a> / ${esc(r.name)}</p><h1>${esc(r.name)}</h1><p class="run-journey"><strong>${esc(r.display.distance)}</strong> · ${esc(r.display.journey)}</p><p>${esc(r.display.description)}</p><div class="run-actions">${external(mapsUrl(pois.get(r.stopIds[0]),true),'前往起點').replace('<a ','<a id="run-start-route" data-start-route ')}<a class="btn outline" href="#/explore/run/${r.variantId}">3D 探索</a><button class="btn dark" id="run-share-open">分享</button></div></div>
  <div class="run-switch"><label for="run-selector">換一條路線</label><select id="run-selector">${d.routes.map(a=>`<option value="${esc(a.variantId)}" ${a===r?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
+ ${mobilityPanel(r)}
  <div class="run-map-tools"><div class="run-filters" aria-label="資源篩選">${['all','toilet','water'].map(t=>`<button data-filter="${t}" aria-pressed="${t===filter}">${t==='all'?'全部':d.serviceTypes[t]}</button>`).join('')}<details><summary>更多</summary><div>${['storage','shower','changing','transit'].map(t=>`<button data-filter="${t}" aria-pressed="false">${esc(d.serviceTypes[t])}</button>`).join('')}</div></details></div><button class="btn outline" id="run-list-toggle" aria-pressed="false">查看清單</button></div>
- <div class="run-workspace"><section class="run-map-column" aria-label="路線地圖"><div class="run-view-tabs" aria-label="地圖顯示方式"><button data-view="card" aria-pressed="true" aria-controls="run-card-panel">路線圖卡</button><button data-view="geo" aria-pressed="false" aria-controls="run-geo-panel">地理地圖</button></div><section id="run-card-panel" aria-label="路線圖卡"><label for="card-zoom">縮放圖片</label><input id="card-zoom" type="range" min="100" max="300" step="25" value="100"><div class="run-image-scroll"><div id="run-image-wrap" class="run-image-wrap ${card.width?'harbor-card':''}"><img loading="eager" width="${card.width||8000}" height="${card.height||4503}" src="${esc(card.asset.replace(/\.png$/,'.webp'))}" alt="${esc(r.name)}，${esc(r.display.distance)}路線圖卡">${card.hotspots.map((h,i)=>`<button class="run-hotspot" style="left:${h.x}%;top:${h.y}%" data-poi="${esc(h.poiId)}" aria-label="查看${esc(label(h.poiId))}">${h.labelBox?'':esc(h.label??i+1)}</button>${h.labelBox?labelTarget(h):''}`).join('')}</div></div><p class="small">高雄市政府運動發展局 · <a href="${esc(card.asset)}" target="_blank" rel="noopener">開啟原尺寸圖片</a></p></section><section id="run-geo-panel" aria-label="地理地圖" hidden><div id="run-map" class="run-map"><p role="status">正在載入地圖…</p></div><div id="run-map-failure" class="run-map-failure" hidden><p role="status">地圖暫時無法載入</p><div class="run-actions"><button id="run-retry" class="btn dark">重試</button>${external(mapsUrl(pois.get(r.stopIds[0])),'在 Google Maps 開啟')}</div></div><div class="run-map-foot"><small>${esc(r.mapNote||'部分路段仍在確認，請依現場指示通行。')}</small><button id="run-locate" class="btn outline">我的位置</button></div><p id="run-message" role="status" aria-live="polite"></p></section></section><section id="run-list" class="run-list-column"><h2>沿途資源</h2><p class="small">點選地點查看時間與使用條件。</p><div id="run-resources"></div></section></div>
- <section class="run-directions"><h2>沿途經過</h2>${r.type==='單程'?stopList(r.stopIds):turnIndex>0?`<h3>去程</h3>${stopList(r.stopIds.slice(0,turnIndex+1))}<h3>回程</h3>${stopList(r.stopIds.slice(turnIndex))}`:stopList(r.stopIds)}${r.type!=='單程'?`<p>${esc(r.variantId==='central-52'?'回程走中華三路、五福三路、中山二路，再由新光路返回總館。':r.variantId==='harbor-5'?'折返後沿海邊路，由新光路返回總館。':r.variantId==='heart-5'?'願景橋折返，沿河回愛河之心，再返回凹子底。':'折返後返回高雄橋，沿海邊路、新光路回總館。')}</p>`:''}</section>
- <section class="run-extras"><details><summary>交通資訊</summary><p>${r.variantId==="heart-5"?"搭捷運至凹子底站，沿博愛二路往愛河之心。":r.variantId==="harbor-108"?"搭捷運至獅甲站出發，終點哈瑪星可轉搭捷運或輕軌。":"搭輕軌至高雄展覽館站，由新光路步行前往市立圖書館總館。"}</p>${external(mapsUrl(pois.get(r.stopIds[0]),true),'前往起點')}</details></section>
+ <div class="run-workspace"><section class="run-map-column" aria-label="路線地圖"><div class="run-view-tabs" aria-label="地圖顯示方式"><button data-view="card" aria-pressed="true" aria-controls="run-card-panel">${r.mobilityRevision?'原始圖卡':'路線圖卡'}</button><button data-view="geo" aria-pressed="false" aria-controls="run-geo-panel">${r.mobilityRevision?'調整後地圖':'地理地圖'}</button></div><section id="run-card-panel" aria-label="路線圖卡"><label for="card-zoom">縮放圖片</label><input id="card-zoom" type="range" min="100" max="300" step="25" value="100"><div class="run-image-scroll"><div id="run-image-wrap" class="run-image-wrap ${card.width?'harbor-card':''}"><img loading="eager" width="${card.width||8000}" height="${card.height||4503}" src="${esc(card.asset.replace(/\.png$/,'.webp'))}" alt="${esc(r.name)}原始圖卡，原圖標示${esc(r.sourceDistance.label)}">${card.hotspots.map((h,i)=>`<button class="run-hotspot" style="left:${h.x}%;top:${h.y}%" data-poi="${esc(h.poiId)}" aria-label="查看${esc(label(h.poiId))}">${h.labelBox?'':esc(h.label??i+1)}</button>${h.labelBox?labelTarget(h):''}`).join('')}</div></div><p class="small">${r.mobilityRevision?'原始圖卡保留作來源；調整後走法與通行限制請看「調整後地圖」。':''}</p><p class="small">高雄市政府運動發展局 · <a href="${esc(card.asset)}" target="_blank" rel="noopener">開啟原尺寸圖片</a></p></section><section id="run-geo-panel" aria-label="地理地圖" hidden><div id="run-map" class="run-map"><p role="status">正在載入地圖…</p></div><div id="run-map-failure" class="run-map-failure" hidden><p role="status">地圖暫時無法載入</p><div class="run-actions"><button id="run-retry" class="btn dark">重試</button>${external(mapsUrl(pois.get(r.stopIds[0])),'在 Google Maps 開啟')}</div></div><div class="run-map-foot"><small>${esc(r.mapNote||'部分路段仍在確認，請依現場指示通行。')}</small><button id="run-locate" class="btn outline">我的位置</button></div><p id="run-message" role="status" aria-live="polite"></p></section></section><section id="run-list" class="run-list-column"><h2>沿途資源</h2><p class="small">點選地點查看時間與使用條件。</p><div id="run-resources"></div></section></div>
+ <section class="run-directions"><h2>沿途經過</h2>${r.type==='單程'?stopList(r.stopIds):turnIndex>0?`<h3>去程</h3>${stopList(r.stopIds.slice(0,turnIndex+1))}<h3>回程</h3>${stopList(r.stopIds.slice(turnIndex))}`:stopList(r.stopIds)}${r.type!=='單程'?`<p>${esc(r.variantId==='central-52'?'回程走中華三路、五福三路、中山二路，再由新光路返回總館。':r.variantId==='harbor-5'?'折返後沿海邊路，由新光路返回總館。':r.variantId==='heart-5'?'願景橋南側河岸橋前折返，沿河與西湖地面步道回愛河之心，再返回凹子底。':'折返後返回高雄橋，沿海邊路、新光路回總館。')}</p>`:''}</section>
+ <section class="run-extras"><details><summary>交通資訊</summary><p>${r.variantId==="heart-5"?"搭捷運至凹子底站，沿博愛二路往愛河之心。":r.variantId==="harbor-108"?"搭捷運至獅甲站出發，終點哈瑪星可轉搭捷運或輕軌。":"搭輕軌至高雄展覽館站，由新光路步行前往市立圖書館總館。"}</p>${external(mapsUrl(pois.get(r.stopIds[0]),true),'前往起點').replace('<a ','<a data-start-route ')}</details></section>
  <dialog id="run-share-dialog" class="run-dialog"><h2>分享${esc(r.name)}</h2><div class="run-actions"><button id="run-share" class="btn dark">分享路線</button><button id="run-copy" class="btn outline">複製連結</button><button id="run-qr-button" class="btn outline" aria-expanded="false">顯示 QR Code</button></div><div id="run-qr" hidden><img width="220" height="220" src="assets/routes/share-${esc(r.variantId)}.svg" alt="${esc(r.name)}分享 QR Code"></div><p id="run-share-message" role="status"></p><button class="btn outline" data-close="run-share-dialog">關閉</button></dialog>
  <dialog id="run-resource-dialog" class="run-resource-dialog"><div class="run-sheet-handle" aria-hidden="true"></div><button class="btn outline run-sheet-close" data-close="run-resource-dialog">收起</button><div id="run-selection"></div></dialog>`;
  host.removeAttribute('aria-busy');
  const message=t=>host.querySelector('#run-message').textContent=t;
  const filtered=()=>resources.filter(p=>filter==='all'||p.services.some(s=>s.type===filter));
- function selectPoi(pid){
-   const p=pois.get(pid);if(!p)return;selected=pid;
-   const resource=byResource.get(pid)||resources.find(x=>x.records.some(y=>y.poiId===pid));
+ function selectPoi(pid,kind='stop'){
+   const p=(kind==='resource'?canonicalPois:pois).get(pid);if(!p)return;selected=pid;
+   const routeOnly=kind==='stop'&&r.stopOverrides?.[pid]?.coordinates;
+   const resource=routeOnly?null:byResource.get(pid)||resources.find(x=>x.records.some(y=>y.poiId===pid));
    const lockerRows=stationLockers[pid];
    const entrance=resource?.display?.entrance||p.address;
    const hours=p.googleHours?.text||resource?.display?.hours||p.venueHours;
@@ -90,17 +96,22 @@ export function mountRecommendations(id,initialResources=false){
      return '<li><strong>'+esc(d.serviceTypes[s.type])+'</strong>　'+esc(notes)+'</li>';
    }).join('');
    const locker=lockerRows?renderLockers(lockerRows):'';
-   host.querySelector('#run-selection').innerHTML=
+   host.querySelector('#run-selection').innerHTML=routeOnly?
+     '<h2>'+esc(p.name)+'</h2><p>'+esc(p.note)+'</p>'+external(mapsUrl(p,true),'前往路線參考點')+'<p class="small">這是調整後路線的參考位置；廁所等設施請另查沿途資源。</p>':
      '<h2>'+esc(p.name)+'</h2>'+
+     (p.note?'<p>'+esc(p.note)+'</p>':'')+
      (entrance&&entrance!=='入口待確認'?'<p>'+esc(entrance)+'</p>':'')+
      (hours?'<p><strong>開放時間</strong>　'+esc(hours)+'</p>':'')+
      (details?'<ul class="run-service-details">'+details+'</ul>':'')+
-     locker+placeActions(p)+(p.phone?'<a class="btn outline" href="tel:'+esc(p.phone)+'">電話詢問</a>':'');
- host.querySelectorAll('.run-resource').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.poi===(resource?.poiId||pid))));map?.focus(pid);host.querySelector('#run-resource-dialog').showModal();}
- function draw(){const list=filtered();host.querySelectorAll('[data-filter]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.filter===filter)));host.querySelector('#run-resources').innerHTML=list.length?list.map(x=>{const p=pois.get(x.poiId);return `<button class="run-resource" data-poi="${esc(x.poiId)}" aria-pressed="${selected===x.poiId}"><strong>${esc(p.name)}</strong><span>${x.services.map(s=>esc(d.serviceTypes[s.type])).join(' · ')}</span></button>`}).join(''):'<p class="empty-box">這條路線目前沒有此類資源紀錄。可切換其他條件。</p>';map?.update([...(filter==='all'?r.stopIds:[]),...list.map(x=>x.poiId)]);}
- async function initMap(){const attempt=++mapAttempt;host.querySelector('#run-map-failure').hidden=true;host.querySelector('#run-map').hidden=false;host.querySelector('#run-map').innerHTML='<p role="status">正在載入地圖…</p>';try{map?.destroy();const instance=await createRouteMap(host.querySelector('#run-map'),r,pois,selectPoi);if(stopped||attempt!==mapAttempt){instance.destroy();return;}map=instance;draw();}catch{if(stopped||attempt!==mapAttempt)return;host.querySelector('#run-map').hidden=true;host.querySelector('#run-map-failure').hidden=false;}}
+     locker+stationMobilityNote(pid)+placeActions(p,mobility?.mode()||savedMobilityMode())+(p.phone?'<a class="btn outline" href="tel:'+esc(p.phone)+'">電話詢問</a>':'');
+ host.querySelectorAll('.run-resource').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.poi===(resource?.poiId||pid))));map?.focus(pid,kind);host.querySelector('#run-resource-dialog').showModal();}
+ function draw(){const list=filtered();host.querySelectorAll('[data-filter]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.filter===filter)));host.querySelector('#run-resources').innerHTML=list.length?list.map(x=>{const p=canonicalPois.get(x.poiId);return `<button class="run-resource" data-poi="${esc(x.poiId)}" aria-pressed="${selected===x.poiId}"><strong>${esc(p.name)}</strong><span>${x.services.map(s=>esc(d.serviceTypes[s.type])).join(' · ')}</span></button>`}).join(''):'<p class="empty-box">這條路線目前沒有此類資源紀錄。可切換其他條件。</p>';map?.update([...(filter==='all'?r.stopIds:[]),...list.map(x=>x.poiId)],list.map(x=>x.poiId),filter==='all');}
+ async function initMap(){const attempt=++mapAttempt;host.querySelector('#run-map-failure').hidden=true;host.querySelector('#run-map').hidden=false;host.querySelector('#run-map').innerHTML='<p role="status">正在載入地圖…</p>';try{map?.destroy();const instance=await createRouteMap(host.querySelector('#run-map'),r,pois,selectPoi,{mode:mobility?.mode()||savedMobilityMode(),onSegment:id=>mobility?.focus(id),resourcePois:canonicalPois});if(stopped||attempt!==mapAttempt){instance.destroy();return;}map=instance;draw();}catch{if(stopped||attempt!==mapAttempt)return;host.querySelector('#run-map').hidden=true;host.querySelector('#run-map-failure').hidden=false;}}
+ function applyMobilityMode(mode){map?.setMode(mode);const elevator=['wheelchair','cane'].includes(mode)&&arrivalSource(r);for(const link of host.querySelectorAll('[data-start-route]')){link.href=elevator?elevator.url:mapsUrl(pois.get(r.stopIds[0]),true);link.textContent=elevator?'查看起點電梯位置':'前往起點';}}
+ mobility=mountMobility(host.querySelector('#run-mobility'),r,{onMode:applyMobilityMode,onFocus:async id=>{host.querySelector('#run-card-panel').hidden=true;host.querySelector('#run-geo-panel').hidden=false;host.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view==='geo')));if(!map)await initMap();else map.resize();if(stopped)return;map?.focusSegment(id);host.querySelector('#run-geo-panel').scrollIntoView({block:'center',behavior:'smooth'});}});applyMobilityMode(mobility.mode());
  draw();host.querySelector('#run-retry').onclick=initMap;
- host.addEventListener('click',e=>{const view=e.target.closest('[data-view]');if(view){const geo=view.dataset.view==='geo';host.querySelector('#run-card-panel').hidden=geo;host.querySelector('#run-geo-panel').hidden=!geo;host.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===view)));if(geo){if(map)map.resize();else initMap();}}const poi=e.target.closest('[data-poi]');if(poi)selectPoi(poi.dataset.poi);const f=e.target.closest('[data-filter]');if(f){filter=f.dataset.filter;selected=null;draw();}const close=e.target.closest('[data-close]');if(close)host.querySelector('#'+close.dataset.close).close();});
+ host.addEventListener('click',e=>{const view=e.target.closest('[data-view]');if(view){const geo=view.dataset.view==='geo';host.querySelector('#run-card-panel').hidden=geo;host.querySelector('#run-geo-panel').hidden=!geo;host.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===view)));if(geo){if(map)map.resize();else initMap();}}const poi=e.target.closest('[data-poi]');if(poi)selectPoi(poi.dataset.poi,poi.classList.contains('run-resource')?'resource':'stop');const f=e.target.closest('[data-filter]');if(f){filter=f.dataset.filter;selected=null;draw();}const close=e.target.closest('[data-close]');if(close)host.querySelector('#'+close.dataset.close).close();});
+ if(r.mobilityRevision)host.querySelector('[data-view="geo"]').click();
  host.querySelector('#run-selector').onchange=e=>location.hash=routeLink(e.target.value);
  host.querySelector('#card-zoom').oninput=e=>host.querySelector('#run-image-wrap').style.width=e.target.value+'%';
  host.querySelector('#run-list-toggle').onclick=e=>{const on=host.classList.toggle('run-list-only');e.target.textContent=on?'查看地圖':'查看清單';e.target.setAttribute('aria-pressed',String(on));if(!on)map?.resize();};

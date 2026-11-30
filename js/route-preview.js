@@ -1,13 +1,14 @@
 import {stationWalkingPoint} from './shihjia-alignment.js';
 
-import {routeActor} from './route-actor.js';
+import {routeActor} from './route-actor.js?v=mobility-20261130';
+import {mobilityPanel,mountMobility,savedMobilityMode,getMobilityAudit,segmentAt,mobilityPolicy,mobilityStates,previewRanges,constrainPreviewTravel,nextPreviewSection,safePreviewPosition} from './mobility.js';
 import {corridorCollisions} from './route-collision.js';
 import {daylightSky,surfaceTexture} from './daylight.js';
 import {MODES} from './explore.js';
 
 export function previewPage(data,route){
- const names=new Map(data.pois.map(p=>[p.poiId,p.name]));
- return `<section class="wrap page-body"><h1>3D 路線探索</h1><label>選擇路線 <select id="preview-route">${data.routes.map(r=>`<option value="${r.variantId}" ${r===route?'selected':''}>${r.name}</option>`).join('')}</select></label><h2>${route.name}</h2><p>${route.display.journey} · ${route.display.description}</p><p>場景供路線預覽，實際通行請依現場指示。騎乘與無障礙條件請在出發前確認。</p><button class="btn dark" id="preview-start">開始探索</button> <a href="#/run/${route.variantId}">查看路線與資源</a><output id="preview-error" role="status"></output><section id="preview-controls" hidden><div class="run-actions"><label>移動方式 <select id="preview-mode">${Object.entries(MODES).map(([id,m])=>`<option value="${id}">${m.name}</option>`).join('')}</select></label><select aria-label="探索方式" id="preview-travel"><option>路線導覽</option><option>自由探索</option></select><button id="preview-camera">切換至第三人稱</button><button id="preview-pause">暫停</button><label>前往沿途地點 <select id="preview-stop"><option value="">選擇地點</option></select></label><label>陰影 <select id="preview-quality"><option value="near">近景日照</option><option value="on">細緻</option><option value="off">關閉陰影</option></select></label><label><input type="checkbox" id="preview-guides"> 顯示地面導引</label><button id="preview-reset">回到起點</button></div><div id="preview-stage" tabindex="0" aria-label="可用方向鍵移動的路線場景"><canvas id="preview-mini" width="150" height="110" aria-label="路徑與面向"></canvas></div><div class="run-actions" aria-label="移動控制">${['←','↑','↓','→'].map((t,i)=>`<button class="btn outline" data-move="${['a','w','s','d'][i]}">${t}</button>`).join('')}</div><output id="preview-position"></output><small> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://github.com/momooooal/kaohsiung-harbor-run/blob/main/DATA-SOURCES.md">場景素材署名</a></small></section><h2>沿途經過</h2><p>${route.stopIds.map(id=>names.get(id)).join(' → ')}</p><a href="#/explore/walk">十站連續步行</a> · <a href="#/explore/activity">港灣踩線活動體驗</a></section>`;
+ const names=new Map(data.pois.map(p=>[p.poiId,route.stopOverrides?.[p.poiId]?.name||p.name]));
+ return `<section class="wrap page-body"><h1>3D 路線探索</h1><label>選擇路線 <select id="preview-route">${data.routes.map(r=>`<option value="${r.variantId}" ${r===route?'selected':''}>${r.name}</option>`).join('')}</select></label><h2>${route.name}</h2><p>${route.display.journey} · ${route.display.description}</p><p>場景供路線預覽，實際通行請依現場指示。騎乘與無障礙條件請查看下方逐段資料。</p>${mobilityPanel(route,{prefix:'preview-mobility',preview:true})}<button class="btn dark" id="preview-start">開始探索</button> <a href="#/run/${route.variantId}">查看路線與資源</a><output id="preview-error" role="status"></output><section id="preview-controls" hidden><div class="run-actions"><label>移動方式 <select id="preview-mode">${Object.entries(MODES).map(([id,m])=>`<option value="${id}">${m.name}</option>`).join('')}</select></label><select aria-label="探索方式" id="preview-travel"><option>路線導覽</option><option>自由探索</option></select><button id="preview-camera">切換至第三人稱</button><button id="preview-pause">暫停</button><label>前往沿途地點 <select id="preview-stop"><option value="">選擇地點</option></select></label><label>陰影 <select id="preview-quality"><option value="near">近景日照</option><option value="on">細緻</option><option value="off">關閉陰影</option></select></label><label><input type="checkbox" id="preview-guides"> 顯示地面導引</label><button id="preview-reset">回到起點</button></div><div id="preview-access" class="preview-access" role="status" aria-live="polite"><strong id="preview-access-title"></strong><span id="preview-access-reason"></span><span id="preview-access-action"></span><small id="preview-access-note"></small><button class="btn outline" id="preview-next-section" hidden>跳到後段查看（不是繞行路線）</button></div><div id="preview-stage" tabindex="0" aria-label="可用方向鍵移動的路線場景"><canvas id="preview-mini" width="150" height="110" aria-label="路徑與面向"></canvas></div><div class="run-actions" aria-label="移動控制">${['←','↑','↓','→'].map((t,i)=>`<button class="btn outline" data-move="${['a','w','s','d'][i]}">${t}</button>`).join('')}</div><output id="preview-position"></output><small> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://github.com/momooooal/kaohsiung-harbor-run/blob/main/DATA-SOURCES.md">場景素材署名</a></small></section><h2>沿途經過</h2><p>${route.stopIds.map(id=>names.get(id)).join(' → ')}</p><a href="#/explore/walk">十站連續步行</a> · <a href="#/explore/activity">港灣踩線活動體驗</a></section>`;
 }
 
 const waterfrontStarts={
@@ -28,7 +29,8 @@ const waterfrontStarts={
 export function mountPreview(data,route,sectionId){
  const el=id=>document.getElementById(id);
  el('preview-route').onchange=e=>location.hash='/explore/run/'+e.target.value;
- let cleanup=()=>{};
+ let cleanup=()=>{},changeMode=null,jumpToSection=null,pendingSection=null;
+ const mobility=mountMobility(el('preview-mobility'),route,{preview:true,onMode:value=>changeMode?.(value),onFocus:id=>{pendingSection=id;if(jumpToSection)jumpToSection(id);else el('preview-start').click();}});
  el('preview-start').onclick=async e=>{
   if(e.currentTarget.disabled)return;
   const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance;try{
@@ -45,17 +47,31 @@ export function mountPreview(data,route,sectionId){
   stage.prepend(renderer.domElement);stage.focus({preventScroll:true});stage.scrollIntoView({block:'center'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMappingExposure=.85;const skyDome=daylightSky(scene);skyDome.scale.multiplyScalar(.45);const sky=0xcadfe6;scene.background=new THREE.Color(sky);scene.fog=new THREE.Fog(sky,100,280);
   scene.add(new THREE.HemisphereLight(0xfffbef,0x879188,1.02));const sun=new THREE.DirectionalLight(0xffedcc,1.22);sun.position.set(-30,60,25);scene.add(sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(768,768);Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,far:150});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0008;
-  const raw=route.geometry.flatMap(g=>g.coordinates);
+  const raw=route.geometry.flatMap(g=>g.coordinates.map((coordinates,index)=>({coordinates,geometryId:g.segmentId,index})));
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
-  const points=[],lengths=[];let total=0;
-  const centerline=[];
-  for(const pair of raw){const p=stationWalkingPoint(route.variantId,project(pair));if(!centerline.length||p.distanceTo(centerline.at(-1))>.05)centerline.push(p);}
+  const points=[],lengths=[],pointMetadata=[],vertexDistances=new Map();let total=0;
+  const centerline=[],vertexAliases=[];
+  for(const item of raw){
+    const p=stationWalkingPoint(route.variantId,project(item.coordinates));
+    if(!centerline.length||p.distanceTo(centerline.at(-1))>.05){centerline.push(p);vertexAliases.push([item]);}
+    else vertexAliases.at(-1).push(item);
+  }
   for(const [i,v] of centerline.entries()){
     const lane=clearance?.[i]?.map(([x,z])=>new THREE.Vector3(x,0,z))||[v];
+    const incoming=vertexAliases[Math.max(0,i-1)].at(-1);
     for(const p of lane){const length=points.length?p.distanceTo(points.at(-1)):0;if(points.length&&length<.006)continue;
-      total+=length;points.push(p);lengths.push(total);}
+      total+=length;points.push(p);lengths.push(total);pointMetadata.push(incoming);}
+    // Every original vertex retains its true distance, including a shared
+    // outbound/return endpoint. Lane samples belong to the incoming edge;
+    // only its final point starts the next source edge.
+    pointMetadata[pointMetadata.length-1]=vertexAliases[i].at(-1);
+    for(const original of vertexAliases[i])vertexDistances.set(original.geometryId+':'+original.index,total);
   }
-  const stops=[...new Set(route.stopIds)].map(id=>{const p=data.pois.find(p=>p.poiId===id);return {id,name:p.name,point:p.coordinates&&project(p.coordinates)};}).filter(p=>p.point);
+  let mode=mobility.mode(),ranges=previewRanges(route,pointMetadata,lengths,mode,vertexDistances),heldSection=null,accessKey='';
+  const sectionForIndex=index=>{const meta=pointMetadata[index];return meta&&segmentAt(route,meta.geometryId,meta.index);};
+  const policyForSection=section=>{const policy=mobilityPolicy(section,mode);return getMobilityAudit(route)?policy:{...policy,effectiveMode:mode};};
+  const isGap=index=>sectionForIndex(index)?.geometryGap===true;
+  const stops=[...new Set(route.stopIds)].map(id=>{const source=data.pois.find(p=>p.poiId===id),p={...source,...route.stopOverrides?.[id]};return {id,name:p.name,point:p.coordinates&&project(p.coordinates)};}).filter(p=>p.point);
   const nearest=p=>stops.reduce((a,b)=>a.point.distanceToSquared(p)<b.point.distanceToSquared(p)?a:b);
   const box=new THREE.BoxGeometry();
   const city=walkingCity?.(0,true,restoredFootprints);
@@ -70,6 +86,7 @@ export function mountPreview(data,route,sectionId){
   function build(index){
     const marks=[],end=Math.min(points.length-1,(index+1)*16);
     for(let i=index*16;i<end;i++){
+      if(isGap(i))continue;
       const a=points[i],b=points[i+1],dir=b.clone().sub(a).normalize(),angle=Math.atan2(dir.x,dir.z);
       for(let t=Math.ceil(lengths[i]/9)*9;t<lengths[i+1];t+=9){
         const p=a.clone().addScaledVector(dir,t-lengths[i]),mark=new THREE.Object3D();
@@ -89,7 +106,7 @@ export function mountPreview(data,route,sectionId){
   const mini=el('preview-mini').getContext('2d'),bounds=new THREE.Box3().setFromPoints(points);
   const scale=Math.min(134/(bounds.max.x-bounds.min.x||1),94/(bounds.max.z-bounds.min.z||1));
   const flat=p=>[75+(p.x-(bounds.min.x+bounds.max.x)/2)*scale,55+(p.z-(bounds.min.z+bounds.max.z)/2)*scale];
-  let mode='run',avatar=routeActor(mode),distance=0,offset=0,yaw=0,third=false,paused=false;
+  let actorMode=policyForSection(sectionForIndex(0)).effectiveMode,avatar=routeActor(actorMode),distance=0,offset=0,yaw=0,third=false,paused=false;
   let last=0,frame,dirty=true,phase=0,inStride=false,look=0,pitch=0,drag=null,lastHeading=null,active=true;
 
   scene.add(avatar.root);
@@ -126,7 +143,13 @@ export function mountPreview(data,route,sectionId){
     destination.add(new Option(start.name,String(along)));
     if(sectionId===id)relocate(along);
   }
-  function relocate(d){distance=d;offset=yaw=look=pitch=0;lastHeading=null;keys.clear();dirty=true;}
+  function relocate(d){
+    const safe=safePreviewPosition(clamp(d,0,total),ranges);
+    distance=safe.distance;heldSection=safe.blocked;
+    offset=yaw=look=pitch=0;lastHeading=null;keys.clear();accessKey='';dirty=true;
+  }
+  jumpToSection=id=>{const r=ranges.find(r=>r.section.id===id);if(r){relocate(r.start+.02);stage.scrollIntoView({block:'center'});}};
+  el('preview-next-section').onclick=()=>{const r=ranges.find(r=>r.section===heldSection);if(r){relocate(nextPreviewSection(r.end,ranges));}};
   destination.onchange=()=>{if(destination.value!=='')relocate(Number(destination.value));destination.value='';};
   const quality=el('preview-quality');quality.value='near';
   let shadowX=Infinity,shadowZ=Infinity;
@@ -146,7 +169,8 @@ export function mountPreview(data,route,sectionId){
   function pause(value){paused=value;keys.clear();drag=null;dirty=true;el('preview-pause').textContent=paused?'繼續':'暫停';}
   el('preview-mode').value=mode;el('preview-travel').selectedIndex=0;
   el('preview-camera').textContent='切換至第三人稱';pause(false);
-  el('preview-mode').onchange=e=>{avatar.dispose();mode=e.target.value;avatar=routeActor(mode);scene.add(avatar.root);avatar.root.traverse(o=>{if(o.isMesh)o.castShadow=quality.value==='on';});dirty=true;};
+  changeMode=value=>{mode=value;ranges=previewRanges(route,pointMetadata,lengths,mode,vertexDistances);el('preview-mode').value=mode;relocate(distance);dirty=true;};
+  el('preview-mode').onchange=e=>{mobility.setMode(e.target.value,false);changeMode(e.target.value);};
   el('preview-camera').onclick=e=>{third=!third;updateLens();dirty=true;e.currentTarget.textContent=third?'切換至第一人稱':'切換至第三人稱';};
   el('preview-camera').onpointerdown=e=>{if(document.activeElement===stage)e.preventDefault();};
   el('preview-reset').onclick=()=>relocate(0);
@@ -196,10 +220,17 @@ export function mountPreview(data,route,sectionId){
     frame=requestAnimationFrame(tick);
     const dt=paused?0:Math.min(.06,(now-last)/1000);last=now;
     if(paused&&!dirty)return;dirty=false;
-    const move=(Number(keys.has('w'))-Number(keys.has('s')))*MODES[mode].speed*dt;
+    const currentSection=sectionForIndex(sample(distance).index),policy=policyForSection(currentSection);
+    const effective=policy.effectiveMode;
+    if(actorMode!==effective){avatar.dispose();actorMode=effective;avatar=routeActor(effective);scene.add(avatar.root);avatar.root.traverse(o=>{if(o.isMesh)o.castShadow=quality.value==='on';});}
+    const motion=MODES[effective==='push'?'walk':effective];
+    const move=(Number(keys.has('w'))-Number(keys.has('s')))*motion.speed*dt;
     const turn=Number(keys.has('d'))-Number(keys.has('a')),free=el('preview-travel').selectedIndex===1;
-    if(free)yaw+=turn*dt*MODES[mode].turn;
-    const next=clamp(distance+move*Math.cos(yaw),0,total);
+    if(free)yaw+=turn*dt*motion.turn;
+    const desired=clamp(distance+move*Math.cos(yaw),0,total);
+    const allowed=constrainPreviewTravel(distance,desired,ranges);
+    const next=clamp(allowed.distance,0,total);
+    if(allowed.blocked){heldSection=allowed.blocked;keys.clear();}else if(Math.abs(next-distance)>.001)heldSection=null;
     const previousOffset=offset;
     const side=clamp(offset+(free?move*Math.sin(yaw):turn*dt*2),free?-3.5:-2.1,free?3.5:2.1);
     let pose=poseAt(next,side),walked=next-distance;
@@ -253,20 +284,30 @@ export function mountPreview(data,route,sectionId){
       if(Number.isFinite(hit))camera.position.lerpVectors(target,camera.position,clamp((hit-.16)/target.distanceTo(camera.position),.04,1));
       camera.lookAt(target);
     }else{
-      camera.position.copy(p);camera.position.y=MODES[mode].eye+.14;
+      camera.position.copy(p);camera.position.y=motion.eye+.14;
       const aim=camera.position.clone().add(forward);aim.y+=Math.tan(pitch-.055);
       camera.lookAt(aim);
     }
     skyDome.position.copy(p);ground.position.x=p.x;ground.position.z=p.z;grass.offset.set(p.x*90/620,-p.z*90/620);
-    mini.clearRect(0,0,150,110);mini.beginPath();points.forEach((v,i)=>mini[i?'lineTo':'moveTo'](...flat(v)));mini.strokeStyle='#155a59';mini.lineWidth=1.8;mini.stroke();
+    mini.clearRect(0,0,150,110);mini.beginPath();points.forEach((v,i)=>mini[i&&!isGap(i-1)?'lineTo':'moveTo'](...flat(v)));mini.strokeStyle='#155a59';mini.lineWidth=1.8;mini.stroke();
     for(const stop of stops){mini.beginPath();mini.arc(...flat(stop.point),2.3,0,Math.PI*2);mini.fillStyle='#fff';mini.fill();mini.stroke();}
     mini.save();mini.translate(...flat(p));mini.rotate(Math.atan2(facing.z,facing.x));mini.beginPath();mini.moveTo(7,0);mini.lineTo(-4,-4);mini.lineTo(-4,4);mini.closePath();mini.fillStyle='#bd491c';mini.fill();mini.restore();
     el('preview-position').textContent=nearest(p).name+'附近 · '+(distance>=total?100:Math.floor(distance/total*100))+'%';
+    const shownSection=heldSection||sectionForIndex(index),shown=policyForSection(shownSection);
+    const nextKey=[mode,shownSection?.id,Boolean(heldSection)].join(':');
+    if(nextKey!==accessKey){
+      accessKey=nextKey;stage.dataset.mobilityMode=mode;stage.dataset.effectiveMode=actorMode;stage.dataset.auditSection=shownSection?.id||'';el('preview-access').dataset.status=heldSection?'blocked':shown.status;
+      el('preview-access-title').textContent=(shownSection?.name||'路段通行資料')+' · '+(heldSection?'已停止連續預覽':mobilityStates[shown.status].label);
+      el('preview-access-reason').textContent=shown.reason;el('preview-access-action').textContent=shown.action;
+      el('preview-access-note').textContent=heldSection?'目前沒有已核對的繞行線。下方按鈕只移動畫面位置，不代表中間可以通行。':shown.effectiveMode==='push'?'此段以牽車姿勢與步行速度預覽；騎乘許可依現場標誌。':'3D未量測真實坡度、淨寬與高差；畫面不能當作無障礙證明。';
+      const r=ranges.find(r=>r.section===heldSection);el('preview-next-section').hidden=!r||nextPreviewSection(r.end,ranges)>=total;
+    }
     renderer.render(scene,camera);
   }
-  cleanup=()=>{if(!active)return;active=false;cancelAnimationFrame(frame);observer.disconnect();controller.abort();keys.clear();for(const mesh of chunks.values())mesh.dispose?.();chunks.clear();sun.shadow.map?.dispose();avatar.dispose();city?.dispose();skyDome.geometry.dispose();skyDome.material.dispose();mapped.dispose();structures.dispose();grass.dispose();box.dispose();guide.dispose();land.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
+  cleanup=()=>{if(!active)return;active=false;changeMode=jumpToSection=null;cancelAnimationFrame(frame);observer.disconnect();controller.abort();keys.clear();for(const mesh of chunks.values())mesh.dispose?.();chunks.clear();sun.shadow.map?.dispose();avatar.dispose();city?.dispose();skyDome.geometry.dispose();skyDome.material.dispose();mapped.dispose();structures.dispose();grass.dispose();box.dispose();guide.dispose();land.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
   renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();cleanup();retry();},opt);
+  if(pendingSection)jumpToSection(pendingSection);
   tick(performance.now());
  };
- return ()=>cleanup();
+ return ()=>{cleanup();mobility.destroy();};
 }
