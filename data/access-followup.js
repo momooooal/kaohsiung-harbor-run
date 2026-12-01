@@ -59,8 +59,9 @@ export const accessNotes = [
     byMode: {run:'接近階梯時放慢。', walk:'留意上下階的高差。', bike:'請另找可推車的通路。', wheelchair:'請避開階梯。', cane:'扶手連續性及踏面高差仍待確認。'}
   }, {
     segments: ['heart-5-out-137-143','heart-5-return-0-4','heart-5-return-4-7'],
-    source: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=x6LEG3jNFIJBst5682j3Kg&heading=70',
+    source: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=TTJTmpTT4a8yULBJz3ttcw&heading=23',
     captured: '2026-06', checked: '2026-12-01',
-    text: '願景橋南端接同盟三路，橋頭有車流與行穿線。過街請循標線；橋側接回河岸的無階通路仍待確認。'
+    text: '願景橋南端接同盟三路。西側橋頭有短柱，過街請循行穿線。橋側接回河岸的無階通路仍待確認。',
+    byMode:{wheelchair:'柱間淨寬未量測。',cane:'接近橋頭請留意低矮短柱。',bike:'橋頭過街與上橋的騎乘位置仍待確認。'}
   }
 ];

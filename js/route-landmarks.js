@@ -91,6 +91,17 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
       panel(carriagewayPoint(tip-4.6*southbound,side),head,.173,.01,.25,0xf1eee3);
       for(const wing of [-.64,.64])panel(carriagewayPoint(base,side+wing),head,.173,.01,.25,0xf1eee3);
     }
+    // The June 2026 southwest street view shows short banded bollards at the
+    // curb of the paved landing. Keep the mapped path to the arch clear.
+    const corner=[-225.3,-4428.8],sidewalk=[-266.4,-4421.4];
+    const curbLength=Math.hypot(sidewalk[0]-corner[0],sidewalk[1]-corner[1]);
+    const ux=(sidewalk[0]-corner[0])/curbLength,uz=(sidewalk[1]-corner[1])/curbLength;
+    for(const d of [1.4,3.6,5.8,8,10.2]){
+      const p=[corner[0]+d*ux+uz*1.25,corner[1]+d*uz-ux*1.25];
+      beam(P(p,.13),P(p,.67),.155,0x99938a);
+      beam(P(p,.47),P(p,.56),.158,0xefc651);
+      beam(P(p,.509),P(p,.536),.16,0x453f38);
+    }
     for(const [line,interior] of [[f.visionEast,-1],[f.visionWest,1]]){
       const [a,b]=line;
       function lane(t,side){const p=mix(a,b,t);return [p[0]+side*interior,p[1]];}
@@ -106,7 +117,11 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
         let last=P(lane(.025,side),.23);
         for(let i=1;i<=30;i++){
           const t=i/30,y=.23+13.9*Math.sin(t*Math.PI),p=lane(.025+.95*t,side);
-          beam(last,P(p,y),.35,0xe0e1d9,.48);
+          // Broad white steel ribs taper toward the crown above each side deck.
+          const top=P(p,y),direction=top.clone().sub(last),mid=last.clone().lerp(top,.5);
+          const depth=1.04+.50*Math.abs(2*t-1);
+          const q=new THREE.Quaternion().setFromUnitVectors(axis,direction.clone().normalize());
+          put(box,mid.x,mid.y,mid.z,.55,direction.length()+.05,depth,0xe4e2da,q);
           if(i%3===0&&i<30)beam(P(p,.27),P(p,y),.054,0xa1afad);
           if(i%4===0&&i>=4&&i<=24)beam(P(lane(t+.091,side),1.23),P(p,y-.24),.047,0xb0b8b6);
           if(side>0&&i%5===0&&i<30)beam(P(p,y-.33),P(lane(.025+.95*t,-side),y-.33),.17,0xd9dfd8);
