@@ -13,11 +13,32 @@ export function streetGround(parent,points){
   }
   finish('road','asphalt_02.jpg',0xc2c4bf);finish('path','concrete_pavement_02.jpg',0xd3c8b8);
   finish('brick','herringbone_pavement.jpg',0xd5b39c);finish('line',null,0xe7e1cb);
+  finish('yellow',null,0xd7a64b);
   finish('wood','wood_planks_grey.jpg',0xb4aaa0);
   finish('grass','aerial_grass_rock.jpg',0xbdc99d);
   finish('gravel','aerial_grass_rock.jpg',0xaca99d);
   finish('slabs','concrete_pavement_02.jpg',0xc3c0b9);
-  const surfaceType={asphalt:'road',wood:'wood',grass:'grass',grass_paver:'grass',fine_gravel:'gravel',paving_stones:'brick','concrete:plates':'slabs',concrete:'slabs',stepping_stones:'slabs'};
+  // Red and grey square pavers at the western bridge landing, November 2025.
+  finish('westLanding','concrete_pavement_02.jpg',0xc9c2b5);
+  materials.get('westLanding').onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      vec2 grid=vUv*15.;
+      vec2 joint=abs(fract(grid)-.5);
+      float grey=step(2.5,mod(floor(grid.x)+2.*floor(grid.y),4.));
+      float nearTile=1.-smoothstep(.18,.55,max(fwidth(grid.x),fwidth(grid.y)));
+      diffuseColor.rgb*=mix(vec3(.73,.49,.43),vec3(.88,.85,.81),mix(.25,grey,nearTile));
+      diffuseColor.rgb*=1.-.14*nearTile*smoothstep(.43,.49,max(joint.x,joint.y));`);
+  };
+  finish('grassBlock','concrete_pavement_02.jpg',0xa9aba1);
+  materials.get('grassBlock').onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      vec2 grid=vUv*18.;
+      vec2 cell=abs(fract(grid)-.5);
+      float hole=1.-smoothstep(.20,.33,max(cell.x,cell.y));
+      float visibility=1.-smoothstep(.18,.52,max(fwidth(grid.x),fwidth(grid.y)));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.14,.075),mix(.26,hole,visibility)*.8);`);
+  };
+  const surfaceType={asphalt:'road',wood:'wood',grass:'grass',grass_paver:'grassBlock',fine_gravel:'gravel',paving_stones:'brick','concrete:plates':'slabs',concrete:'slabs',stepping_stones:'slabs'};
   function quad(a,b,c,d,h,type){
     const x=(a[0]+d[0])/2,z=(a[1]+d[1])/2,cell=key(x,z);if(!near.has(cell))return;
     const id=cell+type;if(!batches.has(id))batches.set(id,{x,z,type,pos:[],uv:[]});
@@ -45,7 +66,22 @@ export function streetGround(parent,points){
       prev=sides;
     }
   }
-  for(const [kind,w,n,s,p] of streets.roads)strip(p,w,surfaceType[s]||(kind==='road'?'road':'path'),kind==='road'?.050:.069,n);
+  for(const [kind,w,n,s,p] of streets.roads){
+    const start=p[0],westLanding=kind==='path'&&((start[0]===1342&&start[1]===-4721.3)||(start[0]===1344.2&&start[1]===-4727.6));
+    strip(p,w,westLanding?'westLanding':surfaceType[s]||(kind==='road'?'road':'path'),kind==='road'?.050:.069,n);
+  }
+  // The middle of the mapped block at 43 Shizhong 1st Rd, clear of both junctions.
+  const shizhong=streets.roads.find(r=>r[4][0][0]===198.9&&r[4][0][1]===-1554.5);
+  if(shizhong){
+    const line=shizhong[4],i=line.findIndex(p=>p[0]===247.3&&p[1]===-1380.2);
+    if(i>=0&&line[i+1]){
+      const a=line[i],b=line[i+1],n=normal(a,b);
+      for(const side of [-.14,.14]){
+        const mark=t=>[a[0]+t*(b[0]-a[0])+n[0]*side,a[1]+t*(b[1]-a[1])+n[1]*side];
+        strip([mark(.08),mark(.62)],.105,'yellow',.072);
+      }
+    }
+  }
   for(const line of streets.crossings)for(let i=1;i<line.length;i++){
     const a=line[i-1],b=line[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=normal(a,b);
     const p=(t,s)=>[a[0]+(b[0]-a[0])*t/len+n[0]*s,a[1]+(b[1]-a[1])*t/len+n[1]*s];

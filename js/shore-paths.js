@@ -9,6 +9,12 @@ export function shorePath(kind,{length,at,band,panel,beam,P,planting,bench,cumul
     for(let d=8;d<length-6;d+=8.4){
       for(const side of [-2.3,2.0]){
         const p=at(d,side);
+        // Ground panorama looking NW at the terminal. On the track side the
+        // tree pits interrupt a brick strip; they do not interrupt the walk.
+        if(side>0&&d>275&&d<335){
+          panel(at(d-4.12,2),at(d+4.12,2),.101,.014,1.45,0x958c80);
+          panel(at(d-.74,2),at(d+.74,2),.112,.015,1.17,0x595640);
+        }
         const trunk=P(p,2.35);
         beam(P(p,.15),trunk,.078,0x796d53);
         for(const off of [-.6,.6])beam(P(at(d+off,side+.15),.14),trunk,.043,0x675f4f);

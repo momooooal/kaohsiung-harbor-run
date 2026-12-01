@@ -8,6 +8,7 @@ import {libraryPlaza} from './library-plaza.js';
 import {surfaceTexture} from './daylight.js';
 import streets from '../data/route-streets.js';
 import survey from '../data/preview-landmarks.js';
+import {heartBridgeLevel} from './heart-bridge.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
 // pier spacing and architectural profiles are visual interpretations in metres.
@@ -83,6 +84,13 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     for(const side of [-8,-4,4,8])for(let m=4;m<roadLength-6;m+=8.6){
       panel(carriagewayPoint(m,side),carriagewayPoint(m+3,side),.166,.008,.13,0xe3dfce);
     }
+    // Southern approach, viewed north in June 2026. Arrows stay on the roadway.
+    for(const side of [-10,-6,6,10]){
+      const southbound=side<0?1:-1,tip=roadLength-15;
+      const head=carriagewayPoint(tip,side),base=tip-2*southbound;
+      panel(carriagewayPoint(tip-4.6*southbound,side),head,.173,.01,.25,0xf1eee3);
+      for(const wing of [-.64,.64])panel(carriagewayPoint(base,side+wing),head,.173,.01,.25,0xf1eee3);
+    }
     for(const [line,interior] of [[f.visionEast,-1],[f.visionWest,1]]){
       const [a,b]=line;
       function lane(t,side){const p=mix(a,b,t);return [p[0]+side*interior,p[1]];}
@@ -116,10 +124,41 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
         const a=line[j-1],b=line[j];if(Math.hypot(a[0]-b[0],a[1]-b[1])>Math.min(45,Math.max(...line.map((v,i)=>Math.hypot(v[0]-line[(i+1)%line.length][0],v[1]-line[(i+1)%line.length][1])))*.85))rail(a,b);
       }
     }
+    // Trees flanking the paved landing are off the surveyed walking lines.
+    for(const [x,z,scale] of [[1336,-4718,.95],[1349,-4722,.88],[1332,-4723,.98]])tree(x,z,scale,1.12);
     for(let i=1;i<f.heartWalk.length;i++){
       const a=f.heartWalk[i-1],b=f.heartWalk[i],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
-      panel(a,b,-.03,.32,4.5,0x927b68);
-      for(const s of [-1,1]){const side=p=>[p[0]+s*2.14*dz/len,p[1]-s*2.14*dx/len];rail(side(a),side(b));}
+      // Only the western approach has a recent close-up of its wearing surface.
+      const westApproach=i>=f.heartWalk.length-4;
+      const lateral=(p,s)=>[p[0]+s*dz/len,p[1]-s*dx/len];
+      const edge=(p,end,s)=>{
+        const prev=f.heartWalk[Math.max(0,end-1)],next=f.heartWalk[Math.min(f.heartWalk.length-1,end+1)];
+        const l=Math.hypot(next[0]-prev[0],next[1]-prev[1]);
+        return [p[0]+s*(next[1]-prev[1])/l,p[1]-s*(next[0]-prev[0])/l];
+      };
+      const left=edge(a,i-1,-2.25),right=edge(a,i-1,2.25);
+      const ring=[left,right,edge(b,i,2.25),edge(b,i,-2.25),left];
+      const level=t=>heartBridgeLevel(i,t);
+      slab(ring,.132,westApproach?0x555755:0x927b68,p=>(p===left||p===right)?level(0):level(1));
+      const deckPoint=(t,s,h)=>P(lateral(mix(a,b,t),s),h+level(t));
+      for(const s of [-1,1])beam(deckPoint(0,s*2.18,-.04),deckPoint(1,s*2.18,-.04),.145,0xada99d);
+      if(westApproach){
+        for(const sign of [-1,1])for(let j=0;j<6;j++){
+          const stripe=t=>lateral(mix(a,b,t),sign*.51*Math.sin((i+t)*1.6));
+          const t=j/6,u=(j+1)/6;
+          beam(P(stripe(t),level(t)+.143),P(stripe(u),level(u)+.143),.046,0xd5d1c8);
+        }
+      }
+      for(const s of [-1,1]){
+        for(const h of [.38,.61,.84,1.19]){
+          const offset=s*(1.96+(h-.13)*.19);
+          beam(deckPoint(0,offset,h),deckPoint(1,offset,h),h>1?.064:.032,0xe6e8e1);
+        }
+        for(let j=0;j<Math.ceil(len/2.2);j++){
+          const t=j/Math.ceil(len/2.2);
+          beam(deckPoint(t,s*1.96,.14),deckPoint(Math.min(1,t+.38/len),s*2.13,1.19),.079,0xdfdfda);
+        }
+      }
     }
     const [tip,pivot,tail]=f.swingPath;
     // The bridge pivots at its wider lookout. Both fans terminate at one

@@ -1,0 +1,20 @@
+import survey from '../data/preview-landmarks.js';
+
+// The short eastern lookout spur reaches this arched bridge. The longer
+// west-lake crossing is a different structure. This is a visual profile,
+// not a measured grade or an access classification.
+const line=survey.features.heartWalk.line;
+const lengths=[0];
+for(let i=1;i<line.length;i++){
+  lengths.push(lengths[i-1]+Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));
+}
+const rise=d=>2.8*Math.sin(Math.PI*d/lengths.at(-1));
+export const heartBridgeLevel=(i,t)=>rise(lengths[i-1]+t*(lengths[i]-lengths[i-1]));
+
+export function lookoutHeight(x,z){
+  // The adopted spur visits only the western end before retracing its steps.
+  const end=line.at(-1),before=line.at(-2),dx=before[0]-end[0],dz=before[1]-end[1];
+  const t=((x-end[0])*dx+(z-end[1])*dz)/(dx*dx+dz*dz);
+  if(t<=0||t>1||Math.hypot(x-end[0]-t*dx,z-end[1]-t*dz)>2.28)return 0;
+  return heartBridgeLevel(line.length-1,1-t);
+}

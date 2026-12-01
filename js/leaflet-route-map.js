@@ -16,7 +16,7 @@ export async function createRouteMap(element,route,pois,onSelect){
        const line=L.polyline(group,{weight:5,color:({blocked:'#a12936',dismount:'#975400',conditional:'#207469'})[status]||'#63677c'}).addTo(lines);
        if(audit){const p=document.createElement('p');p.textContent=advice(last,mode);line.bindPopup(p);}
      };
-     leg.coordinates.forEach((p,i)=>{bounds.extend(p);if(!i)return;const prev=leg.coordinates[i-1],seg=audit?.edges.get(edgeKey(prev,p));if(seg!==last){flush();group=[];}if(!group.length)group.push(prev);group.push(p);last=seg;});flush();
+     leg.coordinates.forEach((p,i)=>{bounds.extend(p);if(!i)return;const prev=leg.coordinates[i-1],seg=audit?.edges.get(edgeKey(prev,p,leg.segmentId));if(seg!==last){flush();group=[];}if(!group.length)group.push(prev);group.push(p);last=seg;});flush();
    }
  }
  if(audit){const metres=legs.reduce((sum,leg)=>sum+leg.coordinates.reduce((n,p,i)=>n+(i?L.latLng(p).distanceTo(leg.coordinates[i-1]):0),0),0);picker.title='沿地理折線估算，含待確認路段';picker.textContent='查看通行方式 ';const select=document.createElement('select');for(const [id,name] of Object.entries(audit.modes))select.add(new Option(name,id));picker.append(select, ' · 點路段查看建議 · 地理折線約 '+(metres/1000).toFixed(2)+' 公里（含待確認路段）');element.before(picker);const access=transitLinks(audit);picker.after(access);access.hidden=true;picker.append(access);select.onchange=()=>{paint(select.value);access.hidden=!['wheelchair','cane'].includes(select.value);};}

@@ -131,13 +131,27 @@ export function exhibitionHall({panel,beam,P,group,tree,mix}){
       const m=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});m.onBeforeCompile=s=>{
         s.vertexShader='varying vec2 plaza;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nplaza=uv;');
         s.fragmentShader='varying vec2 plaza;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-        vec2 grid=plaza*vec2(2.2,3.5);grid.x+=.5*mod(floor(grid.y),2.);
+        vec2 grid=plaza*3.8;
         float tone=fract(sin(dot(floor(grid),vec2(27.32,71.21)))*4375.);
-        vec2 joint=abs(fract(grid)-.5);
-        diffuseColor.rgb=mix(vec3(.24,.25,.24),vec3(.42,.42,.40),tone)*mix(1.,.77,smoothstep(.45,.49,max(joint.x,joint.y)));
-        if(plaza.y>7.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.14,.21,.10),smoothstep(.28,.43,max(joint.x,joint.y))); `);
+        vec2 cell=abs(fract(grid)-.5);
+        float aperture=1.-smoothstep(.20,.32,max(cell.x,cell.y));
+        float visibility=1.-smoothstep(.18,.55,max(fwidth(grid.x),fwidth(grid.y)));
+        vec3 concrete=vec3(.34,.34,.31)*(.9+.12*tone);
+        vec3 fill=mix(vec3(.15,.14,.12),vec3(.13,.18,.10),tone);
+        vec2 tile=plaza*2.45;
+        float checker=mod(floor(tile.x)+floor(tile.y),2.);
+        float tileDetail=1.-smoothstep(.18,.55,max(fwidth(tile.x),fwidth(tile.y)));
+        vec3 stone=mix(vec3(.23,.23,.22),vec3(.30,.29,.28),mix(.5,checker,tileDetail));
+        vec3 margin=mix(concrete,fill,mix(.26,aperture,visibility));
+        diffuseColor.rgb=mix(stone,margin,smoothstep(4.65,4.85,plaza.y));`);
       };
       group(...apron[0]).add(new THREE.Mesh(g,m));
+      // Bent downpipes run against the louvred plinth, clear of the path.
+      for(let d=14;d<len-8;d+=18){
+        const t=d/len,top=P(point(t,-1.4),3.95),elbow=P(point(t,-1.4),.56);
+        const run=P(point((d+.75)/len,-1.28),.48),foot=P(point((d+.82)/len,-1.28),.16);
+        beam(top,elbow,.125,0xaab0ad);beam(elbow,run,.12,0xaab0ad);beam(run,foot,.12,0xaab0ad);
+      }
       // A hedge separates the grey servicing apron from the tree-lined lane.
       for(let d=8;d<len-6;d+=4.2){
         const t=d/len,center=point(t,9.15);

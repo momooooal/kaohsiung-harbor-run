@@ -1,7 +1,31 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {mapsUrl} from '../js/recommendations.js';
+import {loadAudit,edgeKey,mainLegs,advice} from '../js/mobility.js';
+import {chenggong} from '../data/harbor-course.js';
 const d=JSON.parse(fs.readFileSync(new URL('../data/recommendations.json',import.meta.url)));
+const findings=JSON.parse(fs.readFileSync(new URL('../data/mobility-findings.json',import.meta.url)));
+const savedFetch=globalThis.fetch;
+try{
+  globalThis.fetch=async()=>({ok:true,json:async()=>findings});
+  for(const r of findings.routes){
+    const audit=await loadAudit(r.routeId);
+    for(const segment of r.segments){
+      const leg=r.geometry.find(g=>g.segmentId===segment.geometryId);
+      const first=edgeKey(leg.coordinates[segment.from],leg.coordinates[segment.from+1],leg.segmentId);
+      assert.equal(audit.edges.get(first)?.id,segment.id);
+    }
+    const recommended=d.routes.find(v=>v.variantId===r.routeId);
+    assert(mainLegs(recommended).every(g=>r.geometry.some(v=>v.segmentId===g.segmentId)));
+    if(r.routeId==='harbor-108'){
+      const link=audit.edges.get(edgeKey(chenggong[8],chenggong[9],r.geometry[0].segmentId));
+      assert.equal(link.id,'adopted-link');assert.match(advice(link,'bike'),/自行車/);
+      assert.match(advice(link,'wheelchair'),/未量測/);
+      const expo=r.segments.find(s=>s.id==='h06');
+      assert.match(advice(expo,'wheelchair'),/前輪/);assert.match(advice(expo,'cane'),/杖尖/);
+    }
+  }
+}finally{globalThis.fetch=savedFetch;}
 assert.equal(d.cards.length,5);assert.equal(d.routes.length,6);assert.equal(d.qr.length,6);
 const poi=new Map(d.pois.map(p=>[p.poiId,p]));
 assert.equal(new Set(d.routes.map(r=>r.variantId)).size,6);

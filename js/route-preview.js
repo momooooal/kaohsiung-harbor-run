@@ -38,8 +38,9 @@ export function mountPreview(data,route,sectionId){
  let cleanup=()=>{};
  el('preview-start').onclick=async e=>{
   if(e.currentTarget.disabled)return;
-  const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance;try{
+  const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight;try{
     audit=await loadAudit(route.variantId);
+    if(route.variantId==='heart-5')({lookoutHeight}=await import('./heart-bridge.js'));
     const entry=(await import('../data/preview-clearance.js')).default[route.variantId];
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(harbor?[course.coordinates]:route.geometry.map(g=>g.coordinates)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
@@ -64,9 +65,11 @@ export function mountPreview(data,route,sectionId){
       total+=length;points.push(p);lengths.push(total);}
     laneIndices.push(points.length-1);
   }
+  // Same coordinates may belong to different outward and return legs.
+  const geometryLegs=harbor?null:route.geometry.flatMap(leg=>leg.coordinates.map(()=>leg.segmentId));
   const segments=[];
   if(audit)for(let i=1;i<raw.length;i++){
-    const segment=audit.edges.get(edgeKey(raw[i-1],raw[i]));
+    const segment=audit.edges.get(edgeKey(raw[i-1],raw[i],geometryLegs?.[i]??route.geometry[0].segmentId));
     for(let k=laneIndices[rawIndices[i-1]];k<laneIndices[rawIndices[i]];k++)segments[k]=segment;
   }
   const full=points,fullLengths=lengths;
@@ -137,6 +140,7 @@ export function mountPreview(data,route,sectionId){
     const {index,p}=sample(d);
     const tangent=sample(d+1).p.sub(sample(d-1).p);
     if(tangent.lengthSq()<.01)tangent.subVectors(points[index+1],points[index]);
+    if(lookoutHeight)p.y=lookoutHeight(p.x,p.z);
     tangent.normalize();p.x-=tangent.z*side;p.z+=tangent.x*side;
     return {index,p,tangent};
   }
@@ -274,7 +278,7 @@ export function mountPreview(data,route,sectionId){
       let blocked=Boolean(hold);
       for(let i=1;i<sweep.length&&!blocked;i++){
         const a=sweep[i-1],b=sweep[i];if(a.distanceToSquared(b)<.000001)continue;
-        blocked=(Math.abs(side)>.05&&mapped.leavesBank(a,b))||[.45,1.05].some(h=>Number.isFinite(obstruction(a.clone().setY(h),b.clone().setY(h))));
+        blocked=(Math.abs(side)>.05&&mapped.leavesBank(a,b))||[.45,1.05].some(h=>Number.isFinite(obstruction(a.clone().setY(a.y+h),b.clone().setY(b.y+h))));
       }
       if(blocked){pose=old;walked=0;}else{distance=next;offset=side;}
     }
@@ -295,13 +299,13 @@ export function mountPreview(data,route,sectionId){
     const angle=heading-lastHeading;
     lastHeading+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-dt*13));
     const facing=new THREE.Vector3(Math.sin(lastHeading),0,Math.cos(lastHeading));
-    avatar.root.position.copy(p);avatar.root.position.y=.14;avatar.root.rotation.y=lastHeading+Math.PI;avatar.root.visible=third;
+    avatar.root.position.copy(p);avatar.root.position.y+=.14;avatar.root.rotation.y=lastHeading+Math.PI;avatar.root.visible=third;
     const step=free?Math.sign(move)*Math.hypot(walked,offset-previousOffset):walked;
     phase+=Math.abs(step);if(!paused)inStride=Math.abs(step)>.0001;avatar.pose(phase,inStride);
     if(!drag&&inStride&&!free)look*=Math.exp(-dt*2.2);
     const gaze=lastHeading+look,forward=new THREE.Vector3(Math.sin(gaze),0,Math.cos(gaze));
     if(third){
-      const target=p.clone().setY(mode==='wheelchair'?1.12:1.32);
+      const target=p.clone().setY(p.y+(mode==='wheelchair'?1.12:1.32));
       const right=new THREE.Vector3(-forward.z,0,forward.x);
       camera.position.copy(target).addScaledVector(forward,-3.85).addScaledVector(right,1.65);
       camera.position.y=target.y+1.18+pitch*2;
@@ -310,7 +314,7 @@ export function mountPreview(data,route,sectionId){
       if(Number.isFinite(hit))camera.position.lerpVectors(target,camera.position,clamp((hit-.16)/target.distanceTo(camera.position),.04,1));
       camera.lookAt(target);
     }else{
-      camera.position.copy(p);camera.position.y=MODES[mode].eye+.14;
+      camera.position.copy(p);camera.position.y+=MODES[mode].eye+.14;
       const aim=camera.position.clone().add(forward);aim.y+=Math.tan(pitch-.055);
       camera.lookAt(aim);
     }

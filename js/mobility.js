@@ -1,4 +1,5 @@
-import {accessNotes} from '../data/access-followup.js';
+import {accessNotes,chenggongReview} from '../data/access-followup.js';
+import {chenggong} from '../data/harbor-course.js';
 import {previewCourse} from './preview-course.js';
 
 const ids = ['harbor-108', 'central-52', 'heart-5'];
@@ -15,23 +16,31 @@ export async function loadAudit(id) {
   for (const segment of route.segments) {
     const leg = route.geometry.find(g => g.segmentId === segment.geometryId);
     for (let i = segment.from; i < segment.to; i++) {
-      edges.set(edgeKey(leg.coordinates[i], leg.coordinates[i+1]), segment);
+      edges.set(edgeKey(leg.coordinates[i], leg.coordinates[i+1], leg.segmentId), segment);
+    }
+  }
+  if(id==='harbor-108'){
+    const leg=route.geometry[0].segmentId;
+    for(let i=1;i<chenggong.length;i++){
+      const key=edgeKey(chenggong[i-1],chenggong[i],leg);
+      if(!edges.has(key))edges.set(key,chenggongReview);
     }
   }
   return {edges, route, modes:report.modeNames};
 }
-export const edgeKey = (a,b) => JSON.stringify([a,b]);
+export const edgeKey = (a,b,legId) => JSON.stringify([legId,a,b]);
 export const labels = {conditional:'有條件通行', dismount:'下車牽行', blocked:'需改道或確認通路', unverified:'尚未確認', supported:'有證據支持可通行'};
 export function advice(segment, mode) {
   if (!segment) return '此段走法尚未確認，請依現場指示。';
   const m = segment.modes[mode];
-  const note = accessNotes.find(item => item.segments.includes(segment.id));
-  return segment.name+' · '+labels[m.status]+'。'+m.reason+' '+m.action.replace(/^建議處理（未套用網站）：/, '')+(note?' '+note.text:'');
+  const notes=accessNotes.filter(item=>item.segments.includes(segment.id))
+    .map(item=>[item.text,item.byMode?.[mode]].filter(Boolean).join(''));
+  return [segment.name+' · '+labels[m.status]+'。'+m.reason,m.action.replace(/^建議處理（未套用網站）：/, ''),...notes].join(' ');
 }
 export function mainLegs(route) {
   if (route.variantId !== 'harbor-108') return route.geometry;
   const p = previewCourse(route);
-  return [{direction:'out',coordinates:[...p.coordinates.slice(p.start,p.fork+1),...p.coordinates.slice(p.join+1)]}];
+  return [{segmentId:route.geometry[0].segmentId,direction:'out',coordinates:[...p.coordinates.slice(p.start,p.fork+1),...p.coordinates.slice(p.join+1)]}];
 }
 export function transitLinks(audit) {
   const container=document.createElement('span');

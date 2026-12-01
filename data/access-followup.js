@@ -1,5 +1,34 @@
-// Public-source follow-up, 2026-12-01. IDs belong to the original findings.
+// Public-source follow-up for the currently adopted Chenggong connection.
+export const chenggongReview = {
+  id:'adopted-link', name:'夢時代至展覽館，經成功路', suggestedHoldModes:[],
+  captured:'2026-06', checked:'2026-12-01',
+  source:'https://www.google.com/maps/@?api=1&map_action=pano&pano=xGmUP3OsUD0vccB41k4G4Q&heading=340',
+  modes:{
+    run:{status:'unverified',reason:'成功路有多車道路口。',action:'過街時改走行穿線，留意轉彎車。'},
+    walk:{status:'unverified',reason:'部分街口可見行穿線，兩側步道的銜接仍待確認。',action:'沿路側人行空間走，過街依號誌。'},
+    bike:{status:'unverified',reason:'沿線各路口的自行車標誌與行向未完整確認。',action:'請依現場標誌選擇騎乘或牽行。'},
+    wheelchair:{status:'unverified',reason:'出入口與分隔島兩端的路緣高差、通行寬度未量測。',action:'請先確認能在同側通過，避免進入車道。'},
+    cane:{status:'unverified',reason:'路口高差及落腳處未完整拍到。',action:'穿越前留意路緣與鋪面交界。'}
+  }
+};
+
 export const accessNotes = [
+  {
+    segments: ['h06'], captured: '2025-11', checked: '2026-12-01',
+    source: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=K2nPudiYBhe-VmggE6tYnA&heading=70',
+    text: '展覽館南側外牆旁有格磚與樹池。',
+    byMode: {run:'跑過時留意格孔。',walk:'步行時留意鋪面交界。',wheelchair:'格孔可能卡住前輪，連續實鋪帶的寬度仍待確認。',cane:'請留意杖尖落點與格孔。',bike:'推車時留意細輪與格孔。'}
+  },
+  {
+    segments: ['central-shizhong-road'], captured: '2024-04', checked: '2026-12-01',
+    source: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=55_Y4fhRxuYBvt_atC22KA&heading=25',
+    text: '這一段在市中一路街廓。圖線有一段沿車道，路側的人行銜接仍待確認。'
+  },
+  {
+    segments: ['h10','h11','central-terminal-ground','central-terminal-coast'], captured: '2024-03', checked: '2026-12-01',
+    source: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgIC91t6S8AE&heading=297',
+    text: '旅運中心外側地面步道在樹列旁，和接送車道分開。到鯨魚堤岸的接點仍待確認。'
+  },
   {
     segments: ['h09','h10','h11','central-terminal-wheelchair-gap','central-terminal-ground'],
     source: 'https://cruise.twport.com.tw/news-content.aspx?a=2618&l=1&nid=3914',
@@ -13,14 +42,20 @@ export const accessNotes = [
     text: '從中央公園站步行前往文學館，可穿過公園往民生二路方向。需要無階入口時，請先確認沿途路緣與館門。'
   },
   {
-    segments: ['heart-5-out-33-38','heart-5-out-38-39','heart-5-out-39-46','heart-5-return-97-98'],
+    segments: ['heart-5-out-33-38','heart-5-out-39-46','heart-5-return-98-103','heart-5-return-90-97'],
     source: 'https://pwbgis.kcg.gov.tw/construction/construction.aspx?id=7173',
     published: '2021-03-23',
     text: '東、西湖由虹橋相連。西湖入口有階梯路段，花台旁的轉彎通路能否無階接回河岸仍待確認。輪椅請避開階梯。'
   }, {
+    segments: ['heart-5-out-38-39','heart-5-return-97-98'],
+    captured: '2025-04', checked: '2026-12-01',
+    source: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhAIN0uG5TlP7mfxjEkAC4q4&heading=113',
+    text: '花台旁有階梯。側邊步道轉彎後能否無階接回河岸，仍待確認。',
+    byMode: {run:'接近階梯時放慢。', walk:'留意上下階的高差。', bike:'請另找可推車的通路。', wheelchair:'請避開階梯。', cane:'扶手連續性及踏面高差仍待確認。'}
+  }, {
     segments: ['heart-5-out-137-143','heart-5-return-0-4','heart-5-return-4-7'],
     source: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=x6LEG3jNFIJBst5682j3Kg&heading=70',
-    published: '2026-06',
+    captured: '2026-06', checked: '2026-12-01',
     text: '願景橋南端接同盟三路，橋頭有車流與行穿線。過街請循標線；橋側接回河岸的無階通路仍待確認。'
   }
 ];
