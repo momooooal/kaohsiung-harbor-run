@@ -13,9 +13,14 @@ export const accessNotes = [
     text: '從中央公園站步行前往文學館，可穿過公園往民生二路方向。需要無階入口時，請先確認沿途路緣與館門。'
   },
   {
-    segments: ['heart-5-out-33-38','heart-5-out-38-39','heart-5-out-39-46'],
+    segments: ['heart-5-out-33-38','heart-5-out-38-39','heart-5-out-39-46','heart-5-return-97-98'],
     source: 'https://pwbgis.kcg.gov.tw/construction/construction.aspx?id=7173',
     published: '2021-03-23',
-    text: '東、西湖由虹橋相連。西湖入口有階梯路段，使用輪椅請先確認可接回河岸的地面入口。'
+    text: '東、西湖由虹橋相連。西湖入口有階梯路段，花台旁的轉彎通路能否無階接回河岸仍待確認。輪椅請避開階梯。'
+  }, {
+    segments: ['heart-5-out-137-143','heart-5-return-0-4','heart-5-return-4-7'],
+    source: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=x6LEG3jNFIJBst5682j3Kg&heading=70',
+    published: '2026-06',
+    text: '願景橋南端接同盟三路，橋頭有車流與行穿線。過街請循標線；橋側接回河岸的無階通路仍待確認。'
   }
 ];
