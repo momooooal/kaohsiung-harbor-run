@@ -25,6 +25,7 @@ const waterfrontStarts={
   'exhibition-park':{route:'harbor-108',name:'從公園接近高雄展覽館',coordinates:[22.60653,120.297457],bearing:8},
   'exhibition-south':{route:'harbor-108',name:'展覽館南側外牆',coordinates:[22.607179,120.298509],bearing:250},
   'terminal-walk':{route:'harbor-108',name:'旅運中心地面步道',coordinates:[22.6113023,120.2939722],bearing:297},
+  'ferry-approach':{route:'harbor-108',name:'濱海一路輪渡站前',coordinates:[22.6197602,120.2704209],bearing:265},
   'shizhong':{route:'central-52',name:'市中一路街口',coordinates:[22.6222491,120.2922974],bearing:25},
   'west-lake-landing':{route:'heart-5',name:'西湖景觀橋入口',coordinates:[22.6527180,120.3030910],bearing:208},
   'vision-bridge':{route:'heart-5',name:'願景橋橋面',coordinates:[22.6501057,120.2879637],bearing:355},

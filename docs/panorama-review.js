@@ -35,6 +35,17 @@ function segmentRow(s,d){
     const w=d.pegmanWalks[s.key];if(w){const p=el('p');p.append(el('strong','黃色小人實際操作'),el('br'),w.seen);
       for(const [field,name] of [['before','起始全景'],['after','操作後全景']]){const pt=w[field];if(pt?.link)p.append('　',link(name+'（'+(pt.date||'年月未明')+'）',pt.link));}
       if(!w.cameraPositionChanged)p.append(' 這次操作沒有辨認出不同的相機位置。');obs.append(p);}
+    for(const attempt of d.repeatWalks?.[s.key]||[]){
+      const p=el('p');p.append(el('strong','再次取景 · '+attempt.type),el('br'),attempt.seen);
+      const entry=attempt.entered;if(entry)p.append('　',link('進入位置（'+(entry.captureMonth||'拍攝日期未確認')+'）',entry.link));
+      const after=attempt.after;
+      if(after){
+        p.append('　',link('操作後視野（'+(after.captureMonth||'拍攝日期未確認')+'）',after.link),el('br'),
+          coords(after.position)+'，朝 '+Math.round(after.bearing)+'°。');
+        if(attempt.shifted)p.append(' 兩次全景相機位置相距約 '+attempt.distanceFromPreviousM+' 公尺。');
+      }
+      obs.append(p);
+    }
     row.append(obs);
     const field=el('ul');for(const note of s.fieldCheck)field.append(el('li',note));
     row.append(el('h3','待確認'));
@@ -58,6 +69,7 @@ function display(d){
    el('p','逐點查詢含 '+st.searches+' 筆指定位置、方向或歷史版本，'+st.images+' 筆載入可判讀影像，'+st.failed+' 筆未取得畫面。來回、重選月份或轉向可能開到同一張。另在 '+st.pegmanOpened+' 段實際拖放黃色小人，'+total.shifted+' 段讀到移動前後不同的相機位置。走入店內、對岸或其他樓層的影像只保留為補查紀錄。'),
    el('p','前三類覆蓋互斥，按正式路段計算。直接影像須看得到所述環境且相機在折線約 15 公尺內；不同層級、對岸或側看另分。後四欄可重疊。「關鍵仍未拍清」指至少查過三個實際位置後，仍無近期局部直接影像，或指定入口、階梯旁路等關鍵問題仍未解決。「需量測」依交接清單中的具體尺寸、坡度、接縫或高差需求計數。'),
    el('p','另有歷史選單比實際載入影像更新的情形。紀錄保留選單月份及畫面月份。能開啟舊圖但不能載入較新版本時，沿用實際看到的舊圖。'));
+  if(st.repeatSections)method.append(el('p','第一輪未讀到明確位移的 '+st.repeatSections+' 段，另從附近位置進入街景重走。其中 '+st.repeatShifted+' 段又取得相隔至少 3 公尺的不同全景。完整嘗試列在各段的「取景、補查與觀看方向」。相機可移動的範圍與實際可通行的步道分別判斷。'));
   const years=new Map();for(const [month,count] of Object.entries(all.months)){const [year,m]=month.split('-');if(!years.has(year))years.set(year,[]);years.get(year).push((m?Number(m)+' 月':'日期未明')+'（'+count+'）');}
   method.append(table(['拍攝年','拍攝月份（全景數）'],[...years].map(([y,ms])=>[y,ms.join('、')])));
   const r=get('route'),scope=get('scope');
@@ -75,12 +87,15 @@ function display(d){
     [260,'旅運中心地面步道','harbor-108','terminal-walk','樹池位在靠軌一側。地面與車道坡道分開；穿越點兩端仍待確認。'],
     [98,'市中一路','central-52','shizhong','加入這個街段的雙黃線。圖卡的河東路與目前的車道中心線仍有差異。'],
     [158,'西湖景觀橋入口','heart-5','west-lake-landing','在同一座拱橋西端調整橋面起伏、斜欄杆與橋頭磚面。另一座較長的跨湖步橋保留獨立紀錄。'],
-    [190,'願景橋','heart-5','vision-bridge','校正車道箭頭、拱架及西南側橋頭短柱。橋頭寬度與車道側分隔均為場景近似。']
+    [190,'願景橋','heart-5','vision-bridge','校正車道箭頭、拱架及西南側橋頭短柱。橋頭寬度與車道側分隔均為場景近似。'],
+    ['ferry','濱海一路輪渡站前','harbor-108','ferry-approach','面向輪渡站時，兩條車道的白色箭頭都朝向身後。3D 同步調整了離站箭頭與車道分隔線。']
   ];
   for(const [n,name,id,spot,note] of scenes){
+    const ref=n==='ferry'?d.repeatWalks?.S21?.find(a=>a.after)?.after:d.photos[n];
+    if(!ref)continue;
     const fig=el('figure'),cap=el('figcaption'),img=el('img'),file='./panorama-figures/scene-'+n+'.jpg';
     img.src=file;img.alt=name+'的同位置修改前後畫面';img.loading='lazy';const zoom=link('',file);zoom.append(img);
-    cap.append(el('strong',name),el('br'),note,'　',link('進入 3D','../#/explore/run/'+id+'/from/'+spot),' · ',link('查看參考街景（'+d.photos[n].captureMonth+'）',d.photos[n].link));
+    cap.append(el('strong',name),el('br'),note,'　',link('進入 3D','../#/explore/run/'+id+'/from/'+spot),' · ',link('查看參考街景（'+ref.captureMonth+'）',ref.link));
     if(n===190)cap.append(' · ',link('西南側橋頭（2026-06）',d.photos[413].link));
     if(n===260)cap.append(' · ',link('穿越指示（2026-03）',d.pegmanWalks.S29.after.link));
     fig.append(zoom,cap);get('figures').append(fig);

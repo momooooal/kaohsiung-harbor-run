@@ -131,10 +131,12 @@
     "2026-07": 11
   },
   "pegmanOpened": 83,
+  "repeatSections": 12,
+  "repeatShifted": 12,
   "allReviewed": {
-    "panoramas": 480,
-    "recent": 349,
-    "older": 131,
+    "panoramas": 493,
+    "recent": 358,
+    "older": 135,
     "unknown": 0,
     "months": {
       "2011-06": 18,
@@ -142,7 +144,7 @@
       "2012-01": 1,
       "2014-12": 1,
       "2015-09": 1,
-      "2015-11": 17,
+      "2015-11": 18,
       "2016-02": 1,
       "2016-07": 2,
       "2016-08": 4,
@@ -157,7 +159,7 @@
       "2018-11": 1,
       "2019-05": 7,
       "2019-06": 1,
-      "2020-01": 1,
+      "2020-01": 3,
       "2020-06": 1,
       "2020-07": 2,
       "2020-09": 1,
@@ -166,7 +168,7 @@
       "2020-12": 3,
       "2021-01": 1,
       "2021-03": 1,
-      "2021-04": 1,
+      "2021-04": 2,
       "2021-08": 1,
       "2021-10": 1,
       "2022-01": 5,
@@ -179,7 +181,7 @@
       "2023-06": 1,
       "2023-08": 1,
       "2024-03": 4,
-      "2024-04": 44,
+      "2024-04": 47,
       "2024-07": 12,
       "2024-08": 24,
       "2024-10": 13,
@@ -189,11 +191,11 @@
       "2025-04": 10,
       "2025-05": 1,
       "2025-10": 1,
-      "2025-11": 53,
+      "2025-11": 54,
       "2026-01": 51,
       "2026-02": 5,
       "2026-03": 12,
-      "2026-06": 100,
+      "2026-06": 105,
       "2026-07": 12
     }
   }
@@ -783,7 +785,7 @@
 {"key":"S18","route":"harbor-108","geometryVersion":"1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71","segmentId":"h18","geometryLeg":"harbor-108-out","name":"大義街—駁遊路東段","from":[22.618426,120.284567],"to":[22.619244,120.282396],"lengthApproxM":262,"line":[[22.618426,120.284567],[22.618366,120.284537],[22.618337,120.284522],[22.618256,120.284482],[22.618272,120.284452],[22.618327,120.284331],[22.618405,120.284171],[22.618482,120.283998],[22.618542,120.283854],[22.618795,120.283282],[22.618892,120.283077],[22.618945,120.283025],[22.619244,120.282396]],"observations":[{"n":51,"role":["進","相關直接取景"],"type":"局部直接","distanceToLineM":0},{"n":52,"role":["中","相關直接取景"],"type":"局部直接","distanceToLineM":2},{"n":53,"role":["出","相關直接取景"],"type":"局部直接","distanceToLineM":1},{"n":281,"role":["側向補查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":27},{"n":282,"role":["側向補查","相關直接取景"],"type":"局部直接","distanceToLineM":0},{"n":451,"role":["鄰街再查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":2},{"n":280,"role":["相關對照取景"],"type":"其他角度或背景","distanceToLineM":56}],"distinctPositions":7,"recentDirect":[53,282],"olderDirect":[51,52],"recentAdjacent":[],"newestViewed":"2025-11","fieldCheck":["駁遊路自行車通行標示","行人區出入口","古軌道、磚縫及排水溝蓋"],"flags":[],"needsFurtherAccessEvidence":false,"insufficientAfterNearby":false,"needsFieldMeasurement":false,"summary":"倉庫與軌道間有鋪面和交會廣場；歷史作業圍欄未當成現況。","modes":{"run":{"status":"conditional","reason":"此段包含行人或混合通行空間。","action":"人多或通過路口時改走路，依現場指引通行。","newAdvice":[]},"walk":{"status":"conditional","reason":"有步行路網資料，連續淨寬與路口現況未實測。","action":"使用人行空間及指定穿越處，留意出入口及活動管制。","newAdvice":[]},"bike":{"status":"unverified","reason":"步行幾何不等於已核對的合法騎乘線。","action":"先在合法人行動線牽行；確認自行車標誌與順向車道後才騎乘。","newAdvice":[]},"wheelchair":{"status":"unverified","reason":"尚無連續路緣、坡度、橫坡及最窄處實測。","action":"先核對平面入口、路緣斜坡與淨寬；不要依3D判斷可獨立完成。","newAdvice":[]},"cane":{"status":"conditional","reason":"接縫、路緣與穿越路口仍需留意。","action":"放慢速度，遇到高差或不穩定鋪面先確認落腳處。","newAdvice":[]}},"official":[],"priorSources":["harbor-108::osm-894216797","harbor-108::h-law"],"scene":null},
 {"key":"S19","route":"harbor-108","geometryVersion":"1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71","segmentId":"h19","geometryLeg":"harbor-108-out","name":"駁遊路：單車阻隔設施","from":[22.619244,120.282396],"to":[22.619565,120.281636],"lengthApproxM":87,"line":[[22.619244,120.282396],[22.619567,120.281725],[22.619565,120.281636]],"observations":[{"n":54,"role":["進","相關直接取景"],"type":"局部直接","distanceToLineM":1},{"n":55,"role":["中"],"type":"其他角度或背景","distanceToLineM":1},{"n":56,"role":["出"],"type":"其他角度或背景","distanceToLineM":1},{"n":283,"role":["側向補查"],"type":"其他角度或背景","distanceToLineM":21},{"n":284,"role":["側向補查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":2},{"n":452,"role":["鄰街再查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":23},{"n":535,"role":["從舊取景再選較新影像"],"type":"其他角度或背景","distanceToLineM":23}],"distinctPositions":5,"recentDirect":[54],"olderDirect":[],"recentAdjacent":[],"newestViewed":"2025-11","fieldCheck":["車阻目前是否仍在","實際淨寬和轉向空間","是否有正式旁路","手推輪椅、電動輪椅各自可否通行"],"flags":[],"needsFurtherAccessEvidence":true,"insufficientAfterNearby":true,"needsFieldMeasurement":true,"summary":"可見倉庫對面的步行空間和鐵道。活動遮擋固定車阻，車阻間距及能否牽車仍待量測。","modes":{"run":{"status":"conditional","reason":"此段包含行人或混合通行空間。","action":"人多或通過路口時改走路，依現場指引通行。","newAdvice":[]},"walk":{"status":"conditional","reason":"有步行路網資料，連續淨寬與路口現況未實測。","action":"使用人行空間及指定穿越處，留意出入口及活動管制。","newAdvice":[]},"bike":{"status":"blocked","reason":"社群圖資有bicycle=no的實體車阻；尚無可推行穿過或合法旁路證據。","action":"在車阻前停止自行車連續預覽，待確認實際開口或替代線。","newAdvice":[]},"wheelchair":{"status":"unverified","reason":"車阻未記錄淨寬與wheelchair標籤。","action":"先量測開口及迴轉空間，不把foot=yes當輪椅可過。","newAdvice":[]},"cane":{"status":"conditional","reason":"接縫、路緣與穿越路口仍需留意。","action":"放慢速度，遇到高差或不穩定鋪面先確認落腳處。","newAdvice":[]}},"official":[],"priorSources":["harbor-108::osm-node-8311176610","harbor-108::h-osm-semantics"],"scene":null},
 {"key":"S20","route":"harbor-108","geometryVersion":"1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71","segmentId":"h20","geometryLeg":"harbor-108-out","name":"駁遊路西段—蓬萊路—臨海新路","from":[22.619565,120.281636],"to":[22.621267,120.274986],"lengthApproxM":827,"line":[[22.619565,120.281636],[22.620247,120.280132],[22.620456,120.279644],[22.620601,120.279297],[22.620612,120.279273],[22.620634,120.279219],[22.620534,120.279161],[22.619755,120.278732],[22.619563,120.278584],[22.619646,120.278391],[22.619664,120.278353],[22.619966,120.277667],[22.619981,120.27763],[22.620092,120.277376],[22.620397,120.276696],[22.620785,120.275823],[22.620903,120.275601],[22.620982,120.275465],[22.621072,120.27531],[22.621182,120.275125],[22.621203,120.275088],[22.621267,120.274986]],"observations":[{"n":57,"role":["進"],"type":"其他角度或背景","distanceToLineM":0},{"n":58,"role":["中","相關直接取景"],"type":"局部直接","distanceToLineM":1},{"n":59,"role":["出"],"type":"其他角度或背景","distanceToLineM":4},{"n":285,"role":["側向補查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":4},{"n":286,"role":["側向補查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":1},{"n":287,"role":["途中加密","相關直接取景"],"type":"局部直接","distanceToLineM":5},{"n":288,"role":["途中加密","相關直接取景"],"type":"局部直接","distanceToLineM":3},{"n":289,"role":["途中加密","相關直接取景"],"type":"局部直接","distanceToLineM":3},{"n":290,"role":["途中加密","相關直接取景"],"type":"局部直接","distanceToLineM":3},{"n":453,"role":["鄰街再查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":23}],"distinctPositions":9,"recentDirect":[58,287,288,289,290],"olderDirect":[],"recentAdjacent":[],"newestViewed":"2026-06","fieldCheck":["各路口的人行過路位置","輕軌穿越處與斜交軌道","合法騎乘方向及車道","輪椅連續路緣"],"flags":[],"needsFurtherAccessEvidence":false,"insufficientAfterNearby":false,"needsFieldMeasurement":false,"summary":"道路旁軌廊、倉庫及數個行穿位置可辨。站內全景不能補足地面進出口。","modes":{"run":{"status":"conditional","reason":"此段包含行人或混合通行空間。","action":"人多或通過路口時改走路，依現場指引通行。","newAdvice":[]},"walk":{"status":"conditional","reason":"有步行路網資料，連續淨寬與路口現況未實測。","action":"使用人行空間及指定穿越處，留意出入口及活動管制。","newAdvice":[]},"bike":{"status":"unverified","reason":"步行幾何不等於已核對的合法騎乘線。","action":"先在合法人行動線牽行；確認自行車標誌與順向車道後才騎乘。","newAdvice":[]},"wheelchair":{"status":"unverified","reason":"尚無連續路緣、坡度、橫坡及最窄處實測。","action":"先核對平面入口、路緣斜坡與淨寬；不要依3D判斷可獨立完成。","newAdvice":[]},"cane":{"status":"conditional","reason":"接縫、路緣與穿越路口仍需留意。","action":"放慢速度，遇到高差或不穩定鋪面先確認落腳處。","newAdvice":[]}},"official":[],"priorSources":["harbor-108::osm-211139339","harbor-108::h-bike-corridor","harbor-108::h-law"],"scene":null},
-{"key":"S21","route":"harbor-108","geometryVersion":"1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71","segmentId":"h21","geometryLeg":"harbor-108-out","name":"鼓山一路—濱海一路—福泉冰店—鼓山渡輪站","from":[22.621267,120.274986],"to":[22.619691,120.270139],"lengthApproxM":574,"line":[[22.621267,120.274986],[22.621188,120.274931],[22.621158,120.274911],[22.620339,120.274321],[22.620052,120.27414],[22.620022,120.273871],[22.619989,120.273516],[22.619941,120.272865],[22.619854,120.271779],[22.619841,120.271693],[22.619823,120.271449],[22.619772,120.271059],[22.619757,120.270901],[22.619747,120.27079],[22.619739,120.270695],[22.619729,120.270581],[22.619717,120.270423],[22.61971,120.270346],[22.619702,120.270267],[22.619696,120.270191],[22.619691,120.270139]],"observations":[{"n":60,"role":["進"],"type":"其他角度或背景","distanceToLineM":4},{"n":61,"role":["中","相關直接取景"],"type":"局部直接","distanceToLineM":2},{"n":62,"role":["出","相關直接取景"],"type":"局部直接","distanceToLineM":1},{"n":291,"role":["側向補查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":29},{"n":292,"role":["側向補查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":3},{"n":293,"role":["途中加密","相關直接取景"],"type":"局部直接","distanceToLineM":4},{"n":294,"role":["途中加密","相關直接取景"],"type":"局部直接","distanceToLineM":6},{"n":295,"role":["途中加密","相關直接取景"],"type":"局部直接","distanceToLineM":7},{"n":454,"role":["鄰街再查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":83},{"n":296,"role":["相關對照取景"],"type":"其他角度或背景","distanceToLineM":212}],"distinctPositions":10,"recentDirect":[61,293,294,295],"olderDirect":[62],"recentAdjacent":[],"newestViewed":"2026-06","fieldCheck":["單行標誌是否有自行車例外","連續標線型人行道與實體人行道","店前占用、排隊、機車穿出","渡輪站排隊與車流交織"],"flags":[],"needsFurtherAccessEvidence":false,"insufficientAfterNearby":false,"needsFieldMeasurement":false,"summary":"濱海一路沿街混合車流與騎樓清楚；渡輪站端有行穿線。無法由車內視角認定全線可騎或無階。","modes":{"run":{"status":"conditional","reason":"此段包含行人或混合通行空間。","action":"人多或通過路口時改走路，依現場指引通行。","newAdvice":[]},"walk":{"status":"conditional","reason":"有步行路網資料，連續淨寬與路口現況未實測。","action":"使用人行空間及指定穿越處，留意出入口及活動管制。","newAdvice":[]},"bike":{"status":"dismount","reason":"候選方向與圖資單行方向相反，未見自行車逆向例外。","action":"以合法人行動線牽行；另核對順向自行車替代線後才提供騎乘。","newAdvice":[]},"wheelchair":{"status":"unverified","reason":"標線型人行道不等於無車流或連續平整空間。","action":"核對最窄處與店前路緣、避開排隊車流。","newAdvice":[]},"cane":{"status":"conditional","reason":"接縫、路緣與穿越路口仍需留意。","action":"放慢速度，遇到高差或不穩定鋪面先確認落腳處。","newAdvice":[]}},"official":[],"priorSources":["harbor-108::osm-205152895","harbor-108::osm-28526230","harbor-108::osm-232769128","harbor-108::h-hamasen","harbor-108::h-law"],"scene":null},
+{"key":"S21","route":"harbor-108","geometryVersion":"1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71","segmentId":"h21","geometryLeg":"harbor-108-out","name":"鼓山一路—濱海一路—福泉冰店—鼓山渡輪站","from":[22.621267,120.274986],"to":[22.619691,120.270139],"lengthApproxM":574,"line":[[22.621267,120.274986],[22.621188,120.274931],[22.621158,120.274911],[22.620339,120.274321],[22.620052,120.27414],[22.620022,120.273871],[22.619989,120.273516],[22.619941,120.272865],[22.619854,120.271779],[22.619841,120.271693],[22.619823,120.271449],[22.619772,120.271059],[22.619757,120.270901],[22.619747,120.27079],[22.619739,120.270695],[22.619729,120.270581],[22.619717,120.270423],[22.61971,120.270346],[22.619702,120.270267],[22.619696,120.270191],[22.619691,120.270139]],"observations":[{"n":60,"role":["進"],"type":"其他角度或背景","distanceToLineM":4},{"n":61,"role":["中","相關直接取景"],"type":"局部直接","distanceToLineM":2},{"n":62,"role":["出","相關直接取景"],"type":"局部直接","distanceToLineM":1},{"n":291,"role":["側向補查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":29},{"n":292,"role":["側向補查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":3},{"n":293,"role":["途中加密","相關直接取景"],"type":"局部直接","distanceToLineM":4},{"n":294,"role":["途中加密","相關直接取景"],"type":"局部直接","distanceToLineM":6},{"n":295,"role":["途中加密","相關直接取景"],"type":"局部直接","distanceToLineM":7},{"n":454,"role":["鄰街再查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":83},{"n":296,"role":["相關對照取景"],"type":"其他角度或背景","distanceToLineM":212}],"distinctPositions":10,"recentDirect":[61,293,294,295],"olderDirect":[62],"recentAdjacent":[],"newestViewed":"2026-06","fieldCheck":["單行標誌是否有自行車例外","連續標線型人行道與實體人行道","店前占用、排隊、機車穿出","渡輪站排隊與車流交織"],"flags":[],"needsFurtherAccessEvidence":false,"insufficientAfterNearby":false,"needsFieldMeasurement":false,"summary":"濱海一路沿街混合車流與騎樓清楚；渡輪站端有行穿線。無法由車內視角認定全線可騎或無階。","modes":{"run":{"status":"conditional","reason":"此段包含行人或混合通行空間。","action":"人多或通過路口時改走路，依現場指引通行。","newAdvice":["濱海一路靠近鼓山輪渡站，路面兩側有綠色標線，車道箭頭朝離站方向。接近站前交會處請放慢。"]},"walk":{"status":"conditional","reason":"有步行路網資料，連續淨寬與路口現況未實測。","action":"使用人行空間及指定穿越處，留意出入口及活動管制。","newAdvice":["濱海一路靠近鼓山輪渡站，路面兩側有綠色標線，車道箭頭朝離站方向。請沿路側走，留意出站車流。"]},"bike":{"status":"dismount","reason":"候選方向與圖資單行方向相反，未見自行車逆向例外。","action":"以合法人行動線牽行；另核對順向自行車替代線後才提供騎乘。","newAdvice":["濱海一路靠近鼓山輪渡站，路面兩側有綠色標線，車道箭頭朝離站方向。往輪渡站請下車牽行，依現場標誌過街。"]},"wheelchair":{"status":"unverified","reason":"標線型人行道不等於無車流或連續平整空間。","action":"核對最窄處與店前路緣、避開排隊車流。","newAdvice":["濱海一路靠近鼓山輪渡站，路面兩側有綠色標線，車道箭頭朝離站方向。站前路緣與排隊區的通行寬度仍待確認。"]},"cane":{"status":"conditional","reason":"接縫、路緣與穿越路口仍需留意。","action":"放慢速度，遇到高差或不穩定鋪面先確認落腳處。","newAdvice":["濱海一路靠近鼓山輪渡站，路面兩側有綠色標線，車道箭頭朝離站方向。請留意路側與騎樓間的高差。"]}},"official":[],"priorSources":["harbor-108::osm-205152895","harbor-108::osm-28526230","harbor-108::osm-232769128","harbor-108::h-hamasen","harbor-108::h-law"],"scene":"輪渡站前兩條車道的離站箭頭與分隔線"},
 {"key":"S22","route":"harbor-108","geometryVersion":"1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71","segmentId":"h22","geometryLeg":"harbor-108-out","name":"鼓山渡輪站—濱海二路北行","from":[22.619691,120.270139],"to":[22.623717,120.269905],"lengthApproxM":447,"line":[[22.619691,120.270139],[22.619786,120.270134],[22.62008,120.270113],[22.620114,120.270112],[22.620188,120.270109],[22.620268,120.270094],[22.620354,120.27008],[22.620703,120.270049],[22.621057,120.270061],[22.621401,120.270027],[22.621531,120.270017],[22.621671,120.270007],[22.621945,120.270013],[22.622711,120.269963],[22.622811,120.269959],[22.622968,120.269949],[22.62348,120.269888],[22.623568,120.269887],[22.623717,120.269905]],"observations":[{"n":63,"role":["進","相關直接取景"],"type":"局部直接","distanceToLineM":6},{"n":64,"role":["中","相關直接取景"],"type":"局部直接","distanceToLineM":1},{"n":65,"role":["出","相關直接取景"],"type":"局部直接","distanceToLineM":1},{"n":296,"role":["側向補查"],"type":"其他角度或背景","distanceToLineM":12},{"n":297,"role":["側向補查","相關對照取景"],"type":"側面可見部分","distanceToLineM":58},{"n":298,"role":["途中加密","相關對照取景"],"type":"其他角度或背景","distanceToLineM":4},{"n":299,"role":["途中加密","相關對照取景"],"type":"其他角度或背景","distanceToLineM":1},{"n":455,"role":["鄰街再查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":1}],"distinctPositions":8,"recentDirect":[64,65],"olderDirect":[63],"recentAdjacent":[297],"newestViewed":"2026-06","fieldCheck":["現場單行方向與自行車例外","近期刨鋪後路面、溝蓋及接縫","施工後人行道與路緣銜接","是否仍有圍設"],"flags":[],"needsFurtherAccessEvidence":false,"insufficientAfterNearby":false,"needsFieldMeasurement":true,"summary":"渡輪站前行穿及濱海二路港側欄杆可辨。路緣落差與騎乘邊界仍待確認。","modes":{"run":{"status":"conditional","reason":"此段包含行人或混合通行空間。","action":"人多或通過路口時改走路，依現場指引通行。","newAdvice":[]},"walk":{"status":"conditional","reason":"有步行路網資料，連續淨寬與路口現況未實測。","action":"使用人行空間及指定穿越處，留意出入口及活動管制。","newAdvice":[]},"bike":{"status":"dismount","reason":"候選線逆著圖資單行方向。","action":"沿合法人行空間牽行，勿在車道逆向騎乘。","newAdvice":[]},"wheelchair":{"status":"unverified","reason":"尚無連續路緣、坡度、橫坡及最窄處實測。","action":"先核對平面入口、路緣斜坡與淨寬；不要依3D判斷可獨立完成。","newAdvice":[]},"cane":{"status":"conditional","reason":"接縫、路緣與穿越路口仍需留意。","action":"放慢速度，遇到高差或不穩定鋪面先確認落腳處。","newAdvice":[]}},"official":[],"priorSources":["harbor-108::osm-25356220","harbor-108::h-binhai-work","harbor-108::h-hamasen","harbor-108::h-law"],"scene":null},
 {"key":"S23","route":"harbor-108","geometryVersion":"1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71","segmentId":"h23","geometryLeg":"harbor-108-out","name":"西子灣隧道東側入口與路口","from":[22.623717,120.269905],"to":[22.624055,120.270079],"lengthApproxM":70,"line":[[22.623717,120.269905],[22.623731,120.269834],[22.623865,120.269851],[22.62394,120.26986],[22.62403,120.26988],[22.623992,120.269955],[22.623959,120.270018],[22.624055,120.270079]],"observations":[{"n":66,"role":["進","相關直接取景"],"type":"局部直接","distanceToLineM":5},{"n":67,"role":["中","相關直接取景"],"type":"局部直接","distanceToLineM":5},{"n":68,"role":["出","相關直接取景"],"type":"局部直接","distanceToLineM":7},{"n":300,"role":["側向補查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":5},{"n":301,"role":["側向補查","相關對照取景"],"type":"側面可見部分","distanceToLineM":20},{"n":456,"role":["鄰街再查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":54}],"distinctPositions":5,"recentDirect":[66,67,68],"olderDirect":[],"recentAdjacent":[301],"newestViewed":"2026-06","fieldCheck":["入口短支段高差","無號誌穿越處視距","人行動線與車道分界","隧道口是否設臨時障礙"],"flags":[],"needsFurtherAccessEvidence":false,"insufficientAfterNearby":false,"needsFieldMeasurement":true,"summary":"核對隧道東側街口與港邊鋪面。維持入口外路段，未納入隧道內部。","modes":{"run":{"status":"conditional","reason":"此段包含行人或混合通行空間。","action":"人多或通過路口時改走路，依現場指引通行。","newAdvice":[]},"walk":{"status":"conditional","reason":"有步行路網資料，連續淨寬與路口現況未實測。","action":"使用人行空間及指定穿越處，留意出入口及活動管制。","newAdvice":[]},"bike":{"status":"dismount","reason":"入口短支段及無號誌人行穿越處尚未確認騎乘連續性。","action":"在入口與過路段牽行，重新上合法道路後才騎。","newAdvice":[]},"wheelchair":{"status":"unverified","reason":"尚無連續路緣、坡度、橫坡及最窄處實測。","action":"先核對平面入口、路緣斜坡與淨寬；不要依3D判斷可獨立完成。","newAdvice":[]},"cane":{"status":"conditional","reason":"接縫、路緣與穿越路口仍需留意。","action":"放慢速度，遇到高差或不穩定鋪面先確認落腳處。","newAdvice":[]}},"official":[],"priorSources":["harbor-108::h-original","harbor-108::h-tunnel"],"scene":null},
 {"key":"S24","route":"harbor-108","geometryVersion":"1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71","segmentId":"h24","geometryLeg":"harbor-108-out","name":"臨海二路—哈瑪星站西側","from":[22.624055,120.270079],"to":[22.621321,120.274893],"lengthApproxM":580,"line":[[22.624055,120.270079],[22.623954,120.27026],[22.623775,120.270578],[22.62374,120.270637],[22.623712,120.270684],[22.623552,120.270959],[22.623447,120.271152],[22.623428,120.271183],[22.623359,120.271303],[22.623148,120.271674],[22.623015,120.271907],[22.622976,120.271977],[22.622927,120.27206],[22.622793,120.272296],[22.622597,120.27264],[22.622574,120.27268],[22.622547,120.272728],[22.622397,120.272992],[22.622219,120.273306],[22.622202,120.273337],[22.62215,120.273429],[22.622017,120.273663],[22.621845,120.273967],[22.621785,120.274074],[22.621723,120.274176],[22.621517,120.274547],[22.62139,120.274768],[22.621342,120.274857],[22.621321,120.274893]],"observations":[{"n":69,"role":["進","相關直接取景"],"type":"局部直接","distanceToLineM":7},{"n":70,"role":["中","相關直接取景"],"type":"局部直接","distanceToLineM":5},{"n":71,"role":["出","相關直接取景"],"type":"局部直接","distanceToLineM":4},{"n":302,"role":["側向補查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":5},{"n":303,"role":["側向補查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":5},{"n":304,"role":["途中加密","相關對照取景"],"type":"其他角度或背景","distanceToLineM":6},{"n":305,"role":["途中加密","相關對照取景"],"type":"其他角度或背景","distanceToLineM":5},{"n":306,"role":["途中加密"],"type":"其他角度或背景","distanceToLineM":0},{"n":457,"role":["鄰街再查","相關對照取景"],"type":"其他角度或背景","distanceToLineM":5}],"distinctPositions":9,"recentDirect":[69,70,71],"olderDirect":[],"recentAdjacent":[],"newestViewed":"2026-06","fieldCheck":["實際人行道/標線側","路口斜坡與占用","騎乘與步行分線","通往哈瑪星1號電梯的連接"],"flags":[],"needsFurtherAccessEvidence":false,"insufficientAfterNearby":false,"needsFieldMeasurement":true,"summary":"可見臨街騎樓、路口與標線，不能由鄰接街道推斷每段騎樓通行寬度。","modes":{"run":{"status":"conditional","reason":"此段包含行人或混合通行空間。","action":"人多或通過路口時改走路，依現場指引通行。","newAdvice":[]},"walk":{"status":"conditional","reason":"有步行路網資料，連續淨寬與路口現況未實測。","action":"使用人行空間及指定穿越處，留意出入口及活動管制。","newAdvice":[]},"bike":{"status":"unverified","reason":"步行幾何不等於已核對的合法騎乘線。","action":"先在合法人行動線牽行；確認自行車標誌與順向車道後才騎乘。","newAdvice":[]},"wheelchair":{"status":"unverified","reason":"尚無連續路緣、坡度、橫坡及最窄處實測。","action":"先核對平面入口、路緣斜坡與淨寬；不要依3D判斷可獨立完成。","newAdvice":[]},"cane":{"status":"conditional","reason":"接縫、路緣與穿越路口仍需留意。","action":"放慢速度，遇到高差或不穩定鋪面先確認落腳處。","newAdvice":[]}},"official":[],"priorSources":["harbor-108::osm-232769121","harbor-108::h-linhai-project","harbor-108::h-law"],"scene":null},
@@ -931,5 +933,1282 @@
 "S81": {"section":"S81","n":212,"before":{"url":"https://www.google.com/maps/@22.6550636,120.3035875,9a,75y,41.82h,90t/data=!3m7!1e1!3m5!1sWC9D-1q2xz2jb4tSsqPA1Q!2e0","pano":"WC9D-1q2xz2jb4tSsqPA1Q","date":"2026-01","position":[22.6550636,120.3035875],"heading":41.82,"link":"https://www.google.com/maps/@?api=1&map_action=pano&pano=WC9D-1q2xz2jb4tSsqPA1Q&heading=41.82"},"history":["2026-01","2024-07","2020-06","2018-11","2017-06","2017-02","2016-03","2011-11"],"after":{"url":"https://www.google.com/maps/@22.6551583,120.3035727,9a,75y,95.87h,79.46t/data=!3m8!1e1!3m6!1sjhAQ2sDcxfK3RlzrXqHGbA!2e0!5s20260101T000000","pano":"jhAQ2sDcxfK3RlzrXqHGbA","date":"2026-01","position":[22.6551583,120.3035727],"heading":95.87,"link":"https://www.google.com/maps/@?api=1&map_action=pano&pano=jhAQ2sDcxfK3RlzrXqHGbA&heading=95.87"},"cameraPositionChanged":true,"seen":"博愛一路側機車停放、轉角行穿線，部分落點受遮擋。"},
 "S82": {"section":"S82","n":213,"before":{"url":"https://www.google.com/maps/@22.6562756,120.3033965,9a,75y,176h,90t/data=!3m7!1e1!3m5!1spLbrVQ7xUpZMYAw1WXk3BA!2e0","pano":"pLbrVQ7xUpZMYAw1WXk3BA","date":"2026-01","position":[22.6562756,120.3033965],"heading":176,"link":"https://www.google.com/maps/@?api=1&map_action=pano&pano=pLbrVQ7xUpZMYAw1WXk3BA&heading=176"},"history":["2026-01","2017-02"],"after":{"url":"https://www.google.com/maps/@22.6561053,120.3034335,9a,75y,162.71h,90.89t/data=!3m8!1e1!3m6!1sDvfi-4tqUgcYwuo_275XLw!2e0!5s20200601T000000","pano":"Dvfi-4tqUgcYwuo_275XLw","date":"2020-06","position":[22.6561053,120.3034335],"heading":162.71,"link":"https://www.google.com/maps/@?api=1&map_action=pano&pano=Dvfi-4tqUgcYwuo_275XLw&heading=162.71"},"cameraPositionChanged":true,"seen":"博愛大順路口的行穿位置及道路分向。"},
 "S83": {"section":"S83","n":214,"before":{"url":"https://www.google.com/maps/@22.6565673,120.3032905,9a,75y,37.52h,90t/data=!3m7!1e1!3m5!1srZxOUNgmnQEOV99FVfuEbg!2e0","pano":"rZxOUNgmnQEOV99FVfuEbg","date":"2026-01","position":[22.6565673,120.3032905],"heading":37.52,"link":"https://www.google.com/maps/@?api=1&map_action=pano&pano=rZxOUNgmnQEOV99FVfuEbg&heading=37.52"},"history":["2026-01","2020-07","2019-05","2017-02"],"after":{"url":"https://www.google.com/maps/@22.6567499,120.30326,9a,75y,73.89h,78.9t/data=!3m8!1e1!3m6!1syQioc2IEn1h5L4wh_c6wGA!2e0!5s20260101T000000","pano":"yQioc2IEn1h5L4wh_c6wGA","date":"2026-01","position":[22.6567499,120.30326],"heading":73.89,"link":"https://www.google.com/maps/@?api=1&map_action=pano&pano=yQioc2IEn1h5L4wh_c6wGA&heading=73.89"},"cameraPositionChanged":true,"seen":"站口附近店面及人行鋪面，未拍到完整電梯接點。"}
+},
+"repeatWalks": {
+  "S01": [
+    {
+      "reference": 218,
+      "target": [
+        22.6046393,
+        120.3089603
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "gUYV5i4TYNu3iQ14N2RM9g",
+        "position": [
+          22.6045661,
+          120.309017
+        ],
+        "bearing": 273.84,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "41 中山三路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=gUYV5i4TYNu3iQ14N2RM9g&heading=273.84"
+      },
+      "historyMenu": [
+        "2026年6月"
+      ],
+      "from": null,
+      "after": null,
+      "shifted": false,
+      "distanceFromPreviousM": null,
+      "distanceFromRouteM": null,
+      "type": "未取得街景",
+      "seen": "重開全景時未取得可判讀的畫面。"
+    },
+    {
+      "reference": 218,
+      "target": [
+        22.6046393,
+        120.3089603
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "gUYV5i4TYNu3iQ14N2RM9g",
+        "position": [
+          22.6045661,
+          120.309017
+        ],
+        "bearing": 273.84,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "41 中山三路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=gUYV5i4TYNu3iQ14N2RM9g&heading=273.84"
+      },
+      "historyMenu": [
+        "2026年6月",
+        "2025年11月",
+        "2024年10月",
+        "2024年4月",
+        "2022年2月",
+        "2021年3月",
+        "2020年7月",
+        "2019年5月",
+        "2018年11月",
+        "2016年4月",
+        "2012年1月",
+        "2009年8月"
+      ],
+      "from": {
+        "pano": "bxGac7Pb1OUXZaUUfN599Q",
+        "position": [
+          22.6044942,
+          120.3090734
+        ],
+        "bearing": 143,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "41 中山三路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=bxGac7Pb1OUXZaUUfN599Q&heading=143"
+      },
+      "after": {
+        "pano": "mttaqSWdjulYdcs93wpksA",
+        "position": [
+          22.604284,
+          120.3092384
+        ],
+        "bearing": 143,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "41 中山三路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=mttaqSWdjulYdcs93wpksA&heading=143"
+      },
+      "shifted": true,
+      "distanceFromPreviousM": 29,
+      "distanceFromRouteM": 2,
+      "type": "局部直接影像",
+      "seen": "中山三路路口的行穿線和路側樹帶可見，轉角設有箱體。沒有拍通捷運電梯門外的完整動線。"
+    }
+  ],
+  "S05": [
+    {
+      "reference": 240,
+      "target": [
+        22.597988,
+        120.3039825
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "xeMOsudem7Vn2BF4NYL-PA",
+        "position": [
+          22.5979001,
+          120.3040172
+        ],
+        "bearing": 26.77,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "4 成功二路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=xeMOsudem7Vn2BF4NYL-PA&heading=26.77"
+      },
+      "historyMenu": [
+        "2024年10月",
+        "2019年5月"
+      ],
+      "from": null,
+      "after": null,
+      "shifted": false,
+      "distanceFromPreviousM": null,
+      "distanceFromRouteM": null,
+      "type": "未取得街景",
+      "seen": "重開全景時未取得可判讀的畫面。"
+    },
+    {
+      "reference": 240,
+      "target": [
+        22.597988,
+        120.3039825
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "xeMOsudem7Vn2BF4NYL-PA",
+        "position": [
+          22.5979001,
+          120.3040172
+        ],
+        "bearing": 26.77,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "4 成功二路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=xeMOsudem7Vn2BF4NYL-PA&heading=26.77"
+      },
+      "historyMenu": [
+        "2026年6月",
+        "2024年10月",
+        "2022年2月",
+        "2020年12月",
+        "2020年7月",
+        "2019年5月",
+        "2017年6月",
+        "2016年4月",
+        "2015年3月",
+        "2014年4月",
+        "2011年11月"
+      ],
+      "from": {
+        "pano": "BgXDPSPaAtUZsibUtnDibA",
+        "position": [
+          22.597988,
+          120.3039825
+        ],
+        "bearing": 340,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "4 成功二路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=BgXDPSPaAtUZsibUtnDibA&heading=340"
+      },
+      "after": {
+        "pano": "SunOOZrZHENuFeFmo1-Ytg",
+        "position": [
+          22.5980758,
+          120.3039469
+        ],
+        "bearing": 340,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "4 成功二路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=SunOOZrZHENuFeFmo1-Ytg&heading=340"
+      },
+      "shifted": true,
+      "distanceFromPreviousM": 10,
+      "distanceFromRouteM": 3,
+      "type": "局部直接影像",
+      "seen": "沿成功二路往展覽館方向可見分向線、多車道、路側綠帶及建築。從車道只能看見局部步行空間。"
+    }
+  ],
+  "S13": [
+    {
+      "reference": 270,
+      "target": [
+        22.6192767,
+        120.2912082
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "kzYbgNuGgMoVmzoGJGMf8w",
+        "position": [
+          22.6192178,
+          120.2912234
+        ],
+        "bearing": 313.02,
+        "captureMonth": "2025-11",
+        "withinThreeYears": true,
+        "label": "高雄, 高雄市",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=kzYbgNuGgMoVmzoGJGMf8w&heading=313.02"
+      },
+      "historyMenu": [
+        "2025年11月"
+      ],
+      "from": null,
+      "after": null,
+      "shifted": false,
+      "distanceFromPreviousM": null,
+      "distanceFromRouteM": null,
+      "type": "未取得街景",
+      "seen": "重開全景時未取得可判讀的畫面。"
+    },
+    {
+      "reference": 270,
+      "target": [
+        22.6192767,
+        120.2912082
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "kzYbgNuGgMoVmzoGJGMf8w",
+        "position": [
+          22.6192178,
+          120.2912234
+        ],
+        "bearing": 313.02,
+        "captureMonth": "2025-11",
+        "withinThreeYears": true,
+        "label": "高雄, 高雄市",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=kzYbgNuGgMoVmzoGJGMf8w&heading=313.02"
+      },
+      "historyMenu": [
+        "2026年2月",
+        "2025年11月",
+        "2025年2月",
+        "2022年7月"
+      ],
+      "from": null,
+      "after": null,
+      "shifted": false,
+      "distanceFromPreviousM": null,
+      "distanceFromRouteM": null,
+      "type": "未取得街景",
+      "seen": "重開全景時未取得可判讀的畫面。"
+    },
+    {
+      "reference": 36,
+      "target": [
+        22.6180875,
+        120.2926393
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "CIHM0ogKEICAgICumZelPQ",
+        "position": [
+          22.6180018,
+          120.2926161
+        ],
+        "bearing": 85.21,
+        "captureMonth": "2022-07",
+        "withinThreeYears": false,
+        "label": " Jerry Liu",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgICumZelPQ&heading=85.21"
+      },
+      "historyMenu": [],
+      "from": {
+        "pano": "CIHM0ogKEICAgICumZelPQ",
+        "position": [
+          22.6180018,
+          120.2926161
+        ],
+        "bearing": 85.21,
+        "captureMonth": "2022-07",
+        "withinThreeYears": false,
+        "label": " Jerry Liu",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgICumZelPQ&heading=85.21"
+      },
+      "after": {
+        "pano": "KO1i4VU8kMK9uHi71dmyEQ",
+        "position": [
+          22.6180086,
+          120.292739
+        ],
+        "bearing": 85.21,
+        "captureMonth": "2025-11",
+        "withinThreeYears": true,
+        "label": "高雄, 高雄市",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=KO1i4VU8kMK9uHi71dmyEQ&heading=85.21"
+      },
+      "shifted": true,
+      "distanceFromPreviousM": 13,
+      "distanceFromRouteM": 13,
+      "type": "附近側向影像",
+      "seen": "由光榮碼頭一側回看高架白色構架、地面廣場與樹帶；草地與硬鋪面分開，仍未拍通上層出入口。"
+    }
+  ],
+  "S15": [
+    {
+      "reference": 44,
+      "target": [
+        22.618671,
+        120.2884374
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "nJ7-h2LoEFlLZzylHjvgZQ",
+        "position": [
+          22.6186378,
+          120.2884189
+        ],
+        "bearing": 149.25,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "1 真愛路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=nJ7-h2LoEFlLZzylHjvgZQ&heading=149.25"
+      },
+      "historyMenu": [
+        "2026年6月",
+        "2024年8月"
+      ],
+      "from": null,
+      "after": null,
+      "shifted": false,
+      "distanceFromPreviousM": null,
+      "distanceFromRouteM": null,
+      "type": "未取得街景",
+      "seen": "重開全景時未取得可判讀的畫面。"
+    },
+    {
+      "reference": 44,
+      "target": [
+        22.618671,
+        120.2884374
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "nJ7-h2LoEFlLZzylHjvgZQ",
+        "position": [
+          22.6186378,
+          120.2884189
+        ],
+        "bearing": 149.25,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "1 真愛路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=nJ7-h2LoEFlLZzylHjvgZQ&heading=149.25"
+      },
+      "historyMenu": [
+        "2026年6月",
+        "2024年8月"
+      ],
+      "from": {
+        "pano": "nJ7-h2LoEFlLZzylHjvgZQ",
+        "position": [
+          22.6186378,
+          120.2884189
+        ],
+        "bearing": 342.26,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "1 真愛路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=nJ7-h2LoEFlLZzylHjvgZQ&heading=342.26"
+      },
+      "after": {
+        "pano": "h44tuNjWaVBBdd36Be7k9A",
+        "position": [
+          22.6187145,
+          120.2884712
+        ],
+        "bearing": 342.26,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "1 真愛路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=h44tuNjWaVBBdd36Be7k9A&heading=342.26"
+      },
+      "shifted": true,
+      "distanceFromPreviousM": 10,
+      "distanceFromRouteM": 5,
+      "type": "局部直接影像",
+      "seen": "真愛路口在地面有行穿線與排水格柵，側邊是樹蔭步道。此處的視角拍不到高架坡段兩端。"
+    }
+  ],
+  "S21": [
+    {
+      "reference": 295,
+      "target": [
+        22.6198052,
+        120.2707083
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "50VrYSy5p5S2megzz7cObw",
+        "position": [
+          22.6198052,
+          120.2707083
+        ],
+        "bearing": 176.89,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "95 濱海一路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=50VrYSy5p5S2megzz7cObw&heading=176.89"
+      },
+      "historyMenu": [
+        "2026年6月",
+        "2024年8月",
+        "2020年12月",
+        "2020年7月",
+        "2019年5月"
+      ],
+      "from": null,
+      "after": null,
+      "shifted": false,
+      "distanceFromPreviousM": null,
+      "distanceFromRouteM": null,
+      "type": "未取得街景",
+      "seen": "重開全景時未取得可判讀的畫面。"
+    },
+    {
+      "reference": 295,
+      "target": [
+        22.6198052,
+        120.2707083
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "50VrYSy5p5S2megzz7cObw",
+        "position": [
+          22.6198052,
+          120.2707083
+        ],
+        "bearing": 176.89,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "95 濱海一路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=50VrYSy5p5S2megzz7cObw&heading=176.89"
+      },
+      "historyMenu": [
+        "2026年6月",
+        "2024年8月",
+        "2020年7月"
+      ],
+      "from": {
+        "pano": "FRIgsbAXVDmXG42tZvGpMw",
+        "position": [
+          22.619795,
+          120.2706177
+        ],
+        "bearing": 265,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "84 濱海一路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=FRIgsbAXVDmXG42tZvGpMw&heading=265"
+      },
+      "after": {
+        "pano": "hf3_fIv1UyqPJtQGKSZVLQ",
+        "position": [
+          22.6197602,
+          120.2704209
+        ],
+        "bearing": 265,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "94 濱海一路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=hf3_fIv1UyqPJtQGKSZVLQ&heading=265"
+      },
+      "shifted": true,
+      "distanceFromPreviousM": 21,
+      "distanceFromRouteM": 5,
+      "type": "局部直接影像",
+      "seen": "面向鼓山輪渡站可見兩條白色車道箭頭朝離站方向。沿街兩側有綠色標線空間，未看見可逆向騎乘的標誌。"
+    }
+  ],
+  "S27": [
+    {
+      "reference": 78,
+      "target": [
+        22.6105959,
+        120.2993306
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "ihgc0q-TDDTcty92YT6bpQ",
+        "position": [
+          22.6104995,
+          120.2992977
+        ],
+        "bearing": 52.18,
+        "captureMonth": "2024-04",
+        "withinThreeYears": true,
+        "label": "新光路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ihgc0q-TDDTcty92YT6bpQ&heading=52.18"
+      },
+      "historyMenu": [
+        "2024年4月",
+        "2022年2月",
+        "2020年12月",
+        "2019年5月",
+        "2018年11月",
+        "2017年6月",
+        "2014年4月"
+      ],
+      "from": {
+        "pano": "ihgc0q-TDDTcty92YT6bpQ",
+        "position": [
+          22.6104995,
+          120.2992977
+        ],
+        "bearing": 52.18,
+        "captureMonth": "2024-04",
+        "withinThreeYears": true,
+        "label": "新光路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ihgc0q-TDDTcty92YT6bpQ&heading=52.18"
+      },
+      "after": null,
+      "shifted": false,
+      "distanceFromPreviousM": null,
+      "distanceFromRouteM": null,
+      "type": "未取得街景",
+      "seen": "操作後回到平面圖，沒有可用的街景。"
+    },
+    {
+      "reference": 78,
+      "target": [
+        22.6105959,
+        120.2993306
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "ihgc0q-TDDTcty92YT6bpQ",
+        "position": [
+          22.6104995,
+          120.2992977
+        ],
+        "bearing": 52.18,
+        "captureMonth": "2024-04",
+        "withinThreeYears": true,
+        "label": "新光路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ihgc0q-TDDTcty92YT6bpQ&heading=52.18"
+      },
+      "historyMenu": [
+        "2024年4月",
+        "2022年2月",
+        "2020年12月",
+        "2019年5月",
+        "2018年11月",
+        "2017年6月",
+        "2014年4月",
+        "2011年12月",
+        "2009年10月"
+      ],
+      "from": {
+        "pano": "ihgc0q-TDDTcty92YT6bpQ",
+        "position": [
+          22.6104995,
+          120.2992977
+        ],
+        "bearing": 255,
+        "captureMonth": "2024-04",
+        "withinThreeYears": true,
+        "label": "新光路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ihgc0q-TDDTcty92YT6bpQ&heading=255"
+      },
+      "after": {
+        "pano": "OxJkK39JqVQRb21IHnouzg",
+        "position": [
+          22.6104446,
+          120.2991948
+        ],
+        "bearing": 255,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "15 成功二路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=OxJkK39JqVQRb21IHnouzg&heading=255"
+      },
+      "shifted": true,
+      "distanceFromPreviousM": 12,
+      "distanceFromRouteM": 7,
+      "type": "局部直接影像",
+      "seen": "成功二路旁的公園與分向路口可辨，遠處可見旅運中心。這張街景無法看清港區入口。"
+    }
+  ],
+  "S35": [
+    {
+      "reference": 339,
+      "target": [
+        22.623835,
+        120.2919871
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "4yh1-kUX1m8ABhHqL65ujw",
+        "position": [
+          22.623768,
+          120.2920184
+        ],
+        "bearing": 254.17,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "115 市中一路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=4yh1-kUX1m8ABhHqL65ujw&heading=254.17"
+      },
+      "historyMenu": [
+        "2026年6月",
+        "2024年4月",
+        "2021年8月"
+      ],
+      "from": null,
+      "after": null,
+      "shifted": false,
+      "distanceFromPreviousM": null,
+      "distanceFromRouteM": null,
+      "type": "未取得街景",
+      "seen": "重開全景時未取得可判讀的畫面。"
+    },
+    {
+      "reference": 339,
+      "target": [
+        22.623835,
+        120.2919871
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "4yh1-kUX1m8ABhHqL65ujw",
+        "position": [
+          22.623768,
+          120.2920184
+        ],
+        "bearing": 254.17,
+        "captureMonth": "2026-06",
+        "withinThreeYears": true,
+        "label": "115 市中一路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=4yh1-kUX1m8ABhHqL65ujw&heading=254.17"
+      },
+      "historyMenu": [
+        "2026年6月",
+        "2024年4月",
+        "2022年2月",
+        "2021年8月"
+      ],
+      "from": {
+        "pano": "vOUsg9Ho56JXaZ3cLi32CA",
+        "position": [
+          22.623835,
+          120.2919871
+        ],
+        "bearing": 283,
+        "captureMonth": "2020-07",
+        "withinThreeYears": false,
+        "label": "115 市中一路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=vOUsg9Ho56JXaZ3cLi32CA&heading=283"
+      },
+      "after": {
+        "pano": "0IA4x_Gl0I_sFhSteXNaZQ",
+        "position": [
+          22.6239675,
+          120.2916782
+        ],
+        "bearing": 283,
+        "captureMonth": "2024-04",
+        "withinThreeYears": true,
+        "label": "民生二路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=0IA4x_Gl0I_sFhSteXNaZQ&heading=283"
+      },
+      "shifted": true,
+      "distanceFromPreviousM": 35,
+      "distanceFromRouteM": 17,
+      "type": "附近側向影像",
+      "seen": "民生二路河岸附近的車道、中央植栽與路側空間可見。路口與河岸接點的高差仍未看清。"
+    }
+  ],
+  "S36": [
+    {
+      "reference": 105,
+      "target": [
+        22.6251454,
+        120.2955862
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "ckY9zF93ETW5vsL8YlJyrg",
+        "position": [
+          22.6251454,
+          120.2955862
+        ],
+        "bearing": 182.03,
+        "captureMonth": "2024-04",
+        "withinThreeYears": true,
+        "label": "89 民生二路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ckY9zF93ETW5vsL8YlJyrg&heading=182.03"
+      },
+      "historyMenu": [
+        "2024年4月",
+        "2022年2月",
+        "2020年6月",
+        "2018年11月",
+        "2017年6月",
+        "2012年1月"
+      ],
+      "from": null,
+      "after": null,
+      "shifted": false,
+      "distanceFromPreviousM": null,
+      "distanceFromRouteM": null,
+      "type": "未取得街景",
+      "seen": "操作後回到平面圖，沒有可用的街景。"
+    },
+    {
+      "reference": 105,
+      "target": [
+        22.6251454,
+        120.2955862
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "ckY9zF93ETW5vsL8YlJyrg",
+        "position": [
+          22.6251454,
+          120.2955862
+        ],
+        "bearing": 182.03,
+        "captureMonth": "2024-04",
+        "withinThreeYears": true,
+        "label": "89 民生二路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ckY9zF93ETW5vsL8YlJyrg&heading=182.03"
+      },
+      "historyMenu": [
+        "2024年4月",
+        "2022年2月",
+        "2020年6月",
+        "2018年11月",
+        "2017年6月",
+        "2012年1月",
+        "2009年8月"
+      ],
+      "from": {
+        "pano": "ckY9zF93ETW5vsL8YlJyrg",
+        "position": [
+          22.6251454,
+          120.2955862
+        ],
+        "bearing": 159,
+        "captureMonth": "2024-04",
+        "withinThreeYears": true,
+        "label": "89 民生二路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ckY9zF93ETW5vsL8YlJyrg&heading=159"
+      },
+      "after": {
+        "pano": "FeatfecM6MawDjlSs9WQTA",
+        "position": [
+          22.6252088,
+          120.2957843
+        ],
+        "bearing": 158.15,
+        "captureMonth": "2024-04",
+        "withinThreeYears": true,
+        "label": "83 民生二路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=FeatfecM6MawDjlSs9WQTA&heading=158.15"
+      },
+      "shifted": true,
+      "distanceFromPreviousM": 22,
+      "distanceFromRouteM": 25,
+      "type": "附近側向影像",
+      "seen": "民生二路店前有裝卸車及梯具遮住部分路面。這是拍攝當時的情形，尚無證據認定長期占用。"
+    }
+  ],
+  "S39": [
+    {
+      "reference": 114,
+      "target": [
+        22.624972,
+        120.2979302
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "lzMoPc_iX18y62Y1sActTw",
+        "position": [
+          22.6249067,
+          120.2979433
+        ],
+        "bearing": 220.7,
+        "captureMonth": "2015-11",
+        "withinThreeYears": false,
+        "label": "中央公園",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=lzMoPc_iX18y62Y1sActTw&heading=220.7"
+      },
+      "historyMenu": [],
+      "from": {
+        "pano": "lzMoPc_iX18y62Y1sActTw",
+        "position": [
+          22.6249067,
+          120.2979433
+        ],
+        "bearing": 220.7,
+        "captureMonth": "2015-11",
+        "withinThreeYears": false,
+        "label": "中央公園",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=lzMoPc_iX18y62Y1sActTw&heading=220.7"
+      },
+      "after": {
+        "pano": "KHU40b0bSgzLAB8DjR97pg",
+        "position": [
+          22.6247748,
+          120.2978717
+        ],
+        "bearing": 220.7,
+        "captureMonth": "2015-11",
+        "withinThreeYears": false,
+        "label": "中央公園",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=KHU40b0bSgzLAB8DjR97pg&heading=220.7"
+      },
+      "shifted": true,
+      "distanceFromPreviousM": 16,
+      "distanceFromRouteM": 23,
+      "type": "較舊附近側向影像",
+      "seen": "2015 年公園臨街步道沿樹列前行，道路在一側。館門未入鏡。"
+    },
+    {
+      "reference": 114,
+      "target": [
+        22.624972,
+        120.2979302
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "lzMoPc_iX18y62Y1sActTw",
+        "position": [
+          22.6249067,
+          120.2979433
+        ],
+        "bearing": 220.7,
+        "captureMonth": "2015-11",
+        "withinThreeYears": false,
+        "label": "中央公園",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=lzMoPc_iX18y62Y1sActTw&heading=220.7"
+      },
+      "historyMenu": [],
+      "from": {
+        "pano": "lzMoPc_iX18y62Y1sActTw",
+        "position": [
+          22.6249067,
+          120.2979433
+        ],
+        "bearing": 220.7,
+        "captureMonth": "2015-11",
+        "withinThreeYears": false,
+        "label": "中央公園",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=lzMoPc_iX18y62Y1sActTw&heading=220.7"
+      },
+      "after": {
+        "pano": "KHU40b0bSgzLAB8DjR97pg",
+        "position": [
+          22.6247748,
+          120.2978717
+        ],
+        "bearing": 220.7,
+        "captureMonth": "2015-11",
+        "withinThreeYears": false,
+        "label": "中央公園",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=KHU40b0bSgzLAB8DjR97pg&heading=220.7"
+      },
+      "shifted": true,
+      "distanceFromPreviousM": 16,
+      "distanceFromRouteM": 23,
+      "type": "較舊附近側向影像",
+      "seen": "同一個公園臨街取景點與 2015 年步道仍可開啟；重複全景只計一次。館門未入鏡。"
+    }
+  ],
+  "S54": [
+    {
+      "reference": 163,
+      "target": [
+        22.6523751,
+        120.302485
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "CIHM0ogKEICAgICsuvG_jQE",
+        "position": [
+          22.6523363,
+          120.3024827
+        ],
+        "bearing": 167.83,
+        "captureMonth": "2020-01",
+        "withinThreeYears": false,
+        "label": "愛河之心",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgICsuvG_jQE&heading=167.83"
+      },
+      "historyMenu": [],
+      "from": {
+        "pano": "CIHM0ogKEICAgICsuvG_jQE",
+        "position": [
+          22.6523363,
+          120.3024827
+        ],
+        "bearing": 167.83,
+        "captureMonth": "2020-01",
+        "withinThreeYears": false,
+        "label": "愛河之心",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgICsuvG_jQE&heading=167.83"
+      },
+      "after": {
+        "pano": "CIHM0ogKEICAgICsuvG_jQE",
+        "position": [
+          22.6523363,
+          120.3024827
+        ],
+        "bearing": 167.83,
+        "captureMonth": "2020-01",
+        "withinThreeYears": false,
+        "label": "愛河之心",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgICsuvG_jQE&heading=167.83"
+      },
+      "shifted": false,
+      "distanceFromPreviousM": null,
+      "distanceFromRouteM": 3,
+      "type": "較舊局部直接影像",
+      "seen": "2020 年夜間由橋面向旁側看，白色斜撐欄杆與岸側燈光可見。相機仍在同一位置。"
+    },
+    {
+      "reference": 163,
+      "target": [
+        22.6523751,
+        120.302485
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "CIHM0ogKEICAgICsuvG_jQE",
+        "position": [
+          22.6523363,
+          120.3024827
+        ],
+        "bearing": 167.83,
+        "captureMonth": "2020-01",
+        "withinThreeYears": false,
+        "label": "愛河之心",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgICsuvG_jQE&heading=167.83"
+      },
+      "historyMenu": [],
+      "from": {
+        "pano": "CIHM0ogKEICAgICsuvG_jQE",
+        "position": [
+          22.6523363,
+          120.3024827
+        ],
+        "bearing": 167.83,
+        "captureMonth": "2020-01",
+        "withinThreeYears": false,
+        "label": "愛河之心",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgICsuvG_jQE&heading=167.83"
+      },
+      "after": {
+        "pano": "CIHM0ogKEICAgICsuvG_jQE",
+        "position": [
+          22.6523363,
+          120.3024827
+        ],
+        "bearing": 167.83,
+        "captureMonth": "2020-01",
+        "withinThreeYears": false,
+        "label": "愛河之心",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgICsuvG_jQE&heading=167.83"
+      },
+      "shifted": false,
+      "distanceFromPreviousM": null,
+      "distanceFromRouteM": 3,
+      "type": "較舊局部直接影像",
+      "seen": "仍在同一張夜間全景，側向看得見長橋白色欄杆與湖岸，未能確定目前鋪面。"
+    },
+    {
+      "reference": 164,
+      "target": [
+        22.6520441,
+        120.3021258
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "CIHM0ogKEICAgIDakYvPUA",
+        "position": [
+          22.6520173,
+          120.3020969
+        ],
+        "bearing": 23.08,
+        "captureMonth": "2021-04",
+        "withinThreeYears": false,
+        "label": " 陳冠禎",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgIDakYvPUA&heading=23.08"
+      },
+      "historyMenu": [],
+      "from": {
+        "pano": "CIHM0ogKEICAgIDakYvPUA",
+        "position": [
+          22.6520173,
+          120.3020969
+        ],
+        "bearing": 23.08,
+        "captureMonth": "2021-04",
+        "withinThreeYears": false,
+        "label": " 陳冠禎",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgIDakYvPUA&heading=23.08"
+      },
+      "after": {
+        "pano": "CIHM0ogKEICAgIDakdPaqwE",
+        "position": [
+          22.6520711,
+          120.3021215
+        ],
+        "bearing": 22.82,
+        "captureMonth": "2021-04",
+        "withinThreeYears": false,
+        "label": " 陳冠禎",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgIDakdPaqwE&heading=22.82"
+      },
+      "shifted": true,
+      "distanceFromPreviousM": 6,
+      "distanceFromRouteM": 2,
+      "type": "較舊局部直接影像",
+      "seen": "從長橋西南端進入 2021 年步行全景。橋有彎曲的紅褐色橫板狀鋪面與白色鏤孔側欄。近年的修繕情形仍待確認。"
+    }
+  ],
+  "S66": [
+    {
+      "reference": 194,
+      "target": [
+        22.650016,
+        120.2879174
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "I4b67NEE4Wg_SjZlpQ0B_g",
+        "position": [
+          22.6499012,
+          120.2879592
+        ],
+        "bearing": 339.06,
+        "captureMonth": "2020-12",
+        "withinThreeYears": false,
+        "label": "高雄, 高雄市",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=I4b67NEE4Wg_SjZlpQ0B_g&heading=339.06"
+      },
+      "historyMenu": [
+        "2024年8月",
+        "2022年2月",
+        "2020年12月",
+        "2018年11月",
+        "2017年2月"
+      ],
+      "from": null,
+      "after": null,
+      "shifted": false,
+      "distanceFromPreviousM": null,
+      "distanceFromRouteM": null,
+      "type": "未取得街景",
+      "seen": "重開全景時未取得可判讀的畫面。"
+    },
+    {
+      "reference": 194,
+      "target": [
+        22.650016,
+        120.2879174
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "I4b67NEE4Wg_SjZlpQ0B_g",
+        "position": [
+          22.6499012,
+          120.2879592
+        ],
+        "bearing": 339.06,
+        "captureMonth": "2020-12",
+        "withinThreeYears": false,
+        "label": "高雄, 高雄市",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=I4b67NEE4Wg_SjZlpQ0B_g&heading=339.06"
+      },
+      "historyMenu": [
+        "2024年8月",
+        "2024年4月",
+        "2022年2月",
+        "2020年12月",
+        "2018年11月",
+        "2016年3月",
+        "2011年12月",
+        "2009年8月"
+      ],
+      "from": {
+        "pano": "Ve9InKzkeSoq5Rd2oc0Gdg",
+        "position": [
+          22.649885,
+          120.2879828
+        ],
+        "bearing": 91,
+        "captureMonth": "2024-08",
+        "withinThreeYears": true,
+        "label": "同盟三路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Ve9InKzkeSoq5Rd2oc0Gdg&heading=91"
+      },
+      "after": {
+        "pano": "IqpoPxvi6Uhs1hxyR3EwBQ",
+        "position": [
+          22.6499008,
+          120.2880598
+        ],
+        "bearing": 91,
+        "captureMonth": "2024-04",
+        "withinThreeYears": true,
+        "label": "同盟三路",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=IqpoPxvi6Uhs1hxyR3EwBQ&heading=91"
+      },
+      "shifted": true,
+      "distanceFromPreviousM": 8,
+      "distanceFromRouteM": 16,
+      "type": "附近側向影像",
+      "seen": "同盟三路路口可見分段行穿線、中央分隔島及橋頭建物。未拍到橋側接回河岸的完整步行路徑。"
+    }
+  ],
+  "S76": [
+    {
+      "reference": 206,
+      "target": [
+        22.6523523,
+        120.3025192
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "CIHM0ogKEICAgICsuvHbRQ",
+        "position": [
+          22.6523401,
+          120.3024984
+        ],
+        "bearing": 157.12,
+        "captureMonth": "2020-01",
+        "withinThreeYears": false,
+        "label": "愛河之心",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgICsuvHbRQ&heading=157.12"
+      },
+      "historyMenu": [],
+      "from": {
+        "pano": "CIHM0ogKEICAgICsuvHbRQ",
+        "position": [
+          22.6523401,
+          120.3024984
+        ],
+        "bearing": 157.12,
+        "captureMonth": "2020-01",
+        "withinThreeYears": false,
+        "label": "愛河之心",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgICsuvHbRQ&heading=157.12"
+      },
+      "after": {
+        "pano": "CIHM0ogKEICAgICsuvHbRQ",
+        "position": [
+          22.6523401,
+          120.3024984
+        ],
+        "bearing": 157.12,
+        "captureMonth": "2020-01",
+        "withinThreeYears": false,
+        "label": "愛河之心",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgICsuvHbRQ&heading=157.12"
+      },
+      "shifted": false,
+      "distanceFromPreviousM": null,
+      "distanceFromRouteM": 3,
+      "type": "較舊局部直接影像",
+      "seen": "2020 年夜間由橋面望向落地處，橋側透光欄板清楚。入口坡度、鋪面接縫無法判定。"
+    },
+    {
+      "reference": 206,
+      "target": [
+        22.6523523,
+        120.3025192
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "CIHM0ogKEICAgICsuvHbRQ",
+        "position": [
+          22.6523401,
+          120.3024984
+        ],
+        "bearing": 157.12,
+        "captureMonth": "2020-01",
+        "withinThreeYears": false,
+        "label": "愛河之心",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgICsuvHbRQ&heading=157.12"
+      },
+      "historyMenu": [],
+      "from": {
+        "pano": "CIHM0ogKEICAgICsuvHbRQ",
+        "position": [
+          22.6523401,
+          120.3024984
+        ],
+        "bearing": 157.12,
+        "captureMonth": "2020-01",
+        "withinThreeYears": false,
+        "label": "愛河之心",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgICsuvHbRQ&heading=157.12"
+      },
+      "after": {
+        "pano": "CIHM0ogKEICAgICsuvHbRQ",
+        "position": [
+          22.6523401,
+          120.3024984
+        ],
+        "bearing": 157.12,
+        "captureMonth": "2020-01",
+        "withinThreeYears": false,
+        "label": "愛河之心",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgICsuvHbRQ&heading=157.12"
+      },
+      "shifted": false,
+      "distanceFromPreviousM": null,
+      "distanceFromRouteM": 3,
+      "type": "較舊局部直接影像",
+      "seen": "夜間橋面、側欄與遠端廣場可辨，但暗處的接縫及高差看不清楚。"
+    },
+    {
+      "reference": 162,
+      "target": [
+        22.6525474,
+        120.302949
+      ],
+      "checked": "2026-12-01",
+      "entered": {
+        "pano": "cy6_rnTzD7VySKUAkT4fRg",
+        "position": [
+          22.6524616,
+          120.3029338
+        ],
+        "bearing": 60.8,
+        "captureMonth": "2011-09",
+        "withinThreeYears": false,
+        "label": " Google",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=cy6_rnTzD7VySKUAkT4fRg&heading=60.8"
+      },
+      "historyMenu": [],
+      "from": {
+        "pano": "cy6_rnTzD7VySKUAkT4fRg",
+        "position": [
+          22.6524616,
+          120.3029338
+        ],
+        "bearing": 60.8,
+        "captureMonth": "2011-09",
+        "withinThreeYears": false,
+        "label": " Google",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=cy6_rnTzD7VySKUAkT4fRg&heading=60.8"
+      },
+      "after": {
+        "pano": "su74Vgg5jwBNaDZ5lvD-Hg",
+        "position": [
+          22.6525656,
+          120.3030153
+        ],
+        "bearing": 60.8,
+        "captureMonth": "2011-09",
+        "withinThreeYears": false,
+        "label": " Google",
+        "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=su74Vgg5jwBNaDZ5lvD-Hg&heading=60.8"
+      },
+      "shifted": true,
+      "distanceFromPreviousM": 14,
+      "distanceFromRouteM": 6,
+      "type": "較舊局部直接影像",
+      "seen": "由另一端進入較舊的步行全景。橋分上下兩層，從木面及白色側欄可辨認橋向。沒有足夠的近期直接影像重查橋面。"
+    }
+  ]
 }
 }

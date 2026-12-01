@@ -14,6 +14,12 @@ export const chenggongReview = {
 
 export const accessNotes = [
   {
+    segments: ['h21'], captured:'2026-06', checked:'2026-12-01',
+    source:'https://www.google.com/maps/@?api=1&map_action=pano&pano=hf3_fIv1UyqPJtQGKSZVLQ&heading=265',
+    text:'濱海一路靠近鼓山輪渡站，路面兩側有綠色標線，車道箭頭朝離站方向。',
+    byMode:{run:'接近站前交會處請放慢。',walk:'請沿路側走，留意出站車流。',bike:'往輪渡站請下車牽行，依現場標誌過街。',wheelchair:'站前路緣與排隊區的通行寬度仍待確認。',cane:'請留意路側與騎樓間的高差。'}
+  },
+  {
     segments: ['h06'], captured: '2025-11', checked: '2026-12-01',
     source: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=K2nPudiYBhe-VmggE6tYnA&heading=70',
     text: '展覽館南側外牆旁有格磚與樹池。',

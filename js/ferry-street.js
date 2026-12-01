@@ -197,11 +197,16 @@ export function ferryStreet(scene){
   }
   box(0,.069,61,10.6,.03,4.4,0x7cbaa4);
   for(let x=-4.8;x<=5;x+=1.2)box(x,.094,61,.52,.02,4.35,white);
-  for(const s of [-1,1])for(let z=10;z<56;z+=10)box(s*.23,.066,z,.09,.015,3.8,white);
-  for(const z of [13.8,40.1]){
-    box(-1.44,.081,z,.17,.015,2.05,white);
-    for(const s of [-1,1])box(-1.44+s*.24,.082,z+.92,.15,.017,.84,white,0,-s*.64);
-  }
+  for(const s of [-1,1])for(let z=10;z<30;z+=10)box(s*.23,.066,z,.09,.015,3.8,white);
+  for(let z=30;z<=58;z+=8)box(0,.067,z,.12,.015,4.8,white);
+  box(-1.44,.081,13.8,.17,.015,2.05,white);
+  for(const s of [-1,1])box(-1.44+s*.24,.082,14.72,.15,.017,.84,white,0,-s*.64);
+  // Looking west at the terminal in June 2026, both marked lanes point east.
+  const arrow=new THREE.Shape();
+  arrow.moveTo(-.12,-1.4);arrow.lineTo(.12,-1.4);arrow.lineTo(.12,.38);
+  arrow.lineTo(.48,.26);arrow.lineTo(0,1.4);arrow.lineTo(-.48,.26);arrow.lineTo(-.12,.38);arrow.closePath();
+  const paintedArrow=new THREE.ShapeGeometry(arrow);
+  for(const x of [-1.9,1.9])solid(paintedArrow,x,.091,54,1,1,1,white,-Math.PI/2);
   // Painted intersection hatching, clipped to its rectangular perimeter.
   for(const direction of [-1,1])for(let k=-18;k<=18;k+=2.9){
     const a=Math.max(-5,-4-k),b=Math.min(5,4-k);if(a>=b)continue;
