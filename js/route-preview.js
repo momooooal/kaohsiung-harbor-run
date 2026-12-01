@@ -23,6 +23,11 @@ const waterfrontStarts={
   'central-52-street':{route:'central-52',name:'中央公園街廓',coordinates:[22.625607,120.297029],bearing:68},
   'heart-5-street':{route:'heart-5',name:'凹子底站外',coordinates:[22.656255,120.30341],bearing:169},
   'exhibition-park':{route:'harbor-108',name:'從公園接近高雄展覽館',coordinates:[22.60653,120.297457],bearing:8},
+  'exhibition-south':{route:'harbor-108',name:'展覽館南側外牆',coordinates:[22.607179,120.298509],bearing:250},
+  'terminal-walk':{route:'harbor-108',name:'旅運中心地面步道',coordinates:[22.6113023,120.2939722],bearing:297},
+  'shizhong':{route:'central-52',name:'市中一路街口',coordinates:[22.6222491,120.2922974],bearing:25},
+  'west-lake-landing':{route:'heart-5',name:'西湖景觀橋入口',coordinates:[22.6527180,120.3030910],bearing:208},
+  'vision-bridge':{route:'heart-5',name:'願景橋橋面',coordinates:[22.6501057,120.2879637],bearing:355},
   'river-landing':{route:'love-21',name:'沿愛河親水步道',coordinates:[22.623487,120.290248],bearing:345},
   'river-avenue':{route:'love-21',name:'從河東路街口向北',coordinates:[22.625249,120.289823],bearing:337},
   'terminal-approach':{route:'harbor-5',name:'沿海邊路往旅運中心',coordinates:[22.61030,120.296129],bearing:297},
@@ -166,7 +171,7 @@ export function mountPreview(data,route,sectionId){
     }
     if(best>10)continue;
     destination.add(new Option(start.name,String(along)));
-    if(sectionId===id)relocate(along);
+    if(sectionId===id){relocate(along);destination.selectedIndex=destination.length-1;}
   }
   function relocate(d){distance=d;facingSign=harbor&&d>=total-.01?-1:1;offset=yaw=look=pitch=0;lastHeading=null;keys.clear();dirty=true;}
   function depart(value){

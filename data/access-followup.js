@@ -27,7 +27,12 @@ export const accessNotes = [
   {
     segments: ['h10','h11','central-terminal-ground','central-terminal-coast'], captured: '2024-03', checked: '2026-12-01',
     source: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgIC91t6S8AE&heading=297',
-    text: '旅運中心外側地面步道在樹列旁，和接送車道分開。到鯨魚堤岸的接點仍待確認。'
+    text: '旅運中心外側地面步道在樹列旁。往鯨魚堤岸的接點仍待確認。'
+  }, {
+    segments: ['h10','central-terminal-ground'], captured:'2026-03',checked:'2026-12-01',
+    source:'https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhDdD6v-2iMJwoFfc_TKXLt-&heading=210',
+    text:'旅運中心車道入口設有行人穿越指示。請循現場指示過街，避開接送車道坡道。',
+    byMode:{wheelchair:'穿越處兩端的路緣仍待確認。',bike:'自行車通行位置仍待確認。'}
   },
   {
     segments: ['h09','h10','h11','central-terminal-wheelchair-gap','central-terminal-ground'],
