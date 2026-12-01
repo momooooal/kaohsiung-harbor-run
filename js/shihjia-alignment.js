@@ -12,8 +12,8 @@ export function stationWalkingPoint(routeId, point) {
   if (routeId !== 'harbor-108') return point;
   const dx = point.x - 1881.2, dz = point.z - 507.1;
   const d = dx * east + dz * south, side = -dx * south + dz * east;
-  if (d < -0.6 || d > 200 || Math.abs(side) > 10) return point;
-  const pavement = [[-1,8.1],[6,8.1],[19,6.15],[41,5.25],[91,5.5],[144,5.2],[169,1.25],[197,-.45],[201,-1.2]];
+  if (d < -90 || d > 200 || Math.abs(side) > 10) return point;
+  const pavement = [[-91,8.1],[6,8.1],[19,6.15],[41,5.25],[91,5.5],[144,5.2],[169,1.25],[197,-.45],[201,-1.2]];
   const i = pavement.findIndex(row => row[0] >= d);
   if (i < 1) return point;
   const [a,s] = pavement[i-1], [b,t] = pavement[i];

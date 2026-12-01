@@ -1,0 +1,43 @@
+import {approach, chenggong, gymSpur} from '../data/harbor-course.js';
+
+// Indices here refer to the assembled geographic path, before clearance offsets.
+export function previewCourse(route) {
+  const original = route.geometry.flatMap(leg => leg.coordinates);
+  if (route.variantId !== 'harbor-108') return {coordinates: original};
+  const omission = route.mapOmissions?.find(part => part.segmentId === 'harbor-108-out');
+  if (!omission) throw Error('The revised harbor segment must be reconciled with the new map.');
+  const junction = chenggong.findIndex(p => p[0] === gymSpur[0][0] && p[1] === gymSpur[0][1]);
+  const before = [...approach, ...original.slice(0, omission.from), ...chenggong.slice(0, junction + 1)];
+  const there = gymSpur.slice(1);
+  const back = gymSpur.slice(0, -1).reverse();
+  const after = [...chenggong.slice(junction + 1), ...original.slice(omission.to + 1)];
+  return {
+    coordinates: [...before, ...there, ...back, ...after],
+    start: approach.length,
+    fork: before.length - 1,
+    gym: before.length + there.length - 1,
+    join: before.length + there.length + back.length - 1
+  };
+}
+
+export function stationsAlong(points) {
+  const lengths = [0];
+  for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + points[i].distanceTo(points[i - 1]));
+  return lengths;
+}
+
+// Project on a path edge. Long street blocks often have no vertex at the door.
+export function nearestDistance(points, lengths, target) {
+  const line = new THREE.Line3(), foot = new THREE.Vector3();
+  let best = Infinity, distance = 0;
+  for (let i = 1; i < points.length; i++) {
+    line.set(points[i - 1], points[i]).closestPointToPoint(target, true, foot);
+    const gap = foot.distanceToSquared(target);
+    if (gap < best) {
+      best = gap;
+      distance = lengths[i - 1] + foot.distanceTo(points[i - 1]);
+    }
+  }
+  return distance;
+}
+

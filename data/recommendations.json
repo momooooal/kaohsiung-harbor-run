@@ -1579,6 +1579,30 @@
           "checkedAt": "2026-11-27"
         }
       ]
+    },
+    {
+      "poiId": "dayi-refill",
+      "name": "大義倉庫區戶外飲水點",
+      "coordinates": [
+        22.6184155,
+        120.2849622
+      ],
+      "address": "大義倉庫區戶外",
+      "source": "https://www.openstreetmap.org/node/11302001191",
+      "precision": "OSM 飲水設施節點",
+      "mapPlaces": []
+    },
+    {
+      "poiId": "penglai-refill",
+      "name": "蓬萊路飲水詢問處",
+      "coordinates": [
+        22.6203911,
+        120.2792955
+      ],
+      "address": "蓬萊路 32 號，請先在入口洽值班人員",
+      "source": "https://www.openstreetmap.org/node/4315237218",
+      "precision": "OSM 飲水設施節點",
+      "mapPlaces": []
     }
   ],
   "routes": [
@@ -12040,6 +12064,68 @@
       ],
       "display": {
         "entrance": "龍德路 2 號附近。"
+      }
+    },
+    {
+      "poiId": "dayi-refill",
+      "resourceId": "resource-dayi-refill",
+      "nearPoiIds": [
+        "ruh5"
+      ],
+      "services": [
+        {
+          "type": "water",
+          "status": "partial",
+          "hours": null,
+          "fee": null,
+          "purchaseRequired": null,
+          "restrictions": "到場請查看設備是否開放。時段與費用尚未公布。",
+          "visitorAdvice": "到場請查看設備是否開放。時段與費用尚未公布。",
+          "runnerAccessConfirmed": false,
+          "lastCheckedAt": "2026-11-27",
+          "evidence": [
+            {
+              "url": "https://www.openstreetmap.org/node/11302001191",
+              "kind": "mapped-facility",
+              "checkedAt": "2026-11-27"
+            }
+          ]
+        }
+      ],
+      "display": {
+        "entrance": "大義倉庫區戶外",
+        "condition": "到場請查看設備是否開放。時段與費用尚未公布。"
+      }
+    },
+    {
+      "poiId": "penglai-refill",
+      "resourceId": "resource-penglai-refill",
+      "nearPoiIds": [
+        "ruh5"
+      ],
+      "services": [
+        {
+          "type": "water",
+          "status": "partial",
+          "hours": null,
+          "fee": null,
+          "purchaseRequired": null,
+          "restrictions": "飲水機在室內。請在入口詢問能否借用，由值班人員引導，勿自行進入。",
+          "visitorAdvice": "飲水機在室內。請在入口詢問能否借用，由值班人員引導，勿自行進入。",
+          "runnerAccessConfirmed": false,
+          "lastCheckedAt": "2026-11-27",
+          "evidence": [
+            {
+              "url": "https://www.openstreetmap.org/node/4315237218",
+              "kind": "mapped-facility",
+              "checkedAt": "2026-11-27"
+            }
+          ]
+        }
+      ],
+      "display": {
+        "entrance": "蓬萊路 32 號，請先在入口洽值班人員",
+        "condition": "飲水機在室內。請在入口詢問能否借用，由值班人員引導，勿自行進入。"
       }
     }
   ],

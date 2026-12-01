@@ -1,0 +1,97 @@
+# 路線通行交接
+基準 main d4a4c847，保留本機港灣修訂。公開資料查核 2026-11-30。68 段候選均未採用。原圖卡與正式節點見 data/recommendations.json；3D 自由探索起點延伸與健身房往返不計入主線。
+逐段證據、來源日期與待查事項保存在 data/mobility-findings.json。街景回填時補影像日期與方向；若修改幾何，須重新比對相鄰座標。
+
+## 「公民參與討論」最推薦的跑步路線
+"assets/routes/harbor-12.jpg"；圖卡 12 公里，地理折線約 10.76 公里（依緯度換算各邊長度加總，含待查段）。
+- h01 獅甲站—中山三路校園、公園外側 22.605421,120.308296 → 22.598481,120.313889。獅甲3號電梯到路線起點的地面銜接、校園接送區與各路口路緣、區分慢車共享車道與人行道、避免把道路中心線畫成跑者專用道。run conditional / walk conditional / bike unverified / wheelchair unverified / cane conditional
+- h02 時代大道路口—凱旋站折返 22.598481,120.313889 → 22.598553,120.314231。凱旋站實際地面集合點、來回段是否均在同側人行空間、號誌、庇護島與雙向路緣斜坡。run conditional / walk conditional / bike dismount / wheelchair unverified / cane conditional
+- h03 時代大道—迪卡儂街口 22.598553,120.314231 → 22.596871,120.308693。每個路口慢車穿越標線及號誌、人行道是否有合法自行車共用標誌、磚面接縫與路緣高差。run conditional / walk conditional / bike unverified / wheelchair unverified / cane conditional
+- h04 迪卡儂亞灣店室外出入支段 22.596871,120.308693 → 22.59744,120.308951。店外入口門檻、停車場出入口與人流交織、不經室內穿堂的全天候動線。run conditional / walk conditional / bike unverified / wheelchair unverified / cane conditional
+- h05 夢時代／迪卡儂—展覽館：新版走法待定位 22.59744,120.308951 → 22.607208,120.298595。重新對齊新版圖卡的每個轉折、核對夢時代至亞灣水岸各路口、重新取得分模式合法路線。run blocked / walk blocked / bike blocked / wheelchair blocked / cane blocked
+- h06 展覽館南側室外出入段 22.607208,120.298595 → 22.606286,120.297401。裝卸車與停車出入口、地面入口、路緣、車阻、展會圍設和場館開放界線。run conditional / walk conditional / bike unverified / wheelchair unverified / cane conditional
+- h07 展覽館南側植草磚短段 22.606286,120.297401 → 22.606096,120.29696。植草磚孔洞尺寸與沉陷、輪椅前小輪及拐杖落點、旁側連續硬鋪面是否存在及可合法使用、夜間照明現況。run conditional / walk conditional / bike unverified / wheelchair unverified / cane unverified
+- h08 展覽館海側步道—北側銜接 22.606096,120.29696 → 22.610086,120.297703。短橋兩端路緣與伸縮縫、欄杆旁淨寬、路面是否受展會封設影響。run conditional / walk conditional / bike unverified / wheelchair unverified / cane conditional
+- h09 展覽館北側—旅運中心南端接入 22.610086,120.297703 → 22.610049,120.296668。服務道路車流、路緣斜坡、正確地面步道入口。run conditional / walk conditional / bike unverified / wheelchair unverified / cane conditional
+- h10 旅運中心南側：圖資標輪椅不適用 22.610049,120.296668 → 22.611735,120.293035。wheelchair=no的原因：坡道、階差或其他障礙、2處官方戶外坡道與此段的對應、地面與3F路線分層、另找無障礙繞行後逐點核對。run conditional / walk conditional / bike conditional / wheelchair blocked / cane conditional
+- h11 旅運中心外側—光榮碼頭南緣 22.611735,120.293035 → 22.616375,120.293084。郵輪作業圍設與替代出口、全段留在地面步道、輕軌站月台及軌道邊界、輪椅連續路緣與橫坡。run conditional / walk conditional / bike conditional / wheelchair unverified / cane conditional
+- h12 光榮碼頭—鯨魚堤岸與珊瑚礁人行支段 22.616375,120.293084 → 22.618089,120.292646。步行支線及自行車線的分隔、路面接縫與廣場高差、活動圍欄、出入口淨寬。run conditional / walk conditional / bike unverified / wheelchair unverified / cane conditional
+- h13 珊瑚礁群北側自行車／步行共用段 22.618089,120.292646 → 22.619332,120.291251。地面與空中步道入口區別、輪椅可用坡道位置、共用路段人流與路面高差。run conditional / walk conditional / bike conditional / wheelchair unverified / cane conditional
+- h14 海豚步道跨愛河灣橋與上下坡 22.619332,120.291251 → 22.619098,120.289318。上、下坡實際坡度與平台、拒馬淨寬及輪椅轉向空間、電梯位置、可用時段、是否故障、橋面接縫及潮濕止滑、牽行告示現況。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- h15 海豚步道西端—真愛碼頭交會 22.619098,120.289318 → 22.618738,120.288401。橋尾坡道是否延伸到此段、行人穿越線和軌道界線、平面避開月台的通道。run conditional / walk conditional / bike dismount / wheelchair unverified / cane conditional
+- h16 高流海音館外側—大義倉庫前人行廊道 22.618738,120.288401 → 22.618096,120.285337。人行區自行車規定、活動圍設及公共通道、鋪面接縫及店前高差。run conditional / walk conditional / bike unverified / wheelchair unverified / cane conditional
+- h17 路人咖啡五號店門前短支段 22.618096,120.285337 → 22.618426,120.284567。門前階差與門檻、輪椅可進店或只能停留戶外、人行主線不被店前停留堵住。run conditional / walk conditional / bike unverified / wheelchair unverified / cane conditional
+- h18 大義街—駁遊路東段 22.618426,120.284567 → 22.619244,120.282396。駁遊路自行車通行標示、行人區出入口、古軌道、磚縫及排水溝蓋。run conditional / walk conditional / bike unverified / wheelchair unverified / cane conditional
+- h19 駁遊路：單車阻隔設施 22.619244,120.282396 → 22.619565,120.281636。車阻目前是否仍在、實際淨寬和轉向空間、是否有正式旁路、手推輪椅、電動輪椅各自可否通行。run conditional / walk conditional / bike blocked / wheelchair unverified / cane conditional
+- h20 駁遊路西段—蓬萊路—臨海新路 22.619565,120.281636 → 22.621267,120.274986。各路口的人行過路位置、輕軌穿越處與斜交軌道、合法騎乘方向及車道、輪椅連續路緣。run conditional / walk conditional / bike unverified / wheelchair unverified / cane conditional
+- h21 鼓山一路—濱海一路—福泉冰店—鼓山渡輪站 22.621267,120.274986 → 22.619691,120.270139。單行標誌是否有自行車例外、連續標線型人行道與實體人行道、店前占用、排隊、機車穿出、渡輪站排隊與車流交織。run conditional / walk conditional / bike dismount / wheelchair unverified / cane conditional
+- h22 鼓山渡輪站—濱海二路北行 22.619691,120.270139 → 22.623717,120.269905。現場單行方向與自行車例外、近期刨鋪後路面、溝蓋及接縫、施工後人行道與路緣銜接、是否仍有圍設。run conditional / walk conditional / bike dismount / wheelchair unverified / cane conditional
+- h23 西子灣隧道東側入口與路口 22.623717,120.269905 → 22.624055,120.270079。入口短支段高差、無號誌穿越處視距、人行動線與車道分界、隧道口是否設臨時障礙。run conditional / walk conditional / bike dismount / wheelchair unverified / cane conditional
+- h24 臨海二路—哈瑪星站西側 22.624055,120.270079 → 22.621321,120.274893。實際人行道/標線側、路口斜坡與占用、騎乘與步行分線、通往哈瑪星1號電梯的連接。run conditional / walk conditional / bike unverified / wheelchair unverified / cane conditional
+- h25 哈瑪星終點與捷運電梯接駁 22.621321,120.274893 → 22.621552,120.275292。1號電梯入口及臨海二路地面銜接、2號出口旁路緣與斑馬線、攜自行車搭捷運須另看營運規則。run conditional / walk conditional / bike unverified / wheelchair unverified / cane conditional
+
+## 愛河中央公園線
+"assets/routes/card-3.png"；圖卡 5.2 公里，地理折線約 6.48 公里（依緯度換算各邊長度加總，含待查段）。
+- central-library-xinguang 總館廣場與新光路，往成功路 22.610431,120.301803 → 22.61054,120.299331。總館廣場接新光路有無門檻、成功路穿越坡道與號誌、分隔島步道和路側自行車道不要混同。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- central-xinguang-light-rail 新光路成功路口至旅運中心南側銜接 22.61054,120.299331 → 22.610049,120.296668。有無導入輕軌月台、過軌角度及溝槽、成功路/海邊路兩端路緣坡道。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- central-terminal-wheelchair-gap 旅運中心南側圖資標示輪椅不適用的銜接段 22.610049,120.296668 → 22.610774,120.29511。查明wheelchair=no原因、確認地面無階替代入口、量測縱坡、橫坡、淨寬。run conditional / walk conditional / bike conditional / wheelchair blocked / cane unverified
+- central-terminal-ground 旅運中心高架服務車道誤入段 22.610774,120.29511 → 22.611814,120.292863。核對高架服務車道旁是否另有隔離人行帶、停用逆向自行車原線、改找海邊路地面步道連接北側港灣通路。run blocked / walk blocked / bike blocked / wheelchair blocked / cane blocked
+- central-terminal-coast 旅運中心北側至海邊路港灣通路 22.611814,120.292863 → 22.616938,120.293384。現場自行車標誌、海邊路出入口車流、接縫、樹根與雨後積水。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- central-harbor-footpaths 海邊路與高流珊瑚礁群南側銜接 22.616938,120.293384 → 22.618053,120.293016。分清平面自行車線與步行小徑、高流坡道入口的位置、出入口與短階是否可避開。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- central-coral-riverside 珊瑚礁群外圍至高雄橋東南側 22.618053,120.293016 → 22.620579,120.290768。坡道與台階分叉、鋪面接縫及橫坡、活動期間圍籬與人潮。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- central-wufu-bridge-connection 高雄橋東端與五福路過街銜接 22.620579,120.290768 → 22.620813,120.291553。確認短折返為何存在、橋端平面行穿線與自行車穿越線、確認是否不必進入橋中即可接北向動線、更正單行道路反向幾何。run conditional / walk conditional / bike blocked / wheelchair blocked / cane unverified
+- central-shizhong-road 市中一路，原文案誤稱河東路的段落 22.620813,120.291553 → 22.623836,120.292009。沿圖卡河東路重選實際人行線、確認市中一路是否為預期路線、不得將車道中心渲染成安全步道。run blocked / walk blocked / bike conditional / wheelchair blocked / cane blocked
+- central-minsheng-river-spur 民生二路河岸端及地標折返 22.623836,120.292009 → 22.62387,120.292111。刪除不必要地標折返或核對入口、釐清河岸階梯與坡道、確認五模式均走同一合法平面、更正單行道路反向幾何。run conditional / walk conditional / bike blocked / wheelchair unverified / cane unverified
+- central-minsheng-west 民生二路西段沿街步道與路口 22.62387,120.292111 → 22.625115,120.295565。各街口號誌和路緣斜坡、出入口斜切與斷點、自行車共用標誌是否連續。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- central-minsheng-roadgap 民生二路中段車道中心缺口 22.625115,120.295565 → 22.625569,120.297093。改用平行人行道與正確穿越道、核對轉角路緣坡道、對照原圖是否沿民生路正確一側。run blocked / walk blocked / bike conditional / wheelchair blocked / cane blocked
+- central-minsheng-park-entry 民生二路至中央公園西北側 22.625569,120.297093 → 22.626187,120.298967。核對入口自行車公告、確認文學館實際無階入口、區分小徑和主要共用道。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- central-literature-loop 文學館周邊小徑與折返 22.626187,120.298967 → 22.624975,120.297924。確認文學館周邊是否有台階捷徑、折返點是否需進入建築、樹根、窄口與環繞植栽通道。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- central-park-west 中央公園西側、中華三路側小徑 22.624975,120.297924 → 22.623597,120.298918。小折返是否為廁所/設施入口、沿路障礙與輪椅迴轉寬度、既有中山路側工程未覆蓋此處。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- central-city-light-corridor 城市光廊、五福三路公園側步道 22.623597,120.298918 → 22.6232,120.300729。確認城市光廊工程圍籬與開放、步道鋪面、縫隙與坡道、公園側小徑自行車通行規定。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- central-wufu-zhongshan-crossing 五福中山路口穿越 22.6232,120.300729 → 22.623037,120.300915。行穿線/自行車線與坡道對齊、過街後導入人行道而非車道、等待區淨寬。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- central-zhongshan-main-road 中山二路北段，原線落在車道中心 22.623037,120.300915 → 22.615322,120.303864。改接連續路側人行道、自行車須區分共享車流與保護車道、各路口坡道與號誌、公車站和店家出入口。run blocked / walk blocked / bike conditional / wheelchair blocked / cane blocked
+- central-sanduo-zhongshan 中山二路南段、三多商圈周邊銜接 22.615322,120.303864 → 22.612515,120.304886。三多路口穿越與路緣坡道、目前切入車道的314及317點、商圈人潮、停放車輛及淨寬、更正單行道路反向幾何。run blocked / walk blocked / bike blocked / wheelchair blocked / cane blocked
+- central-xinguang-junction 中山二路轉新光路的行穿銜接 22.612515,120.304886 → 22.611815,120.305011。自行車路口出口接到哪一條道、號誌等待區與路緣坡道、不可因YouBike站點推定園道可騎。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- central-xinguang-return 新光路回總館廣場 22.611815,120.305011 → 22.610431,120.301803。自強三路附近穿越坡道、分隔島步道現況、回總館廣場銜接高差。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+
+## 愛河之心願景橋線
+"assets/routes/card-4.png"；圖卡 5 公里，地理折線約 5.07 公里（依緯度換算各邊長度加總，含待查段）。
+- heart-5-out-0-3 凹子底站起點與出站人行道 22.657069,120.303223 → 22.656349,120.303386。核對1號出口電梯門口到人行道的精確銜接、出入口淨寬、緣石及停車阻擋。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- heart-5-out-3-9 博愛／大順路口穿越段 22.656349,120.303386 → 22.656089,120.303444。輕軌穿越線與行人號誌、庇護空間、緣石斜坡及軌槽方向、不得穿越黃色禁入區。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- heart-5-out-9-22 博愛一路至龍德路口 22.656089,120.303444 → 22.654321,120.303371。轉向車流、路口每一角落緣石、自行車共用路段的現行標誌。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- heart-5-out-22-33 博愛一路人行道與博愛橋西側 22.654321,120.303371 → 22.652969,120.303497。橋端縱坡、橫坡、接縫、人行淨寬及違停、現行自行車允許標誌。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- heart-5-out-33-38 愛河之心西湖北側地面入口 22.652969,120.303497 → 22.652773,120.302809。是否有工程圍設、地面繞行入口及連續性、入口坡度與排水。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- heart-5-out-38-39 愛河之心西湖階梯銜接 22.652773,120.302809 → 22.652715,120.302958。現場是否仍為階梯、踏階數、扶手、止滑、可用地面繞行路徑的入口及坡度。run conditional / walk conditional / bike blocked / wheelchair blocked / cane unverified
+- heart-5-out-39-46 西湖入口至景觀橋定位短支線 22.652715,120.302958 → 22.652512,120.303004。現行禁騎/牽行標誌、入口縱坡、扶手與接縫、刪除不必要景點定位折返支線。run conditional / walk conditional / bike blocked / wheelchair unverified / cane unverified
+- heart-5-out-46-61 愛河之心西湖景觀步橋 22.652512,120.303004 → 22.652052,120.30209。現況鋪面材質與高差、橋兩端連續坡道、縱坡及橫坡、新工程是否影響橋端、欄杆、夜間照明及雨後止滑。run conditional / walk conditional / bike blocked / wheelchair unverified / cane unverified
+- heart-5-out-61-67 西湖步橋至龍心橋南端河岸 22.652052,120.30209 → 22.65227,120.301413。接橋坡度/高差、共用道寬度、轉彎視距與雨後排水。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- heart-5-out-67-72 龍心橋上橋後折回的定位支線 22.65227,120.301413 → 22.65227,120.301413。橋側人行空間與上橋坡道、是否需要此定位支線、折返會車/轉身空間。run blocked / walk blocked / bike blocked / wheelchair blocked / cane blocked
+- heart-5-out-72-90 龍心橋南側至盤花公園公廁外主線 22.65227,120.301413 → 22.652115,120.296198。路面根系隆起或坑洞需現勘、路燈、臨水欄杆及混流、公園改造後路徑是否一致。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- heart-5-out-90-97 盤花公園公廁短支線 22.652115,120.296198 → 22.652115,120.296198。廁所開放狀態、無障礙廁間、入口坡度及門檻、自行車停放位置。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- heart-5-out-97-102 公廁至藝術櫥窗外主線 22.652115,120.296198 → 22.65123,120.294915。路徑與遊戲區界線、小輪與拐杖易卡接縫、人流交會。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- heart-5-out-102-105 盤花公園藝術櫥窗短支線 22.65123,120.294915 → 22.65123,120.294915。改造後實際材質、入口高差及淨寬、是否需保留走到定位點的折返。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- heart-5-out-105-113 盤花公園至中華路口東側 22.65123,120.294915 → 22.649307,120.292192。路口視距、河岸排水與鋪面高差、臨水護欄。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- heart-5-out-113-117 中華路／治平橋南側穿越入口 22.649307,120.292192 → 22.649148,120.292188。依現場號誌與斑馬線、緣石斜坡與轉向車、改接北側河岸自行車道的完整銜接。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- heart-5-out-117-137 同盟二、三路去程車道中心線 22.649148,120.292188 → 22.64984,120.287971。改走同盟路北側河岸路徑、中華路口及願景橋南端接續、確認全程沒有跳接車道。run blocked / walk blocked / bike blocked / wheelchair blocked / cane blocked
+- heart-5-out-137-143 願景橋南端至橋上折返定位 22.64984,120.287971 → 22.650341,120.287948。改為橋前河岸折返或另核上橋坡道、橋側人行/自行車道位置、橋中轉身空間與車道隔離。run blocked / walk blocked / bike blocked / wheelchair blocked / cane blocked
+- heart-5-return-0-4 願景橋橋上返回南端 22.650341,120.287948 → 22.650045,120.287962。橋側實際人行位置、可用上橋/下橋坡道、先在河岸橋前折返。run blocked / walk blocked / bike blocked / wheelchair blocked / cane blocked
+- heart-5-return-4-7 願景橋南端號誌穿越至河岸 22.650045,120.287962 → 22.649992,120.288201。穿越號誌與坡道、橋前折返的安全停等/迴轉位置。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- heart-5-return-7-16 同盟三路北側河岸自行車道 22.649992,120.288201 → 22.649324,120.291675。入口緣石及有效寬度、標線/分隔現況、坡度、積水及施工阻隔。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- heart-5-return-16-23 中華路／治平橋南側河岸穿越 22.649324,120.291675 → 22.649307,120.292192。各段斑馬線與號誌、緣石坡道及庇護空間、動線是否須分段穿越。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- heart-5-return-23-31 中華路口至藝術櫥窗主線 22.649307,120.292192 → 22.65123,120.294915。共用路段人流、排水及接縫、路口接續。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- heart-5-return-31-34 藝術櫥窗定位折返支線 22.65123,120.294915 → 22.65123,120.294915。現況材質與門檻、是否應只在主線標示景點。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- heart-5-return-34-39 藝術櫥窗至公廁外主線 22.65123,120.294915 → 22.652115,120.296198。硬鋪面連續性、接縫、排水、混流。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- heart-5-return-39-46 公廁定位折返支線 22.652115,120.296198 → 22.652115,120.296198。入口坡道及門檻、廁間可用性、停車區。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- heart-5-return-46-64 盤花公園至龍心橋南側主線 22.652115,120.296198 → 22.65227,120.301413。鋪面、樹根及接縫需現勘、夜間照明、人流交會。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- heart-5-return-64-69 龍心橋定位短支線回程 22.65227,120.301413 → 22.65227,120.301413。移除定位支線後主線接續、橋端人行空間。run blocked / walk blocked / bike blocked / wheelchair blocked / cane blocked
+- heart-5-return-69-75 龍心橋南側至西湖步橋入口 22.65227,120.301413 → 22.652052,120.30209。高架步橋入口坡度、地面繞行路徑接點。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- heart-5-return-75-90 西湖景觀步橋回程 22.652052,120.30209 → 22.652512,120.303004。下坡煞停與扶手、現況材質/橋縫、工程圍設。run conditional / walk conditional / bike blocked / wheelchair unverified / cane unverified
+- heart-5-return-90-97 景觀橋定位短支線與西湖入口 22.652512,120.303004 → 22.652715,120.302958。現行通行標誌、刪除定位折返支線、連續地面坡道。run conditional / walk conditional / bike blocked / wheelchair unverified / cane unverified
+- heart-5-return-97-98 西湖階梯銜接回程 22.652715,120.302958 → 22.652773,120.302809。階梯現況及替代坡道、上階扶手與止滑。run conditional / walk conditional / bike blocked / wheelchair blocked / cane unverified
+- heart-5-return-98-103 西湖北側地面路徑返回博愛路 22.652773,120.302809 → 22.652969,120.303497。地面可用出口、工程圍設及入口坡度。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- heart-5-return-103-116 博愛橋西側與博愛一路北返 22.652969,120.303497 → 22.654504,120.30334。橋端接縫與坡度、路口緣石、自行車通行標誌。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- heart-5-return-116-126 博愛一路路口換側北返 22.654504,120.30334 → 22.656089,120.303444。換側穿越號誌與緣石、自行車與行人分隔標誌、店家/停車阻隔。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- heart-5-return-126-132 博愛／大順路口返回車站側 22.656089,120.303444 → 22.656349,120.303386。現場輕軌穿越線、各段號誌與庇護空間、軌槽與小輪通行。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
+- heart-5-return-132-135 凹子底站終點人行道 22.656349,120.303386 → 22.657069,120.303223。電梯實際入口定位、站外高差與淨寬。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+
+服務入口及街道至入口的繞行、坡度、輪椅淨寬仍需現場確認。回填至 recommendations.json 的 pois、resources；主線改動同步更新 harbor-course.js 與 clearance。

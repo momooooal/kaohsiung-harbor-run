@@ -1,0 +1,103 @@
+import {groupResources, mapsUrl} from './recommendations.js';
+
+const names = {shihjia:'捷運獅甲站', kaixuan:'捷運凱旋站', decathlon:'迪卡儂亞灣店', ruh5:'路人咖啡五號店', ice:'福泉冰店'};
+const actions = {water:'詢問補水',toilet:'找廁所',storage:'查寄物',shower:'詢問淋浴',changing:'詢問更衣'};
+
+export function mobilityTip(mode, place, metres) {
+  const station = {shihjia:[3,4],kaixuan:[1,1],hamasen:[1,2]}[place];
+  if (station && metres < 170) {
+    if (mode === 'wheelchair' || mode === 'cane') return '進出捷運可搭 '+station[0]+' 號出口電梯。廁所在 '+station[1]+' 號出口方向。';
+    if (mode === 'bike') return place === 'shihjia' ? '帶一般自行車搭捷運，請用電梯，站內牽行。進台塑公園也請下車牽行。' : '本站全天不開放一般自行車進出捷運。請先安排停車或其他接駁。';
+    return '進站借用廁所可先詢問站務人員，往 '+station[1]+' 號出口方向。';
+  }
+  if (['coral','whale','music'].includes(place) && metres < 220 && ['wheelchair','cane'].includes(mode))
+    return '鯨魚堤岸、珊瑚礁群設有坡道、電梯與無障礙廁所，請循場館指標。';
+  if (mode === 'bike') return '請確認現場自行車通行標誌；遇人潮請下車牽行。';
+  if (mode === 'wheelchair') return '全線路緣、坡度與便道寬度尚未逐段實測。過街請找斜坡銜接處。';
+  if (mode === 'cane') return '過街請走行穿線。遇軌道、鋪面接縫時留意杖尖落點。';
+  return mode === 'run' ? '經過路口或輕軌平交道時放慢腳步，依號誌穿越。' : '沿步道健走，經過街口請沿行穿線通過。';
+}
+
+export function harborServices(data, route, project, scene, stage, focusStage) {
+  const host = document.getElementById('nearby-services'), dialog = document.getElementById('service-visit');
+  const menu = dialog.querySelector('.visit-actions'), reply = dialog.querySelector('.visit-reply');
+  const tips = document.getElementById('mobility-tip');
+  const texture = document.createElement('canvas'); texture.width = texture.height = 96;
+  const ctx = texture.getContext('2d');
+  ctx.fillStyle = '#105952'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(48,48,40,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 54px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('i',48,66);
+  const map = new THREE.CanvasTexture(texture);
+  const mat = new THREE.SpriteMaterial({map, transparent:true, depthWrite:false});
+  const places = [];
+  for (const resource of groupResources(data,route)) {
+    const p = data.pois.find(p => p.poiId === resource.poiId);
+    const coords = p?.coordinates || p?.mapPlaces?.find(x => x.infoUrl)?.coordinates;
+    const services = resource.services.filter(s => actions[s.type]);
+    if (!coords || !services.length) continue;
+    const point = project(coords), marker = new THREE.Sprite(mat);
+    marker.position.copy(point); marker.position.y = 2.7; marker.scale.set(1.7,1.7,1); scene.add(marker);
+    places.push({p,point,marker,resource,services,name:names[p.poiId]||p.name});
+  }
+  const escBoard = () => {dialog.close();};
+  dialog.querySelector('.visit-close').onclick = escBoard;
+  dialog.onclose = () => focusStage();
+  let nearby = [], signature = '', priorTip = '';
+  function visit(place) {
+    if (!nearby.includes(place)) return;
+    const {p,resource,services,name} = place;
+    dialog.querySelector('h3').textContent = name;
+    dialog.querySelector('.visit-entrance').textContent = (resource.display?.entrance || p.address || '')+'。附近設施可能需繞行至入口。';
+    dialog.querySelector('.visit-hours').textContent = p.googleHours?.text || resource.display?.hours || p.venueHours || '開放時段請先詢問。';
+    menu.replaceChildren(); reply.textContent = '';
+    for (const s of services) {
+      const b = document.createElement('button'); b.type='button'; b.className='btn outline'; b.textContent=actions[s.type];
+      const respond = () => {
+        for (const other of menu.children) other.setAttribute('aria-pressed',String(other===b));
+        reply.textContent = s.visitorAdvice || [resource.display?.condition || '使用前請先詢問。',s.type==='water' ? '是否需消費、是否收費，請以現場答覆為準。' : resource.display?.fee].filter(Boolean).join(' ');
+      };
+      b.onclick = respond; menu.append(b);
+    }
+    const target = p.mapPlaces?.find(v=>v.name.includes(name)) || (p.mapPlaces?.length===1?p.mapPlaces[0]:null);
+    const link=dialog.querySelector('a');link.hidden=!target?.infoUrl;if(target?.infoUrl)link.href=target.infoUrl;
+    menu.firstChild?.click();
+    if (!dialog.open) dialog.showModal();
+  }
+  function update(position,mode,closest) {
+    const available=[];
+    for (const place of places) {
+      const distance=place.point.distanceTo(position);
+      place.marker.visible=distance < 60;
+      if (distance < 52) available.push({place,distance});
+    }
+    available.sort((a,b)=>a.distance-b.distance);
+    nearby=available.map(a=>a.place);
+    const next=nearby.map(x=>x.p.poiId).join('|');
+    if (signature!==next) {
+      signature=next;host.replaceChildren();
+      for (const place of nearby) {
+        const b=document.createElement('button');b.type='button';b.className='btn dark';b.textContent=place.name+' · 互動';b.onclick=()=>visit(place);host.append(b);
+      }
+    }
+    const local=available.find(a=>['coral','whale'].includes(a.place.p.poiId));
+    const tip=mobilityTip(mode,local?.place.p.poiId||closest.id,local?.distance??closest.point.distanceTo(position));
+    if(tip!==priorTip){tips.textContent=tip;priorTip=tip;}
+  }
+  const ray=new THREE.Raycaster();
+  function pick(event,camera) {
+    const r=stage.getBoundingClientRect();
+    ray.setFromCamera({x:(event.clientX-r.left)/r.width*2-1,y:1-(event.clientY-r.top)/r.height*2},camera);
+    const hit=ray.intersectObjects(nearby.map(p=>p.marker))[0];
+    if(hit)visit(nearby.find(p=>p.marker===hit.object));
+  }
+  return {update,pick,dispose(){
+    dialog.onclose=null;if(dialog.open)dialog.close();host.replaceChildren();
+    for(const p of places)scene.remove(p.marker);mat.dispose();map.dispose();
+  }};
+}
+
+export function endpointActions(data,route) {
+  const link=(id,label)=>'<a class="btn outline" href="'+mapsUrl(data.pois.find(p=>p.poiId===id),true)+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>';
+  return link(route.stopIds[0],'前往起點')+' '+link(route.stopIds.at(-1),'前往終點');
+}
+
