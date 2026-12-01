@@ -1,3 +1,4 @@
+import {accessNotes} from '../data/access-followup.js';
 import {previewCourse} from './preview-course.js';
 
 const ids = ['harbor-108', 'central-52', 'heart-5'];
@@ -24,7 +25,8 @@ export const labels = {conditional:'有條件通行', dismount:'下車牽行', b
 export function advice(segment, mode) {
   if (!segment) return '此段走法尚未確認，請依現場指示。';
   const m = segment.modes[mode];
-  return segment.name+' · '+labels[m.status]+'。'+m.reason+' '+m.action.replace(/^建議處理（未套用網站）：/, '');
+  const note = accessNotes.find(item => item.segments.includes(segment.id));
+  return segment.name+' · '+labels[m.status]+'。'+m.reason+' '+m.action.replace(/^建議處理（未套用網站）：/, '')+(note?' '+note.text:'');
 }
 export function mainLegs(route) {
   if (route.variantId !== 'harbor-108') return route.geometry;
