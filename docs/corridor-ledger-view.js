@@ -1,3 +1,4 @@
+import {corridorAtlas} from './corridor-atlas-view.js';
 const el=id=>document.getElementById(id);
 const node=(name,text)=>{const n=document.createElement(name);if(text!==undefined)n.textContent=text;return n;};
 const km=m=>(m/1000).toFixed(3);
@@ -11,7 +12,7 @@ try{
   const requested=new URL(location.href).searchParams;
   if(routes.some(route=>route.id===requested.get('route')))choice.value=requested.get('route');
   let cursors;
-  let videoIndex;
+  let videoIndex, atlasResume;
   async function showRecording(host,route,section){
     try{
       videoIndex??=fetch('corridor-videos/clips.json').then(r=>{if(!r.ok)throw Error();return r.json();});
@@ -96,6 +97,10 @@ try{
       link.href='../#/explore/run/'+route.id+'/from/'+id;visit.append('　',link);
     }
     const runs=el('runs');runs.querySelector('video')?.pause();runs.replaceChildren();
+    runs.append(corridorAtlas(route,group,atlasResume,(next,resume)=>{
+      section.value=next;atlasResume=resume;draw();saveSelection();
+    }));
+    atlasResume=null;
     const recording=node('div');runs.append(recording);showRecording(recording,route.id,group);
     runs.append(streetWalks(route,group));
     const localChecks=route.sectionChecks?.filter(s=>s.parent===group)||[];

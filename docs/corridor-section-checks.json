@@ -2292,6 +2292,113 @@
         }
       ],
       "limit": "由臨軌地面看北三館草坡屋面、北緣外階及高側欄杆。沿途照片未提供階寬、坡度及屋面對外開放條件。"
+    },
+    {
+      "key": "panhua-bank-steps",
+      "route": "heart-5",
+      "parent": "S57",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "checked": "2026-12-02",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "跑步、健走",
+      "forward": {
+        "range": [
+          1241,
+          1343.35
+        ],
+        "frames": 142,
+        "perspective": "第一人稱跑步",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          1344,
+          1241.81
+        ],
+        "frames": 147,
+        "perspective": "第三人稱健走",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 1277,
+        "sceneXZ": [
+          813.75,
+          -4631.63
+        ],
+        "bearing": 304,
+        "beforeCommit": "39d522e",
+        "files": [
+          "corridor-scenes/south-bank-toward-west-before.jpg",
+          "corridor-scenes/south-bank-toward-west-after.jpg"
+        ]
+      },
+      "limit": "南岸上層硬鋪及細柱依 2021 年 4 月南岸十個有限視向相機、2026 年 1 月博愛一路 433 巷六處隔河放大視角。三處北岸視線被遮擋。兩組側階與低岸平台僅用作辨認場景；步道路緣、坡度及腳踏車使用規則尚待現場核對。"
+    },
+    {
+      "key": "panhua-bank-steps",
+      "route": "heart-5",
+      "parent": "S73",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "checked": "2026-12-02",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "跑步、健走",
+      "forward": {
+        "range": [
+          3720,
+          3822.2
+        ],
+        "frames": 147,
+        "perspective": "第一人稱跑步",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          3823,
+          3720.8
+        ],
+        "frames": 147,
+        "perspective": "第三人稱健走",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 3735,
+        "sceneXZ": [
+          766.18,
+          -4652.71
+        ],
+        "bearing": 105,
+        "beforeCommit": "39d522e",
+        "files": [
+          "corridor-scenes/south-bank-toward-east-before.jpg",
+          "corridor-scenes/south-bank-toward-east-after.jpg"
+        ]
+      },
+      "limit": "南岸上層硬鋪及細柱依 2021 年 4 月南岸十個有限視向相機、2026 年 1 月博愛一路 433 巷六處隔河放大視角。三處北岸視線被遮擋。兩組側階與低岸平台僅用作辨認場景；步道路緣、坡度及腳踏車使用規則尚待現場核對。",
+      "otherComparisons": [
+        {
+          "actorM": 3798,
+          "sceneXZ": [
+            822.54,
+            -4625.85
+          ],
+          "bearing": 318,
+          "beforeCommit": "39d522e",
+          "files": [
+            "corridor-scenes/south-bank-side-steps-before.jpg",
+            "corridor-scenes/south-bank-side-steps-after.jpg"
+          ]
+        }
+      ]
     }
   ]
 }
