@@ -1,4 +1,5 @@
 import {corridorDetails} from './corridor-details.js';
+import {fixedModelBounds} from './fixed-model-bounds.js';
 import {cityStreetDetails} from './city-street-details.js';
 import {isShizhongJunctionSignal} from './shizhong-junction.js';
 import {bridgeSignalApproach,drawBridgeSignalCorners} from './kaohsiung-bridge-crossings.js';
@@ -28,6 +29,7 @@ import {c6RoofKeys} from './chenggong-c6.js';
 import {chenggongSouth,chenggongSouthFootprints} from './chenggong-south.js';
 import {linhaiFootprints,linhaiStreet} from './linhai-street.js';
 import {binhaiStopFootprint} from './binhai-harbor-stop.js';
+import {guyuanCorner,guyuanRearKey} from './guyuan-corner.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
 // pier spacing and architectural profiles are visual interpretations in metres.
@@ -38,6 +40,7 @@ restoredFootprints.add(steelTowerKey);
 for(const key of c6RoofKeys)restoredFootprints.add(key);
 for(const id of chenggongSouthFootprints)restoredFootprints.add(id);
 restoredFootprints.add(binhaiStopFootprint);
+restoredFootprints.add(guyuanRearKey);
 for(const id of guoyanTowers)restoredFootprints.add(id);
 for(const ring of whaleHalls)restoredFootprints.add(ring[0].map(Math.round).join());
 // The rounded walking-blocks extract rounds Whale Hall 02's 188.50 m
@@ -105,6 +108,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     westLakeShore({nearby,key,group,panel,beam,P,tree});
     panhuaBridges({nearby,key,beam,panel,P,slab,tree,points});
     linhaiStreet({nearby,key,group,panel,beam,P,slab,tree});
+    guyuanCorner({nearby,key,group,panel,beam,P,slab,tree});
   }
   function populateRoute(){
     const f=Object.fromEntries(Object.entries(survey.features).map(([k,v])=>[k,v.line]));
@@ -350,25 +354,8 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
   // Roofs, piers and railings can extend well beyond their batching cell.
   // Measure each instance once; this version of Three uses shared bounds for
   // the underlying box/cylinder geometry, not all its placed instances.
-  const placement=new THREE.Matrix4(),world=new THREE.Matrix4(),extent=new THREE.Box3();
-  parent.updateMatrixWorld(true);
   for(const g of groups.values()){
-    const bounds=new THREE.Box3();
-    g.traverse(o=>{
-      if(o.isSprite){
-        const center=o.getWorldPosition(new THREE.Vector3()),radius=Math.max(o.scale.x,o.scale.y);
-        bounds.union(extent.set(center.clone().addScalar(-radius),center.clone().addScalar(radius)));return;
-      }
-      if(!o.geometry)return;
-      const geometry=o.geometry;if(!geometry.boundingBox)geometry.computeBoundingBox();
-      if(o.isInstancedMesh){
-        for(let i=0;i<o.count;i++){
-          o.getMatrixAt(i,placement);world.multiplyMatrices(o.matrixWorld,placement);
-          bounds.union(extent.copy(geometry.boundingBox).applyMatrix4(world));
-        }
-      }else bounds.union(extent.copy(geometry.boundingBox).applyMatrix4(o.matrixWorld));
-    });
-    g.userData.bounds=bounds;
+    g.userData.bounds=fixedModelBounds(g);
   }
   return {update(p){for(const g of groups.values())g.visible=g.userData.bounds.distanceToPoint(p)<(g.visible?385:350);},dispose(){
     releaseWalks();

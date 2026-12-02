@@ -3,7 +3,60 @@
 const x=574.373,z=-1677.353,dx=.9436,dz=-.3310;
 const at=(m,s)=>[x+dx*m-dz*s,z+dz*m+dx*s];
 
+// Minsheng 2nd Rd / the service lane to Chenggong 1st Rd Lane 343.
+// Metres along the south frontage and into the block, with the origin at
+// the OSM crossing node. This is a different corner from the shops below.
+const corner=(along,inland)=>[239.98+.944*along+.330*inland,-1547.07-.330*along+.944*inland];
+
+function westCorner({panel,beam,tree,P}){
+  const course=(a,b,y,h,w,color)=>panel(corner(...a),corner(...b),y,h,w,color);
+  // Low masonry around the paved forecourt; the vehicle entrance on the
+  // service-lane side remains open. Cap, base and joints are visible from
+  // the October 2024 road cameras. The stones' dimensions are approximate.
+  const stone=(a,b,top)=>{
+    course(a,b,(top+.08)/2,top-.08,.42,0x726e67);course(a,b,top+.025,.05,.48,0xa8a399);
+    const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    for(let t=.95;t<length-.22;t+=1.12){
+      const point=k=>[a[0]+(b[0]-a[0])*k/length,a[1]+(b[1]-a[1])*k/length];
+      course(point(t),point(t+.022),(top+.08)/2,top-.08,.426,0x454740);
+    }
+  };
+  stone([8.8,1.55],[26.45,1.55],.29);stone([8.8,1.55],[6.8,3.36],.29);
+  stone([-3.70,4.10],[-3.70,13.9],.43);stone([-3.70,4.1],[-5.60,4.1],.43);
+  // From the car cameras at S36 +46.6 and +56.6 m the short green
+  // frontage sits immediately east of the paved forecourt. The shutter
+  // and the pedestrian door are distinct. The roof is out of frame.
+  const face=(m,n,s,y,h,w,color)=>course([m,s],[n,s],y,h,w,color);
+  face(26.6,34.0,2.35,2.72,5.13,.20,0x89a49b);
+  course([26.6,2.35],[26.6,4.1],2.72,5.13,.17,0x758c7f);
+  face(26.83,28.12,2.20,1.21,2.2,.12,0x857c65);
+  face(27.04,27.91,2.12,1.23,1.77,.08,0x6a6459);
+  face(28.55,33.57,2.20,1.45,2.56,.13,0x777d75);
+  for(let y=.31;y<2.68;y+=.21)face(28.62,33.50,2.11,y,.035,.04,0x5d655e);
+  face(26.5,34.1,2.09,2.92,.16,.62,0x636f68);
+  for(let m=26.96;m<33.98;m+=.52)face(m,m+.045,2.23,4.20,2.23,.04,0x718c80);
+  face(34.0,41.1,2.37,1.06,1.81,.17,0x778f80);
+  for(const m of [34.2,36.7,39.1,41.0])face(m,m+.10,2.23,1.07,1.82,.12,0x64786b);
+  // October views from both directions show two grey stone bollards on
+  // opposite corners. Nothing spans the traversed opening between them.
+  for(const [m,s] of [[-4.10,1.5],[4.0,1.7]]){
+    const p=corner(m,s);beam(P(p,.08),P(p,.78),.17,0x82837c);
+    beam(P(p,.78),P(p,.87),.17,0xa6a69b);
+  }
+  // Street side of the walking strip: low shrubs, street tree and a red
+  // hydrant are visible looking south from the camera at section +36.5 m.
+  for(const [a,b,h] of [[7.2,9.5,.32],[10.1,12.9,.40],[14.5,17.0,.35],[18.7,21.0,.39],[21.7,24.1,.30]]){
+    face(a,b,-4.1,.09,.12,.85,0x968e79);face(a+.08,b-.12,-4.1,.15+h*.5,h,.73,0x70824b);
+  }
+  const hydrant=corner(13.5,-3.87);
+  beam(P(hydrant,.08),P(hydrant,.81),.105,0xb74032);beam(P(hydrant,.80),P(hydrant,.91),.085,0xa6382b);
+  beam(P(corner(13.32,-3.87),.65),P(corner(13.69,-3.87),.65),.078,0xae3d2e);
+  // These crowns stand in the planted strip west of the service lane.
+  for(const [m,s,h] of [[-10.7,7.8,1.16],[-21.0,12.0,1.28],[-7.5,20.0,1.15],[18.1,-4.3,1.05],[37.4,-4.25,1.08]])tree(...corner(m,s),h,1.45);
+}
+
 export function minshengArcades({nearby,key,panel,beam,tree,P}){
+  if(nearby.has(key(...corner(0,0))))westCorner({panel,beam,tree,P});
   if(!nearby.has(key(x,z)))return;
   const wall=(a,b,s,y,h,depth,ink)=>panel(at(a,s),at(b,s),y,h,depth,ink);
   // Lower storefronts and their shadowed recesses are visible. The two
@@ -64,6 +117,19 @@ export function minshengArcades({nearby,key,panel,beam,tree,P}){
 }
 
 export function minshengSidewalk(quad,strip){
+  // The open pale apron east of the alley and the dry planting west of
+  // it have different limits. Keep the adopted crossing and drive aisle
+  // clear; there is no evidence for a public route through the forecourt.
+  const patch=(a,b,c,d,type)=>quad(corner(...a),corner(...b),corner(...c),corner(...d),.069,type);
+  patch([3.6,8.0],[3.5,23.1],[8.8,1.8],[8.8,23.1],'slabs');
+  patch([8.8,1.8],[8.8,23.1],[21.5,1.8],[21.5,23.1],'slabs');
+  patch([-22.3,2.35],[-26.0,6.1],[-6.95,2.35],[-3.75,7.7],'islandSoil');
+  patch([-25.8,6.1],[-25.7,20.9],[-3.75,7.7],[-3.75,20.9],'islandSoil');
+  // Red curb edges visible on the two returns, interrupted across the lane.
+  for(const chain of [
+    [[-10.3,-1.28],[-6.8,-1.28],[-5.0,-.78],[-3.55,.36],[-3.15,2.15],[-3.15,4.0]],
+    [[3.0,3.55],[3.0,1.55],[3.35,.24],[4.3,-.70],[6.1,-1.25]]
+  ])strip(chain.map(p=>corner(...p)),.12,'parkCurbRed',.082);
   // Clip the paved strip at the two junctions, leaving the parallel service
   // carriageway and the separate planted island as independent surfaces.
   quad(at(0,5.8),at(0,13.4),at(84.5,5.8),at(84.5,13.4),.067,'slabs');

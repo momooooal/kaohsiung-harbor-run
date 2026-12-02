@@ -2,6 +2,7 @@ import {guoyanTowers} from '../data/exhibition-quay.js';
 import {steelTowerKey,chenggongApartmentHeight} from './chenggong-frontage.js';
 import buildings from '../data/distant-buildings.js';
 import {siweiProfile} from './siwei-junction.js';
+import {tongmengProfile} from './tongmeng-frontage.js';
 
 // World coordinates are shared with street geometry. The mapped upper parts
 // of the 85 Sky Tower remain visible close up; its base is in the street layer.
@@ -9,14 +10,14 @@ export function citySkyline(scene,route){
   const tiles=new Map(),size=240;
   const extent=new THREE.Box3().setFromPoints(route).expandByScalar(1300);
   for(const [mappedHeight,ring,base=0,pointed=false] of buildings){
-    if(siweiProfile(ring))continue; // These corner buildings have continuous near and distant shells.
+    if(siweiProfile(ring)||tongmengProfile(ring))continue; // These sites have continuous near and distant shells.
     const height=chenggongApartmentHeight(ring[0])??mappedHeight;
     const steel=ring[0].join()===steelTowerKey;
     const paired=guoyanTowers.has(ring[0].join());
     const n=ring.length,x=ring.reduce((v,p)=>v+p[0],0)/n,z=ring.reduce((v,p)=>v+p[1],0)/n;
     if(x<extent.min.x||x>extent.max.x||z<extent.min.z||z>extent.max.z)continue;
     const key=Math.floor(x/size)+','+Math.floor(z/size);
-    if(!tiles.has(key))tiles.set(key,{x,z,pos:[],uv:[],tint:[],detail:[]});
+    if(!tiles.has(key))tiles.set(key,{pos:[],uv:[],tint:[],detail:[]});
     const t=tiles.get(key),warm=Math.abs(Math.sin(x+z));
     function tri(a,b,c,side,roof){
       for(const p of [a,b,c]){
@@ -69,11 +70,14 @@ export function citySkyline(scene,route){
       }
       gl_FragColor=vec4(surface,1.);
     }`});
+  const meshes=[];
   for(const tile of tiles.values()){
     const geo=new THREE.BufferGeometry();
     for(const [name,data,count] of [['position',tile.pos,3],['tint',tile.tint,3],['uv',tile.uv,2],['detail',tile.detail,2]])geo.setAttribute(name,new THREE.Float32BufferAttribute(data,count));
-    tile.mesh=new THREE.Mesh(geo,material);scene.add(tile.mesh);
+    geo.computeBoundingBox();
+    const mesh=new THREE.Mesh(geo,material);scene.add(mesh);meshes.push(mesh);
   }
-  return {update(p){for(const t of tiles.values())t.mesh.visible=Math.hypot(t.x-p.x,t.z-p.z)<1770;},
-    dispose(){for(const t of tiles.values()){scene.remove(t.mesh);t.mesh.geometry.dispose();}material.dispose();}};
+  tiles.clear();
+  return {update(p){for(const mesh of meshes)mesh.visible=mesh.geometry.boundingBox.distanceToPoint(p)<(mesh.visible?1580:1520);},
+    dispose(){for(const mesh of meshes){scene.remove(mesh);mesh.geometry.dispose();}material.dispose();}};
 }

@@ -14,6 +14,7 @@ import {streetGround,uncoveredRoadRuns} from './street-ground.js';
 import {addRouteArchitecture} from './route-architecture.js';
 import {aozihdiArcade,isAozihdiArcade} from './aozihdi-arcade.js';
 import {siweiProfile,siweiCorner,siweiNortheast} from './siwei-junction.js';
+import {tongmengProfile,tongmengBuilding} from './tongmeng-frontage.js';
 import {undergroundBuildings} from './mapped-building.js';
 import {footprintIndex} from './footprint-index.js';
 import {penglaiShelters} from './penglai-walk.js';
@@ -78,10 +79,10 @@ export function mappedSurroundings(project,scene,points,city){
  const extra=[...(city?[]:blocks.buildings),...streets.buildings,...context.buildings,...survey.buildings].filter(([,ring])=>{
    return !covered.has(ring[0].map(Math.round).join())&&occupied.add(ring);
  });
- const sites=extra.map(([height,ring],i)=>({height,ring,style:i%3,corner:siweiProfile(ring)}));
+ const sites=extra.map(([height,ring],i)=>({height,ring,style:i%3,corner:siweiProfile(ring),tongmeng:tongmengProfile(ring)}));
  sites.push({height:siweiProfile(siweiNortheast).height,ring:siweiNortheast,corner:siweiProfile(siweiNortheast)});
  const architecture=new THREE.Group();scene.add(architecture);
- const updateArchitecture=addRouteArchitecture(architecture,extra.filter(([,ring])=>!isAozihdiArcade(ring)&&!siweiProfile(ring)),[{path:points.map(p=>[p.x,p.z])}],new Map(),false,true);
+ const updateArchitecture=addRouteArchitecture(architecture,extra.filter(([,ring])=>!isAozihdiArcade(ring)&&!siweiProfile(ring)&&!tongmengProfile(ring)),[{path:points.map(p=>[p.x,p.z])}],new Map(),false,true);
  const arcadeFinish=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
  for(const ring of [...(city?[]:blocks.water),...context.water,...river.outer])sites.push({height:0,ring,style:3});
  // The scenic lake is an OSM multipolygon. Its island is dry land.
@@ -98,6 +99,12 @@ export function mappedSurroundings(project,scene,points,city){
   sites.push({height:0,style:4,ring:left.concat(right.reverse())});
  }
  function mesh(site){
+  if(site.tongmeng){
+    const object=new THREE.Mesh(tongmengBuilding(site.ring,site.tongmeng),arcadeFinish);
+    const titles={arched:'同盟三路退縮塔樓與拱窗門廳',glass:'同盟三路玻璃街角',hall:'同盟三路球館與前庭'};
+    object.name=titles[site.tongmeng];
+    group.add(object);return object;
+  }
   if(site.corner){
     const object=new THREE.Mesh(siweiCorner(site.ring,site.corner),arcadeFinish);
     object.name=site.corner.name;group.add(object);return object;
@@ -128,7 +135,7 @@ export function mappedSurroundings(project,scene,points,city){
  let last=new THREE.Vector2(Infinity,Infinity);
  return {
   update(position){skyline.update(position);roads.update(position);frontages.update(position);updateArchitecture(position.x,position.z);const point=new THREE.Vector2(position.x,position.z);if(last.distanceTo(point)<18)return;last=point;
-   for(const site of sites){const d=site.bounds.distanceToPoint(point),range=site.corner?1100:305;if(d<range&&!site.object)site.object=mesh(site);if(d>range+45&&site.object){group.remove(site.object);site.object.geometry.dispose();site.object=null;}} },
+   for(const site of sites){const d=site.bounds.distanceToPoint(point),range=site.corner||site.tongmeng?1100:305;if(d<range&&!site.object)site.object=mesh(site);if(d>range+45&&site.object){group.remove(site.object);site.object.geometry.dispose();site.object=null;}} },
   leavesBank(from,to){
     if(riverChannel?.offUpperWalk(to.x,to.z)&&!riverChannel.offUpperWalk(from.x,from.z))return true;
     const p=new THREE.Vector2(to.x,to.z);

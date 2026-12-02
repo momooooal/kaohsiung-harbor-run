@@ -16,6 +16,7 @@ import {stationExits,stationFootprints} from '../data/station-exits.js';
 import precincts from '../data/station-surroundings.js';
 import {stationEntrance,stationApproach,clipStationGround,stationFinishes} from './station-entrance.js';
 import {surfaceTexture} from './daylight.js';
+import {fixedModelBounds} from './fixed-model-bounds.js';
 import {uncoveredRoadRuns} from './street-ground.js';
 
 // Local east/south metre coordinates, derived from OSM. Floor counts without
@@ -138,7 +139,10 @@ export function walkingCity(start=0, contextOnly=false, replaced=new Set(), rout
   const scenery=walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings:contextOnly},!contextOnly);
   const corridors=walkingCorridors(scene,scenery,contextOnly);
   const finishes=stationFinishes();
-  const entrances=stationExits.map(exit=>[exit,stationEntrance(scene,exit,true,finishes)]);
+  const approachModels = stationExits.map(exit=>[stationEntrance(scene,exit,true,finishes),185]);
+  approachModels.push([ferryGroup,310]);
+  if(coffee)approachModels.push([coffee,170]);
+  const approaches=approachModels.map(([model,range])=>({model,range,bounds:fixedModelBounds(model)}));
   const path=[],dist=[],ends=[],names=[],guide=tint(0xf7bb64);
   let total=0;
   legs.forEach(({path:line,streets})=>{
@@ -260,22 +264,23 @@ export function walkingCity(start=0, contextOnly=false, replaced=new Set(), rout
   });
   let at=start?ends[start-1]:0,segment=0,exit=null,approach=null,approachAt=0,sideOffset=0;
   function center(x,z){
+    eye.set(x,1.5,z);
     if(contextOnly&&Math.hypot(x-tileCenter.x,z-tileCenter.y)>15){
-      tileCenter.set(x,z);eye.set(x,1.5,z);
+      tileCenter.set(x,z);
       for(const tile of streetTiles){
         const d=tile.geometry.boundingBox.distanceToPoint(eye);
         if(tile.visible&&d>460){tile.visible=false;tile.geometry.dispose();}
         else if(d<370)tile.visible=true;
       }
     }
-    if(coffee)coffee.visible=Math.hypot(x+480,z+906)<170;
     if(!contextOnly && !stationLayer && Math.hypot(x-stationCenter[0],z-stationCenter[1])<330){
       stationLayer=routeLandmarks(scene,[new THREE.Vector3(stationCenter[0],0,stationCenter[1])],true);
     }
-    stationLayer?.update({x,z});
+    stationLayer?.update(eye);
     scenery.setCenter(x,z);centerArchitecture(x,z);corridors.center(x,z);
-    for(const [site,model] of entrances)model.visible=Math.hypot(x-site.center[0],z-site.center[1])<185;
-    ferryGroup.visible=Math.hypot(x+2000,z+1075)<310;
+    for(const {model,range,bounds} of approaches){
+      model.visible=bounds.distanceToPoint(eye)<range+(model.visible?24:0);
+    }
     sun.position.set(x-42,66,z+28);sun.target.position.set(x,0,z);
   }
   function sample(distance){
