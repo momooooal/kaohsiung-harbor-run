@@ -3,10 +3,11 @@ import precincts from '../data/station-surroundings.js';
 import {stationExits,exitPoint} from '../data/station-exits.js';
 import {daylightSky,surfaceTexture} from './daylight.js';
 import {stationApproach} from './station-entrance.js';
+import {hasMappedCrossing} from './road-ownership.js';
 
 // Public way geometry is in the same east/south metre grid as walking-legs.
 // Heights, tree spacing, street furnishings and materials are interpretive.
-export function walkingScenery(scene,{polygon,ribbon,tint},withSky=true){
+export function walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings=false},withSky=true){
   const textures=[],shapes=[],plants=[],shrubs=[],dummy=new THREE.Object3D();
   function texture(file){
     const map=surfaceTexture(file);
@@ -121,6 +122,7 @@ export function walkingScenery(scene,{polygon,ribbon,tint},withSky=true){
   }
   for(const line of env.crossings){
     trace(line,(x,z,dx,dz,l)=>{
+      if(sharedCrossings&&hasMappedCrossing([x,z],[x+dx*l,z+dz*l]))return;
       for(let t=.6;t<l-.25;t+=1.25){
         const X=x+dx*t,Z=z+dz*t;
         ribbon([X,Z],[X+dx*.53,Z+dz*.53],2.6,.078,tint(0xece8d6));

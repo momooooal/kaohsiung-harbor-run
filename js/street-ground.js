@@ -2,6 +2,10 @@ import streets from '../data/route-streets.js';
 import {surfaceTexture} from './daylight.js';
 import {trackside,isWhaleWalk} from './whale-trackside.js';
 import dividedStreets from '../data/divided-streets.js';
+import {shizhongWidths,shizhongPaint} from './shizhong-junction.js';
+import {bridgeCrossingType,drawBridgeCycleStrip} from './kaohsiung-bridge-crossings.js';
+import {penglaiSurface,penglaiCarriageway} from './penglai-walk.js';
+import pedestrianAreas from '../data/pedestrian-areas.js';
 export {uncoveredRoadRuns} from './road-ownership.js';
 
 // Road edges meet at their bisectors. Vertices carry world-metre UVs so pavement
@@ -95,6 +99,8 @@ export function streetGround(parent,points){
     }
   }
   for(const [kind,w,n,s,p] of streets.roads){
+    if(kind==='path'&&penglaiSurface(p,strip,w,surfaceType[s]||'path'))continue;
+    if(kind==='road'&&penglaiCarriageway(p,strip,w,n))continue;
     if(isWhaleWalk(p)){
       strip(trackside.before,w,'path',.069);strip(trackside.middle,w,'quayHex',.069);strip(trackside.after,w,'path',.069);continue;
     }
@@ -156,7 +162,7 @@ export function streetGround(parent,points){
     }
     const start=p[0],westLanding=kind==='path'&&((start[0]===1342&&start[1]===-4721.3)||(start[0]===1344.2&&start[1]===-4727.6));
     const paired=kind==='road'&&dividedStreets[p[0].join()+':'+p.at(-1).join()+':'+p.length];
-    const widths=paired?paired.widths.map(width=>width??w):w;
+    const widths=paired?paired.widths.map(width=>width??w):(kind==='road'&&shizhongWidths(p,w))||w;
     strip(p,widths,westLanding?'westLanding':surfaceType[s]||(kind==='road'?'road':'path'),kind==='road'?.050:.069,n);
     if(paired?.id==='296976208'){
       // Only the photographed Zhongshan block has counted lane separators.
@@ -168,24 +174,35 @@ export function streetGround(parent,points){
       }
     }
   }
-  // The middle of the mapped block at 43 Shizhong 1st Rd, clear of both junctions.
-  const shizhong=streets.roads.find(r=>r[4][0][0]===198.9&&r[4][0][1]===-1554.5);
-  if(shizhong){
-    const line=shizhong[4],i=line.findIndex(p=>p[0]===247.3&&p[1]===-1380.2);
-    if(i>=0&&line[i+1]){
-      const a=line[i],b=line[i+1],n=normal(a,b);
-      for(const side of [-.14,.14]){
-        const mark=t=>[a[0]+t*(b[0]-a[0])+n[0]*side,a[1]+t*(b[1]-a[1])+n[1]*side];
-        strip([mark(.08),mark(.62)],.105,'yellow',.072);
-      }
+  shizhongPaint(strip);
+  for(const line of streets.crossings){
+    const kind=bridgeCrossingType(line);
+    // Crossing permission in OSM is not evidence of full-width zebra bars.
+    if(kind==='diagonal')continue;
+    if(kind==='cycle'){drawBridgeCycleStrip(line,strip);continue;}
+    for(let i=1;i<line.length;i++){
+      const a=line[i-1],b=line[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=normal(a,b);
+      const p=(t,s)=>[a[0]+(b[0]-a[0])*t/len+n[0]*s,a[1]+(b[1]-a[1])*t/len+n[1]*s];
+      for(let j=.25;j+.47<len;j+=1.05)quad(p(j,-1.5),p(j,1.5),p(j+.47,-1.5),p(j+.47,1.5),.084,'line');
     }
   }
-  for(const line of streets.crossings)for(let i=1;i<line.length;i++){
-    const a=line[i-1],b=line[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=normal(a,b);
-    const p=(t,s)=>[a[0]+(b[0]-a[0])*t/len+n[0]*s,a[1]+(b[1]-a[1])*t/len+n[1]*s];
-    for(let j=.25;j+.47<len;j+=1.05)quad(p(j,-1.5),p(j,1.5),p(j+.47,-1.5),p(j+.47,1.5),.084,'line');
-  }
   const objects=[];
+  // Independently surveyed ground polygons. Street strips, paint and the
+  // fine promenade surface keep their own shapes above the plaza background.
+  for(const {ring,use,surface} of pedestrianAreas){
+    if(!ring.some(([x,z])=>near.has(key(x,z))))continue;
+    const island=use==='traffic_island',h=island?.062:.045;
+    const contour=ring.map(([x,z])=>new THREE.Vector2(x,z));
+    const triangles=THREE.ShapeUtils.triangulateShape(contour,[]);
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(ring.flatMap(([x,z])=>[x,h,z]),3));
+    geo.setAttribute('uv',new THREE.Float32BufferAttribute(ring.flatMap(([x,z])=>[x*.2,z*.2]),2));
+    geo.setIndex(triangles.flatMap(([a,b,c])=>[c,b,a]));
+    geo.computeVertexNormals();geo.computeBoundingBox();
+    const type=surface==='grass'?'grass':surface==='paving_stones'?'slabs':'path';
+    const mesh=new THREE.Mesh(geo,materials.get(type));mesh.receiveShadow=true;
+    parent.add(mesh);objects.push([mesh,geo.boundingBox]);
+  }
   for(const batch of batches.values()){
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(batch.pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(batch.uv,2));geo.computeVertexNormals();
     geo.computeBoundingBox();

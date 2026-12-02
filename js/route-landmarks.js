@@ -1,5 +1,7 @@
 import {corridorDetails} from './corridor-details.js';
 import {cityStreetDetails} from './city-street-details.js';
+import {isShizhongJunctionSignal} from './shizhong-junction.js';
+import {bridgeSignalApproach,drawBridgeSignalCorners} from './kaohsiung-bridge-crossings.js';
 import {waterfrontBuildings} from './exhibition-quay-buildings.js';
 import {guoyanTowers,whaleHalls} from '../data/exhibition-quay.js';
 import {coralFrontage,terminalEnvelope} from './harbor-frontages.js';
@@ -11,7 +13,9 @@ import survey from '../data/preview-landmarks.js';
 import {heartBridgeLevel} from './heart-bridge.js';
 import {buildRouteDecks} from './route-decks.js';
 import {whaleWalkEdge} from './whale-trackside.js';
+import {penglaiMargins,penglaiShelters} from './penglai-walk.js';
 import {lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js';
+import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
 // pier spacing and architectural profiles are visual interpretations in metres.
@@ -21,6 +25,8 @@ restoredFootprints.add("758,263");
 for(const id of guoyanTowers)restoredFootprints.add(id);
 for(const ring of whaleHalls)restoredFootprints.add(ring[0].map(Math.round).join());
 for(const ring of lovePierPlatforms)restoredFootprints.add(ring[0].map(Math.round).join());
+for(const ring of penglaiShelters)restoredFootprints.add(ring[0].map(Math.round).join());
+restoredFootprints.add(parkShowcase[0].map(Math.round).join());
 export function routeLandmarks(parent,points,precinctOnly=false) {
   const box=new THREE.BoxGeometry(),round=new THREE.CylinderGeometry(1,1,1,10);
   const material=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});
@@ -67,7 +73,9 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     populateRoute();
     buildRouteDecks({nearby,key,group,beam,panel,P});
     whaleWalkEdge({key,nearby,beam,panel,P});
+    penglaiMargins({key,nearby,panel,tree,group,beam,P,slab});
     lovePierViaduct({nearby,key,group,beam,panel,P,slab});
+    heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree});
   }
   function populateRoute(){
     const f=Object.fromEntries(Object.entries(survey.features).map(([k,v])=>[k,v.line]));
@@ -76,7 +84,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
       const n=Math.max(1,Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/3.8));
       for(let i=0;i<n;i++){const p=mix(a,b,i/n);beam(P(p,base),P(p,base+h),.053,0x727f7f);}
     }
-    for(const k of ['visionDeck','boaiDeck','cityBridge','swingDeck'])slab(f[k],.13,k==='swingDeck'?0xaeaaa0:0x727778);
+    for(const k of ['visionDeck','cityBridge','swingDeck'])slab(f[k],.13,k==='swingDeck'?0xaeaaa0:0x727778);
     // The June 2026 view along the road shows two carriageways between
     // the arched pedestrian decks, a yellow divider and white crash rails.
     const bridgeAxis=[mix(f.visionWest[0],f.visionEast[1],.5),mix(f.visionWest[1],f.visionEast[0],.5)];
@@ -143,7 +151,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
         }
       }
     }
-    for(const line of [f.visionDeck,f.boaiDeck,f.cityBridge]){
+    for(const line of [f.visionDeck,f.cityBridge]){
       for(let j=1;j<line.length;j++){
         const a=line[j-1],b=line[j];if(Math.hypot(a[0]-b[0],a[1]-b[1])>Math.min(45,Math.max(...line.map((v,i)=>Math.hypot(v[0]-line[(i+1)%line.length][0],v[1]-line[(i+1)%line.length][1])))*.85))rail(a,b);
       }
@@ -252,6 +260,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     for(const [kind,line] of survey.edges)if(kind==='railing')for(let i=1;i<line.length;i++)if(nearby.has(key(...line[i])))rail(line[i-1],line[i]);
     for(const [kind,p] of streets.fixtures){
       const [x,z]=p;if(!nearby.has(key(x,z)))continue;
+      if(kind==='signal'&&(isShizhongJunctionSignal(p)||bridgeSignalApproach(p)))continue; // Curbside mast assemblies.
       if(kind==='tree'){tree(x,z);continue;}
       if(kind==='lamp'||kind==='signal'){
         const top=kind==='signal'?3.8:6.3;
@@ -266,6 +275,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
       }
     }
     for(const line of streets.rows){
+      if(heartPalmRow(line))continue;
       let next=0;
       for(let i=1;i<line.length;i++){const a=line[i-1],b=line[i],len=Math.hypot(a[0]-b[0],a[1]-b[1]);
         while(next<len){tree(...mix(a,b,next/len));next+=8.5;}next-=len;}
@@ -278,9 +288,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
       [22.6092312,120.3025234,250.4,'avenue',8,34],
       [22.6239228,120.2918809,252.1,'avenue',6.5,27],
       [22.6238832,120.2987095,153,'garden',-5,38],
-      [22.6238832,120.2987095,153,'garden',9,33],
-      [22.6496915,120.2894705,284.8,'palm',3.8,40],
-      [22.6510048,120.2987292,98.8,'palm',4.2,36]
+      [22.6238832,120.2987095,153,'garden',9,33]
     ];
     for(const [lat,lon,bearing,kind,right,length] of plantedViews){
       const cx=(lon-120.29)*102820,cz=(22.61-lat)*110750,a=bearing*Math.PI/180;
@@ -288,14 +296,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
       const site=(r,d)=>[cx+r*Math.cos(a)+d*Math.sin(a),cz+r*Math.sin(a)-d*Math.cos(a)];
       for(let d=-8;d<=length;d+=kind==='park'?6.5:9){
         const p=site(right,d);
-        if(kind==='palm'){
-          const crown=P(p,6.3);beam(P(p),crown,.19,0x87725b);
-          for(let k=0;k<10;k++){
-            const h=k*Math.PI/5+d*.19,mid=P([p[0]+Math.cos(h)*1.2,p[1]+Math.sin(h)*1.2],7.1);
-            const end=P([p[0]+Math.cos(h)*2.7,p[1]+Math.sin(h)*2.7],5.8);
-            beam(crown,mid,.115,0x587538,.21);beam(mid,end,.145,0x496f36,.25);
-          }
-        }else if(kind==='garden'){
+        if(kind==='garden'){
           tree(...p,.68);tree(...site(right*1.7,d+3),1.18);tree(...site(right*2.7,d+7),1.32);
           for(let j=0;j<4;j++)tree(...site(right*.75+Math.sin(j+d),d+j*1.7),.24+.055*j);
         }else tree(...p);
@@ -305,6 +306,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
   }
   if(!precinctOnly)corridorDetails({nearby,key,points,beam,panel,slab,P});
   cityStreetDetails({nearby,key,panel,beam,tree,P});
+  drawBridgeSignalCorners({nearby,key,panel,beam,P});
   const releaseWalks=waterfrontWalks({nearby,key,group,panel,beam,P,tree});
   const color=new THREE.Color();
   for(const {g,shape,rows} of batches.values()){

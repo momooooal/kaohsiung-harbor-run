@@ -8,8 +8,11 @@ import {streetGround,uncoveredRoadRuns} from './street-ground.js';
 import {addRouteArchitecture} from './route-architecture.js';
 import {aozihdiArcade,isAozihdiArcade} from './aozihdi-arcade.js';
 import {undergroundBuildings} from './mapped-building.js';
+import {footprintIndex} from './footprint-index.js';
+import {penglaiShelters} from './penglai-walk.js';
 import {lakeShore,lakeIsland} from '../data/central-park-lake.js';
 import {lovePierPlatforms} from './love-pier-viaduct.js';
+import {parkShowcase} from './heart-river-street.js';
 import survey from '../data/preview-landmarks.js';
 import river from '../data/preview-river.js';
 import context from '../data/preview-context.js';
@@ -46,7 +49,8 @@ export function mappedSurroundings(project,scene,points,city){
  for(const x of [12,70]){ink.fillStyle='#736f66';ink.fillRect(x,23,40,47);ink.fillStyle='#718b92';ink.fillRect(x+3,26,34,39);ink.fillStyle='#b6c3c2';ink.fillRect(x+18,26,3,39);ink.fillRect(x-2,69,44,3);}
  const windows=new THREE.CanvasTexture(facade);windows.wrapS=windows.wrapT=THREE.RepeatWrapping;windows.repeat.set(1/7,1/3.4);windows.encoding=THREE.sRGBEncoding;
  const walls=new THREE.MeshLambertMaterial({map:windows});
- const covered=new Set(city?city.footprints:[]);
+ const occupied=footprintIndex(city?.footprints??[]);
+ const covered=new Set();
  for(const key of undergroundBuildings)covered.add(key);
  covered.add(shihjiaTowerKey);
  // The same two 173 m towers occur in rounded and sub-metre street layers.
@@ -54,9 +58,11 @@ export function mappedSurroundings(project,scene,points,city){
  for(const key of [...guoyanTowers,'349,-993'])covered.add(key);
  for(const ring of whaleHalls)covered.add(ring[0].map(Math.round).join());
  for(const ring of lovePierPlatforms)covered.add(ring[0].map(Math.round).join());
+ for(const ring of penglaiShelters)covered.add(ring[0].map(Math.round).join());
+ covered.add(parkShowcase[0].map(Math.round).join());
  for(const {line} of Object.values(survey.features))covered.add(line[0].map(Math.round).join());
  const extra=[...(city?[]:blocks.buildings),...streets.buildings,...context.buildings,...survey.buildings].filter(([,ring])=>{
-   const key=ring[0].map(Math.round).join();if(covered.has(key))return false;covered.add(key);return true;
+   return !covered.has(ring[0].map(Math.round).join())&&occupied.add(ring);
  });
  const sites=extra.map(([height,ring],i)=>({height,ring,style:i%3}));
  const architecture=new THREE.Group();scene.add(architecture);

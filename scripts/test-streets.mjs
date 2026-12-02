@@ -5,6 +5,17 @@ import {stationExits,stationFootprints,exitPoint} from '../data/station-exits.js
 import {stationApproach} from '../js/station-entrance.js';
 import {deckWays} from '../data/route-decks.js';
 import {bindRouteDecks,deckHeight} from '../js/route-decks.js';
+import {footprintIndex} from '../js/footprint-index.js';
+import streets from '../data/route-streets.js';
+
+// The same Penglai warehouse is rounded differently in the two extracts.
+const oldWarehouse=blocks.buildings.find(([,ring])=>ring[0].join()==='-1148,-1202')[1];
+const warehouse=streets.buildings.find(([,ring])=>ring[0].join()==='-1147.5,-1202')[1];
+const buildings=footprintIndex([oldWarehouse]);
+assert.equal(buildings.add(warehouse),false);
+assert.equal(buildings.add([...warehouse].reverse()),false);
+const corner=warehouse[0];
+assert.equal(buildings.add([corner,[corner[0]+10,corner[1]],[corner[0],corner[1]+10]]),true);
 
 // A crossing or nearby lower walk must never borrow the upper deck's height.
 const toPoint=([x,z])=>({x,z});

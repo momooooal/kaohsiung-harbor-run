@@ -186,6 +186,20 @@
 
 場景中七條分隔道路的 42 條單向 OSM 道路，原先一律以六公尺車道建模。現在使用同名反向車道在該處的橫向間距估算瀝青範圍，以十七公尺為上限，並留出中間分隔空間。有明列寬度、不同樓層或無法配對者沿用原處理。資料與產生程式為 `data/divided-streets.js`、`scripts/build-divided-streets.mjs`；顯示寬度只用於建模。中山二路西側街廓的車道標線則限於已看過的路段。底圖向量 © OpenStreetMap contributors。[S43 街景紀錄](docs/continuous-street-review.md)
 
+### 駁二蓬萊區至駁遊路
+
+S20 段內約 75–267 公尺，2025-11 的相連地面視點可見窄瀝青步道、黃色斷線，草軌、低綠籬在東北側，樹帶和停車場在西南側。模型使用 OSM 步道 526535896、753276573 定位；拍攝座標與步道有約數公尺偏差。車阻與通行條件沿用通行資料。約 280–351 公尺轉為一般道路，2026-06 可見西北側草地及山牆倉庫。步道鋪面及黃虛線在路口前結束。[2025-11 步道](https://www.google.com/maps/@?api=1&map_action=pano&pano=ird8wxR7ZtEA9amYVoIZJA&heading=291) · [軌道路口](https://www.google.com/maps/@?api=1&map_action=pano&pano=Gj5d1f-9TWg3mxzFdCnuEw) · [2026-06 駁遊路](https://www.google.com/maps/@?api=1&map_action=pano&pano=SgjpEucoaVmIEGXumcBlfw)
+
+三線近旁另有八處封閉輪廓的地面行人廣場與分隔島，沿用 OSM 對應多邊形。其中四處明列草地交通島。未標鋪材的使用中性表面，無法取得完整輪廓、跨層及屬於複合多邊形的外框不單獨填滿。產生程式為 `scripts/build-pedestrian-areas.mjs`，每筆 OSM way ID 保存於 `data/pedestrian-areas.js`。本批不改變行走線或通行判斷。
+
+### 高雄橋東端與河東路口
+
+[橋東南角，2024 年 4 月](https://www.google.com/maps/@?api=1&map_action=pano&pano=mESZfX2lQIiTU-J2bj6wvA&heading=298)與[面向橋的街口，2026 年 6 月](https://www.google.com/maps/@?api=1&map_action=pano&pano=Bj5o2b-vWLw9n3m5cHNdvQ&heading=250)可辨行人用的寬白紋，旁邊的自行車穿越範圍有細邊線。[橋頭東北角，2026 年 6 月](https://www.google.com/maps/@?api=1&map_action=pano&pano=gyN_NsdpM24EiHooASGUiw)補核另一側的橫街標線。三個視角未見兩組滿幅對角斑馬紋。保留 OSM 對角穿越資料 1019760730、1019760731；現場對角標線的端點、符號與號誌相位仍待確認。西側自行車帶依 1019915754，與相鄰行穿線 1019760720 分開繪製。邊線距離為目視近似。
+
+### 市中一路與光復二街
+
+市中一路、光復二街路口的三條行穿線依 OSM 1342652631、1342652632、1342652633，兩條道路依 267234705 及 296977682。2026-06 [街口東北側取景](https://www.google.com/maps/@?api=1&map_action=pano&pano=REy7KWZ96J-fS5ULRJCrig&heading=99)與 2024-04 [街口另一側](https://www.google.com/maps/@?api=1&map_action=pano&pano=TW7f-bq-arRupwyX3bzjAw&heading=112)可見路側號誌、停止線、樹列與車道銜接。號誌節點代表的是受燈號控制的交叉口；桿件位置依街景挪至路緣。路幅為場景近似，人行走法與無障礙淨寬仍待查核。完整觀察記於 `follow-S34-north`；2024 年 8 月吸附到五福三路的影像不作本路口依據。
+
 ### 中央公園景觀湖與北側園路
 
 湖岸和湖心島採用 [OSM 水域關係 17059403](https://www.openstreetmap.org/relation/17059403)，資料版本為 2024 年 1 月。彩虹大橋的位置、方向及橋寬依[橋面輪廓 617203425](https://www.openstreetmap.org/way/617203425)與[步橋軸線 323772771](https://www.openstreetmap.org/way/323772771)；© OpenStreetMap contributors，ODbL。[高雄旅遊網](https://khh.travel/zh-tw/attractions/detail/336/)也記載中央公園的景觀湖。跑者沿湖岸行進，橋為岸邊可見的地標。

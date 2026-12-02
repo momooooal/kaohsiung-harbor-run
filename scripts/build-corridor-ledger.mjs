@@ -16,6 +16,7 @@ const panorama=read('docs/panorama-evidence.json'), data=read('data/recommendati
 const optional=name=>fs.existsSync(path.join(root,name))?read(name):null;
 const walks=optional('docs/continuous-street-review.json')?.chains||[];
 const tours=optional('docs/corridor-tour.json')?.routes||[];
+const sectionChecks=optional('docs/corridor-section-checks.json')?.checks||[];
 // Use the same local Three.js and point operations as the browser.
 const scope=vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(root,'assets/three.min.js'),'utf8'),scope);
@@ -94,11 +95,12 @@ function build(g){
       if(!parents.has(k))parents.set(k,[]);parents.get(k).push(row);
     }
   }
-  const physical=new Map(),cells=[],refs={};let length=0;
+  const physical=new Map(),cells=[],refs={},parentStarts=new Map();let length=0;
   for(let i=1;i<formal.length;i++){
     const a=formal[i-1],b=formal[i],pa=project(a),pb=project(b),metres=pa.distanceTo(pb);if(metres<.001)continue;
     const parent=parents.get(edgeKey(a,b,legIds[i]))?.shift();
     assert(parent,'No directed parent for '+JSON.stringify([g.id,i,a,b]));
+    if(!parentStarts.has(parent.key))parentStarts.set(parent.key,length);
     const undirected=JSON.stringify([a,b].sort((u,v)=>u[0]-v[0]||u[1]-v[1]));
     allPhysical.set(undirected,metres);physical.set(undirected,metres);
     const start=actorChain(i-1),end=actorChain(i),deck=decks[laneIndex(rawIds[i])-1];
@@ -129,6 +131,31 @@ function build(g){
       const details=[];
       if(deck)details.push({part:deck.span.id==='71001367'?'西湖長橋的木面、側欄與角色高度':'海豚步道的橋面、側欄與角色高度',way:deck.span.id});
       if(parent.key==='S06'&&closest.some(v=>v.ref?.seen?.includes('服務門')||v.ref?.seen?.includes('雙門')))details.push({part:'長牆基座的雙扇服務門與支撐'});
+      const localStart=length+t*metres-parentStarts.get(parent.key),localEnd=length+u*metres-parentStarts.get(parent.key);
+      if(parent.key==='S11'&&localEnd>459.1&&localStart<526.7)details.push({part:'軌道側六角鋪面與西側白欄；沿水步道另行定位'});
+      if(parent.key==='S20'){
+        if(localEnd>75&&localStart<266.9)details.push({part:'蓬萊區窄瀝青步道、黃色虛線，以及軌道、候車棚與停車場之間的分隔',way:'526535896、753276573'});
+        if(localEnd>279.9&&localStart<351)details.push({part:'駁遊路轉入一般道路，雙黃線與人行段在路口分開'});
+      }
+      if(parent.key==='S34'&&localEnd>210.7&&localStart<234.8){
+        details.push({part:'光復二街口的路幅、路側號誌、停止線及綠帶，兩側人行銜接仍待確認',way:'way/267234705 · way/1342652631–1342652633'});
+      }
+      if(parent.key==='S39'&&localEnd>22.5&&localStart<107.4){
+        if(localStart<41)details.push({part:'景觀湖北側分岔的樹蔭'});
+        if(localEnd>41)details.push({part:'景觀湖岸、湖心島、岸植與對面的彩虹大橋',way:'relation/17059403 · way/617203425'});
+      }
+      if(parent.key==='S50'&&localEnd>103&&localStart<150||parent.key==='S80'&&localEnd>1&&localStart<48){
+        details.push({part:'博愛橋西側的混凝土矮緣、方柱與水平金屬欄；南北橋頭開口',way:'1093723500'});
+      }
+      if(parent.key==='S67'&&localEnd>136&&localStart<366){
+        details.push({part:'同盟三路實際分隔島上的棕櫚，河岸鋪面仍待查',way:'751873650–751873652'});
+      }
+      if(parent.key==='S60'||parent.key==='S70'){
+        details.push({part:'藝術櫥窗的紅磚色平頂、退縮玻璃外牆及四角支柱，入口淨寬未量測',way:'1274634217'});
+      }
+      if(parent.key==='S59'&&localEnd>5&&localStart<72||parent.key==='S71'&&localEnd>98&&localStart<165){
+        details.push({part:'視野南側光之塔及對岸博愛一路433巷石柱鏈條；未據對岸影像判定本岸通行'});
+      }
       cells.push({id:g.id+'/'+String(cells.length+1).padStart(4,'0'),parent:parent.key,leg:legIds[i],edge:i,
         m:[fixed(length+t*metres),fixed(length+u*metres)],geo:[ll(a,b,t),ll(a,b,u)],
         actorM:[fixed(x-lane.origin),fixed(y-lane.origin)],actorXZ:[xz(actorAt(lane,x)),xz(actorAt(lane,y))],
@@ -140,7 +167,8 @@ function build(g){
   const uniqueM=fixed([...physical.values()].reduce((a,b)=>a+b,0));
   const actorVersion=digest(lane.main.map(xz));
   const tour=tested(cells,tours.find(t=>t.id===g.id&&t.geometry===g.version&&t.actorVersion===actorVersion),lane.mainLengths.at(-1)-lane.origin);
-  return {id:g.id,name:g.name,version:g.version,clearanceVersion:clearance?clearanceVersion:null,actorVersion,tour,
+  const localChecks=sectionChecks.filter(s=>s.route===g.id&&s.geometry===g.version&&s.actorVersion===actorVersion);
+  return {id:g.id,name:g.name,version:g.version,clearanceVersion:clearance?clearanceVersion:null,actorVersion,tour,sectionChecks:localChecks,
     metres:fixed(length),uniqueExactEdgeMetres:uniqueM,actorMetres:fixed(lane.mainLengths.at(-1)-lane.origin),startExtensionMetres:fixed(lane.origin),
     checks:Object.fromEntries(rows.map(s=>[s.key,{name:s.name,issues:s.fieldCheck,flags:s.flags,documents:s.official}])),views:refs,cells};
 }

@@ -6,7 +6,7 @@ const names={C3:'前鎮之星',C7:'軟體園區',C8:'高雄展覽館',C10:'光�
 
 // The same elevation profile is used in both the street network and the
 // compressed harbour illustration. Only the former uses geographic placement.
-export function lightRailStreet(code,root,length=39,platforms=null){
+export function lightRailStreet(code,root,length=39,platforms=null,hasMappedShelter=false){
   const elevated=code==='C11',deck=elevated?6.4:.35;
   const matrices=[],dummy=new THREE.Object3D();
   function box(x,y,z,w,h,d,c,tilt=0){
@@ -29,7 +29,7 @@ export function lightRailStreet(code,root,length=39,platforms=null){
     box(x-1.24*s,deck+.036,offset,.23,.055,len-.35,0xcbb06e);
     for(const lane of [-.74,.74])box(s*1.93+lane,elevated?deck-.24:.14,0,.10,.12,length+5,0x737c79);
     const roofHeight=elevated?3.6:3.16;
-    for(let i=0;i<5;i++){
+    for(let i=0;!hasMappedShelter&&i<5;i++){
       const z=offset+(i-2)*len*.17;
       box(x+.52*s,deck+roofHeight/2,z,.18,roofHeight,.19,0x909e95);
       box(x,deck+roofHeight-.23,z,3.5,.17,.22,0x9ea99f);
@@ -44,10 +44,10 @@ export function lightRailStreet(code,root,length=39,platforms=null){
   matrices.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,new THREE.Color(color).convertSRGBToLinear())});mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;root.add(mesh);
 }
 
-export function mappedTransit(scene,putBox,hasLovePierViaduct=false){
+export function mappedTransit(scene,putBox,hasMappedStations=false){
   const roots=[];
   for(const [code,platforms] of Object.entries(precincts.platforms)){
-    if(platforms.length!==2||(code==='C11'&&hasLovePierViaduct))continue;
+    if(platforms.length!==2||(code==='C11'&&hasMappedStations))continue;
     const points=platforms.flat(),center=points.reduce(([x,z],p)=>[x+p[0]/points.length,z+p[1]/points.length],[0,0]);
     // Covariance gives the along-track axis even for the curved Love Pier deck.
     let xx=0,zz=0,xz=0;
@@ -62,7 +62,7 @@ export function mappedTransit(scene,putBox,hasLovePierViaduct=false){
       const [left,right]=bounds(0),[start,end]=bounds(1);
       return {x:(left+right)/2,z:(start+end)/2,len:end-start};
     });
-    lightRailStreet(code,root,Math.max(...projections)-Math.min(...projections),sides);roots.push(root);
+    lightRailStreet(code,root,Math.max(...projections)-Math.min(...projections),sides,hasMappedStations&&code==='C13');roots.push(root);
     if(code==='C12'){
       const car=new THREE.Group();car.position.x=1.93;root.add(car);
       const paints=new Map();

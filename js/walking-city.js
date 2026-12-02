@@ -133,7 +133,7 @@ export function walkingCity(start=0, contextOnly=false, replaced=new Set(), rout
   }
   const ferryGroup=new THREE.Group();scene.add(ferryGroup);
   const releaseFerry=ferryStreet(ferryGroup);
-  const scenery=walkingScenery(scene,{polygon,ribbon,tint},!contextOnly);
+  const scenery=walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings:contextOnly},!contextOnly);
   const corridors=walkingCorridors(scene,scenery);
   const finishes=stationFinishes();
   const entrances=stationExits.map(exit=>[exit,stationEntrance(scene,exit,true,finishes)]);
@@ -282,7 +282,7 @@ export function walkingCity(start=0, contextOnly=false, replaced=new Set(), rout
     const a=path[l],b=path[r],t=(distance-dist[l])/(dist[r]-dist[l]);
     return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,l];
   }
-  return {scene,center,footprints:contextOnly?buildings.map(([,ring])=>ring[0].join()):null,walk:true,get exit(){return exit},get approachHeading(){return approach?.heading},visitExit(site){
+  return {scene,center,footprints:contextOnly?buildings.map(([,ring])=>ring):null,walk:true,get exit(){return exit},get approachHeading(){return approach?.heading},visitExit(site){
     exit=site;approach=stationApproach(site);approachAt=sideOffset=0;
   },startAt(index,fraction=0){
     exit=approach=null;sideOffset=0;

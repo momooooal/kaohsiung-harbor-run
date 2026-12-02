@@ -14,6 +14,19 @@ try{
     el('status').textContent='地理折線 '+km(route.metres)+' 公里，3D 行進線 '+km(route.actorMetres)+' 公里。本段有 '+cells.length+' 格。';
     el('issue').textContent='待確認事項：'+check.issues.join('。');
     const runs=el('runs');runs.replaceChildren();
+    const local=route.sectionChecks?.find(s=>s.parent===group);
+    if(local){
+      const report=node('details');report.append(node('summary','這次修正後的往返與畫面比對'));
+      for(const [key,label] of [['forward','順向'],['reverse','逆向']]){
+        const {range,frames,blocked}=local[key];report.append(node('p',label+'從 '+km(range[0])+' 到 '+km(range[1])+' 公里，實際繪製 '+frames+' 幀。'+(blocked?'抵達限制邊界後停止。':'')));
+      }
+      report.append(node('p',local.limit));
+      for(const [index,file] of local.pair.files.entries()){
+        const pic=node('figure'),caption=(index?'修改後':'修改前')+' · '+km(local.pair.actorM)+' 公里，面向 '+local.pair.bearing+'°。';
+        const img=node('img');img.src=file;img.alt=caption;img.loading='lazy';pic.append(img,node('figcaption',caption));report.append(pic);
+      }
+      runs.append(report);
+    }
     if(route.tour){
       const d=node('details'),label=node('summary','這條路線的雙向巡覽結果');d.append(label);
       d.append(node('p','巡覽使用加速跑步，逐幀檢查人物能走到哪裡。遇到通行限制會先停下，再選點檢視後段。下列畫面可對照人物所在位置與街景差異。'));
@@ -38,6 +51,12 @@ try{
         dl.append(node('dt',k),node('dd',v));
       }
       d.append(dl);
+      if(local){
+        const tested=['forward','reverse'].every(key=>{
+          const r=local[key].range;return Math.min(...r)<=c.actorM[0]&&Math.max(...r)>=c.actorM[1];
+        });
+        if(tested)d.append(node('p',local.checked+' 模型更新後，此格手機尺寸順向與逆向皆實際走過。'));
+      }
       for(const part of c.details||[])d.append(node('p',part.part+(part.way?'（OpenStreetMap '+part.way+'）':'')));
       for(const k of c.views){const p=route.views[k],a=node('a','查看街景'),line=node('p',(p.captured||'拍攝年月未確認')+' · '+p.seen+'　');a.href=p.link;line.append(a);d.append(line);}
       content.append(d);

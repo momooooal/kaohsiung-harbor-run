@@ -1,5 +1,29 @@
 import streets from '../data/route-streets.js';
 
+// In recommendation scenes both street datasets are present. The older
+// survey rounds metres. An edge with both rounded endpoints in common
+// is the same crossing, irrespective of its digitising direction.
+const crossingEnd=p=>p.map(Math.floor).join();
+const crossingEdges=new Map();
+for(const line of streets.crossings)for(let i=1;i<line.length;i++){
+  const a=line[i-1],b=line[i];
+  for(const [first,last] of [[a,b],[b,a]]){
+    const k=crossingEnd(first);
+    if(!crossingEdges.has(k))crossingEdges.set(k,[]);
+    crossingEdges.get(k).push([first,last]);
+  }
+}
+export function hasMappedCrossing(a,b){
+  // The decimetre and whole-metre exports can round e.g. 94.46 to 94.5
+  // and 94 respectively. Compare positions, not a second rounding of 94.5.
+  const same=(p,q)=>Math.abs(p[0]-q[0])<=.56&&Math.abs(p[1]-q[1])<=.56;
+  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
+    const k=crossingEnd([a[0]+dx,a[1]+dz]);
+    if(crossingEdges.get(k)?.some(([x,y])=>same(a,x)&&same(b,y)))return true;
+  }
+  return false;
+}
+
 // The older district extracts round their coordinates to metres. Accept that
 // rounding only along a matching edge; neighbouring sidewalks and junctions
 // crossing the centreline retain their own surface.
