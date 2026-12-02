@@ -1,6 +1,139 @@
 {
   "checks": [
     {
+      "route": "heart-5",
+      "parent": "S52",
+      "checked": "2026-12-02",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "viewport": [
+        390,
+        844
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          565.341,
+          586.689
+        ],
+        "frames": 63,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          585.318,
+          562.762
+        ],
+        "frames": 60,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 564,
+        "sceneXZ": [
+          1318.538,
+          -4738.855
+        ],
+        "bearing": 113,
+        "files": [
+          "corridor-scenes/west-lake-stairs-before.jpg",
+          "corridor-scenes/west-lake-stairs-after.jpg"
+        ]
+      },
+      "limit": "兩次都從階梯外進入再走出，腳底隨階梯從 0.14 升到 2.06 公尺後下降。另從 580.525 至 635.513 公尺與反方向連續測過花台及長橋接點。階梯旁路的高差、淨寬及輪椅通行仍待實地量測。"
+    },
+    {
+      "route": "central-52",
+      "parent": "S26",
+      "checked": "2026-12-02",
+      "geometry": "b146f91586e0b0eb771cb31f89ca0f2454d202c978a1b18b46267e8b38829784",
+      "actorVersion": "25933a0b105b4d243a5fe43622c3ea86533e551cb65641fab13a81c9122dba88",
+      "viewport": [
+        390,
+        844
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          0.548,
+          337.577
+        ],
+        "frames": 598,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          336.526,
+          0
+        ],
+        "frames": 613,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 114,
+        "sceneXZ": [
+          1127.259518,
+          -52.808663
+        ],
+        "bearing": 283,
+        "beforeCommit": "ac3f04da79cf68c8f37a71c9b4c1289ef285eafa",
+        "files": [
+          "corridor-scenes/central-library-before.jpg",
+          "corridor-scenes/central-library-after.jpg"
+        ]
+      },
+      "limit": "由總館穿過新光路街廓接到下一段，再折返起點。2026 年 6 月從側車道看見總館前庭、樹籬、行穿線、等候島及候車棚。近期影像沒有確認各入口的路緣高差與可用淨寬。"
+    },
+    {
+      "route": "central-52",
+      "parent": "S33",
+      "checked": "2026-12-02",
+      "geometry": "b146f91586e0b0eb771cb31f89ca0f2454d202c978a1b18b46267e8b38829784",
+      "actorVersion": "25933a0b105b4d243a5fe43622c3ea86533e551cb65641fab13a81c9122dba88",
+      "viewport": [
+        390,
+        844
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          2448.99,
+          2646.66
+        ],
+        "frames": 359,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          2645.652,
+          2446.487
+        ],
+        "frames": 336,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 2547,
+        "sceneXZ": [
+          70.449302,
+          -1176.378177
+        ],
+        "bearing": 86,
+        "files": [
+          "corridor-scenes/central-bridge-before.jpg",
+          "corridor-scenes/central-bridge-after.jpg"
+        ]
+      },
+      "limit": "從高雄橋東端走到市中一路限制邊界前折返。2024 年 4 月與 2026 年 6 月街景可見橋頭橫街寬白紋，旁邊另有自行車穿越邊線。對角線的標字細節及號誌時相仍待確認。"
+    },
+    {
       "route": "central-52",
       "parent": "S34",
       "checked": "2026-12-02",
@@ -179,8 +312,275 @@
       },
       "limit": "蓬萊區步道接駁遊路。2025-11 的步道與 2026-06 的車道分別核對。候車棚構造依外觀估算，未量測入口。"
     },
-    {"route":"heart-5","parent":"S50","checked":"2026-12-02","geometry":"ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373","actorVersion":"822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7","viewport":[478,820],"device":"Edge WebGL，手機視窗模擬","mode":"順向輪椅，逆向跑步","forward":{"range":[405,484.808],"frames":115,"perspective":"第一人稱","blocked":false},"reverse":{"range":[485,405.204],"frames":115,"perspective":"第三人稱","blocked":false},"pair":{"actorM":454,"sceneXZ":[1386.2824903801097,-4791.167367154497],"bearing":157,"beforeCommit":"b9775bd","files":["corridor-scenes/heart-boai-before.jpg","corridor-scenes/heart-boai-after.jpg"]},"limit":"側欄與西側橋頭參考 2025 年 11 月的人行道連續街景。輪椅為模擬視角，實際坡度與路緣未量測。"},
-    {"route":"heart-5","parent":"S60","checked":"2026-12-02","geometry":"ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373","actorVersion":"822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7","viewport":[478,820],"device":"Edge WebGL，手機視窗模擬","mode":"加速跑步","forward":{"range":[1190,1665.734],"frames":678,"perspective":"第一人稱","blocked":false},"reverse":{"range":[1666,1190.552],"frames":668,"perspective":"第三人稱","blocked":false},"pair":{"actorM":1640,"sceneXZ":[515.1806369904381,-4581.290001985235],"bearing":184,"beforeCommit":"b9775bd","files":["corridor-scenes/heart-booth-before.jpg","corridor-scenes/heart-booth-after.jpg"]},"limit":"實跑由龍心橋南側至盤花公園藝術櫥窗支線，含公廁支段與回到主線的接點。紅磚色平頂和玻璃牆參考 2025 年 12 月公布的市府照片，原始拍攝日未載明。"},
-    {"route":"heart-5","parent":"S67","checked":"2026-12-02","geometry":"ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373","actorVersion":"822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7","viewport":[478,820],"device":"Edge WebGL，手機視窗模擬","mode":"加速跑步","forward":{"range":[2760,2969.714],"frames":297,"perspective":"第一人稱","blocked":false},"reverse":{"range":[2970,2760.701],"frames":300,"perspective":"第三人稱","blocked":false},"pair":{"actorM":2843,"sceneXZ":[43.64581152418644,-4377.316804335381],"bearing":85,"beforeCommit":"b9775bd","files":["corridor-scenes/heart-median-before.jpg","corridor-scenes/heart-median-after.jpg"]},"limit":"2024 年 4 月 24 個連續車道全景可辨認分隔島棕櫚。對岸及車道取景不足以確認所走河岸的鋪面或入口。"}
+    {
+      "route": "heart-5",
+      "parent": "S50",
+      "checked": "2026-12-02",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "順向輪椅，逆向跑步",
+      "forward": {
+        "range": [
+          405,
+          484.808
+        ],
+        "frames": 115,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          485,
+          405.204
+        ],
+        "frames": 115,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 454,
+        "sceneXZ": [
+          1386.2824903801097,
+          -4791.167367154497
+        ],
+        "bearing": 157,
+        "beforeCommit": "b9775bd",
+        "files": [
+          "corridor-scenes/heart-boai-before.jpg",
+          "corridor-scenes/heart-boai-after.jpg"
+        ]
+      },
+      "limit": "側欄與西側橋頭參考 2025 年 11 月的人行道連續街景。輪椅為模擬視角，實際坡度與路緣未量測。"
+    },
+    {
+      "route": "heart-5",
+      "parent": "S60",
+      "checked": "2026-12-02",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          1190,
+          1665.734
+        ],
+        "frames": 678,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          1666,
+          1190.552
+        ],
+        "frames": 668,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 1640,
+        "sceneXZ": [
+          515.1806369904381,
+          -4581.290001985235
+        ],
+        "bearing": 184,
+        "beforeCommit": "b9775bd",
+        "files": [
+          "corridor-scenes/heart-booth-before.jpg",
+          "corridor-scenes/heart-booth-after.jpg"
+        ]
+      },
+      "limit": "實跑由龍心橋南側至盤花公園藝術櫥窗支線，含公廁支段與回到主線的接點。紅磚色平頂和玻璃牆參考 2025 年 12 月公布的市府照片，原始拍攝日未載明。"
+    },
+    {
+      "route": "heart-5",
+      "parent": "S67",
+      "checked": "2026-12-02",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          2760,
+          2969.714
+        ],
+        "frames": 297,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          2970,
+          2760.701
+        ],
+        "frames": 300,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 2843,
+        "sceneXZ": [
+          43.64581152418644,
+          -4377.316804335381
+        ],
+        "bearing": 85,
+        "beforeCommit": "b9775bd",
+        "files": [
+          "corridor-scenes/heart-median-before.jpg",
+          "corridor-scenes/heart-median-after.jpg"
+        ]
+      },
+      "limit": "2024 年 4 月 24 個連續車道全景可辨認分隔島棕櫚。對岸及車道取景不足以確認所走河岸的鋪面或入口。"
+    },
+    {
+      "route": "heart-5",
+      "parent": "S56",
+      "checked": "2026-12-02",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          812,
+          822.504
+        ],
+        "frames": 24,
+        "perspective": "第一人稱",
+        "blocked": true
+      },
+      "reverse": {
+        "range": [
+          840,
+          840
+        ],
+        "frames": 9,
+        "perspective": "第三人稱",
+        "blocked": true
+      },
+      "pair": {
+        "actorM": 818,
+        "sceneXZ": [
+          1178.4555008414393,
+          -4682.6504754622365
+        ],
+        "bearing": 334,
+        "beforeCommit": "ac3f04d",
+        "files": [
+          "corridor-scenes/heart-longxin-before.jpg",
+          "corridor-scenes/heart-longxin-after.jpg"
+        ]
+      },
+      "limit": "車道中心線限制保留。自南端靠近，移動在進入該限制段前停止；從段中選點反向亦停止。橋面、人行帶及白色斜撐依 2024 年 7 月街景建模。"
+    },
+    {
+      "route": "heart-5",
+      "parent": "S57",
+      "checked": "2026-12-02",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "順向輪椅，逆向跑步",
+      "forward": {
+        "range": [
+          1378,
+          1517.7
+        ],
+        "frames": 198,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          1518,
+          1378.27
+        ],
+        "frames": 197,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 1441,
+        "sceneXZ": [
+          660.0621052617373,
+          -4666.5333397986815
+        ],
+        "bearing": 20,
+        "beforeCommit": "ac3f04d",
+        "files": [
+          "corridor-scenes/heart-longgu-before.jpg",
+          "corridor-scenes/heart-longgu-after.jpg"
+        ]
+      },
+      "limit": "實跑南岸地面通過引橋下方及公廁支段，沒有上龍骨橋。兩側階梯、拱橋及南端橋台依圖資、2026 年 1 月從北岸的街景、園區現場照片建模，實際淨高及公廁入口仍待現場量測。"
+    },
+    {
+      "route": "heart-5",
+      "parent": "S62",
+      "checked": "2026-12-02",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          1988,
+          2047.501
+        ],
+        "frames": 86,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          2048,
+          1988.494
+        ],
+        "frames": 86,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 2026,
+        "sceneXZ": [
+          229.53121112848063,
+          -4357.099401405751
+        ],
+        "bearing": 306,
+        "beforeCommit": "ac3f04d",
+        "files": [
+          "corridor-scenes/heart-zhiping-before.jpg",
+          "corridor-scenes/heart-zhiping-after.jpg"
+        ]
+      },
+      "limit": "從東側接近、於南端路口轉向；車道限制維持原判斷。2026 年 6 月和 1 月照片可見路口、橫向標線與箱體；2024 年 4 月照片補充橋側步道和橫欄。"
+    }
   ]
 }

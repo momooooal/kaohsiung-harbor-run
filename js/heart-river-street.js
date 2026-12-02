@@ -130,13 +130,13 @@ export function heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree}){
       beam(a,b,k<=2?.17:.12,ink);beam(b,d,.092,ink);
       beam(a,d,.069,ink);beam(c,b,.069,ink);
     }
-    for(const [height,radius] of [[5.7,3.95],[10.7,2.65]]){
-      const ring=Array.from({length:13},(_,i)=>[tower[0]+radius*Math.cos(i*Math.PI/6),tower[1]+radius*Math.sin(i*Math.PI/6)]);
-      slab(ring,height,0xb7b7ae);
-      for(let j=1;j<ring.length;j++){
-        panel(ring[j-1],ring[j],height-.13,.28,.14,0xa6a8a2);
-        beam(P(ring[j],height),P(ring[j],height+1),.046,0xaeb8b6);
-        beam(P(ring[j-1],height+1),P(ring[j],height+1),.05,0xb7c1bd);
+    // The square viewing platforms and projecting white frame use the
+    // park photograph together with the bridgehead details in panhuaBridges.
+    for(const [h,reach] of [[26.4,2.05],[31.8,2.35],[36.4,2.05],[39.5,1.56]]){
+      for(const sign of [-1,1]){
+        const tip=P([tower[0]+sign*reach,tower[1]+sign*reach*.37],h+.64);
+        beam(P(tower,h-.9),tip,.073,0x8e818f);
+        beam(P(tower,h+.34),tip,.058,0x927f91);
       }
     }
     beam(P(tower,.1),P(tower,10.75),.12,0xa5aaa3);

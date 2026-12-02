@@ -4,8 +4,10 @@ import {trackside,isWhaleWalk} from './whale-trackside.js';
 import dividedStreets from '../data/divided-streets.js';
 import {shizhongWidths,shizhongPaint} from './shizhong-junction.js';
 import {bridgeCrossingType,drawBridgeCycleStrip} from './kaohsiung-bridge-crossings.js';
+import {libraryCarriageway,isLibrarySidewalk,librarySidewalkSurface,libraryCrossing} from './library-boulevard.js';
 import {penglaiSurface,penglaiCarriageway} from './penglai-walk.js';
 import pedestrianAreas from '../data/pedestrian-areas.js';
+import {raisedTerraceWay,terraceHeight} from './west-lake-terrace.js';
 export {uncoveredRoadRuns} from './road-ownership.js';
 
 // Road edges meet at their bisectors. Vertices carry world-metre UVs so pavement
@@ -83,7 +85,7 @@ export function streetGround(parent,points){
       const widthHere=Array.isArray(width)?width[i]:width;
       const nx=a[0]+b[0],nz=a[1]+b[1],k=widthHere*.5/Math.max(.75,nx*b[0]+nz*b[1]);
       const sides=[[p[0]-nx*k,p[1]-nz*k],[p[0]+nx*k,p[1]+nz*k]];
-      if(prev){quad(...prev,...sides,h,type);
+      if(prev){quad(...prev,...sides,h,typeof type==='function'?type(i-1):type);
         const start=line[i-1],dx=p[0]-start[0],dz=p[1]-start[1],len=Math.hypot(dx,dz);
         if(lanes>=2&&len>.1){
           const point=(d,s)=>[start[0]+dx*d/len+a[0]*s,start[1]+dz*d/len+a[1]*s];
@@ -99,6 +101,12 @@ export function streetGround(parent,points){
     }
   }
   for(const [kind,w,n,s,p] of streets.roads){
+    if(kind==='road'){
+      const street=libraryCarriageway(p);
+      if(street){strip(street.alignment,street.widths,'road',.050,n);continue;}
+    }
+    if(kind==='path'&&isLibrarySidewalk(p)){strip(p,w,librarySidewalkSurface,.069);continue;}
+    if(kind==='path'&&raisedTerraceWay(p)){strip(p,Math.max(3.3,w),'westLanding',.131+terraceHeight);continue;}
     if(kind==='path'&&penglaiSurface(p,strip,w,surfaceType[s]||'path'))continue;
     if(kind==='road'&&penglaiCarriageway(p,strip,w,n))continue;
     if(isWhaleWalk(p)){
@@ -176,6 +184,7 @@ export function streetGround(parent,points){
   }
   shizhongPaint(strip);
   for(const line of streets.crossings){
+    if(libraryCrossing(line,strip,quad))continue;
     const kind=bridgeCrossingType(line);
     // Crossing permission in OSM is not evidence of full-width zebra bars.
     if(kind==='diagonal')continue;

@@ -200,8 +200,28 @@ S20 段內約 75–267 公尺，2025-11 的相連地面視點可見窄瀝青步�
 
 市中一路、光復二街路口的三條行穿線依 OSM 1342652631、1342652632、1342652633，兩條道路依 267234705 及 296977682。2026-06 [街口東北側取景](https://www.google.com/maps/@?api=1&map_action=pano&pano=REy7KWZ96J-fS5ULRJCrig&heading=99)與 2024-04 [街口另一側](https://www.google.com/maps/@?api=1&map_action=pano&pano=TW7f-bq-arRupwyX3bzjAw&heading=112)可見路側號誌、停止線、樹列與車道銜接。號誌節點代表的是受燈號控制的交叉口；桿件位置依街景挪至路緣。路幅為場景近似，人行走法與無障礙淨寬仍待查核。完整觀察記於 `follow-S34-north`；2024 年 8 月吸附到五福三路的影像不作本路口依據。
 
+### 愛河之心西岸、盤花公園及治平橋
+
+博愛橋採 OSM 1093723500，2025 年 11 月的七個相連人行道視點可辨認西側矮座、方柱、橫欄及開放的橋頭。2024 年 4 月同盟三路序列主要拍攝車道，模型只以這些影像定位分隔島棕櫚，岸邊路況另記。逐點拍攝位置與方向見 `docs/continuous-street-review.json`。光之塔、藝術櫥窗的外形依據市府資料；塔的白色外架、觀景平台及公園硬鋪面參考 2026 年 4 月 1 日刊出的現場照片。藝術櫥窗沿用舊售票亭輪廓 OSM 1274634217，玻璃面及紅磚色平頂參考 2025 年 12 月 26 日報導中市府提供的照片。上述報導未列相機拍攝年月。[光之塔與龍骨橋介紹](https://chakcg.kcg.gov.tw/cp.aspx?n=C83F99A0744D449E) · [高雄畫刊的公園實景](https://takao.kcg.gov.tw/article/3801) · [藝術櫥窗照片](https://hakkanews.tw/2025/12/26/250318/)
+
+龍心橋採 OSM 43103883 及輪廓 1093723498。2024 年 7 月街景可辨認車道兩側抬高的人行帶與白色斜撐。龍骨橋另採 OSM 215797520 及輪廓 1093723497，兩岸金屬梯分別為 215797502、215797510、215797511；2026 年 1 月北岸實景可辨別引橋高度、支承、岸側樓梯和白色跨河拱架。這兩座橋的車道支段及坡梯限制未變更。南岸跑線從龍骨橋引橋下方通過，模型尺寸為視覺近似。照片沒有涵蓋公廁門口最後一段。[龍心橋面](https://www.google.com/maps/@?api=1&map_action=pano&pano=k6n4DgYV-TvLOZW-yWrAiw&heading=342) · [從北岸看龍骨橋](https://www.google.com/maps/@?api=1&map_action=pano&pano=FDyg6f-p_f_kFWwNJKxUDA&heading=81) · [北側橋台](https://www.google.com/maps/@?api=1&map_action=pano&pano=A6FrEYt7J9EEet3YzGfzqw&heading=102) · [近距側面與藝術櫥窗步道照片](https://ajay.com.tw/khpanhuapark/)
+
+治平橋橋面採 OSM 1093723496、兩側人行線 918134013／918134015。2024 年 4 月車道影像可見橫欄與實體分隔；2026 年 1 月、6 月影像補充橋南端路口、樹帶與箱體的位置。兩組相交的行穿線沿用既有路口銜接資料。橋面的車道寬度與路緣高低尚未現場量測。[橋南端朝北](https://www.google.com/maps/@?api=1&map_action=pano&pano=Sg1rRumLlqaGL9fNUJa2Hw&heading=359) · [南端路口朝東](https://www.google.com/maps/@?api=1&map_action=pano&pano=6akkIuEVvC7C4un6cVvkOg&heading=90)
+
+### 新光路總館前庭至側車道西端
+
+2026 年 12 月 2 日檢視 `steady-S26` 的 24 個相鄰全景，拍攝於 2026 年 6 月。取景車沿側車道前進，向南側看見總館石鋪前庭與花台，向北可見修剪樹籬、分隔帶及主車道。穿越線中途留有等候島，島上可辨認設備與藍頂候車棚。較西街廓以樹籬、出入口和對側綠地區分。本次校正涵蓋 S26 約 +52 至 +249 公尺。前庭與等候島的寬度、樹間距和候車棚尺寸是目視估算。步道銜接、路緣高度和無障礙入口仍需現勘。[向南看總館前庭](https://www.google.com/maps/@?api=1&map_action=pano&pano=jiWMNEYvXhosNPE6IgPpdg&heading=160) · [側車道、行穿線與候車島](https://www.google.com/maps/@?api=1&map_action=pano&pano=U6yNdw6zRmelF-Vr-t6_sw&heading=248) · [西段街廓](https://www.google.com/maps/@?api=1&map_action=pano&pano=toWNKuPlzh3dlGEYk9qdRg&heading=248)
+
+候車位置依 2025 年 10 月 22 日版本的 [OSM 站點 3470829696](https://www.openstreetmap.org/node/3470829696)。跑線保留原地理線形。只調整側車道與主車道的場景橫斷面、可辨認的前庭與行穿線，不將施工圍板與停車建為固定設施。© OpenStreetMap contributors，ODbL。[側車道](https://www.openstreetmap.org/way/28567451) · [主車道](https://www.openstreetmap.org/way/28567623) · [過街步行線](https://www.openstreetmap.org/way/1251524286)
+
 ### 中央公園景觀湖與北側園路
 
 湖岸和湖心島採用 [OSM 水域關係 17059403](https://www.openstreetmap.org/relation/17059403)，資料版本為 2024 年 1 月。彩虹大橋的位置、方向及橋寬依[橋面輪廓 617203425](https://www.openstreetmap.org/way/617203425)與[步橋軸線 323772771](https://www.openstreetmap.org/way/323772771)；© OpenStreetMap contributors，ODbL。[高雄旅遊網](https://khh.travel/zh-tw/attractions/detail/336/)也記載中央公園的景觀湖。跑者沿湖岸行進，橋為岸邊可見的地標。
 
 2026 年 12 月 2 日對照園路 2015 年 11 月的連續街景，可見北側分岔的樹蔭、岸邊灌木與遠處紅白桁架。實際相機位置及逐點連結在 `docs/continuous-street-review.json` 的 `follow-S39-entry`。樹冠、橋的拱高及桁架間距是目視近似。2026 年 6 月的街外視角無法確認園內橋況；文學館入口高差仍待現勘。
+
+### 西湖花台旁階梯與兩座步橋
+
+2025 年 4 月從湖岸的[階梯下方](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhAIN0uG5TlP7mfxjEkAC4q4&heading=113)可見兩段階梯、中段平台與水泥側牆。2025 年 11 月的[平台回望](https://www.google.com/maps/@?api=1&map_action=pano&pano=nkjAACADWkI8LIz7lNJF7A&heading=293)可辨上方花台與鋪面。「愛河之心願景橋線」去回經過同一道階梯（OSM 914568045），接 914568044 至花台。較長的木面跨湖橋（71001367）與東側較短的拱橋各自使用自己的橋面剖面。湖岸低處的小徑不承接花台高度。
+
+2026 年 12 月 2 日依影像區分踏面、平台及兩個橋口。場景中的 1.92 公尺高差、踏面數、鋪面色彩及路幅是建模近似。草叢遮住的階梯旁路、坡度與可用淨寬仍須確認。鄰近另一處階梯（71001391）僅依路網標示建基礎輪廓。© OpenStreetMap contributors，ODbL。

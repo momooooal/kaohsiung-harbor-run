@@ -3,6 +3,7 @@ import {previewCourse, nearestDistance} from './preview-course.js';
 import {harborServices, endpointActions} from './harbor-services.js';
 import {assemblePreviewLane} from './preview-lane.js';
 import {bindRouteDecks,deckHeight} from './route-decks.js';
+import {terraceEdge} from './west-lake-terrace.js';
 
 import {routeActor} from './route-actor.js';
 import {corridorCollisions} from './route-collision.js';
@@ -31,9 +32,12 @@ const waterfrontStarts={
   'ferry-approach':{route:'harbor-108',name:'濱海一路輪渡站前',coordinates:[22.6197602,120.2704209],bearing:265},
   'shizhong':{route:'central-52',name:'市中一路街口',coordinates:[22.6222491,120.2922974],bearing:25},
   'central-park-lake':{route:'central-52',name:'中央公園景觀湖畔',coordinates:[22.625439,120.298766],bearing:205},
+  'library-boulevard':{route:'central-52',name:'新光路總館前庭與公車站',coordinates:[22.610480,120.300945],bearing:250},
   'west-lake-landing':{route:'heart-5',name:'西湖景觀橋入口',coordinates:[22.6527180,120.3030910],bearing:208},
+  'west-lake-stairs':{route:'heart-5',name:'西湖花台旁階梯',coordinates:[22.652782,120.302811],bearing:113},
   'boai-west':{route:'heart-5',name:'博愛橋西側人行道',coordinates:[22.65327,120.303482],bearing:178},
   'panhua-showcase':{route:'heart-5',name:'盤花公園藝術櫥窗旁',coordinates:[22.65123,120.294915],bearing:82},
+  'longgu-bank':{route:'heart-5',name:'盤花公園龍骨橋下',coordinates:[22.652137,120.29655],bearing:261},
   'lake-crossing':{route:'heart-5',name:'西湖跨湖長橋',coordinates:[22.652375,120.302516],bearing:254},
   'dolphin-deck':{route:'harbor-108',name:'海豚步道橋面',coordinates:[22.619605,120.291184],bearing:271},
   'zhongshan-park-side':{route:'central-52',name:'中山二路停車場街廓',coordinates:[22.62251,120.301117],bearing:161},
@@ -74,10 +78,18 @@ export function mountPreview(data,route,sectionId){
   const {full,fullLengths,main,mainLengths,origin,rawIndices,laneIndices,forkIndex,joinIndex}=assemblePreviewLane(course,route.variantId,project,clearance);
   let points=full,lengths=fullLengths,total=fullLengths.at(-1);
   const deckEdges=bindRouteDecks(raw,project,rawIndices,laneIndices);
+  const terraceEdges=[];
+  if(route.variantId==='heart-5'){
+    const source=raw.map(p=>{const q=project(p);return [q.x,q.z];});
+    for(let i=1;i<source.length;i++){
+      const terrace=terraceEdge(source[i-1],source[i]);
+      if(terrace)for(let k=laneIndices[rawIndices[i-1]];k<laneIndices[rawIndices[i]];k++)terraceEdges[k]=terrace;
+    }
+  }
   const toFull=i=>harbor&&!spurEnabled&&i>=forkIndex?i+joinIndex-forkIndex:i;
   function floorAt(index,p){
     const deck=deckEdges[toFull(index)];
-    return deck?deckHeight(deck,p.x,p.z):(lookoutHeight?.(p.x,p.z)??0);
+    return deck?deckHeight(deck,p.x,p.z):(terraceEdges[toFull(index)]?.height(p.x,p.z)??lookoutHeight?.(p.x,p.z)??0);
   }
   // Same coordinates may belong to different outward and return legs.
   const geometryLegs=harbor?null:route.geometry.flatMap(leg=>leg.coordinates.map(()=>leg.segmentId));
@@ -295,7 +307,8 @@ export function mountPreview(data,route,sectionId){
       for(let i=1;i<sweep.length&&!blocked;i++){
         const a=sweep[i-1],b=sweep[i];if(a.distanceToSquared(b)<.000001)continue;
         const deck=deckEdges[toFull(pose.index)];
-        const outsideDeck=deck&&Math.abs(side)>deck.span.width*.5-.18;
+        const width=deck?.span.width??terraceEdges[toFull(pose.index)]?.width;
+        const outsideDeck=width!==undefined&&Math.abs(side)>width*.5-.18;
         blocked=outsideDeck||(!deck&&Math.abs(side)>.05&&mapped.leavesBank(a,b))||[.45,1.05].some(h=>Number.isFinite(obstruction(a.clone().setY(a.y+h),b.clone().setY(b.y+h))));
       }
       if(blocked){pose=old;walked=0;}else{distance=next;offset=side;}

@@ -1,11 +1,12 @@
 import {deckWays} from '../data/route-decks.js';
+import {terraceHeight} from './west-lake-terrace.js';
 
 // Visual heights above the local scene datum. These are not measurements or
 // access grades. The two junctions of the Dolphin Walk share deck levels.
 const platform=4.4,westJunction=3.35;
 function level(way,d,length){
   switch(way){
-    case '71001367': return 1.05*Math.sin(Math.PI*d/length);
+    case '71001367': return terraceHeight*(1-d/length)+1.05*Math.sin(Math.PI*d/length);
     case '1019915767': return platform*(1-d/length);
     case '1019915766': return westJunction;
     case '1253266020': return westJunction*(1-d/length);

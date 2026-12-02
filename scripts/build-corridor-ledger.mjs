@@ -132,6 +132,14 @@ function build(g){
       if(deck)details.push({part:deck.span.id==='71001367'?'西湖長橋的木面、側欄與角色高度':'海豚步道的橋面、側欄與角色高度',way:deck.span.id});
       if(parent.key==='S06'&&closest.some(v=>v.ref?.seen?.includes('服務門')||v.ref?.seen?.includes('雙門')))details.push({part:'長牆基座的雙扇服務門與支撐'});
       const localStart=length+t*metres-parentStarts.get(parent.key),localEnd=length+u*metres-parentStarts.get(parent.key);
+      if(parent.key==='S26'){
+        if(localEnd>52.3&&localStart<99)details.push({part:'總館前庭石鋪面、臨街花台，以及側車道對面的樹籬分隔帶',way:'way/110041387 · way/28567451'});
+        if(localEnd>99&&localStart<149)details.push({part:'新光路橫向穿越線分止於等候島，藍頂候車棚、樹列缺口與設備箱各有位置',way:'node/3470829696 · way/1251524286'});
+        if(localEnd>149&&localStart<249.2)details.push({part:'西側街廓的主、側車道和分段樹籬；工地出入位置留缺口',way:'way/28567451 · way/28567623'});
+      }
+      if(parent.key==='S33'&&Math.min(p0.x,p1.x)<=115&&Math.max(p0.x,p1.x)>=78&&Math.min(p0.z,p1.z)<=-1163&&Math.max(p0.z,p1.z)>=-1199){
+        details.push({part:'高雄橋東端的行人斑馬紋、自行車穿越邊線及路側號誌',way:'way/1019760720 · way/1019915754'});
+      }
       if(parent.key==='S11'&&localEnd>459.1&&localStart<526.7)details.push({part:'軌道側六角鋪面與西側白欄；沿水步道另行定位'});
       if(parent.key==='S20'){
         if(localEnd>75&&localStart<266.9)details.push({part:'蓬萊區窄瀝青步道、黃色虛線，以及軌道、候車棚與停車場之間的分隔',way:'526535896、753276573'});
@@ -147,11 +155,23 @@ function build(g){
       if(parent.key==='S50'&&localEnd>103&&localStart<150||parent.key==='S80'&&localEnd>1&&localStart<48){
         details.push({part:'博愛橋西側的混凝土矮緣、方柱與水平金屬欄；南北橋頭開口',way:'1093723500'});
       }
+      if(parent.key==='S52'||parent.key==='S78'){
+        details.push({part:'西湖花台旁兩段階梯、中段平台及矮擋牆，人物隨踏面升降；旁路尚未證實可通行',way:'914568045'});
+      }
       if(parent.key==='S67'&&localEnd>136&&localStart<366){
         details.push({part:'同盟三路實際分隔島上的棕櫚，河岸鋪面仍待查',way:'751873650–751873652'});
       }
       if(parent.key==='S60'||parent.key==='S70'){
         details.push({part:'藝術櫥窗的紅磚色平頂、退縮玻璃外牆及四角支柱，入口淨寬未量測',way:'1274634217'});
+      }
+      if(parent.key==='S56'||parent.key==='S74'){
+        details.push({part:'龍心橋車道、兩邊人行帶、白色斜撐與橋頭行穿線；保留車道中心線限制',way:'43103883、1093723498'});
+      }
+      if(parent.key==='S57'&&localEnd>510&&localStart<573||parent.key==='S73'&&localEnd>15&&localStart<78){
+        details.push({part:'龍骨橋白色拱架、懸吊橋面與兩岸金屬梯；地面路線下穿南端引橋',way:'215797520、215797502、215797510、215797511、1093723497'});
+      }
+      if(parent.key==='S62'||parent.key==='S68'){
+        details.push({part:'治平橋南端的橋側人行面、分隔、東側樹列與箱體，過街後路徑仍依原限制',way:'1093723496、918134013、918134015'});
       }
       if(parent.key==='S59'&&localEnd>5&&localStart<72||parent.key==='S71'&&localEnd>98&&localStart<165){
         details.push({part:'視野南側光之塔及對岸博愛一路433巷石柱鏈條；未據對岸影像判定本岸通行'});

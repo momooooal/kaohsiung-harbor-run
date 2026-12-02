@@ -7,6 +7,8 @@ import {deckWays} from '../data/route-decks.js';
 import {bindRouteDecks,deckHeight} from '../js/route-decks.js';
 import {footprintIndex} from '../js/footprint-index.js';
 import streets from '../data/route-streets.js';
+import {terraceEdge,terraceHeight} from '../js/west-lake-terrace.js';
+import {lookoutHeight} from '../js/heart-bridge.js';
 
 // The same Penglai warehouse is rounded differently in the two extracts.
 const oldWarehouse=blocks.buildings.find(([,ring])=>ring[0].join()==='-1148,-1202')[1];
@@ -21,6 +23,14 @@ assert.equal(buildings.add([corner,[corner[0]+10,corner[1]],[corner[0],corner[1]
 const toPoint=([x,z])=>({x,z});
 const bind=line=>{const indices=line.map((_,i)=>i);return bindRouteDecks(line,toPoint,indices,indices);};
 const lake=deckWays[71001367],outward=bind(lake),back=bind([...lake].reverse());
+const foot=[1317,-4737.2],top=[1332.4,-4730.7],fork=[1342,-4721.3];
+const stair=terraceEdge(foot,top);
+assert.equal(stair.height(...foot),0);
+assert.ok(Math.abs(terraceEdge(top,foot).height(...top)-terraceHeight)<1e-8);
+assert.equal(terraceEdge(top,fork).height(...top),terraceHeight);
+assert.equal(deckHeight(outward[0],...lake[0]),terraceHeight);
+assert.equal(terraceEdge(foot,[1317.1,-4729.8]),null);
+assert.ok(Math.abs(lookoutHeight(1344.2,-4727.6)-terraceHeight)<.05);
 for(let i=0;i<outward.length;i++){
   const p=outward[i].point(.5);
   assert.equal(deckHeight(outward[i],...p),deckHeight(back[back.length-1-i],...p));

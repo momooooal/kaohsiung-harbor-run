@@ -2,6 +2,7 @@ import {corridorDetails} from './corridor-details.js';
 import {cityStreetDetails} from './city-street-details.js';
 import {isShizhongJunctionSignal} from './shizhong-junction.js';
 import {bridgeSignalApproach,drawBridgeSignalCorners} from './kaohsiung-bridge-crossings.js';
+import {isLibraryFrontageRow,libraryTreePosition} from './library-boulevard.js';
 import {waterfrontBuildings} from './exhibition-quay-buildings.js';
 import {guoyanTowers,whaleHalls} from '../data/exhibition-quay.js';
 import {coralFrontage,terminalEnvelope} from './harbor-frontages.js';
@@ -11,11 +12,13 @@ import {surfaceTexture} from './daylight.js';
 import streets from '../data/route-streets.js';
 import survey from '../data/preview-landmarks.js';
 import {heartBridgeLevel} from './heart-bridge.js';
+import {terraceHeight,westLakeTerrace} from './west-lake-terrace.js';
 import {buildRouteDecks} from './route-decks.js';
 import {whaleWalkEdge} from './whale-trackside.js';
 import {penglaiMargins,penglaiShelters} from './penglai-walk.js';
 import {lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js';
 import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js';
+import {panhuaBridges} from './panhua-bridges.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
 // pier spacing and architectural profiles are visual interpretations in metres.
@@ -64,18 +67,20 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
   const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
   const foliage=surfaceTexture('tree.png');
   const leaves=new THREE.SpriteMaterial({map:foliage,transparent:true,alphaTest:.18,depthWrite:false});
-  function tree(x,z,scale=1,width=1){
+  function tree(x,z,scale=1,width=1,ground=0){
     if(!nearby.has(key(x,z)))return;
     const height=(6.6+Math.abs(Math.round(x+z))%3)*scale;
-    const tree=new THREE.Sprite(leaves);tree.position.set(x,height/2,z);tree.scale.set(height*.87*width,height,1);group(x,z).add(tree);
+    const tree=new THREE.Sprite(leaves);tree.position.set(x,ground+height/2,z);tree.scale.set(height*.87*width,height,1);group(x,z).add(tree);
   }
   if(!precinctOnly){
     populateRoute();
+    westLakeTerrace({key,nearby,panel,slab,group});
     buildRouteDecks({nearby,key,group,beam,panel,P});
     whaleWalkEdge({key,nearby,beam,panel,P});
     penglaiMargins({key,nearby,panel,tree,group,beam,P,slab});
     lovePierViaduct({nearby,key,group,beam,panel,P,slab});
     heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree});
+    panhuaBridges({nearby,key,beam,panel,P,slab,tree,points});
   }
   function populateRoute(){
     const f=Object.fromEntries(Object.entries(survey.features).map(([k,v])=>[k,v.line]));
@@ -157,7 +162,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
       }
     }
     // Trees flanking the paved landing are off the surveyed walking lines.
-    for(const [x,z,scale] of [[1336,-4718,.95],[1349,-4722,.88],[1332,-4723,.98]])tree(x,z,scale,1.12);
+    for(const [x,z,scale,h] of [[1336,-4718,.95,terraceHeight],[1349,-4722,.88,0],[1332,-4723,.98,0]])tree(x,z,scale,1.12,h);
     for(let i=1;i<f.heartWalk.length;i++){
       const a=f.heartWalk[i-1],b=f.heartWalk[i],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
       // Only the western approach has a recent close-up of its wearing surface.
@@ -276,9 +281,10 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     }
     for(const line of streets.rows){
       if(heartPalmRow(line))continue;
+      const libraryRow=isLibraryFrontageRow(line[0]);
       let next=0;
       for(let i=1;i<line.length;i++){const a=line[i-1],b=line[i],len=Math.hypot(a[0]-b[0],a[1]-b[1]);
-        while(next<len){tree(...mix(a,b,next/len));next+=8.5;}next-=len;}
+        while(next<len){const p=mix(a,b,next/len);tree(...(libraryRow?libraryTreePosition(line[0],p):p));next+=8.5;}next-=len;}
     }
     // Sampled street photographs show these short planted stretches.
     // Offsets and spacing describe the view, not individual surveyed trees.
