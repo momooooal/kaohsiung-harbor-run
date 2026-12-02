@@ -3,6 +3,22 @@ import blocks from '../data/walking-blocks.js';
 import precincts from '../data/station-surroundings.js';
 import {stationExits,stationFootprints,exitPoint} from '../data/station-exits.js';
 import {stationApproach} from '../js/station-entrance.js';
+import {deckWays} from '../data/route-decks.js';
+import {bindRouteDecks,deckHeight} from '../js/route-decks.js';
+
+// A crossing or nearby lower walk must never borrow the upper deck's height.
+const toPoint=([x,z])=>({x,z});
+const bind=line=>{const indices=line.map((_,i)=>i);return bindRouteDecks(line,toPoint,indices,indices);};
+const lake=deckWays[71001367],outward=bind(lake),back=bind([...lake].reverse());
+for(let i=0;i<outward.length;i++){
+  const p=outward[i].point(.5);
+  assert.equal(deckHeight(outward[i],...p),deckHeight(back[back.length-1-i],...p));
+}
+const start=deckWays[1019915767][0],trunk=deckWays[1019915763];
+const ramp=bind(deckWays[1019915767])[0],junction=trunk.findIndex(p=>p[0]===start[0]&&p[1]===start[1]);
+assert(junction>0);
+assert.equal(deckHeight(ramp,...start),deckHeight(bind(trunk)[junction],...start));
+assert.equal(bind([[start[0]+2,start[1]],start]).filter(Boolean).length,0);
 
 const underground=new Set(['-1713,-1360','2624,1558','1789,372']);
 const walls=blocks.buildings.map(record=>record[1]).filter(p=>!stationFootprints.has(p[0].join())&&!underground.has(p[0].join()));

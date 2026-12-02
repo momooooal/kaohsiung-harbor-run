@@ -9,7 +9,7 @@ export function corridorCollisions(points) {
       for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)allowed.add(key(x+dx,z+dz));}
   }
   function register(bounds,make){
-    if(bounds.max.y<.22||bounds.min.y>5)return;
+    if(bounds.max.y<.22||bounds.min.y>12)return;
     let record;
     for(let x=cell(bounds.min.x);x<=cell(bounds.max.x);x++)for(let z=cell(bounds.min.z);z<=cell(bounds.max.z);z++){
       const id=key(x,z);if(!allowed.has(id))continue;
@@ -22,7 +22,7 @@ export function corridorCollisions(points) {
   function add(group){
     group.updateMatrixWorld(true);
     group.traverse(obj=>{
-      if(!obj.isMesh||obj.material?.transparent||obj.material?.fog===false||obj.material?.isShaderMaterial)return;
+      if(!obj.isMesh||obj.userData.walkingSurface||obj.material?.transparent||obj.material?.fog===false||obj.material?.isShaderMaterial)return;
       const g=obj.geometry;
       if(!g.boundingBox)g.computeBoundingBox();
       if(obj.isInstancedMesh){
@@ -34,7 +34,7 @@ export function corridorCollisions(points) {
         }
       } else{
         bounds.copy(g.boundingBox).applyMatrix4(obj.matrixWorld);
-        if(bounds.max.y<.22||bounds.min.y>5)return;
+        if(bounds.max.y<.22||bounds.min.y>12)return;
         const pos=g.getAttribute('position'),idx=g.index;
         const vertex=(out,i)=>out.fromBufferAttribute(pos,idx?idx.getX(i):i).applyMatrix4(obj.matrixWorld);
         for(let i=0,n=idx?idx.count:pos.count;i<n;i+=3){

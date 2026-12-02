@@ -22,6 +22,13 @@ export function streetGround(parent,points){
   finish('grass','aerial_grass_rock.jpg',0xbdc99d);
   finish('gravel','aerial_grass_rock.jpg',0xaca99d);
   finish('slabs','concrete_pavement_02.jpg',0xc3c0b9);
+  finish('zhongshanPavers','concrete_pavement_02.jpg',0xc8c6be);
+  materials.get('zhongshanPavers').onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      vec2 grid=vUv*vec2(12.,20.);grid.x+=.5*mod(floor(grid.y),2.);
+      float joint=max(abs(fract(grid.x)-.5),abs(fract(grid.y)-.5));
+      diffuseColor.rgb*=1.-.17*smoothstep(.43,.49,joint)*(1.-smoothstep(.16,.50,max(fwidth(grid.x),fwidth(grid.y))));`);
+  };
   // Red and grey square pavers at the western bridge landing, November 2025.
   finish('westLanding','concrete_pavement_02.jpg',0xc9c2b5);
   materials.get('westLanding').onBeforeCompile=shader=>{
@@ -75,6 +82,62 @@ export function streetGround(parent,points){
     }
   }
   for(const [kind,w,n,s,p] of streets.roads){
+    // The simplified basemap uses its six-metre tertiary-road default here.
+    // Carry the cross-section of OSM bridge area 432381353 along its mapped
+    // approaches. Only paint the stretches visible in the June 2026 sequence.
+    const south=p[0][0]===1602&&p[0][1]===1798.9&&p.at(-1)[0]===1399.5;
+    const north=p[0][0]===1371.7&&p[0][1]===1158.1&&p.at(-1)[0]===1284.6;
+    if(kind==='road'&&(south||north)){
+      const axis=p.map((center,i)=>{
+        const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],n=normal(a,b);
+        return [center[0]+n[0],center[1]+n[1]];
+      });
+      strip(axis,19.1,'road',.050);
+      const observed=south?axis.slice(-3):axis.slice(2,5);
+      for(const offset of [-4.8,4.8,-.15,.15]){
+        const paint=observed.map((center,i)=>{
+          const n=normal(observed[Math.max(0,i-1)],observed[Math.min(observed.length-1,i+1)]);
+          return [center[0]+n[0]*offset,center[1]+n[1]*offset];
+        });
+        if(Math.abs(offset)<1)strip(paint,.11,'yellow',.066);
+        else{
+          let chain=0;
+          for(let k=1;k<paint.length;k++){
+            const a=paint[k-1],b=paint[k],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+            for(let d=-(chain%8.5);d<len;d+=8.5){
+              const start=Math.max(0,d),end=Math.min(len,d+3.25);
+              const at=m=>[a[0]+(b[0]-a[0])*m/len,a[1]+(b[1]-a[1])*m/len];
+              if(end>start)strip([at(start),at(end)],.12,'line',.067);
+            }
+            chain+=len;
+          }
+        }
+      }
+      continue;
+    }
+    // The November 2025 walking panorama follows the west sidewalk, while
+    // the adopted S43 line still lies in the road. Split this mapped edge at
+    // the limits of the observed paving; keep the driveway crossing clear.
+    const sidewalk=p.findIndex((v,i)=>v[0]===1169.5&&v[1]===-1286.7&&p[i+1]?.[0]===1118.8);
+    if(kind==='path'&&sidewalk>=0){
+      const a=p[sidewalk],b=p[sidewalk+1],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+      const along=(d,west=0)=>[a[0]+dx*d/len+dz*west/len,a[1]+dz*d/len-dx*west/len];
+      const start=97,end=123;
+      strip([...p.slice(0,sidewalk+1),along(start)],w,surfaceType[s]||'path',.069);
+      strip([along(start),along(end)],3.1,'zhongshanPavers',.069);
+      strip([along(end),...p.slice(sidewalk+1)],w,surfaceType[s]||'path',.069);
+      // Grass between the pavement and traffic is interrupted at the driveway.
+      for(const [from,to] of [[start,99],[105,end]])
+        quad(along(from,-2.8),along(from,-1.55),along(to,-2.8),along(to,-1.55),.068,'grass');
+      const from=99,to=105,left=-5.2,right=-3.1;
+      for(const side of [left,right])strip([along(from,side),along(to,side)],.09,'yellow',.082);
+      for(const d of [from,to])strip([along(d,left),along(d,right)],.09,'yellow',.082);
+      for(const sign of [-1,1])for(let d=from-2.1;d<to;d+=1.5){
+        const lo=Math.max(d,from),hi=Math.min(d+2.1,to);
+        if(hi>lo)strip([along(lo,sign>0?left+lo-d:right-lo+d),along(hi,sign>0?left+hi-d:right-hi+d)],.075,'yellow',.082);
+      }
+      continue;
+    }
     const start=p[0],westLanding=kind==='path'&&((start[0]===1342&&start[1]===-4721.3)||(start[0]===1344.2&&start[1]===-4727.6));
     strip(p,w,westLanding?'westLanding':surfaceType[s]||(kind==='road'?'road':'path'),kind==='road'?.050:.069,n);
   }

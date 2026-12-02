@@ -4,10 +4,11 @@ import streets from '../data/route-streets.js';
 // Positions in local east/south metres. The finish and heights of street
 // furniture interpret the dated views in DATA-SOURCES. No panorama textures.
 const boaiOrigin=[1377.28,-4920.33];
+const r13Forecourt=[1360,-5213];
 const gardenOrigin=[(120.2987095-120.29)*102820,(22.61-22.6238832)*110750];
 const minshengCorner=[193.39,-1541.95];
 export function hasStationPrecinct(nearby,key){
-  return [shihjiaPoint(0,0),boaiOrigin,gardenOrigin,minshengCorner].some(p=>nearby.has(key(...p)));
+  return [shihjiaPoint(0,0),r13Forecourt,boaiOrigin,gardenOrigin,minshengCorner].some(p=>nearby.has(key(...p)));
 }
 export function stationPrecincts({nearby,key,quad,crown,group,panel,beam,P,materials}){
   const tint=hex=>new THREE.Color(hex).convertSRGBToLinear();
@@ -212,6 +213,22 @@ export function stationPrecincts({nearby,key,quad,crown,group,panel,beam,P,mater
         }
       }
     }
+  }
+  if(nearby.has(key(...r13Forecourt))){
+    // Eight January 2026 views from the slow lane. The fourth view in each
+    // sequence looks east, across this sidewalk toward the recessed shops.
+    const f=(d,e)=>[r13Forecourt[0]+.172*d+.985*e,r13Forecourt[1]+.985*d-.172*e];
+    band(f,-5,74,-1.65,5.5,.097,'plaza',1.72);
+    // The forecourt extends between the north building and the station
+    // canopy, beyond the narrower continuous footway along the shops.
+    quad('plaza',.098,[1365.35,-5213.3],[1392,-5213.5],[1366.9,-5203.3],[1392,-5204],0,0,15.5,5.9);
+    solid(f(3,-1.67),f(72,-1.67),.123,.075,.17,0xb7b4a6);
+    for(const d of [40,68]){
+      const e=-.75;
+      quad('aggregate',.103,f(d-1.1,e-.63),f(d-1.1,e+.68),f(d+1.1,e-.63),f(d+1.1,e+.68),0,0,1,1);
+      canopy(f,d,e,5.65,2.75);
+    }
+    hedge(f,67,71,-.83,1.03,.47);
   }
   if(nearby.has(key(...boaiOrigin))){
     const f=(d,s)=>[boaiOrigin[0]+s+.144*d,boaiOrigin[1]+d-.144*s];

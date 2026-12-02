@@ -1,8 +1,35 @@
 import features from '../data/corridor-details.js';
 
 // Source geometry stays in the same east/south metre grid as the route.
-// Preserve gaps where a mapped wall crosses the playable opening.
+// Physical fixtures retain their mapped position when a guide overlaps them.
 export function corridorDetails({nearby,key,points,beam,panel,slab,P}){
+  // Chenggong Bridge (OSM area 432381353). The pair of light-rail tracks
+  // crosses a separate deck to its west. The photographed pavement and
+  // railing follow the traffic bridge, including the eastern running line.
+  const southWest=[1389.5,1239.9],northWest=[1361.4,1161.8];
+  const southEast=[1412.1,1231.8],northEast=[1384,1153.7];
+  if(nearby.has(key(...southEast))||nearby.has(key(...northEast))){
+    const at=(d,f)=>{
+      const t=d/83.0;
+      return [0,1].map(i=>(southWest[i]+(northWest[i]-southWest[i])*t)*(1-f)+(southEast[i]+(northEast[i]-southEast[i])*t)*f);
+    };
+    function band(left,right,y,color){slab([at(0,left),at(83,left),at(83,right),at(0,right),at(0,left)],y,color);}
+    band(0,1,.089,0x7d7c78);
+    for(const side of [0,1]){
+      const inner=side===0?.091:.887;
+      band(Math.min(side,inner),Math.max(side,inner),.128,0xbcb3a2);
+      panel(at(0,inner),at(83,inner),.13,.061,.15,0xbeb9ad);
+      for(let d=0;d<83;d+=3.45){
+        const end=Math.min(d+3.45,83),a=at(d,side),b=at(end,side);
+        panel(a,b,.351,.47,.34,0xa4a49c);
+        for(const h of [.60,1.16])beam(P(a,h),P(b,h),h>1?.055:.039,0xc6cac1);
+        beam(P(a,.56),P(a,1.16),.057,0xb2b9b5);
+        for(let s=d+.34;s<end-.15;s+=.34){const p=at(s,side);beam(P(p,.59),P(p,1.14),.026,0xb9c4c1);}
+      }
+    }
+    for(const center of [.474,.49])panel(at(0,center),at(83,center),.105,.012,.105,0xcbb067);
+    for(const center of [.28,.68])for(let d=2;d<82;d+=8.5)panel(at(d,center),at(Math.min(d+3.25,83),center),.106,.012,.12,0xe4e1d6);
+  }
   const lanes=new Map();
   const cell=(x,z)=>Math.floor(x/8)+','+Math.floor(z/8);
   for(let i=1;i<points.length;i++){
@@ -22,7 +49,6 @@ export function corridorDetails({nearby,key,points,beam,panel,slab,P}){
     if(!line.some(p=>nearby.has(key(...p))))continue;
     const [x,z]=line[0];
     if(kind==='bus'||kind==='bollard'){
-      if(inWalk(line[0]))continue;
       const bus=kind==='bus';
       beam(P(line[0],.08),P(line[0],bus?2.65:.78),bus?.05:.095,0x818888);
       if(bus){
@@ -35,7 +61,7 @@ export function corridorDetails({nearby,key,points,beam,panel,slab,P}){
     if(closed&&['pier','court','shelter'].includes(kind)){
       const roof=kind==='shelter';
       slab(line,roof?2.84:kind==='court'?.073:.084,roof?0x98a3a4:kind==='court'?0x859183:0xb5aaa0);
-      if(roof)for(const p of line.slice(1))if(!inWalk(p))beam(P(p,.10),P(p,2.82),.065,0x798380);
+      if(roof)for(const p of line.slice(1))beam(P(p,.10),P(p,2.82),.065,0x798380);
       continue;
     }
     for(let i=1;i<line.length;i++){
@@ -56,7 +82,6 @@ export function corridorDetails({nearby,key,points,beam,panel,slab,P}){
         const hedge=kind==='hedge',n=Math.ceil(len/3);
         for(let j=0;j<n;j++){
           const start=at(len*j/n),end=at(len*(j+1)/n);
-          if(inWalk(start)||inWalk(end)||inWalk(at(len*(j+.5)/n)))continue;
           panel(start,end,hedge?.56:.86,hedge?.98:1.58,hedge?.82:.22,hedge?0x71805a:0xb7b4ab);
           if(!hedge)panel(start,end,1.67,.08,.27,0xa29f96);
         }

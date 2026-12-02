@@ -1,0 +1,125 @@
+import {deckWays} from '../data/route-decks.js';
+
+// Visual heights above the local scene datum. These are not measurements or
+// access grades. The two junctions of the Dolphin Walk share deck levels.
+const platform=4.4,westJunction=3.35;
+function level(way,d,length){
+  switch(way){
+    case '71001367': return 1.05*Math.sin(Math.PI*d/length);
+    case '1019915767': return platform*(1-d/length);
+    case '1019915766': return westJunction;
+    case '1253266020': return westJunction*(1-d/length);
+    case '1019915763': {
+      const shore=spans.get(way).chain,first=shore[28],second=shore[29];
+      if(d<first)return Math.min(platform,platform*d/75);
+      if(d<second)return platform+(westJunction-platform)*(d-first)/(second-first);
+      return westJunction*(length-d)/(length-second);
+    }
+  }
+}
+const spans=new Map(),edges=[];
+for(const [id,line] of Object.entries(deckWays)){
+  const chain=[0],width=id==='71001367'?3.6:id==='1019915763'?3.4:2.5;
+  const directions=line.slice(1).map((p,i)=>{
+    const dx=p[0]-line[i][0],dz=p[1]-line[i][1],len=Math.hypot(dx,dz);
+    chain.push(chain.at(-1)+len);return [dx/len,dz/len];
+  });
+  const normals=line.map((_,i)=>{
+    const before=directions[Math.max(0,i-1)],after=directions[Math.min(i,directions.length-1)];
+    const divisor=Math.max(.65,1+before[0]*after[0]+before[1]*after[1]);
+    return [-(before[1]+after[1])/divisor,(before[0]+after[0])/divisor];
+  });
+  const span={id,line,chain,width};spans.set(id,span);
+  for(let i=0;i<line.length-1;i++){
+    const a=line[i],b=line[i+1],len=chain[i+1]-chain[i];
+    const point=(t,side=0)=>[0,1].map(k=>a[k]+(b[k]-a[k])*t+(normals[i][k]+(normals[i+1][k]-normals[i][k])*t)*side);
+    const height=t=>level(id,chain[i]+t*len,chain.at(-1));
+    edges.push({span,a,b,i,len,point,height,dx:directions[i][0],dz:directions[i][1]});
+  }
+}
+function near(p,q){return Math.hypot(p.x-q[0],p.z-q[1])<.20;}
+// Elevate an avatar only on an adopted pair of deck vertices. A nearby path
+// can pass underneath the same x/z position.
+export function bindRouteDecks(raw,project,rawIndices,laneIndices){
+  const result=[];let previous=project(raw[0]);
+  for(let i=1;i<raw.length;i++){
+    const current=project(raw[i]);
+    const edge=edges.find(e=>near(previous,e.a)&&near(current,e.b)||near(previous,e.b)&&near(current,e.a));
+    if(edge)for(let j=laneIndices[rawIndices[i-1]];j<laneIndices[rawIndices[i]];j++)result[j]=edge;
+    previous=current;
+  }
+  return result;
+}
+export function deckHeight(edge,x,z){
+  if(!edge)return 0;
+  const t=((x-edge.a[0])*edge.dx+(z-edge.a[1])*edge.dz)/edge.len;
+  return edge.height(Math.max(0,Math.min(1,t)));
+}
+function jointOpening(edge,p,y){
+  if(edge.span.id==='71001367')return false;
+  return edges.some(other=>{
+    if(other.span===edge.span)return false;
+    const t=((p[0]-other.a[0])*other.dx+(p[1]-other.a[1])*other.dz)/other.len;
+    if(t<-.1||t>1.1)return false;
+    const at=Math.max(0,Math.min(1,t)),q=other.point(at);
+    return Math.abs(other.height(at)-y)<.45&&Math.hypot(q[0]-p[0],q[1]-p[1])<other.span.width*.55;
+  });
+}
+export function buildRouteDecks({nearby,key,group,beam,panel,P}){
+  const materials=new Map();
+  const surface=(id,wood)=>{
+    if(materials.has(id))return materials.get(id);
+    const mat=new THREE.MeshLambertMaterial({color:wood?0x926b58:0xc7c4b9,side:THREE.DoubleSide});
+    mat.onBeforeCompile=s=>{
+      s.vertexShader='varying vec2 deckUv;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ndeckUv=uv;');
+      const period=wood?'.16':'2.4';
+      s.fragmentShader='varying vec2 deckUv;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+        float d=deckUv.y/${period};
+        float gap=abs(fract(d+.5)-.5);
+        float shade=1.-smoothstep(.015,.025+fwidth(d),gap);
+        diffuseColor.rgb*=1.-.25*shade*(1.-smoothstep(.15,.7,fwidth(d)));`);
+    };materials.set(id,mat);return mat;
+  };
+  for(const e of edges){
+    const {span,i,len,point,height}=e,wood=span.id==='71001367',half=span.width/2;
+    if(![e.a,e.b,point(.5)].some(p=>nearby.has(key(...p))))continue;
+    const n=Math.ceil(len/2.3),verts=[],uv=[];
+    for(let j=0;j<n;j++){
+      const lo=j/n,hi=(j+1)/n;
+      for(const [t,s] of [[lo,-half],[lo,half],[hi,-half],[hi,-half],[lo,half],[hi,half]]){
+        const p=point(t,s);verts.push(p[0],.14+height(t),p[1]);uv.push(s,span.chain[i]+t*len);
+      }
+      for(const sign of [-1,1]){
+        const side=sign*(half-.08),mid=(lo+hi)/2;
+        const edgeSide=sign*half,depth=wood?.16:.34;
+        const p=point(lo,edgeSide),q=point(hi,edgeSide),y=height(lo)+.14,h=height(hi)+.14;
+        for(const [v,top] of [[p,y],[q,h],[p,y-depth],[p,y-depth],[q,h],[q,h-depth]]){
+          verts.push(v[0],top,v[1]);uv.push(v===p?0:1,top);
+        }
+        if(jointOpening(e,point(mid,side),height(mid)))continue;
+        const at=(t,s,h)=>P(point(t,s),height(t)+.14+h);
+        const base=at(lo,side,0),top=at(lo,side+sign*(wood?.12:0),1.08);
+        beam(base,top,wood?.065:.045,wood?0xe9e6df:0x7c8282);
+        for(const h of [.41,.71,1.08]){
+          const offset=side+sign*h*(wood?.12:0);
+          beam(at(lo,offset,h),at(hi,offset,h),h===1.08?.055:.025,wood?0xeae9e1:0x858b89);
+        }
+      }
+    }
+    // Shore-side views below the main deck show forked white columns in the
+    // plaza and a broad concrete pier near the water. Spacing is approximate.
+    if(span.id==='1019915763'&&[19,21,23,26].includes(i)){
+      const p=point(0),fork=P(p,2),deck=height(0)-.18;
+      panel(point(0,-.40),point(0,.40),.18,.25,.77,0xb1afa7);
+      beam(P(p,.27),fork,.20,0xe3e2d8);
+      for(const side of [-1,1])beam(fork,P(point(.05,side*(half-.29)),deck),.145,0xe3e2d8);
+    }else if(span.id==='1019915763'&&i===28){
+      const h=height(0)-.20;
+      panel(point(0,-1.08),point(0,1.08),h/2,h,1.15,0xaaa9a2);
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+    const mesh=new THREE.Mesh(geo,surface(wood?'wood':'slab',wood));mesh.name='route-deck-'+span.id;mesh.userData.walkingSurface=true;mesh.receiveShadow=true;
+    group(...point(.5)).add(mesh);
+  }
+}

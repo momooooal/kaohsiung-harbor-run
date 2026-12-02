@@ -1,5 +1,11 @@
 # 十站連續步行的圖資
 
+## 連續路段與橋面校正（2026 年 12 月）
+
+- 海豚步道採用 OpenStreetMap 的 [1019915767](https://www.openstreetmap.org/way/1019915767)、[1019915763](https://www.openstreetmap.org/way/1019915763)、[1019915766](https://www.openstreetmap.org/way/1019915766) 與 [1253266020](https://www.openstreetmap.org/way/1253266020)。模型依共同頂點銜接；角色只有在相同的有向或反向橋面邊上才採用其高度。步道和下層廣場分開。2025 年 11 月的上層全景和 2026 年 2 月的下層全景各有不同視野，坡度、平台高度和地面入口仍需量測。[上層鋪面與金屬欄杆](https://www.google.com/maps/@?api=1&map_action=pano&pano=kEaa44NCPKPmbV3qJ9Yqhw)
+- 西湖跨湖長橋採用 [71001367](https://www.openstreetmap.org/way/71001367) 的木面步橋線形。2020 年 10 月至 2021 年 4 月的橋上影像可辨認橫向木板和白色欄杆。橋面起伏是場景近似，局部不同型式的欄板和木板現況仍待確認。東側短景觀橋另有模型。[跨湖長橋日間街景](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgICixtXtPQ)
+- 展覽館南側的服務門位置依 2025 年 11 月沿外牆連續查看的側向影像。中山二路西側人行道的灰磚、植草帶、車輛出入口及路旁黃網線依 2025 年 11 月步行影像。該處中央公園線採用的幾何仍在車道，保留原有的通行限制。[展覽館服務門](https://www.google.com/maps/@?api=1&map_action=pano&pano=SIHj8nOwUjmnAUfj3Lx3qw&heading=330) · [中山二路西側](https://www.google.com/maps/@?api=1&map_action=pano&pano=044HbG6WBEVu_JTZOabdFg)
+
 十個停靠點依使用者分享的 Google 地圖行程排序。路人咖啡五號店在不同路段各經過一次。九段步行路網以 OpenStreetMap 計算，與 Google 地圖當次選路可能略有差異。
 
 * 道路、原有建物、街道設施與部分植栽來自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，適用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。地面場景依物件的 layer、location 與用途排除地下站體，並以開放式結構顯示有記錄的候車亭與入口。

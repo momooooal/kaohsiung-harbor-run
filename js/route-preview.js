@@ -2,6 +2,7 @@ import {loadAudit,edgeKey,advice,transitLinks} from './mobility.js';
 import {previewCourse, nearestDistance} from './preview-course.js';
 import {harborServices, endpointActions} from './harbor-services.js';
 import {assemblePreviewLane} from './preview-lane.js';
+import {bindRouteDecks,deckHeight} from './route-decks.js';
 
 import {routeActor} from './route-actor.js';
 import {corridorCollisions} from './route-collision.js';
@@ -28,6 +29,9 @@ const waterfrontStarts={
   'ferry-approach':{route:'harbor-108',name:'濱海一路輪渡站前',coordinates:[22.6197602,120.2704209],bearing:265},
   'shizhong':{route:'central-52',name:'市中一路街口',coordinates:[22.6222491,120.2922974],bearing:25},
   'west-lake-landing':{route:'heart-5',name:'西湖景觀橋入口',coordinates:[22.6527180,120.3030910],bearing:208},
+  'lake-crossing':{route:'heart-5',name:'西湖跨湖長橋',coordinates:[22.652375,120.302516],bearing:254},
+  'dolphin-deck':{route:'harbor-108',name:'海豚步道橋面',coordinates:[22.619605,120.291184],bearing:271},
+  'zhongshan-park-side':{route:'central-52',name:'中山二路停車場街廓',coordinates:[22.62251,120.301117],bearing:161},
   'vision-bridge':{route:'heart-5',name:'願景橋橋面',coordinates:[22.6501057,120.2879637],bearing:355},
   'river-landing':{route:'love-21',name:'沿愛河親水步道',coordinates:[22.623487,120.290248],bearing:345},
   'river-avenue':{route:'love-21',name:'從河東路街口向北',coordinates:[22.625249,120.289823],bearing:337},
@@ -64,6 +68,12 @@ export function mountPreview(data,route,sectionId){
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
   const {full,fullLengths,main,mainLengths,origin,rawIndices,laneIndices,forkIndex,joinIndex}=assemblePreviewLane(course,route.variantId,project,clearance);
   let points=full,lengths=fullLengths,total=fullLengths.at(-1);
+  const deckEdges=bindRouteDecks(raw,project,rawIndices,laneIndices);
+  const toFull=i=>harbor&&!spurEnabled&&i>=forkIndex?i+joinIndex-forkIndex:i;
+  function floorAt(index,p){
+    const deck=deckEdges[toFull(index)];
+    return deck?deckHeight(deck,p.x,p.z):(lookoutHeight?.(p.x,p.z)??0);
+  }
   // Same coordinates may belong to different outward and return legs.
   const geometryLegs=harbor?null:route.geometry.flatMap(leg=>leg.coordinates.map(()=>leg.segmentId));
   const segments=[];
@@ -90,7 +100,7 @@ export function mountPreview(data,route,sectionId){
       const a=points[i],b=points[i+1],dir=b.clone().sub(a).normalize(),angle=Math.atan2(dir.x,dir.z);
       for(let t=Math.ceil(lengths[i]/9)*9;t<lengths[i+1];t+=9){
         const p=a.clone().addScaledVector(dir,t-lengths[i]),mark=new THREE.Object3D();
-        mark.position.set(p.x,.147,p.z);mark.rotation.y=angle;mark.scale.set(.14,.012,.62);mark.updateMatrix();marks.push(mark.matrix);
+        mark.position.set(p.x,.154+floorAt(i,p),p.z);mark.rotation.y=angle;mark.scale.set(.14,.012,.62);mark.updateMatrix();marks.push(mark.matrix);
       }
     }
     const mesh=new THREE.InstancedMesh(box,guide,marks.length);marks.forEach((matrix,i)=>mesh.setMatrixAt(i,matrix));
@@ -134,8 +144,8 @@ export function mountPreview(data,route,sectionId){
     const {index,p}=sample(d);
     const tangent=sample(d+1).p.sub(sample(d-1).p);
     if(tangent.lengthSq()<.01)tangent.subVectors(points[index+1],points[index]);
-    if(lookoutHeight)p.y=lookoutHeight(p.x,p.z);
     tangent.normalize();p.x-=tangent.z*side;p.z+=tangent.x*side;
+    p.y=floorAt(index,p);
     return {index,p,tangent};
   }
   const destination=el('preview-stop');destination.length=1;
@@ -248,10 +258,17 @@ export function mountPreview(data,route,sectionId){
     const turn=Number(keys.has('d'))-Number(keys.has('a')),free=el('preview-travel').selectedIndex===1;
     if(free)yaw+=turn*dt*MODES[mode].turn;
     const next=clamp(distance+move*Math.cos(yaw),0,total);
-    const idx=sample(next).index, toFull=i=>harbor&&!spurEnabled&&i>=forkIndex?i+joinIndex-forkIndex:i;
-    const seg=segments[toFull(idx)];
+    const idx=sample(next).index,previousIndex=sample(distance).index;
     const restricted=s=>s?.modes[mode].status==='blocked'||s?.suggestedHoldModes.includes(mode);
-    const hold=next!==distance&&restricted(seg);
+    let seg=segments[toFull(idx)],hold=false;
+    if(next!==distance){
+      const step=next>distance?1:-1;
+      for(let i=previousIndex;;i+=step){
+        const crossed=segments[toFull(i)];
+        if(restricted(crossed)){seg=crossed;hold=true;break;}
+        if(i===idx)break;
+      }
+    }
     const upcoming=segments[toFull(sample(next+Math.sign(move||facingSign)*12).index)];
     if(audit){const msg=advice(seg,mode)+(upcoming!==seg&&restricted(upcoming)?' 前方路段需改道。':'')+(hold?' 此模式在此段停止導引，可選其他沿途地點查看。':'');const out=el('preview-access');if(out.textContent!==msg)out.textContent=msg;}
     const previousOffset=offset;
@@ -272,7 +289,9 @@ export function mountPreview(data,route,sectionId){
       let blocked=Boolean(hold);
       for(let i=1;i<sweep.length&&!blocked;i++){
         const a=sweep[i-1],b=sweep[i];if(a.distanceToSquared(b)<.000001)continue;
-        blocked=(Math.abs(side)>.05&&mapped.leavesBank(a,b))||[.45,1.05].some(h=>Number.isFinite(obstruction(a.clone().setY(a.y+h),b.clone().setY(b.y+h))));
+        const deck=deckEdges[toFull(pose.index)];
+        const outsideDeck=deck&&Math.abs(side)>deck.span.width*.5-.18;
+        blocked=outsideDeck||(!deck&&Math.abs(side)>.05&&mapped.leavesBank(a,b))||[.45,1.05].some(h=>Number.isFinite(obstruction(a.clone().setY(a.y+h),b.clone().setY(b.y+h))));
       }
       if(blocked){pose=old;walked=0;}else{distance=next;offset=side;}
     }

@@ -6,7 +6,10 @@ import footprints from '../data/route-infill.js';
 export function streetFrontages(parent, routePoints) {
   const cells = new Map(), nearby = new Set(), size = 85;
   const cellKey = (x,z) => Math.floor(x/size)+','+Math.floor(z/size);
-  for (const p of routePoints) for(let i=-3;i<=3;i++) for(let j=-3;j<=3;j++) nearby.add(cellKey(p.x+i*size,p.z+j*size));
+  for(let i=0;i<routePoints.length;i++){
+    const a=routePoints[i],b=routePoints[i+1]||a,n=Math.max(1,Math.ceil(a.distanceTo(b)/size));
+    for(let k=0;k<n;k++)for(let dx=-4;dx<=4;dx++)for(let dz=-4;dz<=4;dz++)nearby.add(cellKey(a.x+(b.x-a.x)*k/n+dx*size,a.z+(b.z-a.z)*k/n+dz*size));
+  }
   const atlas=document.createElement('canvas');atlas.width=256;atlas.height=256;
   const ctx=atlas.getContext('2d');
   const fill=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(x,y,w,h);};
@@ -37,9 +40,10 @@ export function streetFrontages(parent, routePoints) {
   }
   for (const ring of footprints) {
     const cx=ring.reduce((a,p)=>a+p[0],0)/ring.length,cz=ring.reduce((a,p)=>a+p[1],0)/ring.length;
-    const key=cellKey(cx,cz);if(!nearby.has(key))continue;
-    if(!cells.has(key))cells.set(key,{x:cx,z:cz,wall:{pos:[],rgb:[],uv:[]},roof:{pos:[],rgb:[]},objects:[]});
+    const key=cellKey(cx,cz);if(!nearby.has(key)&&!ring.some(p=>nearby.has(cellKey(...p))))continue;
+    if(!cells.has(key))cells.set(key,{bounds:new THREE.Box2(),wall:{pos:[],rgb:[],uv:[]},roof:{pos:[],rgb:[]},objects:[]});
     const c=cells.get(key),seed=Math.abs(Math.round(cx+cz));
+    for(const p of ring)c.bounds.expandByPoint(new THREE.Vector2(...p));
     const area=Math.abs(ring.reduce((s,a,i)=>{const b=ring[(i+1)%ring.length];return s+a[0]*b[1]-a[1]*b[0];},0))/2;
     const record=mappedBuilding(ring[0]);
     const estimatedFloors=area<50?2:area<270?3+seed%2:5+seed%3;
@@ -65,7 +69,8 @@ export function streetFrontages(parent, routePoints) {
     }
   }
   function release(c){for(const o of c.objects){parent.remove(o);o.geometry.dispose();}c.objects.length=0;}
-  return {update(p){for(const c of cells.values()){const d=Math.hypot(p.x-c.x,p.z-c.z);if(d<275&&!c.objects.length)mount(c);else if(d>350&&c.objects.length)release(c);}},
+  const eye=new THREE.Vector2();
+  return {update(p){eye.set(p.x,p.z);for(const c of cells.values()){const d=c.bounds.distanceToPoint(eye);if(d<305&&!c.objects.length)mount(c);else if(d>365&&c.objects.length)release(c);}},
     dispose(){for(const c of cells.values())release(c);texture.dispose();walls.dispose();solids.dispose();}};
 }
 

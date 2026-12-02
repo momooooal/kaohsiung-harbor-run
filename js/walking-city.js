@@ -1,4 +1,4 @@
-import {mappedBuilding,mappedHeight,mappedColour} from './mapped-building.js';
+import {mappedBuilding,mappedHeight,mappedColour,undergroundBuildings} from './mapped-building.js';
 import {routeLandmarks} from './route-landmarks.js';
 import {shihjiaTowerKey} from './shihjia-alignment.js';
 import {coffeeWindow} from './coffee-window.js';
@@ -15,10 +15,11 @@ import {stationExits,stationFootprints} from '../data/station-exits.js';
 import precincts from '../data/station-surroundings.js';
 import {stationEntrance,stationApproach,clipStationGround,stationFinishes} from './station-entrance.js';
 import {surfaceTexture} from './daylight.js';
+import {uncoveredRoadRuns} from './street-ground.js';
 
 // Local east/south metre coordinates, derived from OSM. Floor counts without
 // recorded heights use an indicative extrusion, not a surveyed facade.
-export function walkingCity(start=0, contextOnly=false, replaced=new Set()){
+export function walkingCity(start=0, contextOnly=false, replaced=new Set(), routePoints=null){
   const scene=new THREE.Scene();
   scene.background=new THREE.Color(0xc6dfe3);scene.fog=new THREE.Fog(0xc6dfe3,90,430);
   if(!contextOnly)scene.add(new THREE.HemisphereLight(0xfff5e9,0x9caca2,.79));
@@ -43,10 +44,8 @@ export function walkingCity(start=0, contextOnly=false, replaced=new Set()){
   }
   const roof=tint(0xc4b9ac),facades=[0xb89f83,0xb9b6ab,0xc7b49c,0xacb4ae].map(tint);
   const profiles=new Map(environment.profiles.map(([p,type])=>[p.join(),type]));
-  // OSM layer / location tags distinguish the subway boxes under these streets.
-  const underground=new Set(['-1713,-1360','-682,-1406','1174,-1767','2624,1558','1789,372','1492,-506']);
   const shelters=new Set(['-1169,-1839','-1160,-1832','-2071,-1535','-12,-1626','1535,1667','1529,1669']);
-  const surfaceBuildings=blocks.buildings.filter(([,p])=>!underground.has(p[0].join())).map(record=>{
+  const surfaceBuildings=blocks.buildings.filter(([,p])=>!undergroundBuildings.has(p[0].join())).map(record=>{
     const key=record[1][0].join();
     if(contextOnly&&key==='-42,-1030')return [Math.max(8,record[0]),record[1],'elevated'];
     if(contextOnly&&key==='328,-871')return [Math.max(8,record[0]),record[1],'elevated'];
@@ -58,8 +57,9 @@ export function walkingCity(start=0, contextOnly=false, replaced=new Set()){
     const [x,z]=points[0];
     // These footprints have no measured height. Use a stable low-rise profile.
     return [5.9+Math.abs(x*13+z*7)%4*2.85,points];
-  })).filter(([,points])=>!replaced.has(points[0].join())&&points[0].map(Math.round).join()!==shihjiaTowerKey&&!stationFootprints.has(points[0].join())&&!underground.has(points[0].join()));
-  const centerArchitecture=addRouteArchitecture(scene,buildings,legs,profiles,contextOnly);
+  })).filter(([,points])=>!replaced.has(points[0].join())&&points[0].map(Math.round).join()!==shihjiaTowerKey&&!stationFootprints.has(points[0].join())&&!undergroundBuildings.has(points[0].join()));
+  const detailLegs=routePoints?[{path:routePoints.map(p=>[p.x,p.z])}]:legs;
+  const centerArchitecture=addRouteArchitecture(scene,buildings,detailLegs,profiles,contextOnly);
   let coffee=null;
   if(contextOnly){
     // C8 south-east corner, along the surveyed 19 m waterfront wall.
@@ -115,9 +115,10 @@ export function walkingCity(start=0, contextOnly=false, replaced=new Set()){
   for(const [width,line,surface,lanes] of blocks.roads.concat(precincts.roads)){
     const paved=surface==='paving_stones'||surface==='concrete:plates';
     const roadColor=tint(paved?0xad9f8f:width<=2?0xb5afa0:0x686f70);
+    for(const run of contextOnly?uncoveredRoadRuns(line):[line]){
     let phase=0;
-    line.slice(1).forEach((b,i)=>{
-      const a=line[i],dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
+    run.slice(1).forEach((b,i)=>{
+      const a=run[i],dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
       ribbon(a,b,width,paved?.044:.035,roadColor);
       if(length<.15||lanes<2||lanes>8)return;
       for(let lane=1;lane<lanes;lane++){
@@ -128,6 +129,7 @@ export function walkingCity(start=0, contextOnly=false, replaced=new Set()){
         }
       }phase=(phase+length)%10;
     });
+    }
   }
   const ferryGroup=new THREE.Group();scene.add(ferryGroup);
   const releaseFerry=ferryStreet(ferryGroup);

@@ -1,4 +1,7 @@
 import records from '../data/corridor-buildings.js';
+// These OSM subway structures lie below the street. Use the mapped surface
+// entrances above them even when loading the coarser district extracts.
+export const undergroundBuildings=new Set(['-1713,-1360','-682,-1406','1174,-1767','2624,1558','1789,372','1492,-506']);
 export function mappedBuilding(point){
   return records[point.map(Math.round).join()];
 }

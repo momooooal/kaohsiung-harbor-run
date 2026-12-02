@@ -4,7 +4,10 @@ import {shihjiaTowerKey} from './shihjia-alignment.js';
 import {surfaceTexture} from './daylight.js';
 import {streetFrontages} from './street-frontages.js';
 import streets from '../data/route-streets.js';
-import {streetGround} from './street-ground.js';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js';
+import {addRouteArchitecture} from './route-architecture.js';
+import {aozihdiArcade,isAozihdiArcade} from './aozihdi-arcade.js';
+import {undergroundBuildings} from './mapped-building.js';
 import survey from '../data/preview-landmarks.js';
 import river from '../data/preview-river.js';
 import context from '../data/preview-context.js';
@@ -42,16 +45,20 @@ export function mappedSurroundings(project,scene,points,city){
  const windows=new THREE.CanvasTexture(facade);windows.wrapS=windows.wrapT=THREE.RepeatWrapping;windows.repeat.set(1/7,1/3.4);windows.encoding=THREE.sRGBEncoding;
  const walls=new THREE.MeshLambertMaterial({map:windows});
  const covered=new Set(city?city.footprints:[]);
+ for(const key of undergroundBuildings)covered.add(key);
  covered.add(shihjiaTowerKey);
  // The same two 173 m towers occur in rounded and sub-metre street layers.
  // Keep only the skyline geometry at every viewing distance.
  for(const key of [...guoyanTowers,'349,-993'])covered.add(key);
  for(const ring of whaleHalls)covered.add(ring[0].map(Math.round).join());
  for(const {line} of Object.values(survey.features))covered.add(line[0].map(Math.round).join());
- const extra=[...streets.buildings,...context.buildings,...survey.buildings].filter(([,ring])=>{
+ const extra=[...(city?[]:blocks.buildings),...streets.buildings,...context.buildings,...survey.buildings].filter(([,ring])=>{
    const key=ring[0].map(Math.round).join();if(covered.has(key))return false;covered.add(key);return true;
  });
- const sites=[...(city?[]:blocks.buildings),...extra].map(([height,ring],i)=>({height,ring,style:i%3}));
+ const sites=extra.map(([height,ring],i)=>({height,ring,style:i%3}));
+ const architecture=new THREE.Group();scene.add(architecture);
+ const updateArchitecture=addRouteArchitecture(architecture,extra.filter(([,ring])=>!isAozihdiArcade(ring)),[{path:points.map(p=>[p.x,p.z])}],new Map(),false,true);
+ const arcadeFinish=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
  for(const ring of [...(city?[]:blocks.water),...context.water,...river.outer])sites.push({height:0,ring,style:3});
  // Join the more detailed quay outline to the coarser harbour polygon on its wet side.
  sites.push({height:0,style:3,ring:marinaWater});
@@ -59,11 +66,15 @@ export function mappedSurroundings(project,scene,points,city){
  const roads=streetGround(scene,points);
  const frontages=streetFrontages(group,points);
  for(const [kind,ring] of streets.areas)sites.push({height:0,ring,style:kind==='water'?3:kind==='green'?5:6});
- for(const [width,line] of [...(city?[]:blocks.roads),...context.roads,...survey.roads]){
+ for(const [width,source] of [...(city?[]:blocks.roads),...context.roads,...survey.roads])for(const line of uncoveredRoadRuns(source)){
   const left=[],right=[];for(let i=0;i<line.length;i++){const prev=line[Math.max(0,i-1)],next=line[Math.min(line.length-1,i+1)],dx=next[0]-prev[0],dz=next[1]-prev[1],k=width/(2*(Math.hypot(dx,dz)||1)),[x,z]=line[i];left.push([x-dz*k,z+dx*k]);right.push([x+dz*k,z-dx*k]);}
   sites.push({height:0,style:4,ring:left.concat(right.reverse())});
  }
  function mesh(site){
+  if(site.height&&isAozihdiArcade(site.ring)){
+    const object=new THREE.Mesh(aozihdiArcade(site.ring,site.height),arcadeFinish);
+    object.name='博愛二路東側騎樓';group.add(object);return object;
+  }
   const shape=new THREE.Shape(site.ring.map(([x,z])=>new THREE.Vector2(x*east,-z*south)));
   const geometry=site.height?new THREE.ExtrudeGeometry(shape,{depth:site.height,bevelEnabled:false}):new THREE.ShapeGeometry(shape);
   geometry.rotateX(-Math.PI/2);const object=new THREE.Mesh(geometry,site.height?[materials[site.style],walls]:materials[site.style]);object.position.copy(origin);
@@ -73,25 +84,6 @@ export function mappedSurroundings(project,scene,points,city){
   group.add(object);return object;
  }
  for(const site of sites){site.bounds=new THREE.Box2().setFromPoints(site.ring.map(([x,z])=>new THREE.Vector2(origin.x+x*east,origin.z+z*south)));}
- // Doorways and covered pedestrian passages may lie inside a footprint.
- // Omit obstructing extrusions along the playable corridor.
- const corridor=[];
- for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],count=Math.max(1,Math.ceil(a.distanceTo(b)/3));for(let j=0;j<count;j++){const v=a.clone().lerp(b,j/count);corridor.push(new THREE.Vector2(v.x,v.z));}}
- for(let i=sites.length-1;i>=0;i--){const site=sites[i];if(!site.height)continue;
-  const inside=corridor.some(point=>{
-    if(site.bounds.distanceToPoint(point)>4.4)return false;
-    const x=(point.x-origin.x)/east,z=(point.y-origin.z)/south;
-    if(inRing(x,z,site.ring))return true;
-    // A rotated building may span the entire street in its bounding box.
-    // Test the actual walls, with clearance between three-metre samples.
-    return site.ring.some(([ax,az],j,ring)=>{
-      const [bx,bz]=ring[(j+1)%ring.length],dx=bx-ax,dz=bz-az;
-      const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));
-      return Math.hypot(x-ax-t*dx,z-az-t*dz)<4.4;
-    });
-  });
-  if(inside)sites.splice(i,1);
- }
  const wet=sites.filter(s=>s.style===3);
  function inRing(px,pz,ring){
    let inside=false;
@@ -103,8 +95,8 @@ export function mappedSurroundings(project,scene,points,city){
  }
  let last=new THREE.Vector2(Infinity,Infinity);
  return {
-  update(position){skyline.update(position);roads.update(position);frontages.update(position);const point=new THREE.Vector2(position.x,position.z);if(last.distanceTo(point)<48)return;last=point;
-   for(const site of sites){const near=site.bounds.distanceToPoint(point)<280;if(near&&!site.object)site.object=mesh(site);if(!near&&site.object){group.remove(site.object);site.object.geometry.dispose();site.object=null;}} },
+  update(position){skyline.update(position);roads.update(position);frontages.update(position);updateArchitecture(position.x,position.z);const point=new THREE.Vector2(position.x,position.z);if(last.distanceTo(point)<18)return;last=point;
+   for(const site of sites){const d=site.bounds.distanceToPoint(point);if(d<305&&!site.object)site.object=mesh(site);if(d>350&&site.object){group.remove(site.object);site.object.geometry.dispose();site.object=null;}} },
   leavesBank(from,to){
     const p=new THREE.Vector2(to.x,to.z);
     // Deck footprints and the mapped boardwalk are traversable above water.
@@ -112,6 +104,6 @@ export function mappedSurroundings(project,scene,points,city){
     return wet.some(s=>s.bounds.containsPoint(p)&&inRing(to.x,to.z,s.ring)&&!inRing(from.x,from.z,s.ring));
   },
   buildings:group,
-  dispose(){skyline.dispose();parking.dispose();grass.dispose();roads.dispose();frontages.dispose();group.children.forEach(o=>o.geometry.dispose());windows.dispose();walls.dispose();materials.forEach(m=>m.dispose());scene.remove(group);}
+  dispose(){skyline.dispose();parking.dispose();grass.dispose();roads.dispose();frontages.dispose();group.children.forEach(o=>o.geometry.dispose());architecture.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});scene.remove(architecture);arcadeFinish.dispose();windows.dispose();walls.dispose();materials.forEach(m=>m.dispose());scene.remove(group);}
  };
 }

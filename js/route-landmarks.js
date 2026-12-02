@@ -9,6 +9,7 @@ import {surfaceTexture} from './daylight.js';
 import streets from '../data/route-streets.js';
 import survey from '../data/preview-landmarks.js';
 import {heartBridgeLevel} from './heart-bridge.js';
+import {buildRouteDecks} from './route-decks.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
 // pier spacing and architectural profiles are visual interpretations in metres.
@@ -59,7 +60,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     const height=(6.6+Math.abs(Math.round(x+z))%3)*scale;
     const tree=new THREE.Sprite(leaves);tree.position.set(x,height/2,z);tree.scale.set(height*.87*width,height,1);group(x,z).add(tree);
   }
-  if(!precinctOnly)populateRoute();
+  if(!precinctOnly){populateRoute();buildRouteDecks({nearby,key,group,beam,panel,P});}
   function populateRoute(){
     const f=Object.fromEntries(Object.entries(survey.features).map(([k,v])=>[k,v.line]));
     function rail(a,b,h=1.06,base=.12){

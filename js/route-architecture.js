@@ -58,16 +58,20 @@ function pathIndex(legs) {
   };
 }
 
-export function addRouteArchitecture(scene, buildings, legs, profiles, coffeeInterior=false) {
-  addRelief(scene);
+export function addRouteArchitecture(scene, buildings, legs, profiles, coffeeInterior=false, facadesOnly=false) {
+  if(!facadesOnly)addRelief(scene);
   const chunks=new Map(), nearest=pathIndex(legs), unit=new THREE.BoxGeometry();
   const dummy=new THREE.Object3D(), color=new THREE.Color(), chunkSize=128;
   const material=new THREE.MeshStandardMaterial({roughness:.82});
   function part(x,y,z,w,h,d,yaw,ink,tilt=0) {
     const cx=Math.floor(x/chunkSize),cz=Math.floor(z/chunkSize),key=cx+','+cz;
-    if(!chunks.has(key))chunks.set(key,{cx,cz,parts:[]});
+    if(!chunks.has(key))chunks.set(key,{bounds:new THREE.Box2(),parts:[]});
     dummy.position.set(x,y,z);dummy.rotation.set(0,yaw,tilt,'YXZ');dummy.scale.set(w,h,d);dummy.updateMatrix();
-    chunks.get(key).parts.push([dummy.matrix.clone(),ink]);
+    const chunk=chunks.get(key),m=dummy.matrix.elements;
+    const rx=(Math.abs(m[0])+Math.abs(m[4])+Math.abs(m[8]))*.5;
+    const rz=(Math.abs(m[2])+Math.abs(m[6])+Math.abs(m[10]))*.5;
+    chunk.bounds.expandByPoint(new THREE.Vector2(x-rx,z-rz));chunk.bounds.expandByPoint(new THREE.Vector2(x+rx,z+rz));
+    chunk.parts.push([dummy.matrix.clone(),ink]);
   }
   function frame(a,b,points){
     const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
@@ -75,7 +79,14 @@ export function addRouteArchitecture(scene, buildings, legs, profiles, coffeeInt
     const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;
     const signed=points.reduce((s,p,i)=>{const q=points[(i+1)%points.length];return s+p[0]*q[1]-p[1]*q[0]},0);
     const sign=signed>=0?1:-1,nx=sign*dz/len,nz=-sign*dx/len;
-    const path=nearest(x,z);
+    // A long wall or a corner may be alongside the walking lane only at one
+    // end. Evaluate the visible side all along it, independent of travel sign.
+    const samples=Math.max(1,Math.ceil(len/10));
+    let path={dist:Infinity};
+    for(let i=0;i<samples;i++){
+      const t=(i+.5)/samples,candidate=nearest(a[0]+dx*t,a[1]+dz*t);
+      if(candidate.vx*nx+candidate.vz*nz>=-.1&&candidate.dist<path.dist)path=candidate;
+    }
     const yaw=-Math.atan2(dz,dx);
     return {len,path,siteA:a,siteB:b,faces:path.vx*nx+path.vz*nz>-.1,
       box(s,out,y,w,h,d,ink,tilt=0){
@@ -123,11 +134,24 @@ export function addRouteArchitecture(scene, buildings, legs, profiles, coffeeInt
     if(kind==='terminal'||(x>-2085&&x<-1935&&z>-1115&&z<-1040)||
        (x===2017&&z===1360)||Math.hypot(x+1505,z+1288)<5)continue;
     const lodge=height===8&&Math.hypot(x-1980,z-716)<76;
-    const warehouse=kind==='warehouse', seed=Math.abs(x*37+z*19);
-    const edges=p.map((a,i)=>frame(a,p[(i+1)%p.length],p)).filter(e=>e?.faces&&e.path.dist<46)
-      .sort((a,b)=>a.path.dist-b.path.dist).slice(0,warehouse||lodge?5:2);
+    const warehouse=kind==='warehouse', seed=Math.abs(Math.round(x*37+z*19));
+    const edges=p.map((a,i)=>frame(a,p[(i+1)%p.length],p)).filter(e=>e?.faces&&e.path.dist<46);
     for(const {len,box,path,siteA,siteB} of edges){
       const trim=trims[seed%trims.length],depth=Math.min(1.7,Math.max(.16,path.dist-.95));
+      if(facadesOnly){
+        // Outlines and heights come from the local extract. Window reveals and
+        // lintels have no effect on the usable width or on building entrances.
+        const bays=Math.min(32,Math.max(1,Math.round(len/4.3))),span=len/bays;
+        for(let j=0;j<bays;j++){
+          const s=(j+.5)*span-len/2,w=Math.min(span*.78,4.8);
+          for(let level=1;level<=Math.min(4,Math.floor((height-.9)/3.2));level++){
+            const y=level*3.2+.22;
+            box(s,.075,y,w,.16,.19,trim);
+            box(s,.042,y+1.1,.065,1.62,.1,0xa5a69d);
+          }
+        }
+        continue;
+      }
       if(warehouse||lodge){
         const h=lodge?3.45:height, bays=Math.max(1,Math.round(len/(lodge?3.6:6))), bay=len/bays;
         box(0,.22,h-.16,len+.24,.31,.56,lodge?0x514e46:0x85857b);
@@ -208,21 +232,21 @@ export function addRouteArchitecture(scene, buildings, legs, profiles, coffeeInt
       }
     }
   }
-  const showTransit=mappedTransit(scene,part);
+  const showTransit=facadesOnly?null:mappedTransit(scene,part);
 
   const meshes=[];
   for(const chunk of chunks.values()){
     const mesh=new THREE.InstancedMesh(unit,material,chunk.parts.length);
     chunk.parts.forEach(([matrix,ink],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color.setHex(ink).convertSRGBToLinear())});
     mesh.castShadow=mesh.receiveShadow=true; mesh.frustumCulled=false; mesh.visible=false;scene.add(mesh);
-    meshes.push([mesh,(chunk.cx+.5)*chunkSize,(chunk.cz+.5)*chunkSize]);
+    meshes.push([mesh,chunk.bounds]);
   }
-  let lastX=Infinity,lastZ=Infinity;
+  let lastX=Infinity,lastZ=Infinity;const eye=new THREE.Vector2();
   return (x,z)=>{
     if(Math.abs(x-lastX)+Math.abs(z-lastZ)<10)return;
     lastX=x;lastZ=z;
-    showTransit(x,z);
-    for(const [mesh,cx,cz] of meshes)mesh.visible=Math.hypot(cx-x,cz-z)<235;
+    showTransit?.(x,z);eye.set(x,z);
+    for(const [mesh,bounds] of meshes)mesh.visible=bounds.distanceToPoint(eye)<(mesh.visible?310:286);
   };
 }
 
