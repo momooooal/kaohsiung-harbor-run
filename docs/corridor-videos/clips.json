@@ -1,0 +1,202 @@
+{
+  "sourceCommit": "66ccb66a5ead2e4522045a2e9a3c67fc48250ce8",
+  "checked": "2026-12-02",
+  "device": "Microsoft Edge，430 × 844 手機尺寸模擬，原生 WebGL 畫布錄影，軟體圖形處理。",
+  "clips": [
+    {
+      "id": "linhai-station",
+      "route": "harbor-108",
+      "section": "S24",
+      "title": "臨海二路經哈瑪星站前",
+      "file": "linhai-station.webm",
+      "poster": "linhai-station.jpg",
+      "range": [
+        10498,
+        10661.334
+      ],
+      "direction": "順向",
+      "perspective": "第一人稱",
+      "mode": "跑步",
+      "speedFactor": 1.5,
+      "modeMetresPerSecond": 9.3,
+      "seconds": 18.01,
+      "canvas": [
+        398,
+        464
+      ],
+      "renderFrames": 1026,
+      "blockedFrames": 0,
+      "sceneFloorRange": [
+        0,
+        0
+      ],
+      "bytes": 1304407,
+      "validation": {
+        "codec": "VP9",
+        "samplesAt2Hz": 36,
+        "distinct": 36,
+        "minMeanLuma": 137.76,
+        "maxMeanLuma": 158.76,
+        "meanPixelChange": 13.06,
+        "browserPlayback": {
+          "playing": true,
+          "playsInline": true,
+          "preload": "none",
+          "duration": 17.95,
+          "size": [
+            398,
+            464
+          ],
+          "displayWidth": 333.625,
+          "seeks": [
+            [
+              1.16,
+              135.8,
+              -224578758
+            ],
+            [
+              9.03,
+              138.8,
+              664814862
+            ],
+            [
+              17.5,
+              138.9,
+              -627932128
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "xinguang-shops",
+      "route": "central-52",
+      "section": "S46",
+      "title": "新光路沿街返回總館",
+      "file": "xinguang-shops.webm",
+      "poster": "xinguang-shops.jpg",
+      "range": [
+        6091,
+        6225.242
+      ],
+      "direction": "順向",
+      "perspective": "第三人稱",
+      "mode": "跑步",
+      "speedFactor": 1.2,
+      "modeMetresPerSecond": 7.44,
+      "seconds": 18.02,
+      "canvas": [
+        398,
+        464
+      ],
+      "renderFrames": 1080,
+      "blockedFrames": 0,
+      "sceneFloorRange": [
+        0,
+        0
+      ],
+      "bytes": 1070915,
+      "validation": {
+        "codec": "VP9",
+        "samplesAt2Hz": 36,
+        "distinct": 36,
+        "minMeanLuma": 139.75,
+        "maxMeanLuma": 185.88,
+        "meanPixelChange": 18.55,
+        "browserPlayback": {
+          "playing": true,
+          "playsInline": true,
+          "preload": "none",
+          "duration": 18,
+          "size": [
+            398,
+            464
+          ],
+          "displayWidth": 333.625,
+          "seeks": [
+            [
+              1.16,
+              150.6,
+              -1732193921
+            ],
+            [
+              9.11,
+              175.3,
+              -1868496196
+            ],
+            [
+              17.55,
+              171.9,
+              -1325791287
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "west-lake-stairs",
+      "route": "heart-5",
+      "section": "S52",
+      "title": "西湖階梯至花台",
+      "file": "west-lake-stairs.webm",
+      "poster": "west-lake-stairs.jpg",
+      "range": [
+        563.2,
+        615.253
+      ],
+      "direction": "順向",
+      "perspective": "第一人稱",
+      "mode": "健走",
+      "speedFactor": 1,
+      "modeMetresPerSecond": 3.2,
+      "seconds": 17.01,
+      "canvas": [
+        398,
+        464
+      ],
+      "renderFrames": 928,
+      "blockedFrames": 0,
+      "sceneFloorRange": [
+        0,
+        2.099
+      ],
+      "bytes": 884208,
+      "validation": {
+        "codec": "VP9",
+        "samplesAt2Hz": 34,
+        "distinct": 34,
+        "minMeanLuma": 151.48,
+        "maxMeanLuma": 195.66,
+        "meanPixelChange": 21.76,
+        "browserPlayback": {
+          "playing": true,
+          "playsInline": true,
+          "preload": "none",
+          "duration": 16.95,
+          "size": [
+            398,
+            464
+          ],
+          "displayWidth": 333.625,
+          "seeks": [
+            [
+              1.16,
+              174,
+              -1728373734
+            ],
+            [
+              8.56,
+              154.6,
+              258420169
+            ],
+            [
+              16.5,
+              157,
+              -1224558016
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

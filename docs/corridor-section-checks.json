@@ -833,6 +833,270 @@
         }
       ],
       "limit": "從上段進入，經壽山街、鼓山國小、鼓波街、延平街、麗雄街、臨海一路，跨過最後接點到 S25 再反向返回。車道視角側看 2026-06 和 2024-08，步道路緣高差、騎樓淨寬及捷運電梯入口仍待現地核對。"
+    },
+    {
+      "route": "central-52",
+      "parent": "S37",
+      "checked": "2026-12-02",
+      "geometry": "b146f91586e0b0eb771cb31f89ca0f2454d202c978a1b18b46267e8b38829784",
+      "actorVersion": "25933a0b105b4d243a5fe43622c3ea86533e551cb65641fab13a81c9122dba88",
+      "viewport": [
+        390,
+        844
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "跑步",
+      "forward": {
+        "range": [
+          3479.87,
+          3481.523
+        ],
+        "frames": 14,
+        "perspective": "第一人稱",
+        "blocked": true
+      },
+      "reverse": {
+        "range": [
+          3655.438,
+          3653.243
+        ],
+        "frames": 15,
+        "perspective": "第三人稱",
+        "blocked": true
+      },
+      "otherModes": [
+        {
+          "mode": "腳踏車",
+          "forward": {
+            "range": [
+              3481.857,
+              3656.641
+            ],
+            "frames": 313,
+            "perspective": "第一人稱",
+            "blocked": false
+          },
+          "reverse": {
+            "range": [
+              3655.438,
+              3477.786
+            ],
+            "frames": 329,
+            "perspective": "第三人稱",
+            "blocked": false
+          }
+        }
+      ],
+      "pair": {
+        "actorM": 3513,
+        "sceneXZ": [
+          601.696,
+          -1684.367
+        ],
+        "bearing": 86,
+        "beforeCommit": "66ccb66a5ead2e4522045a2e9a3c67fc48250ce8",
+        "files": [
+          "corridor-scenes/central-minsheng-before.jpg",
+          "corridor-scenes/central-minsheng-after.jpg"
+        ]
+      },
+      "limit": "跑步導引在側車道兩端停下。上圖由沿途選點查看；同一段另用腳踏車模式順向移動 175 公尺、逆向移動 178 公尺。原線經過車行道路，實際騎乘條件須依現場標示；店前騎樓的入口與路面高差仍待查。"
+    },
+    {
+      "route": "harbor-108",
+      "parent": "S11",
+      "checked": "2026-12-02",
+      "geometry": "1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71",
+      "actorVersion": "7101c3bc84e9560a5a006faf5cc6242397333c626dd3fe29691557a0c1a69f7d",
+      "viewport": [
+        390,
+        844
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          6079.531,
+          6298.539
+        ],
+        "frames": 399,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          6297.446,
+          6076.903
+        ],
+        "frames": 407,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 6189,
+        "sceneXZ": [
+          216.697,
+          -533.055
+        ],
+        "bearing": 16,
+        "beforeCommit": "15ceb588beadfcaaec19efcbf5220d5a89f1acf2",
+        "files": [
+          "corridor-scenes/whale-crossings-before.jpg",
+          "corridor-scenes/whale-crossings-after.jpg"
+        ]
+      },
+      "limit": "兩線共用鯨魚館東側步道，圖為主線同位置、同朝向的修改前後。去回均跨過停車場、草皮軌道側步道和平台接縫。模型呈現橫向道口位置，這次沿步道直行；橫越軌道的開放規定、淨寬與高差仍須現場確認。"
+    },
+    {
+      "route": "central-52",
+      "parent": "S30",
+      "checked": "2026-12-02",
+      "geometry": "b146f91586e0b0eb771cb31f89ca0f2454d202c978a1b18b46267e8b38829784",
+      "actorVersion": "25933a0b105b4d243a5fe43622c3ea86533e551cb65641fab13a81c9122dba88",
+      "viewport": [
+        390,
+        844
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          1487.65,
+          1708.1
+        ],
+        "frames": 401,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          1707.446,
+          1485.689
+        ],
+        "frames": 403,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 1599.21,
+        "sceneXZ": [
+          216.697,
+          -533.055
+        ],
+        "bearing": 16,
+        "beforeCommit": "15ceb588beadfcaaec19efcbf5220d5a89f1acf2",
+        "files": [
+          "corridor-scenes/whale-crossings-before.jpg",
+          "corridor-scenes/whale-crossings-after.jpg"
+        ]
+      },
+      "limit": "兩線共用鯨魚館東側步道，圖為主線同位置、同朝向的修改前後。去回均跨過停車場、草皮軌道側步道和平台接縫。模型呈現橫向道口位置，這次沿步道直行；橫越軌道的開放規定、淨寬與高差仍須現場確認。"
+    },
+    {
+      "route": "heart-5",
+      "parent": "S51",
+      "checked": "2026-12-02",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          481,
+          569.2
+        ],
+        "frames": 127,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          570,
+          481.8
+        ],
+        "frames": 127,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 532,
+        "sceneXZ": [
+          1342.848,
+          -4758.849
+        ],
+        "bearing": 248,
+        "beforeCommit": "15ceb588beadfcaaec19efcbf5220d5a89f1acf2",
+        "files": [
+          "corridor-scenes/west-lake-shore-shore-before.jpg",
+          "corridor-scenes/west-lake-shore-shore-after.jpg"
+        ]
+      },
+      "limit": "同一條低岸園路在去回程各經過一次。2025 年 4 月街景顯示臨水短欄和深灰步道；11 月橋頭可見廣場方磚與景觀橋下的混凝土構造。兩期影像相隔約 21 公尺，未查明鋪面確切轉換點、橋下淨高與路緣高差。"
+    },
+    {
+      "route": "heart-5",
+      "parent": "S79",
+      "checked": "2026-12-02",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          4494,
+          4583.599
+        ],
+        "frames": 129,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          4584,
+          4494.401
+        ],
+        "frames": 129,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 4534,
+        "sceneXZ": [
+          1344.324,
+          -4759.204
+        ],
+        "bearing": 105,
+        "beforeCommit": "15ceb588beadfcaaec19efcbf5220d5a89f1acf2",
+        "files": [
+          "corridor-scenes/west-lake-shore-bank-before.jpg",
+          "corridor-scenes/west-lake-shore-bank-after.jpg"
+        ]
+      },
+      "limit": "同一條低岸園路在去回程各經過一次。2025 年 4 月街景顯示臨水短欄和深灰步道；11 月橋頭可見廣場方磚與景觀橋下的混凝土構造。兩期影像相隔約 21 公尺，未查明鋪面確切轉換點、橋下淨高與路緣高差。",
+      "otherComparisons": [
+        {
+          "location": "博愛橋南端回看景觀橋下",
+          "actorM": 4568.2,
+          "sceneXZ": [
+            1377.997,
+            -4758.49
+          ],
+          "bearing": 235,
+          "beforeCommit": "15ceb588beadfcaaec19efcbf5220d5a89f1acf2",
+          "files": [
+            "corridor-scenes/west-lake-shore-pier-before.jpg",
+            "corridor-scenes/west-lake-shore-pier-after.jpg"
+          ]
+        }
+      ]
     }
   ]
 }

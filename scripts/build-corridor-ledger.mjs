@@ -155,13 +155,24 @@ function build(g){
       if(parent.key==='S33'&&Math.min(p0.x,p1.x)<=115&&Math.max(p0.x,p1.x)>=78&&Math.min(p0.z,p1.z)<=-1163&&Math.max(p0.z,p1.z)>=-1199){
         details.push({part:'高雄橋東端的行人斑馬紋、自行車穿越邊線及路側號誌',way:'way/1019760720 · way/1019915754'});
       }
-      if(parent.key==='S11'&&localEnd>459.1&&localStart<526.7)details.push({part:'軌道側六角鋪面與西側白欄；沿水步道另行定位'});
+      if(parent.key==='S11'||parent.key==='S30'){
+        // Both routes follow the same northern trackside alignment. S30 starts
+        // at a different location, so register against the actual positions.
+        const z=(p0.z+p1.z)/2;
+        if(z>=-557.4&&z<=-440.5&&Math.abs((p0.x+p1.x)/2-(173+(-z-440)*.47))<5){
+          details.push({part:'軌道側六角鋪面、西側停車場與平台分界、分設的木板道口',way:'way/597011577 · way/782670998 · way/782671000'});
+        }
+        if(parent.key==='S11'&&localEnd>459.1&&localStart<526.7)details.push({part:'軌道側六角鋪面與西側白欄；沿水步道另行定位'});
+      }
       if(parent.key==='S20'){
         if(localEnd>75&&localStart<266.9)details.push({part:'蓬萊區窄瀝青步道、黃色虛線，以及軌道、候車棚與停車場之間的分隔',way:'526535896、753276573'});
         if(localEnd>279.9&&localStart<351)details.push({part:'駁遊路轉入一般道路，雙黃線與人行段在路口分開'});
       }
       if(parent.key==='S34'&&localEnd>210.7&&localStart<234.8){
         details.push({part:'光復二街口的路幅、路側號誌、停止線及綠帶，兩側人行銜接仍待確認',way:'way/267234705 · way/1342652631–1342652633'});
+      }
+      if(parent.key==='S37'&&localEnd>3.2&&localStart<87.9){
+        details.push({part:'民生二路南側騎樓、柱列和花台；北側綠島隔開側車道與主車道',way:'way/28553150 · way/909621616 · way/380341048'});
       }
       if(parent.key==='S39'&&localEnd>22.5&&localStart<107.4){
         if(localStart<41)details.push({part:'景觀湖北側分岔的樹蔭'});
@@ -173,6 +184,12 @@ function build(g){
       }
       if(parent.key==='S50'&&localEnd>103&&localStart<150||parent.key==='S80'&&localEnd>1&&localStart<48){
         details.push({part:'博愛橋西側的混凝土矮緣、方柱與水平金屬欄；南北橋頭開口',way:'1093723500'});
+      }
+      if(parent.key==='S51'||parent.key==='S79'){
+        const shoreStart=parent.key==='S79'?localStart:79.8-localEnd;
+        const shoreEnd=parent.key==='S79'?localEnd:79.8-localStart;
+        if(shoreStart<49.8&&shoreEnd>9.1)details.push({part:'西湖低岸深灰步道、淺色石緣，北側湖岸短欄與塊石、南側草坡與矮燈柱',way:'way/753276554'});
+        if(shoreStart<79.8&&shoreEnd>70.8)details.push({part:'博愛橋頭方磚與立式牌；南側景觀橋另有實腹梁、橋墩。兩期街景之間約 21 公尺的鋪面轉換位置未明',way:'way/753276554 · way/71001369'});
       }
       if(parent.key==='S52'||parent.key==='S78'){
         details.push({part:'西湖花台旁兩段階梯、中段平台及矮擋牆，人物隨踏面升降；旁路尚未證實可通行',way:'914568045'});

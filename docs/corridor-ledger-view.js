@@ -11,6 +11,32 @@ try{
   const requested=new URL(location.href).searchParams;
   if(routes.some(route=>route.id===requested.get('route')))choice.value=requested.get('route');
   let cursors;
+  let videoIndex;
+  async function showRecording(host,route,section){
+    try{
+      videoIndex??=fetch('corridor-videos/clips.json').then(r=>{if(!r.ok)throw Error();return r.json();});
+      const index=await videoIndex;
+      const clip=index.clips.find(c=>c.route===route&&c.section===section);
+      if(!clip||!host.isConnected)return;
+      const details=node('details'),summary=node('summary','播放這段 3D 行進');
+      details.append(summary);host.append(details);
+      let video;
+      details.addEventListener('toggle',()=>{
+        if(!details.open){video?.pause();return;}
+        if(video)return;
+        video=node('video');video.controls=true;video.playsInline=true;video.preload='none';
+        video.width=clip.canvas[0];video.height=clip.canvas[1];video.style.maxWidth='100%';video.style.height='auto';
+        video.setAttribute('aria-label',clip.title+'，'+clip.perspective+clip.mode+'實錄');
+        video.poster='corridor-videos/'+clip.poster;video.src='corridor-videos/'+clip.file;
+        const caption=node('figcaption',clip.title+' · '+clip.direction+' '+km(clip.range[0])+' 至 '+km(clip.range[1])+' 公里。');
+        const figure=node('figure');figure.append(video,caption);details.append(figure);
+        details.append(node('p',clip.perspective+' · '+clip.mode+' · '+(clip.speedFactor===1?'原速':clip.speedFactor+' 倍速度')+' · '+Math.round(clip.seconds)+' 秒 · 手機尺寸模擬。'));
+        const file=node('a','開啟影片檔'),version=node('a','錄影版本 '+index.sourceCommit.slice(0,7));
+        file.href=video.src;version.href='https://github.com/momooooal/kaohsiung-harbor-run/commit/'+index.sourceCommit;
+        details.append(file,'　',version);
+      });
+    }catch{videoIndex=null;}
+  }
   function streetWalks(route,group){
     const details=node('details');details.append(node('summary','連續街景看到了哪裡'));
     details.addEventListener('toggle',async()=>{
@@ -45,7 +71,14 @@ try{
     const cells=route.cells.filter(c=>c.parent===group),check=route.checks[group];
     el('status').textContent='地理折線 '+km(route.metres)+' 公里，3D 行進線 '+km(route.actorMetres)+' 公里。本段有 '+cells.length+' 格。';
     el('issue').textContent='待確認事項：'+check.issues.join('。');
-    const runs=el('runs');runs.replaceChildren();
+    const sceneStarts={S05:'chenggong-frontage',S11:'whale-crossings',S14:'dolphin-deck',S20:'penglai-footway',S24:'linhai-school',S26:'library-boulevard',S30:'whale-central',S34:'shizhong',S37:'minsheng-arcades',S39:'central-park-lake',S46:'xinguang-shops',S52:'west-lake-stairs',S57:'longgu-bank',S64:'vision-bridge'};
+    const visit=el('visit');visit.replaceChildren();
+    if(sceneStarts[group]){
+      const link=node('a','從這一段開啟 3D 探索');
+      link.href='../#/explore/run/'+route.id+'/from/'+sceneStarts[group];visit.append(link);
+    }
+    const runs=el('runs');runs.querySelector('video')?.pause();runs.replaceChildren();
+    const recording=node('div');runs.append(recording);showRecording(recording,route.id,group);
     runs.append(streetWalks(route,group));
     const localChecks=route.sectionChecks?.filter(s=>s.parent===group)||[];
     for(const local of localChecks){
@@ -54,7 +87,7 @@ try{
         const {range,frames,blocked}=local[key];report.append(node('p',label+'從 '+km(range[0])+' 到 '+km(range[1])+' 公里，實際繪製 '+frames+' 幀。'+(blocked?'抵達限制邊界後停止。':'')));
       }
       report.append(node('p',local.limit));
-      const locations={gate:'鼓波街牌樓',church:'臨海二路教堂',bus:'哈瑪星站公車候車處',heritage:'舊警察派出所',louvres:'車站通風百葉'};
+      const locations={gate:'鼓波街牌樓',church:'鼓山長老教會',bus:'哈瑪星站公車候車處',heritage:'永光行（原高雄警察署）',louvres:'捷興二街口水平格柵'};
       for(const pair of [local.pair,...local.otherComparisons||[]]){
         let gallery=report;
         if(pair.location in locations){
@@ -87,7 +120,8 @@ try{
     for(const c of cells){
       const d=node('details');d.append(node('summary',km(c.m[0])+'–'+km(c.m[1])+' 公里 · '+evidenceNames[c.street]));
       const dl=node('dl');
-      for(const [k,v] of [['地理起訖',c.geo.map(p=>p.join(', ')).join(' → ')],['人物路線',km(c.actorM[0])+'–'+km(c.actorM[1])+' 公里'],['場景建置',sceneNames[c.scene]],['順向／逆向',checkNames[c.forward]+'／'+checkNames[c.reverse]]]){
+      const tourLabel=route.tour?.current===false?'上次巡覽的順向／逆向':'順向／逆向';
+      for(const [k,v] of [['地理起訖',c.geo.map(p=>p.join(', ')).join(' → ')],['人物路線',km(c.actorM[0])+'–'+km(c.actorM[1])+' 公里'],['場景建置',sceneNames[c.scene]],[tourLabel,checkNames[c.forward]+'／'+checkNames[c.reverse]]]){
         dl.append(node('dt',k),node('dd',v));
       }
       d.append(dl);
