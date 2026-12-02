@@ -1,5 +1,6 @@
 import {deckWays} from '../data/route-decks.js';
 import {terraceHeight} from './west-lake-terrace.js';
+import {hasLowerGallery,westLakeGallery,woodRailEnd} from './west-lake-long-bridge.js';
 
 // Visual heights above the local scene datum. These are not measurements or
 // access grades. The two junctions of the Dolphin Walk share deck levels.
@@ -68,9 +69,11 @@ function jointOpening(edge,p,y){
 }
 export function buildRouteDecks({nearby,key,group,beam,panel,P}){
   const materials=new Map();
+  if(nearby.has(key(1300,-4689)))westLakeGallery({edges,group,beam,panel,P});
   const surface=(id,wood)=>{
     if(materials.has(id))return materials.get(id);
-    const mat=new THREE.MeshLambertMaterial({color:wood?0x926b58:0xc7c4b9,side:THREE.DoubleSide});
+    const color=wood?new THREE.Color(0xa96b55).convertSRGBToLinear():0xc7c4b9;
+    const mat=new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide});
     mat.onBeforeCompile=s=>{
       s.vertexShader='varying vec2 deckUv;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ndeckUv=uv;');
       const period=wood?'.16':'2.4';
@@ -78,7 +81,9 @@ export function buildRouteDecks({nearby,key,group,beam,panel,P}){
         float d=deckUv.y/${period};
         float gap=abs(fract(d+.5)-.5);
         float shade=1.-smoothstep(.015,.025+fwidth(d),gap);
-        diffuseColor.rgb*=1.-.25*shade*(1.-smoothstep(.15,.7,fwidth(d)));`);
+        float detail=1.-smoothstep(.15,.7,fwidth(d));
+        diffuseColor.rgb*=1.-.25*shade*detail;
+        ${wood?'float board=fract(sin(floor(d+.5)*37.27)*1701.6);diffuseColor.rgb*=1.+(board-.5)*.12*detail;':''}`);
     };materials.set(id,mat);return mat;
   };
   for(const e of edges){
@@ -98,12 +103,19 @@ export function buildRouteDecks({nearby,key,group,beam,panel,P}){
           verts.push(v[0],top,v[1]);uv.push(v===p?0:1,top);
         }
         if(jointOpening(e,point(mid,side),height(mid)))continue;
+        // The long bridge's southern split opens toward the lower deck.
+        if(wood&&sign===-1&&hasLowerGallery(e,point(mid)[0]))continue;
+        const end=wood?woodRailEnd(e,side,lo,hi):hi;
+        if(end-lo<.001)continue;
         const at=(t,s,h)=>P(point(t,s),height(t)+.14+h);
         const base=at(lo,side,0),top=at(lo,side+sign*(wood?.12:0),1.08);
-        beam(base,top,wood?.065:.045,wood?0xe9e6df:0x7c8282);
-        for(const h of [.41,.71,1.08]){
+        if(wood){
+          const elbow=at(lo,side+sign*.20,.75);
+          beam(base,elbow,.057,0xe2e3d9);beam(elbow,top,.069,0xe7e8df);
+        }else beam(base,top,.045,0x7c8282);
+        for(const h of wood?[.22,.39,.55,.72,.88,1.08]:[.41,.71,1.08]){
           const offset=side+sign*h*(wood?.12:0);
-          beam(at(lo,offset,h),at(hi,offset,h),h===1.08?.055:.025,wood?0xeae9e1:0x858b89);
+          beam(at(lo,offset,h),at(end,offset,h),h===1.08?.055:.025,wood?0xeae9e1:0x858b89);
         }
       }
     }

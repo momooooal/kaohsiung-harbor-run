@@ -1,11 +1,67 @@
 import ways from '../data/love-pier-viaduct.js';
 import {lightRailBoard} from './station-entrance.js';
+import streets from '../data/route-streets.js';
 
 // Twin-track railway, never a walking surface. Each pair is oriented towards
 // Dayi. A pair ends at the same two vertices at which the next pair starts.
 const pairs=[[1559431720,1559431721],[1559431722,1559431723],
   [224343173,435657353],[509451211,509451210]];
 export const lovePierPlatforms=[ways[488045301],ways[488045302]];
+const parkWalk=streets.roads.find(([, , , ,p])=>p[0][0]===-339.4&&p[0][1]===-852.5)?.[4];
+// S16 ground level. The numbered vertices belong to OSM 894199893, which
+// continues around the park after the last photographed curb. Keep that
+// separate side on its original surface.
+export function dayiParkSurface(line,width,base,strip,quad){
+  if(line===parkWalk){
+    strip(line,width,i=>i<11?'quayHex':base,.069);
+    return true;
+  }
+  if(line[0][0]!==-153||line[0][1]!==-971.3)return false;
+  strip(line,width,'road',.050);
+  let station=0;
+  // The diagonally painted zone is on the viaduct side of the driving
+  // lane. The park-side curb is red. Stop at the two road junctions.
+  for(let i=1;i<line.length;i++){
+    const a=line[i-1],b=line[i],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+    const point=(d,side)=>[a[0]+(d*dx-side*dz)/len,a[1]+(d*dz+side*dx)/len];
+    if(i>1&&i<line.length-1){
+      quad(point(0,-width/2),point(0,-width/2-2.3),point(len,-width/2),point(len,-width/2-2.3),.050,'road');
+      for(let d=(3.1-station%3.1)%3.1;d+1.6<len;d+=3.1){
+        const near=-width/2+.12,far=near-2.3;
+        quad(point(d,near),point(d+.22,near),point(d+1.35,far),point(d+1.57,far),.068,'line');
+      }
+      quad(point(0,width/2-.13),point(0,width/2),point(len,width/2-.13),point(len,width/2),.067,'parkCurbRed');
+    }
+    station+=len;
+  }
+  return true;
+}
+
+// On the ground north of the tracks the June 2026 sequence shows a lawn
+// between two groups of trees. Approximate the visible groves, leaving
+// the photographed opening onto the lawn and the mapped walks unobstructed.
+export function dayiParkTrees({key,nearby,tree,beam,P}){
+  if(!parkWalk||!parkWalk.slice(0,13).some(p=>nearby.has(key(...p))))return;
+  const trail=measure(parkWalk.slice(0,13).reverse());
+  const clusters=[
+    [15,6.8,.80],[19,14,.95],[25,9,.86],[31,18,.76],[34,26,.84],
+    [43,31,.92],[56,36,1.0],[73,35,.90],[86,22,.89],[91,31,.94],
+    [99,9,.91],[104,17,.84],[112,13,.98],[121,22,.91],[127,7,1.05],
+    [133,14,.94],[142,4.8,1.12],[145,22,1.04],[154,14,.95],
+    [166,8,.99],[172,19,.96],[184,15,.92],[190,6,.84],[199,17,.83]
+  ];
+  for(const [d,s,scale] of clusters){
+    const a=trail.point((d-.5)/trail.length),b=trail.point((d+.5)/trail.length);
+    const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
+    const p=[(a[0]+b[0])/2-dz*s/l,(a[1]+b[1])/2+dx*s/l];
+    tree(...p,scale,1.18);
+    beam(P(p,.055),P(p,2.8*scale),.17*scale,0x786c5c);
+    for(const sign of [-1,1]){
+      const fork=[p[0]+dx/l*sign*.74,p[1]+dz/l*sign*.74];
+      beam(P(p,1.75*scale),P(fork,3.4*scale),.093*scale,0x776c5e);
+    }
+  }
+}
 const gauge=1.435;
 function measure(line){
   const chain=[0];
@@ -123,6 +179,13 @@ export function lovePierViaduct({nearby,key,group,beam,panel,P,slab}){
     const f=frame(d);if(f.y<1.4||d>spanStart-8&&d<spanEnd+8)continue;
     const top=P(f.center,f.y-1.32);
     beam(P(f.center,.04),top,.64,0xa2a39a);
+    if(f.center[0]<-180&&f.center[0]>-334&&f.center[1]>-946&&f.center[1]<-830){
+      const next=frame(d+1).center,dx=next[0]-f.center[0],dz=next[1]-f.center[1],l=Math.hypot(dx,dz);
+      const at=(m,s)=>[f.center[0]+(dx*m-dz*s)/l,f.center[1]+(dz*m+dx*s)/l];
+      // Low planted refuges surround the columns, wholly under the railway.
+      panel(at(-4,0),at(4,0),.13,.16,2.15,0xb0ada3);
+      for(const side of [-.74,.74])panel(at(-3.65,side),at(3.65,side),.32,.35,.50,0x70894d);
+    }
     beam(top,P(f.side(0,-.76),f.y-.56),.37,0x959c93);
     beam(top,P(f.side(1,-.76),f.y-.56),.37,0x959c93);
   }

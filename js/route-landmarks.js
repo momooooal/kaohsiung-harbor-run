@@ -17,12 +17,13 @@ import {terraceHeight,westLakeTerrace} from './west-lake-terrace.js';
 import {buildRouteDecks} from './route-decks.js';
 import {whaleWalkEdge} from './whale-trackside.js';
 import {penglaiMargins,penglaiShelters} from './penglai-walk.js';
-import {lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js';
+import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js';
 import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js';
 import {westLakeShore} from './west-lake-shore.js';
 import {panhuaBridges} from './panhua-bridges.js';
 import {chenggongFrontage,steelTowerKey} from './chenggong-frontage.js';
 import {linhaiFootprints,linhaiStreet} from './linhai-street.js';
+import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
 // pier spacing and architectural profiles are visual interpretations in metres.
@@ -30,6 +31,7 @@ export const restoredFootprints=new Set(Object.values(survey.features).map(({lin
 // First vertex used by the legacy rounded ring assembled for the ten-stop walk.
 restoredFootprints.add("758,263");
 restoredFootprints.add(steelTowerKey);
+restoredFootprints.add(binhaiStopFootprint);
 for(const id of guoyanTowers)restoredFootprints.add(id);
 for(const ring of whaleHalls)restoredFootprints.add(ring[0].map(Math.round).join());
 // The rounded walking-blocks extract rounds Whale Hall 02's 188.50 m
@@ -89,6 +91,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     whaleWalkEdge({key,nearby,beam,panel,P,tree});
     penglaiMargins({key,nearby,panel,tree,group,beam,P,slab});
     lovePierViaduct({nearby,key,group,beam,panel,P,slab});
+    dayiParkTrees({nearby,key,tree,beam,P});
     heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree});
     westLakeShore({nearby,key,group,panel,beam,P,tree});
     panhuaBridges({nearby,key,beam,panel,P,slab,tree,points});

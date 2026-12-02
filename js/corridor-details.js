@@ -2,12 +2,14 @@ import features from '../data/corridor-details.js';
 import {penglaiGrassTrack} from './penglai-walk.js';
 import {libraryBoulevard} from './library-boulevard.js';
 import {xinguangStreetShops} from './xinguang-frontage.js';
+import {binhaiHarborStop} from './binhai-harbor-stop.js';
 
 // Source geometry stays in the same east/south metre grid as the route.
 // Physical fixtures retain their mapped position when a guide overlaps them.
 export function corridorDetails({nearby,key,points,beam,panel,slab,P}){
   libraryBoulevard({nearby,key,beam,panel,P});
   xinguangStreetShops({nearby,key,beam,panel,P});
+  binhaiHarborStop({nearby,key,beam,panel,slab,P});
   // Chenggong Bridge (OSM area 432381353). The pair of light-rail tracks
   // crosses a separate deck to its west. The photographed pavement and
   // railing follow the traffic bridge, including the eastern running line.
@@ -51,6 +53,8 @@ export function corridorDetails({nearby,key,points,beam,panel,slab,P}){
     return false;
   }
   for(const [kind,id,line] of features){
+    // The tunnel-mouth stop and its shelter are built as one dated fixture.
+    if(id==='w1388687894'||id==='n2835097769')continue;
     // Both western approach tracks descend on an embankment at C11.
     // Their rails and surface are already built by lovePierViaduct.
     if(kind==='track'&&(id==='w509451210'||id==='w509451211'))continue;

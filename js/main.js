@@ -182,7 +182,7 @@ function render() {
 }
 
 try {
-  [data,catalog]=await Promise.all([loadData(),fetch('data/recommendations.json?v=services-20261130').then(r=>r.json())]);
+  [data,catalog]=await Promise.all([loadData(),fetch('data/recommendations.json?v=services-20261202').then(r=>r.json())]);
   if (!data.routes.some(route => route.id === 'bay')) throw new Error('缺少駁二示範場域');
   addEventListener('hashchange', render);
   render();

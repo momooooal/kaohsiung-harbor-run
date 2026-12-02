@@ -1,9 +1,11 @@
 import streets from '../data/route-streets.js';
 import {surfaceTexture} from './daylight.js';
 import {trackside,isWhaleWalk} from './whale-trackside.js';
+import {dayiParkSurface} from './love-pier-viaduct.js';
 import dividedStreets from '../data/divided-streets.js';
 import {shizhongWidths,shizhongPaint} from './shizhong-junction.js';
 import {minshengSidewalk} from './minsheng-arcades.js';
+import {binhaiBrickApron} from './binhai-harbor-stop.js';
 import {groundRoads} from './road-ownership.js';
 import {bridgeCrossingType,drawBridgeCycleStrip} from './kaohsiung-bridge-crossings.js';
 import {linhaiRoad} from './linhai-street.js';
@@ -31,6 +33,7 @@ export function streetGround(parent,points){
   finish('road','asphalt_02.jpg',0xc2c4bf);finish('path','concrete_pavement_02.jpg',0xd3c8b8);
   finish('brick','herringbone_pavement.jpg',0xd5b39c);finish('line',null,0xe7e1cb);
   finish('yellow',null,0xd7a64b);
+  finish('parkCurbRed',null,0xa44442);
   finish('wood','wood_planks_grey.jpg',0xb4aaa0);
   finish('grass','aerial_grass_rock.jpg',0xbdc99d);
   finish('islandSoil','aerial_grass_rock.jpg',0xc2a998);
@@ -52,6 +55,15 @@ export function streetGround(parent,points){
   finish('xinguangPavers','concrete_pavement_02.jpg',0xd4c5b8);
   xinguangPavers(materials.get('xinguangPavers'));
   finish('xinguangGranite','concrete_pavement_02.jpg',0xd0cfca);
+  finish('binhaiBrick','concrete_pavement_02.jpg',0xd4b2a2);
+  materials.get('binhaiBrick').onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      vec2 blocks=vUv*vec2(20.,37.);blocks.x+=.5*mod(floor(blocks.y),2.);
+      float joint=max(abs(fract(blocks.x)-.5),abs(fract(blocks.y)-.5));
+      float variation=.95+.05*sin(floor(blocks.x)*11.7+floor(blocks.y)*4.2);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.49,.235,.173)*variation,.74);
+      diffuseColor.rgb*=1.-.18*smoothstep(.42,.49,joint)*(1.-smoothstep(.17,.55,max(fwidth(blocks.x),fwidth(blocks.y))));`);
+  };
   xinguangPavers(materials.get('xinguangGranite'),true);
   finish('tactileSand',null,0xbda06d);
   finish('quayHex','concrete_pavement_02.jpg',0xc1bca8);
@@ -127,6 +139,7 @@ export function streetGround(parent,points){
     }
   }
   for(const [kind,w,n,s,p] of groundRoads){
+    if(dayiParkSurface(p,w,surfaceType[s]||'path',strip,quad))continue;
     if(kind==='road'&&linhaiRoad(p,strip))continue;
     if(kind==='road'){
       const street=libraryCarriageway(p);
@@ -214,6 +227,7 @@ export function streetGround(parent,points){
   }
   shizhongPaint(strip);
   minshengSidewalk(quad,strip);
+  binhaiBrickApron(quad,strip);
   for(const line of streets.crossings){
     if(libraryCrossing(line,strip,quad))continue;
     const kind=bridgeCrossingType(line);

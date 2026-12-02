@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-02",
   "cards": [
     {
       "id": "card-0",
@@ -1552,6 +1552,18 @@
         "url": "https://www.google.com/maps/place/%E9%AB%98%E9%9B%84%E6%96%87%E5%AD%B8%E9%A4%A8+Kaohsiung+Literature+Library/@22.6254997,120.2979812,17z/data=!3m1!4b1!4m6!3m5!1s0x346e04878fb3027d:0x1fc67fbf860a2435!8m2!3d22.6254997!4d120.2979812!16s%2Fg%2F155qd6zr",
         "checkedAt": "2026-11-30",
         "scope": "場館開放時間"
+      }
+    },
+    {
+      "poiId": "panhua-restroom",
+      "name": "盤花公園河畔公廁",
+      "coordinates": [22.65208634, 120.29637694],
+      "precision": "環境部公廁建檔位置 E050001733，接近建物東北側，未核對門口",
+      "locationSource": "https://data.gov.tw/dataset/34868",
+      "checkedAt": "2026-12-02",
+      "publicGuide": {
+        "label": "園區分區圖",
+        "url": "https://chakcg.kcg.gov.tw/cp.aspx?n=1BFAD4B0E6E6DD7C"
       }
     },
     {
@@ -11995,6 +12007,33 @@
           "runnerAccessConfirmed": true,
           "accessEvidenceType": "project-owner-correction",
           "publicNote": "免費"
+        }
+      ]
+    },
+    {
+      "resourceId": "facility-panhua-restroom",
+      "poiId": "panhua-restroom",
+      "routeIds": ["heart-5"],
+      "display": {
+        "entrance": "光之塔北側、龍骨橋南岸，見園區分區圖 05。從河岸步道接到廁所門口的高差尚待確認。",
+        "hours": "園方未列公廁開放時段，請依入口公告。"
+      },
+      "services": [
+        {
+          "type": "toilet",
+          "status": "partial",
+          "existenceVerified": true,
+          "runnerAccessConfirmed": true,
+          "fee": null,
+          "purchaseRequired": null,
+          "hours": null,
+          "lastCheckedAt": "2026-12-02",
+          "publicNote": "園區圖標示男女廁、無障礙廁所及尿布台。收費資訊未公布。",
+          "evidence": [
+            {"kind": "official", "url": "https://chakcg.kcg.gov.tw/cp.aspx?n=1BFAD4B0E6E6DD7C", "note": "中區導覽圖 05，位於河岸與光之塔之間。圖示列無障礙及尿布台，未量測入口或廁間。"},
+            {"kind": "official", "url": "https://data.gov.tw/dataset/34868", "recordId": "E050001733", "note": "三民一號公園 C 區女廁座標與園區 05 公廁建物相符，有尿布台。未以同址館舍資料或遠離建物的男廁名冊座標推定入口。"},
+            {"kind": "open-map", "url": "https://www.openstreetmap.org/way/215797527", "note": "建物標有 wheelchair=no，與園方廁間圖示不同。門檻、門淨寬、坡度與起訖銜接仍需實地量測。"}
+          ]
         }
       ]
     },

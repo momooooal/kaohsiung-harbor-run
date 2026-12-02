@@ -47,19 +47,23 @@ export function harborServices(data, route, project, scene, stage, focusStage) {
     if (!nearby.includes(place)) return;
     const {p,resource,services,name} = place;
     dialog.querySelector('h3').textContent = name;
-    dialog.querySelector('.visit-entrance').textContent = (resource.display?.entrance || p.address || '')+'。附近設施可能需繞行至入口。';
+    const entrance=resource.display?.entrance || p.address || '';
+    dialog.querySelector('.visit-entrance').textContent = entrance.replace(/[。.]$/,'')+'。附近設施可能需繞行至入口。';
     dialog.querySelector('.visit-hours').textContent = p.googleHours?.text || resource.display?.hours || p.venueHours || '開放時段請先詢問。';
     menu.replaceChildren(); reply.textContent = '';
     for (const s of services) {
       const b = document.createElement('button'); b.type='button'; b.className='btn outline'; b.textContent=actions[s.type];
       const respond = () => {
         for (const other of menu.children) other.setAttribute('aria-pressed',String(other===b));
-        reply.textContent = s.visitorAdvice || [resource.display?.condition || '使用前請先詢問。',s.type==='water' ? '是否需消費、是否收費，請以現場答覆為準。' : resource.display?.fee].filter(Boolean).join(' ');
+        const condition=resource.display?.condition || s.publicNote || '使用前請先詢問。';
+        reply.textContent = s.visitorAdvice || [condition,s.type==='water' ? '是否需消費、是否收費，請以現場答覆為準。' : resource.display?.fee].filter(Boolean).join(' ');
       };
       b.onclick = respond; menu.append(b);
     }
     const target = p.mapPlaces?.find(v=>v.name.includes(name)) || (p.mapPlaces?.length===1?p.mapPlaces[0]:null);
-    const link=dialog.querySelector('a');link.hidden=!target?.infoUrl;if(target?.infoUrl)link.href=target.infoUrl;
+    const link=dialog.querySelector('a'),url=target?.infoUrl||p.publicGuide?.url;
+    link.hidden=!url;
+    if(url){link.href=url;link.textContent=(target?.infoUrl?'查看地點資訊':p.publicGuide.label)+' ↗';}
     menu.firstChild?.click();
     if (!dialog.open) dialog.showModal();
   }

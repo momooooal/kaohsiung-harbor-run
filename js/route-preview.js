@@ -33,6 +33,8 @@ const waterfrontStarts={
   'whale-central':{route:'central-52',name:'鯨魚堤岸・草皮軌道與道口',coordinates:[22.6145640,120.2919770],bearing:26},
   'penglai-footway':{route:'harbor-108',name:'駁二蓬萊區軌道側步道',coordinates:[22.6201056,120.2805565],bearing:291},
   'ferry-approach':{route:'harbor-108',name:'濱海一路輪渡站前',coordinates:[22.6197602,120.2704209],bearing:265},
+  'binhai-stop':{route:'harbor-108',name:'濱海二路・隧道口候車亭',coordinates:[22.6237081,120.2699039],bearing:342},
+  'binhai-docks':{route:'harbor-108',name:'濱海二路・港側自行車架',coordinates:[22.6234923,120.2698879],bearing:332},
   'linhai-school':{route:'harbor-108',name:'臨海二路鼓山國小前',coordinates:[22.623420,120.271190],bearing:122},
   'linhai-station':{route:'harbor-108',name:'臨海二路哈瑪星站前',coordinates:[22.622095,120.273520],bearing:122},
   'shizhong':{route:'central-52',name:'市中一路街口',coordinates:[22.6222491,120.2922974],bearing:25},
@@ -48,6 +50,7 @@ const waterfrontStarts={
   'longgu-bank':{route:'heart-5',name:'盤花公園龍骨橋下',coordinates:[22.652137,120.29655],bearing:261},
   'lake-crossing':{route:'heart-5',name:'西湖跨湖長橋',coordinates:[22.652375,120.302516],bearing:254},
   'dolphin-deck':{route:'harbor-108',name:'海豚步道橋面',coordinates:[22.619605,120.291184],bearing:271},
+  'dayi-park-bend':{route:'harbor-108',name:'大義公園・高架旁彎道',coordinates:[22.618161,120.287937],bearing:228},
   'zhongshan-park-side':{route:'central-52',name:'中山二路停車場街廓',coordinates:[22.62251,120.301117],bearing:161},
   'vision-bridge':{route:'heart-5',name:'願景橋橋面',coordinates:[22.6501057,120.2879637],bearing:355},
   'river-landing':{route:'love-21',name:'沿愛河親水步道',coordinates:[22.623487,120.290248],bearing:345},
@@ -194,19 +197,26 @@ export function mountPreview(data,route,sectionId){
       if(gap<best){best=gap;along=lengths[i-1]+a.distanceTo(foot);}
     }
     if(best>10)continue;
-    destination.add(new Option(start.name,String(along)));
-    if(sectionId===id){relocate(along);destination.selectedIndex=destination.length-1;}
+    const option=new Option(start.name,String(along));option.dataset.bearing=String(start.bearing);
+    destination.add(option);
+    if(sectionId===id){relocate(along,start.bearing);destination.selectedIndex=destination.length-1;}
   }
-  function relocate(d){distance=d;facingSign=harbor&&d>=total-.01?-1:1;offset=yaw=look=pitch=0;lastHeading=null;keys.clear();dirty=true;}
-  function depart(value){
+  function relocate(d,bearing){
+    distance=d;facingSign=harbor&&d>=total-.01?-1:1;offset=yaw=look=pitch=0;lastHeading=null;keys.clear();dirty=true;
+    if(bearing!=null){
+      const t=poseAt(d,0).tangent,angle=Math.PI-Number(bearing)*Math.PI/180-Math.atan2(t.x,t.z)-(facingSign<0?Math.PI:0);
+      look=Math.atan2(Math.sin(angle),Math.cos(angle));
+    }
+  }
+  function depart(value,bearing){
     if(value==='gym'){useSpur(true);relocate(fullLengths[at('gym')]);}
     else if(value!==''){
       const mainDistance=Number(value);
-      relocate(spurEnabled&&mainDistance>mainLengths[forkIndex]?mainDistance+fullLengths[joinIndex]-mainLengths[forkIndex]:mainDistance);
+      relocate(spurEnabled&&mainDistance>mainLengths[forkIndex]?mainDistance+fullLengths[joinIndex]-mainLengths[forkIndex]:mainDistance,bearing);
     }
     destination.value='';stage.focus({preventScroll:true});
   }
-  destination.onchange=()=>depart(destination.value);
+  destination.onchange=()=>depart(destination.value,destination.selectedOptions[0]?.dataset.bearing);
   if(sectionId==='gym'&&harbor)depart('gym');
   else if(stopDistances.has(sectionId))depart(String(stopDistances.get(sectionId)));
   const quality=el('preview-quality');quality.value='near';

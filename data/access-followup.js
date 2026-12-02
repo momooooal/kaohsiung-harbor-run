@@ -14,6 +14,12 @@ export const chenggongReview = {
 
 export const accessNotes = [
   {
+    segments:['heart-5-out-90-97','heart-5-return-39-46'],checked:'2026-12-02',
+    source:'https://chakcg.kcg.gov.tw/cp.aspx?n=1BFAD4B0E6E6DD7C',
+    text:'園區分區圖 05 是河畔公廁，設有尿布台。',
+    byMode:{wheelchair:'園方標有無障礙廁所。河岸到門口的高差與門寬仍待確認。',cane:'河岸到門口的門檻與扶手仍待確認。'}
+  },
+  {
     segments: ['h21'], captured:'2026-06', checked:'2026-12-01',
     source:'https://www.google.com/maps/@?api=1&map_action=pano&pano=hf3_fIv1UyqPJtQGKSZVLQ&heading=265',
     text:'濱海一路靠近鼓山輪渡站，路面兩側有綠色標線，車道箭頭朝離站方向。',

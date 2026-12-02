@@ -1,4 +1,5 @@
 import {whaleHalls,marinaWater,guoyanTowers} from '../data/exhibition-quay.js';
+import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {citySkyline} from './city-skyline.js';
 import {shihjiaTowerKey} from './shihjia-alignment.js';
 import {steelTowerKey} from './chenggong-frontage.js';
@@ -63,6 +64,7 @@ export function mappedSurroundings(project,scene,points,city){
  for(const ring of lovePierPlatforms)covered.add(ring[0].map(Math.round).join());
  for(const ring of penglaiShelters)covered.add(ring[0].map(Math.round).join());
  covered.add(parkShowcase[0].map(Math.round).join());
+ covered.add(binhaiStopFootprint);
  for(const id of [...linhaiFootprints,'-1715,-1334'])covered.add(id);
  for(const {line} of Object.values(survey.features))covered.add(line[0].map(Math.round).join());
  const extra=[...(city?[]:blocks.buildings),...streets.buildings,...context.buildings,...survey.buildings].filter(([,ring])=>{
