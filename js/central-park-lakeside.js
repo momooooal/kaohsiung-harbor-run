@@ -29,22 +29,42 @@ export function parkLakeside({beam,P,crown,group}){
   const [a,b]=rainbowAxis,dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
   const halfWidth=Math.hypot(rainbowDeck[1][0]-rainbowDeck[0][0],rainbowDeck[1][1]-rainbowDeck[0][1])/2;
   const point=(t,side)=>[a[0]+t*dx-dz/length*side,a[1]+t*dz+dx/length*side];
-  const rise=t=>.14+1.18*Math.sin(Math.PI*t),pieces=18,verts=[];
+  // The Tourism Bureau's bridge-deck photograph shows transverse wood boards,
+  // a nearly level walking/handrail profile and a separate pair of red arches.
+  // Arch height and plank spacing below are visual approximations.
+  const rise=t=>.16+.35*Math.sin(Math.PI*t),arch=t=>rise(t)+.73+2.02*Math.sin(Math.PI*t);
+  const pieces=26,verts=[],colors=[],ink=new THREE.Color();
+  const vertex=(t,s,y)=>{const [x,z]=point(t,s);return [x,y,z];};
+  function quad(A,B,C,D,color){
+    ink.setHex(color).convertSRGBToLinear();
+    for(const p of [A,B,C,A,C,D]){verts.push(...p);colors.push(ink.r,ink.g,ink.b);}
+  }
+  const boards=Math.ceil(length/.22),timber=[0x9a9083,0xaca091,0x9c9489,0xa59b8b,0xa5998b];
+  for(let j=0;j<boards;j++){
+    const t=j/boards,u=(j+1)/boards,seam=t+(u-t)*.94;
+    function board(a,b,color){quad(vertex(a,-halfWidth,rise(a)),vertex(a,halfWidth,rise(a)),vertex(b,halfWidth,rise(b)),vertex(b,-halfWidth,rise(b)),color);}
+    board(t,seam,timber[(j*11+Math.floor(j/4))%timber.length]);board(seam,u,0x615e56);
+  }
   for(let i=0;i<pieces;i++){
     const t=i/pieces,u=(i+1)/pieces;
-    for(const [s,h] of [[t,-halfWidth],[t,halfWidth],[u,-halfWidth],[u,-halfWidth],[t,halfWidth],[u,halfWidth]]){
-      const v=point(s,h);verts.push(v[0],rise(s),v[1]);
-    }
-    for(const side of [-halfWidth,halfWidth]){
-      const from=point(t,side),to=point(u,side),red=0xb75042,white=0xe5e5da;
-      beam(P(from,rise(t)-.04),P(to,rise(u)-.04),.12,white);
-      beam(P(from,rise(t)+1.22),P(to,rise(u)+1.22),.13,red);
-      beam(P(from,rise(t)+.12),P(to,rise(u)+1.14),.085,white);
-      beam(P(from,rise(t)+1.14),P(to,rise(u)+.12),.085,white);
-      if(i===0||i===pieces-1)beam(P(from,rise(t)),P(from,rise(t)+1.2),.12,white);
+    for(const sign of [-1,1]){
+      const side=sign*halfWidth,inner=side-sign*.16,outer=side+sign*.15,white=0xe5e5dc;
+      const from=point(t,side),to=point(u,side);
+      const face=(s,h,v)=>vertex(v,s,arch(v)+h);
+      quad(face(inner,0,t),face(outer,0,t),face(outer,0,u),face(inner,0,u),0xb8574f);
+      for(const s of [inner,outer])quad(face(s,-.32,t),face(s,0,t),face(s,0,u),face(s,-.32,u),0xad5049);
+      quad(face(inner,-.32,t),face(outer,-.32,t),face(outer,-.32,u),face(inner,-.32,u),0x873c36);
+      beam(P(from,rise(t)-.04),P(to,rise(u)-.04),.09,white);
+      if(i%2===0)beam(P(from,rise(t)+.03),P(to,arch(u)-.25),.08,white);
+      else beam(P(from,arch(t)-.25),P(to,rise(u)+.03),.08,white);
+      const hi=point(t,inner-sign*.08),hj=point(u,inner-sign*.08);
+      for(const h of [.18,.36,.54,.72,.90])beam(P(hi,rise(t)+h),P(hj,rise(u)+h),.027,white);
+      beam(P(hi,rise(t)+1.035),P(hj,rise(u)+1.035),.061,0x60534c);
+      if(i%2===0||i===pieces-1)beam(P(hi,rise(t)),P(hi,rise(t)+1.04),.048,white);
     }
   }
-  const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geom.computeVertexNormals();
-  const mesh=new THREE.Mesh(geom,new THREE.MeshLambertMaterial({color:0xb1a997,side:THREE.DoubleSide}));
+  const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+  geom.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geom.computeVertexNormals();
+  const mesh=new THREE.Mesh(geom,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));
   mesh.name='中央公園彩虹大橋';mesh.receiveShadow=true;group(...a).add(mesh);
 }

@@ -1,4 +1,5 @@
 import {guoyanTowers} from '../data/exhibition-quay.js';
+import {steelTowerKey,chenggongApartmentHeight} from './chenggong-frontage.js';
 import buildings from '../data/distant-buildings.js';
 
 // World coordinates are shared with street geometry. The mapped upper parts
@@ -6,7 +7,9 @@ import buildings from '../data/distant-buildings.js';
 export function citySkyline(scene,route){
   const tiles=new Map(),size=240;
   const extent=new THREE.Box3().setFromPoints(route).expandByScalar(1300);
-  for(const [height,ring,base=0,pointed=false] of buildings){
+  for(const [mappedHeight,ring,base=0,pointed=false] of buildings){
+    const height=chenggongApartmentHeight(ring[0])??mappedHeight;
+    const steel=ring[0].join()===steelTowerKey;
     const paired=guoyanTowers.has(ring[0].join());
     const n=ring.length,x=ring.reduce((v,p)=>v+p[0],0)/n,z=ring.reduce((v,p)=>v+p[1],0)/n;
     if(x<extent.min.x||x>extent.max.x||z<extent.min.z||z>extent.max.z)continue;
@@ -16,7 +19,7 @@ export function citySkyline(scene,route){
     function tri(a,b,c,side,roof){
       for(const p of [a,b,c]){
         t.pos.push(...p);t.uv.push(side[0]*p[0]+side[1]*p[2],p[1]);
-        t.detail.push(paired?2:base>0?1:0,roof?1:0);
+        t.detail.push(steel?3:paired?2:base>0?1:0,roof?1:0);
         const light=roof?1:.79+.17*side[0]-.10*side[1];
         const rgb=base?[.24,.37,.38]:[.54+.11*warm,.55+.036*warm,.55-.05*warm];
         t.tint.push(...rgb.map(v=>v*light));
@@ -41,13 +44,18 @@ export function citySkyline(scene,route){
     void main(){
       float d=length(world.xz-cameraPosition.xz);
       if(kind.x<.5 && d<247.)discard;
+      if(kind.x>2.5 && d<335.)discard;
       float fade=smoothstep(1120.,1480.,d);if(fade>.998)discard;
       vec2 cell=fract(facade/vec2(3.5,3.5));
       float panes=step(.12,cell.x)*step(cell.x,.87)*step(.19,cell.y)*step(cell.y,.85)*(1.-kind.y);
       float quality=1.-smoothstep(170.,750.,d);
       vec3 surface=tone*(1.-panes*(.10+.21*quality));
       vec3 haze=vec3(.73,.79,.80);surface=mix(surface,haze,.14+.49*smoothstep(100.,1250.,d)+fade*.36);
-      if(kind.x>1.5){
+      if(kind.x>2.5){
+        vec2 diamonds=abs(fract((facade.x+vec2(facade.y,-facade.y)*.61)/4.8+.5)-.5);
+        vec3 glaze=mix(vec3(.24,.34,.39),vec3(.65,.69,.69),1.-smoothstep(.02,.07,min(diamonds.x,diamonds.y)));
+        surface=mix(glaze,haze,.35+.55*smoothstep(335.,1300.,d));
+      }else if(kind.x>1.5){
         // Forty-one storeys with pale slab edges and darker window bays.
         vec2 bay=fract(facade/vec2(2.9,173./41.));
         float band=smoothstep(.74,.83,bay.y);

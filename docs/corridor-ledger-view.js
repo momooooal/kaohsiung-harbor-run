@@ -8,14 +8,47 @@ try{
   const r=await fetch('corridor-ledger.json');if(!r.ok)throw Error('ledger');const {routes}=await r.json();
   const choice=el('route'),section=el('parent');
   for(const route of routes)choice.add(new Option(route.name,route.id));
+  const requested=new URL(location.href).searchParams;
+  if(routes.some(route=>route.id===requested.get('route')))choice.value=requested.get('route');
+  let cursors;
+  function streetWalks(route,group){
+    const details=node('details');details.append(node('summary','連續街景看到了哪裡'));
+    details.addEventListener('toggle',async()=>{
+      if(!details.open||details.dataset.loaded)return;
+      details.dataset.loaded='pending';
+      try{
+        cursors??=fetch('continuous-street-cursors.json').then(r=>{if(!r.ok)throw Error();return r.json();});
+        const ledger=await cursors;
+        details.querySelector('[role=status]')?.remove();
+        const s=ledger.segments.find(s=>s.route===route.id&&s.segment===group&&s.version===route.version);
+        if(!s){details.append(node('p','這個版本還沒有連續街景紀錄。'));return;}
+        const ranges=a=>a.length?a.map(([a,b])=>a+'–'+b+' 公尺').join('、'):'無';
+        details.append(node('p','以下公尺數從本段起點算起。'));
+        for(const [label,spans] of [['有相鄰直接取景',s.directCameraIntervalsM],['有附近道路側向取景',s.sideCameraIntervalsM],['尚缺連續直接取景',s.stillWithoutContinuousDirectObservationsM]]){
+          details.append(node('p',label+'　'+ranges(spans)));
+        }
+        for(const a of s.attempts){
+          const p=node('p',a.date+' · '+(a.direction<0?'逆向':'順向')+'　'+a.stop+'。');
+          if(a.last?.link){const link=node('a',(a.last.captureMonth||'拍攝年月未確認')+' · 回到 '+a.last.localM+' 公尺取景位置');link.href=a.last.link;p.append(link);}
+          details.append(p);
+        }
+        details.dataset.loaded='yes';
+      }catch{
+        cursors=null;delete details.dataset.loaded;
+        if(!details.querySelector('[role=status]')){const p=node('p','街景紀錄暫時無法載入，收合後可重試。');p.setAttribute('role','status');details.append(p);}
+      }
+    });
+    return details;
+  }
   function draw(){
     const route=routes.find(row=>row.id===choice.value),group=section.value;
     const cells=route.cells.filter(c=>c.parent===group),check=route.checks[group];
     el('status').textContent='地理折線 '+km(route.metres)+' 公里，3D 行進線 '+km(route.actorMetres)+' 公里。本段有 '+cells.length+' 格。';
     el('issue').textContent='待確認事項：'+check.issues.join('。');
     const runs=el('runs');runs.replaceChildren();
-    const local=route.sectionChecks?.find(s=>s.parent===group);
-    if(local){
+    runs.append(streetWalks(route,group));
+    const localChecks=route.sectionChecks?.filter(s=>s.parent===group)||[];
+    for(const local of localChecks){
       const report=node('details');report.append(node('summary','這次修正後的往返與畫面比對'));
       for(const [key,label] of [['forward','順向'],['reverse','逆向']]){
         const {range,frames,blocked}=local[key];report.append(node('p',label+'從 '+km(range[0])+' 到 '+km(range[1])+' 公里，實際繪製 '+frames+' 幀。'+(blocked?'抵達限制邊界後停止。':'')));
@@ -51,21 +84,20 @@ try{
         dl.append(node('dt',k),node('dd',v));
       }
       d.append(dl);
-      if(local){
-        const tested=['forward','reverse'].every(key=>{
+      if(localChecks.some(local=>['forward','reverse'].every(key=>{
           const r=local[key].range;return Math.min(...r)<=c.actorM[0]&&Math.max(...r)>=c.actorM[1];
-        });
-        if(tested)d.append(node('p',local.checked+' 模型更新後，此格手機尺寸順向與逆向皆實際走過。'));
-      }
+        })))d.append(node('p','此格已在局部模型測試中以手機尺寸順向與逆向移動。'));
       for(const part of c.details||[])d.append(node('p',part.part+(part.way?'（OpenStreetMap '+part.way+'）':'')));
       for(const k of c.views){const p=route.views[k],a=node('a','查看街景'),line=node('p',(p.captured||'拍攝年月未確認')+' · '+p.seen+'　');a.href=p.link;line.append(a);d.append(line);}
       content.append(d);
     }
   }
-  function selectRoute(){
+  function selectRoute(preferred){
     const data=routes.find(row=>row.id===choice.value);section.replaceChildren();
     for(const [id,check] of Object.entries(data.checks))section.add(new Option(id+'　'+check.name,id));
+    if(preferred&&Object.hasOwn(data.checks,preferred))section.value=preferred;
     draw();
   }
-  choice.onchange=selectRoute;section.onchange=draw;selectRoute();
+  function saveSelection(){const u=new URL(location.href);u.searchParams.set('route',choice.value);u.searchParams.set('section',section.value);history.replaceState(null,'',u);}
+  choice.onchange=()=>{selectRoute();saveSelection();};section.onchange=()=>{draw();saveSelection();};selectRoute(requested.get('section'));
 }catch{el('status').textContent='施工紀錄暫時無法載入，請重新整理。';}

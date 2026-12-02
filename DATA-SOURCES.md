@@ -208,6 +208,12 @@ S20 段內約 75–267 公尺，2025-11 的相連地面視點可見窄瀝青步�
 
 治平橋橋面採 OSM 1093723496、兩側人行線 918134013／918134015。2024 年 4 月車道影像可見橫欄與實體分隔；2026 年 1 月、6 月影像補充橋南端路口、樹帶與箱體的位置。兩組相交的行穿線沿用既有路口銜接資料。橋面的車道寬度與路緣高低尚未現場量測。[橋南端朝北](https://www.google.com/maps/@?api=1&map_action=pano&pano=Sg1rRumLlqaGL9fNUJa2Hw&heading=359) · [南端路口朝東](https://www.google.com/maps/@?api=1&map_action=pano&pano=6akkIuEVvC7C4un6cVvkOg&heading=90)
 
+### 中山路轉入新光路的兩個街廓
+
+2026 年 12 月 2 日核對 `steady-S46`。2025 年 11 月的人行全景從中山路轉入新光路南側，S46 約 +16 至 +92 公尺可直接看入沿街商鋪，辨認捲門、退縮門廊、玻璃、棕色柱、磚面小方塊、街角轉向帶及分隔車格的樹籬。+104 至 +202 公尺逐點可見下一個街廓的灰磚、深色石材帶、花台、車行開口及退縮大樓。入口淨寬及斜度未量測，行車出入口仍須依現場狀況通過。較西邊 2026 年 6 月車道的影像只能從旁觀察。店面裝修、柱距和景觀尺度按影像近似，未登錄為跑者可用服務。[捲門與退縮門廊](https://www.google.com/maps/@?api=1&map_action=pano&pano=2Kkr72_lgeMM0uKUi3LlYg&heading=163) · [街角回望](https://www.google.com/maps/@?api=1&map_action=pano&pano=1sK30cmjIpV34e548Dt1WA&heading=70) · [過街後的花台](https://www.google.com/maps/@?api=1&map_action=pano&pano=FZ9sLBmeuOkkWOCY6uEUbA&heading=248) · [大樓前車行開口](https://www.google.com/maps/@?api=1&map_action=pano&pano=pQb_Jqfkt8ZI88l-OPK-Yg&heading=160)
+
+地面採 [OSM 人行道 1257068167](https://www.openstreetmap.org/way/1257068167)、[穿越線 1257068166](https://www.openstreetmap.org/way/1257068166) 和[西側人行道 1257068165](https://www.openstreetmap.org/way/1257068165)。南側首層依[摩天高雄東棟](https://www.openstreetmap.org/way/229155785)、[西棟](https://www.openstreetmap.org/way/229155787)和[遠雄 The One](https://www.openstreetmap.org/way/434885024)的既有輪廓定位。© OpenStreetMap contributors，ODbL。
+
 ### 新光路總館前庭至側車道西端
 
 2026 年 12 月 2 日檢視 `steady-S26` 的 24 個相鄰全景，拍攝於 2026 年 6 月。取景車沿側車道前進，向南側看見總館石鋪前庭與花台，向北可見修剪樹籬、分隔帶及主車道。穿越線中途留有等候島，島上可辨認設備與藍頂候車棚。較西街廓以樹籬、出入口和對側綠地區分。本次校正涵蓋 S26 約 +52 至 +249 公尺。前庭與等候島的寬度、樹間距和候車棚尺寸是目視估算。步道銜接、路緣高度和無障礙入口仍需現勘。[向南看總館前庭](https://www.google.com/maps/@?api=1&map_action=pano&pano=jiWMNEYvXhosNPE6IgPpdg&heading=160) · [側車道、行穿線與候車島](https://www.google.com/maps/@?api=1&map_action=pano&pano=U6yNdw6zRmelF-Vr-t6_sw&heading=248) · [西段街廓](https://www.google.com/maps/@?api=1&map_action=pano&pano=toWNKuPlzh3dlGEYk9qdRg&heading=248)
@@ -220,8 +226,22 @@ S20 段內約 75–267 公尺，2025-11 的相連地面視點可見窄瀝青步�
 
 2026 年 12 月 2 日對照園路 2015 年 11 月的連續街景，可見北側分岔的樹蔭、岸邊灌木與遠處紅白桁架。實際相機位置及逐點連結在 `docs/continuous-street-review.json` 的 `follow-S39-entry`。樹冠、橋的拱高及桁架間距是目視近似。2026 年 6 月的街外視角無法確認園內橋況；文學館入口高差仍待現勘。
 
+觀光局的橋上照片可見紅色箱形頂拱與平緩橋面分開起伏，內側深色扶手跟隨較低的欄杆。白色斜撐、水平橫欄與橫鋪灰褐木板依這張照片重新建模。原圖無可核實的拍攝年月，沒有用頁面更新日期代替，這次只用來核對外觀。[高雄市政府觀光局｜中央公園橋照片](https://khh.travel/Image/43433/?r=1675158842265)
+
 ### 西湖花台旁階梯與兩座步橋
 
 2025 年 4 月從湖岸的[階梯下方](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhAIN0uG5TlP7mfxjEkAC4q4&heading=113)可見兩段階梯、中段平台與水泥側牆。2025 年 11 月的[平台回望](https://www.google.com/maps/@?api=1&map_action=pano&pano=nkjAACADWkI8LIz7lNJF7A&heading=293)可辨上方花台與鋪面。「愛河之心願景橋線」去回經過同一道階梯（OSM 914568045），接 914568044 至花台。較長的木面跨湖橋（71001367）與東側較短的拱橋各自使用自己的橋面剖面。湖岸低處的小徑不承接花台高度。
 
 2026 年 12 月 2 日依影像區分踏面、平台及兩個橋口。場景中的 1.92 公尺高差、踏面數、鋪面色彩及路幅是建模近似。草叢遮住的階梯旁路、坡度與可用淨寬仍須確認。鄰近另一處階梯（71001391）僅依路網標示建基礎輪廓。© OpenStreetMap contributors，ODbL。
+
+### 主線臨海二路至哈瑪星
+
+2026 年 12 月 2 日核對 S24 的 52 個連續街景位置。沿臨海二路朝東南，首末相機投影在段內 +19.6 與 +537.2 公尺。47 張為 2026 年 6 月，其餘 5 張為 2024 年 8 月。相機多在車道，觀察方向及各點年月收於 `docs/continuous-street-review.json` 的 `steady-S24`。地面路幅、立面高度及材質為場景近似。正式幾何沿部分道路中心線，街景無法連續辨認可走街側、轉角高差或捷運電梯入口。
+
+鼓山國小、校門及校舍依 OSM 66069776、1388408941、310010753。鼓波街南側牌樓橫跨支街，鼓山長老教會的磚造門廊位於 310011039。哈瑪星站前候車區依公車站牌節點 2470169306，與捷運 1 號出口分別定位。路北為永光行（原高雄警察署，310227406），路南為鼓山郵局（310010935）。[校門前](https://www.google.com/maps/@?api=1&map_action=pano&pano=Y4d2nPvSe_IXntFOMXINVw&heading=30) · [鼓波街口](https://www.google.com/maps/@?api=1&map_action=pano&pano=nMK-80vyCGz-Q3JVGcLcBQ&heading=208) · [候車區](https://www.google.com/maps/@?api=1&map_action=pano&pano=gJUAG5TO1VwuORwerv4bJg&heading=212) · [原警察署](https://www.google.com/maps/@?api=1&map_action=pano&pano=LcCHzDrGKgppGA3ke6Vf2w&heading=32)。臨海一路至捷興二街的南側水平格柵見[2024 年 8 月側向影像](https://www.google.com/maps/@?api=1&map_action=pano&pano=OueEEd--45y_Ee-O6VAYsg&heading=208)與[2026 年 6 月街角回望](https://www.google.com/maps/@?api=1&map_action=pano&pano=geSx3_gxKR2LNAB_NPR-Vg&heading=260)。外殼與材質在程式中自行建立。© OpenStreetMap contributors，ODbL。
+
+### 成功二路的臨路街廓
+
+S05 從成功橋往復興三路的逐點街景保存於 `docs/continuous-street-review.json` 的 `follow-S05-north`。[2026 年 6 月球場外側](https://www.google.com/maps/@?api=1&map_action=pano&pano=YYhtiAaQv1f4OSb_8nA_yw&heading=70)可見網圍、候車處及隔街輕軌。場地依 OSM 292137712，候車處依節點 2532281873。[2024 年 10 月街角](https://www.google.com/maps/@?api=1&map_action=pano&pano=ZAglB1XNcK7h21z3csNWdw&heading=58)及[2026 年 6 月沿街](https://www.google.com/maps/@?api=1&map_action=pano&pano=jAfWM6diZ_5RZoPIbsJU8w&heading=67)可辨兩側轉角的柱廊、退縮店面與中間巷口。街屋輪廓採 292515484、246576624，首層退縮與樓高屬目視近似。道路影像無法證明騎樓全程無階。
+
+[成功二路 88 號取景，2026 年 6 月](https://www.google.com/maps/@?api=1&map_action=pano&pano=0HJkOhofsy_x-jYXfzCIJA&heading=61)用來定位面向道路的雨棚、階梯及前庭棕櫚。總部採 OSM 198038582；地址見[中鋼公司](https://www.csc.com.tw/csc/ch/ifo/ifo.html)。四個方筒、核心及每八層的轉折參考[建築師作品說明](https://www.krisyaoartech.com/en/projects/corporate/CHINA-STEEL-CORPORATION-HEADQUARTERS)。建築與立面材質在場景中自行繪製。總部前庭、球場與候車設施的入口通行條件仍須分別確認。

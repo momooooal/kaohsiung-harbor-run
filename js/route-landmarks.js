@@ -3,6 +3,7 @@ import {cityStreetDetails} from './city-street-details.js';
 import {isShizhongJunctionSignal} from './shizhong-junction.js';
 import {bridgeSignalApproach,drawBridgeSignalCorners} from './kaohsiung-bridge-crossings.js';
 import {isLibraryFrontageRow,libraryTreePosition} from './library-boulevard.js';
+import {xinguangTreeRow,xinguangTreePosition} from './xinguang-frontage.js';
 import {waterfrontBuildings} from './exhibition-quay-buildings.js';
 import {guoyanTowers,whaleHalls} from '../data/exhibition-quay.js';
 import {coralFrontage,terminalEnvelope} from './harbor-frontages.js';
@@ -19,17 +20,21 @@ import {penglaiMargins,penglaiShelters} from './penglai-walk.js';
 import {lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js';
 import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js';
 import {panhuaBridges} from './panhua-bridges.js';
+import {chenggongFrontage,steelTowerKey} from './chenggong-frontage.js';
+import {linhaiFootprints,linhaiStreet} from './linhai-street.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
 // pier spacing and architectural profiles are visual interpretations in metres.
 export const restoredFootprints=new Set(Object.values(survey.features).map(({line})=>line[0].map(Math.round).join()));
 // First vertex used by the legacy rounded ring assembled for the ten-stop walk.
 restoredFootprints.add("758,263");
+restoredFootprints.add(steelTowerKey);
 for(const id of guoyanTowers)restoredFootprints.add(id);
 for(const ring of whaleHalls)restoredFootprints.add(ring[0].map(Math.round).join());
 for(const ring of lovePierPlatforms)restoredFootprints.add(ring[0].map(Math.round).join());
 for(const ring of penglaiShelters)restoredFootprints.add(ring[0].map(Math.round).join());
 restoredFootprints.add(parkShowcase[0].map(Math.round).join());
+for(const id of linhaiFootprints)restoredFootprints.add(id);
 export function routeLandmarks(parent,points,precinctOnly=false) {
   const box=new THREE.BoxGeometry(),round=new THREE.CylinderGeometry(1,1,1,10);
   const material=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});
@@ -75,12 +80,14 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
   if(!precinctOnly){
     populateRoute();
     westLakeTerrace({key,nearby,panel,slab,group});
+    chenggongFrontage({key,nearby,group,slab,panel,beam,P});
     buildRouteDecks({nearby,key,group,beam,panel,P});
     whaleWalkEdge({key,nearby,beam,panel,P});
     penglaiMargins({key,nearby,panel,tree,group,beam,P,slab});
     lovePierViaduct({nearby,key,group,beam,panel,P,slab});
     heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree});
     panhuaBridges({nearby,key,beam,panel,P,slab,tree,points});
+    linhaiStreet({nearby,key,group,panel,beam,P,slab,tree});
   }
   function populateRoute(){
     const f=Object.fromEntries(Object.entries(survey.features).map(([k,v])=>[k,v.line]));
@@ -281,10 +288,15 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     }
     for(const line of streets.rows){
       if(heartPalmRow(line))continue;
-      const libraryRow=isLibraryFrontageRow(line[0]);
+      const libraryRow=isLibraryFrontageRow(line[0]),xinguangRow=xinguangTreeRow(line[0]);
       let next=0;
       for(let i=1;i<line.length;i++){const a=line[i-1],b=line[i],len=Math.hypot(a[0]-b[0],a[1]-b[1]);
-        while(next<len){const p=mix(a,b,next/len);tree(...(libraryRow?libraryTreePosition(line[0],p):p));next+=8.5;}next-=len;}
+        while(next<len){
+          let p=mix(a,b,next/len);
+          if(libraryRow)p=libraryTreePosition(line[0],p);
+          if(xinguangRow)p=xinguangTreePosition(xinguangRow,p);
+          tree(...p);next+=8.5;
+        }next-=len;}
     }
     // Sampled street photographs show these short planted stretches.
     // Offsets and spacing describe the view, not individual surveyed trees.

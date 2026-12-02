@@ -4,7 +4,9 @@ import {trackside,isWhaleWalk} from './whale-trackside.js';
 import dividedStreets from '../data/divided-streets.js';
 import {shizhongWidths,shizhongPaint} from './shizhong-junction.js';
 import {bridgeCrossingType,drawBridgeCycleStrip} from './kaohsiung-bridge-crossings.js';
+import {linhaiRoad} from './linhai-street.js';
 import {libraryCarriageway,isLibrarySidewalk,librarySidewalkSurface,libraryCrossing} from './library-boulevard.js';
+import {xinguangPavers,xinguangSidewalk} from './xinguang-frontage.js';
 import {penglaiSurface,penglaiCarriageway} from './penglai-walk.js';
 import pedestrianAreas from '../data/pedestrian-areas.js';
 import {raisedTerraceWay,terraceHeight} from './west-lake-terrace.js';
@@ -30,6 +32,11 @@ export function streetGround(parent,points){
   finish('grass','aerial_grass_rock.jpg',0xbdc99d);
   finish('gravel','aerial_grass_rock.jpg',0xaca99d);
   finish('slabs','concrete_pavement_02.jpg',0xc3c0b9);
+  finish('xinguangPavers','concrete_pavement_02.jpg',0xd4c5b8);
+  xinguangPavers(materials.get('xinguangPavers'));
+  finish('xinguangGranite','concrete_pavement_02.jpg',0xd0cfca);
+  xinguangPavers(materials.get('xinguangGranite'),true);
+  finish('tactileSand',null,0xbda06d);
   finish('quayHex','concrete_pavement_02.jpg',0xc1bca8);
   materials.get('quayHex').onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
@@ -101,11 +108,13 @@ export function streetGround(parent,points){
     }
   }
   for(const [kind,w,n,s,p] of streets.roads){
+    if(kind==='road'&&linhaiRoad(p,strip))continue;
     if(kind==='road'){
       const street=libraryCarriageway(p);
       if(street){strip(street.alignment,street.widths,'road',.050,n);continue;}
     }
     if(kind==='path'&&isLibrarySidewalk(p)){strip(p,w,librarySidewalkSurface,.069);continue;}
+    if(kind==='path'&&xinguangSidewalk(p,w,strip,quad))continue;
     if(kind==='path'&&raisedTerraceWay(p)){strip(p,Math.max(3.3,w),'westLanding',.131+terraceHeight);continue;}
     if(kind==='path'&&penglaiSurface(p,strip,w,surfaceType[s]||'path'))continue;
     if(kind==='road'&&penglaiCarriageway(p,strip,w,n))continue;

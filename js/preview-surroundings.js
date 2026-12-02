@@ -1,6 +1,7 @@
 import {whaleHalls,marinaWater,guoyanTowers} from '../data/exhibition-quay.js';
 import {citySkyline} from './city-skyline.js';
 import {shihjiaTowerKey} from './shihjia-alignment.js';
+import {steelTowerKey} from './chenggong-frontage.js';
 import {surfaceTexture} from './daylight.js';
 import {streetFrontages} from './street-frontages.js';
 import streets from '../data/route-streets.js';
@@ -13,6 +14,7 @@ import {penglaiShelters} from './penglai-walk.js';
 import {lakeShore,lakeIsland} from '../data/central-park-lake.js';
 import {lovePierPlatforms} from './love-pier-viaduct.js';
 import {parkShowcase} from './heart-river-street.js';
+import {linhaiFootprints} from './linhai-street.js';
 import survey from '../data/preview-landmarks.js';
 import river from '../data/preview-river.js';
 import context from '../data/preview-context.js';
@@ -53,6 +55,7 @@ export function mappedSurroundings(project,scene,points,city){
  const covered=new Set();
  for(const key of undergroundBuildings)covered.add(key);
  covered.add(shihjiaTowerKey);
+ covered.add(steelTowerKey);
  // The same two 173 m towers occur in rounded and sub-metre street layers.
  // Keep only the skyline geometry at every viewing distance.
  for(const key of [...guoyanTowers,'349,-993'])covered.add(key);
@@ -60,6 +63,7 @@ export function mappedSurroundings(project,scene,points,city){
  for(const ring of lovePierPlatforms)covered.add(ring[0].map(Math.round).join());
  for(const ring of penglaiShelters)covered.add(ring[0].map(Math.round).join());
  covered.add(parkShowcase[0].map(Math.round).join());
+ for(const id of [...linhaiFootprints,'-1715,-1334'])covered.add(id);
  for(const {line} of Object.values(survey.features))covered.add(line[0].map(Math.round).join());
  const extra=[...(city?[]:blocks.buildings),...streets.buildings,...context.buildings,...survey.buildings].filter(([,ring])=>{
    return !covered.has(ring[0].map(Math.round).join())&&occupied.add(ring);

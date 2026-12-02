@@ -5,6 +5,8 @@ import {daylightSky,surfaceTexture} from './daylight.js';
 import {stationApproach} from './station-entrance.js';
 import {hasMappedCrossing} from './road-ownership.js';
 import {isLibraryFrontageRow} from './library-boulevard.js';
+import {xinguangTreeRow} from './xinguang-frontage.js';
+import {linhaiPoint} from './linhai-street.js';
 
 // Public way geometry is in the same east/south metre grid as walking-legs.
 // Heights, tree spacing, street furnishings and materials are interpretive.
@@ -51,7 +53,10 @@ export function walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings=false}
     quad(-half-4.6,half+4.6,-len-2,len+3,.086,0xa99e90);
     // Connect to the kerb where the access apron opens out from the stairs.
     const approach=stationApproach(exit);
-    ribbon(approach.start,approach.end,exit.code==='O1'?6.2:5.2,.088,tint(0xafa99d));
+    // The interactive station approach begins in the guide's road
+    // alignment. In the route scene the plaza paving stops at the curb.
+    const apron=sharedCrossings&&exit.id==='O1-1'?linhaiPoint(410.4,7):approach.start;
+    ribbon(apron,approach.end,exit.code==='O1'?6.2:5.2,.088,tint(0xafa99d));
     const planting=exit.code==='R7'?6.6:exit.code==='R6'?7.4:4.8;
     for(const s of [-1,1]){
       quad(s*(half+1.5),s*(half+planting+2),-len-2,len+.5,.075,0xb0a69a);
@@ -110,7 +115,7 @@ export function walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings=false}
   }
   for(const [x,z] of env.trees)tree(x,z,5.7);
   for(const line of env.rows){
-    if(sharedCrossings&&isLibraryFrontageRow(line[0]))continue; // The route layer owns these mapped rows.
+    if(sharedCrossings&&(isLibraryFrontageRow(line[0])||xinguangTreeRow(line[0])))continue; // The route layer owns these mapped rows.
     let next=0;
     trace(line,(x,z,dx,dz,l)=>{while(next<l){tree(x+dx*next,z+dz*next,5.4+.8*Math.cos(x+next));next+=7.4}next-=l});
   }

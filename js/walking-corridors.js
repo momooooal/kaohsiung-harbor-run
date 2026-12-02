@@ -166,7 +166,7 @@ function vehicleShell(sections){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.computeVertexNormals();return g;
 }
 
-export function walkingCorridors(scene,scenery){
+export function walkingCorridors(scene,scenery,sharedGround=false){
   const materials={},textures=new Map();for(const kind of ['paint','tile','plaster','metal','shutter','glass','asphalt','paving'])materials[kind]=finishMaterial(kind,kind==='plaster'?scenery.masonry:scenery.asphalt);
   materials.paint.side=THREE.DoubleSide;
   const geometries={box:new THREE.BoxGeometry(),oval:new THREE.SphereGeometry(.5,12,8),drum:new THREE.CylinderGeometry(.5,.5,1,12),wheel:new THREE.CylinderGeometry(.5,.5,1,16),face:new THREE.PlaneGeometry(),hull:boatHull(),umbrella:new THREE.ConeGeometry(.5,1,8)};
@@ -180,7 +180,7 @@ export function walkingCorridors(scene,scenery){
     [534.56,-708.22,249.44,shengpingAlley],[-1271.38,-1276.71,305.54,railwayGreen],
     [-2065.10,-1290.78,5.31,boatBasin],[-1792.72,-1399.80,122.15,marketJunction]
   ]){
-    const kit=streetKit(scene,materials,geometries,textures,x,z,bearing);build(kit);groups.push(kit.finish());
+    const kit=streetKit(scene,materials,geometries,textures,x,z,bearing);build(kit,sharedGround);groups.push(kit.finish());
   }
   return {center(x,z){for(const g of groups)g.visible=Math.hypot(g.position.x-x,g.position.z-z)<230},dispose(){for(const t of textures.values())t.dispose()}};
 }
@@ -387,7 +387,7 @@ function boatBasin({box,pavement,pathSurface,beam,primitive,oval,scooter,plant})
   for(const f of [-10,3.2,12.4])scooter(14.8,f,58,0x454d52);
   for(const f of [4.9,18])plant(15.1,f,1.75);
 }
-function marketJunction({box,pavement,beam,oval,primitive,sign,scooter,car,signal,plant}){
+function marketJunction({box,pavement,beam,oval,primitive,sign,scooter,car,signal,plant},sharedGround){
   // Red tiled corner with wrap-around windows and a separate shaded tea counter.
   box(8.04,-3.3,6.7,4.5,13.39,17.5,0x9f5c53,'tile');
   for(const y of [4.7,7.85,11.0]){
@@ -419,11 +419,15 @@ function marketJunction({box,pavement,beam,oval,primitive,sign,scooter,car,signa
     for(let k=0;k<11;k++)box(5.47,f+(k/11-.45)*len,2.92,1.52,.18,len/11,k%2?0xc1b2a6:0x9b6d66,'paint',0,-.15);
     box(5.52,f-.18*len,.85,.78,.14,len*.45,0x97836b);
   }
-  pavement(0,11,13,10.7,0x697070);
-  for(const f of [7.4,15.2]){
-    for(let r=-5.8;r<=5.8;r+=1.32)pavement(r,f,.65,2.53,0xe7e2ca,'paint',.098);
+  // The recommended route uses the continuous Linhai carriageway here.
+  // The standalone ten-stop walk still draws its local ground.
+  if(!sharedGround){
+    pavement(0,11,13,10.7,0x697070);
+    for(const f of [7.4,15.2]){
+      for(let r=-5.8;r<=5.8;r+=1.32)pavement(r,f,.65,2.53,0xe7e2ca,'paint',.098);
+    }
+    for(const f of [-18,32,55])for(const r of [-.87,-.63])pavement(r,f,.09,15,0xcdb879,'paint',.09);
   }
-  for(const f of [-18,32,55])for(const r of [-.87,-.63])pavement(r,f,.09,15,0xcdb879,'paint',.09);
   for(const [f,ink] of [[-4,0xb19a9c],[1,0x77a58a],[4.5,0x9f92a3]]){
     box(-8.7,f,.76,1.6,1.23,1.82,0x879b88,'metal');box(-8.7,f,1.44,1.76,.14,1.97,0xb9b69c);
     beam([-8.7,f,1.3],[-8.7,f,2.90],.065,0x7b8175);

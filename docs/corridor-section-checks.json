@@ -1,6 +1,95 @@
 {
   "checks": [
     {
+      "route": "harbor-108",
+      "parent": "S05",
+      "checked": "2026-12-02",
+      "geometry": "1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71",
+      "actorVersion": "7101c3bc84e9560a5a006faf5cc6242397333c626dd3fe29691557a0c1a69f7d",
+      "viewport": [
+        390,
+        844
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          3426.106,
+          4055.185
+        ],
+        "frames": 1124,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          4054.446,
+          3424.693
+        ],
+        "frames": 1158,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 3918,
+        "sceneXZ": [
+          1193.93,
+          619.629
+        ],
+        "bearing": 53,
+        "files": [
+          "corridor-scenes/harbor-chenggong-before.jpg",
+          "corridor-scenes/harbor-chenggong-after.jpg"
+        ]
+      },
+      "limit": "從球場以南走過東側候車處、相鄰兩處騎樓及中鋼總部前庭，再反向返回。街景車在車道拍攝；可見街廓，仍無法判定各店門檻或騎樓連續淨寬。"
+    },
+    {
+      "route": "central-52",
+      "parent": "S46",
+      "checked": "2026-12-02",
+      "geometry": "b146f91586e0b0eb771cb31f89ca0f2454d202c978a1b18b46267e8b38829784",
+      "actorVersion": "25933a0b105b4d243a5fe43622c3ea86533e551cb65641fab13a81c9122dba88",
+      "viewport": [
+        390,
+        844
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          6085.943,
+          6300.334
+        ],
+        "frames": 402,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          6298.02,
+          6084.282
+        ],
+        "frames": 399,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 6144,
+        "sceneXZ": [
+          1487.232863,
+          -180.856935
+        ],
+        "bearing": 238,
+        "beforeCommit": "a07ffdf700be72f8445ab180ea622c2d965aa710",
+        "files": [
+          "corridor-scenes/central-xinguang-before.jpg",
+          "corridor-scenes/central-xinguang-after.jpg"
+        ]
+      },
+      "limit": "從中山路轉入新光路的南側人行道，穿過兩個街廓再返回。2025 年 11 月的步行街景顯示東側沿街商店與西側退縮大樓之間的行穿線，以及各有不同的鋪面和樹籬。建物內部與入口斜度未查明。"
+    },
+    {
       "route": "heart-5",
       "parent": "S52",
       "checked": "2026-12-02",
@@ -176,6 +265,51 @@
         ]
       },
       "limit": "原折線仍沿車道，從兩端進入時皆依通行限制停下。路口畫面由選點檢視取得。2026 年 6 月與 2024 年 4 月從車道側看可見號誌、行穿線及兩側街廓，尚未確認人行全線。"
+    },
+    {
+      "route": "central-52",
+      "parent": "S39",
+      "checked": "2026-12-02",
+      "geometry": "b146f91586e0b0eb771cb31f89ca0f2454d202c978a1b18b46267e8b38829784",
+      "actorVersion": "25933a0b105b4d243a5fe43622c3ea86533e551cb65641fab13a81c9122dba88",
+      "viewport": [
+        390,
+        844
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          3864.094,
+          4148.218
+        ],
+        "frames": 497,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          4146.731,
+          3861.72
+        ],
+        "frames": 521,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 3993.18,
+        "sceneXZ": [
+          885.83971,
+          -1694.812536
+        ],
+        "bearing": 121,
+        "beforeCommit": "a07ffdf700be72f8445ab180ea622c2d965aa710",
+        "files": [
+          "corridor-scenes/central-rainbow-before.jpg",
+          "corridor-scenes/central-rainbow-after.jpg"
+        ]
+      },
+      "limit": "手機視窗實際穿過景觀湖北側前後接點，從跑線上回看彩虹橋。紅色頂拱、獨立扶手和橫向木板依觀光局照片，拍攝日期未明。園內樹蔭另有 2015 年 11 月街景，近期橋況及文學館入口高差仍待確認。"
     },
     {
       "route": "central-52",
@@ -581,6 +715,124 @@
         ]
       },
       "limit": "從東側接近、於南端路口轉向；車道限制維持原判斷。2026 年 6 月和 1 月照片可見路口、橫向標線與箱體；2024 年 4 月照片補充橋側步道和橫欄。"
+    },
+    {
+      "route": "harbor-108",
+      "parent": "S24",
+      "checked": "2026-12-02",
+      "geometry": "1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71",
+      "actorVersion": "7101c3bc84e9560a5a006faf5cc6242397333c626dd3fe29691557a0c1a69f7d",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬，420 × 270 畫布",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          10109.5,
+          10708.009
+        ],
+        "frames": 377,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          10708.6,
+          10110.072
+        ],
+        "frames": 379,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "location": "school",
+        "actorM": 10246.5,
+        "sceneXZ": [
+          -1938.248,
+          -1489.429
+        ],
+        "bearing": 79,
+        "beforeCommit": "8b4692427bf3e079ff80087ebcd3308514889130",
+        "files": [
+          "corridor-scenes/harbor-linhai-school-before.jpg",
+          "corridor-scenes/harbor-linhai-school-after.jpg"
+        ]
+      },
+      "otherComparisons": [
+        {
+          "location": "gate",
+          "actorM": 10343.5,
+          "sceneXZ": [
+            -1855.686,
+            -1438.629
+          ],
+          "bearing": 199,
+          "beforeCommit": "8b4692427bf3e079ff80087ebcd3308514889130",
+          "files": [
+            "corridor-scenes/harbor-linhai-gate-before.jpg",
+            "corridor-scenes/harbor-linhai-gate-after.jpg"
+          ]
+        },
+        {
+          "location": "church",
+          "actorM": 10388.5,
+          "sceneXZ": [
+            -1817.451,
+            -1415.061
+          ],
+          "bearing": 65,
+          "beforeCommit": "8b4692427bf3e079ff80087ebcd3308514889130",
+          "files": [
+            "corridor-scenes/harbor-linhai-church-before.jpg",
+            "corridor-scenes/harbor-linhai-church-after.jpg"
+          ]
+        },
+        {
+          "location": "bus",
+          "actorM": 10520.5,
+          "sceneXZ": [
+            -1704.928,
+            -1346.337
+          ],
+          "bearing": 155,
+          "beforeCommit": "8b4692427bf3e079ff80087ebcd3308514889130",
+          "files": [
+            "corridor-scenes/harbor-linhai-bus-before.jpg",
+            "corridor-scenes/harbor-linhai-bus-after.jpg"
+          ]
+        },
+        {
+          "location": "heritage",
+          "actorM": 10552.5,
+          "sceneXZ": [
+            -1677.658,
+            -1329.595
+          ],
+          "bearing": 52,
+          "beforeCommit": "8b4692427bf3e079ff80087ebcd3308514889130",
+          "files": [
+            "corridor-scenes/harbor-linhai-heritage-before.jpg",
+            "corridor-scenes/harbor-linhai-heritage-after.jpg"
+          ]
+        },
+        {
+          "location": "louvres",
+          "actorM": 10621.5,
+          "sceneXZ": [
+            -1618.957,
+            -1293.497
+          ],
+          "bearing": 151,
+          "beforeCommit": "8b4692427bf3e079ff80087ebcd3308514889130",
+          "files": [
+            "corridor-scenes/harbor-linhai-louvres-before.jpg",
+            "corridor-scenes/harbor-linhai-louvres-after.jpg"
+          ]
+        }
+      ],
+      "limit": "從上段進入，經壽山街、鼓山國小、鼓波街、延平街、麗雄街、臨海一路，跨過最後接點到 S25 再反向返回。車道視角側看 2026-06 和 2024-08，步道路緣高差、騎樓淨寬及捷運電梯入口仍待現地核對。"
     }
   ]
 }

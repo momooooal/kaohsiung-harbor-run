@@ -1,6 +1,7 @@
 import {mappedBuilding,mappedHeight,mappedColour,undergroundBuildings} from './mapped-building.js';
 import {routeLandmarks} from './route-landmarks.js';
 import {shihjiaTowerKey} from './shihjia-alignment.js';
+import {isChenggongShopFace,chenggongApartmentHeight} from './chenggong-frontage.js';
 import {coffeeWindow} from './coffee-window.js';
 import {ferryStreet,detailedFerryBuildings} from './ferry-street.js';
 import {walkingScenery} from './walking-scenery.js';
@@ -73,6 +74,7 @@ export function walkingCity(start=0, contextOnly=false, replaced=new Set(), rout
     const [x,z]=points[0],parkHouse=h===8&&Math.hypot(x-1980,z-716)<76;
     const record=mappedBuilding(points[0]);
     if(!kind&&!profiles.has(points[0].join()))h=mappedHeight(record,h);
+    if(contextOnly)h=chenggongApartmentHeight(points[0])??h;
     if(parkHouse)h=3.45;
     const shell=streetShells.get(points[0].join());
     if(shell==='redTile')h=13.4;
@@ -107,7 +109,7 @@ export function walkingCity(start=0, contextOnly=false, replaced=new Set(), rout
       if(contextOnly&&x===-480&&z===-949&&(j===1||j===2)){
         const t=j===1?1-8.6/Math.hypot(b[0]-a[0],b[1]-a[1]):11.4/Math.hypot(b[0]-a[0],b[1]-a[1]);
         const cut=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];face(a,cut,j===2?5.07:base);face(cut,b,j===1?5.07:base);
-      }else face(a,b,base);
+      }else face(a,b,contextOnly&&isChenggongShopFace(a,b)?3.78:base);
     });
   });
   style=0;
@@ -134,7 +136,7 @@ export function walkingCity(start=0, contextOnly=false, replaced=new Set(), rout
   const ferryGroup=new THREE.Group();scene.add(ferryGroup);
   const releaseFerry=ferryStreet(ferryGroup);
   const scenery=walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings:contextOnly},!contextOnly);
-  const corridors=walkingCorridors(scene,scenery);
+  const corridors=walkingCorridors(scene,scenery,contextOnly);
   const finishes=stationFinishes();
   const entrances=stationExits.map(exit=>[exit,stationEntrance(scene,exit,true,finishes)]);
   const path=[],dist=[],ends=[],names=[],guide=tint(0xf7bb64);

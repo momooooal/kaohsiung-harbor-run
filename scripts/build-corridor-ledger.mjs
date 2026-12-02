@@ -132,6 +132,21 @@ function build(g){
       if(deck)details.push({part:deck.span.id==='71001367'?'西湖長橋的木面、側欄與角色高度':'海豚步道的橋面、側欄與角色高度',way:deck.span.id});
       if(parent.key==='S06'&&closest.some(v=>v.ref?.seen?.includes('服務門')||v.ref?.seen?.includes('雙門')))details.push({part:'長牆基座的雙扇服務門與支撐'});
       const localStart=length+t*metres-parentStarts.get(parent.key),localEnd=length+u*metres-parentStarts.get(parent.key);
+      if(parent.key==='S05'){
+        if(localEnd>1275&&localStart<1374)details.push({part:'成功二路東側球場網欄與候車區，輕軌在對面',way:'292137712 · node/2532281873'});
+        if(localEnd>1404&&localStart<1464)details.push({part:'兩組街屋的紅棕色柱廊與退縮店面，中間保留巷口',way:'292515484 · 246576624'});
+        if(localEnd>1720&&localStart<1838)details.push({part:'中鋼總部四個轉折樓體、菱格帷幕與臨路前庭',way:'198038582'});
+      }
+      if(parent.key==='S24'){
+        for(const [from,to,part,way] of [
+          [19.6,537.2,'臨海二路車道路面、跨街線與分段標線；行進線所在街側仍待核對','232769121、232769117、249154068、211139350'],
+          [73.4,207.3,'鼓山國小沿街樹蔭與矮牆、校門開口及後方校舍','66069776、310010753、1388408941'],
+          [220.5,238.5,'鼓波街南巷牌樓及街口留空','232769121'],
+          [269.5,285,'鼓山教會退縮門廊及路側紅磚立面','310011039'],
+          [395,465,'哈瑪星站公車棚、前庭分段樹籬；對街原警察署及南側郵局','node/2470169306、310227406、310010935'],
+          [505,531.6,'臨海一路至捷興二街南側的水平格柵與深色玻璃立面','211139350']
+        ])if(localEnd>from&&localStart<to)details.push({part,way});
+      }
       if(parent.key==='S26'){
         if(localEnd>52.3&&localStart<99)details.push({part:'總館前庭石鋪面、臨街花台，以及側車道對面的樹籬分隔帶',way:'way/110041387 · way/28567451'});
         if(localEnd>99&&localStart<149)details.push({part:'新光路橫向穿越線分止於等候島，藍頂候車棚、樹列缺口與設備箱各有位置',way:'node/3470829696 · way/1251524286'});
@@ -151,6 +166,10 @@ function build(g){
       if(parent.key==='S39'&&localEnd>22.5&&localStart<107.4){
         if(localStart<41)details.push({part:'景觀湖北側分岔的樹蔭'});
         if(localEnd>41)details.push({part:'景觀湖岸、湖心島、岸植與對面的彩虹大橋',way:'relation/17059403 · way/617203425'});
+      }
+      if(parent.key==='S46'){
+        if(localEnd>16&&localStart<91.7)details.push({part:'新光路南側店面、捲門與退縮門廊，米灰花磚、路樹之間的車格和西端轉角',way:'way/1257068167 · way/229155785 · way/229155787'});
+        if(localEnd>103.5&&localStart<202)details.push({part:'過街後的灰色鋪面、深色石材帶、分段花台和退縮大樓的近街首層',way:'way/1257068165 · way/434885024'});
       }
       if(parent.key==='S50'&&localEnd>103&&localStart<150||parent.key==='S80'&&localEnd>1&&localStart<48){
         details.push({part:'博愛橋西側的混凝土矮緣、方柱與水平金屬欄；南北橋頭開口',way:'1093723500'});
