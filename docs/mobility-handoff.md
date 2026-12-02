@@ -30,21 +30,21 @@
 | 愛河中央公園線 | 高雄橋東端車道折返保留停止提示；可在民生二路及中山、四維路口轉身查看騎樓和街角 | S33 先查東橋頭 22.620579, 120.290768 如何接入南側人行帶，另有候選線。S39 從民生二路 39 號文學館的出入口查至西側園路；37 號館舍是另一個地點。S43 請在人行帶接續查車道兩側的轉角與上下緣石。 |
 | 愛河之心願景橋線 | 西湖階梯及長木橋、龍骨橋下、龍心橋方向的南岸河灣、藝術櫥窗、萬應公祠與願景橋頭 | S52 西湖階梯段 0.566–0.583 公里，仍需從兩端核對地面旁路。S72 南岸公廁定位支段從 22.652115, 120.296198 查到門口；S73 自同一點往東至 22.65227, 120.301413。北岸 433 巷可見南岸樹冠和擋土面，不能量得南岸接縫、門檻和淨寬。S64 願景橋西南橋頭 22.64984, 120.287971 需量短柱間距、坡尾與河岸的高差。 |
 
-查核請從[各段最後相機與未覆蓋里程](continuous-street-cursors.json)接續。每次操作保存實際相機、日期、方向和停止位置。把新觀察回填至[逐相機紀錄](continuous-street-review.json)，取得通行證據後再改 `data/access-followup.js` 或該段的專屬通行資料。場景前後對照與局部雙向測試在[各段施工清單](corridor-ledger.html)，完整三線巡覽的程式版本、逐線行進距離及手機測試在[WebGL 紀錄](corridor-webgl-qa.md)。
+查核請從[各段最後相機與未覆蓋里程](continuous-street-cursors.json)接續。每次操作保存實際相機、日期、方向和停止位置。把新觀察回填至[逐相機紀錄](continuous-street-review.json)，取得通行證據後再改 `data/access-followup.js` 或該段的專屬通行資料。場景前後對照與局部雙向測試在各段施工清單，完整三線巡覽的程式版本、逐線行進距離及手機測試在[WebGL 紀錄](corridor-webgl-qa.md)。
 
-龍骨橋至龍心橋兩岸，2026 年 1 月曾沿北岸博愛一路 433 巷逐點查看。南岸林地位置另外對照國土測繪中心 PHOTO2；正射圖的確切拍攝日期未知。水面低於步道，以 OSM 河流兩岸線建置堤面，高差是場景近似。道路側矮牆留在北岸。南岸人物的通行判斷維持原證據等級。[北岸取景序列](continuous-street-review.md) · [河灣順逆操作及對照](corridor-ledger.html?route=heart-5&section=S73) · [國土測繪圖資服務](https://maps.nlsc.gov.tw/S09SOA/homePage.action)
+龍骨橋至龍心橋兩岸，2026 年 1 月曾沿北岸博愛一路 433 巷逐點查看。南岸林地位置另外對照國土測繪中心 PHOTO2；正射圖的確切拍攝日期未知。水面低於步道，以 OSM 河流兩岸線建置堤面，高差是場景近似。道路側矮牆留在北岸。南岸人物的通行判斷維持原證據等級。[北岸取景序列](continuous-street-review.md) · 河灣順逆操作及對照 · [國土測繪圖資服務](https://maps.nlsc.gov.tw/S09SOA/homePage.action)
 
 ## 2026 年 12 月 2 日沿線建置與巡覽
 
-從鯨魚堤岸臨軌步道往西看，北側三座鯨魚館的草坡屋面由東向西升高，外階沿各館北緣上行。2025 年 11 月沿步道依序檢視八個相機，前六點在採用線旁，最後兩點已向側邊偏離。模型修正了屋面的低端、階面及欄杆位置。人物仍走地面步道。屋頂開放時間、階寬和坡度沒有量測資料。[草坡拍攝起點](https://www.google.com/maps/@?api=1&map_action=pano&pano=UKe-0b8e85mYTs4JbFSZ-g&heading=275) · [步道中段向西看](https://www.google.com/maps/@?api=1&map_action=pano&pano=uVrPbLTPtT0GrMRYCoPRyg&heading=275) · [高流場館介紹](https://kpmc.com.tw/venue-info/) · [主線前後對照](corridor-ledger.html?route=harbor-108&section=S11)
+從鯨魚堤岸臨軌步道往西看，北側三座鯨魚館的草坡屋面由東向西升高，外階沿各館北緣上行。2025 年 11 月沿步道依序檢視八個相機，前六點在採用線旁，最後兩點已向側邊偏離。模型修正了屋面的低端、階面及欄杆位置。人物仍走地面步道。屋頂開放時間、階寬和坡度沒有量測資料。[草坡拍攝起點](https://www.google.com/maps/@?api=1&map_action=pano&pano=UKe-0b8e85mYTs4JbFSZ-g&heading=275) · [步道中段向西看](https://www.google.com/maps/@?api=1&map_action=pano&pano=uVrPbLTPtT0GrMRYCoPRyg&heading=275) · [高流場館介紹](https://kpmc.com.tw/venue-info/)
 
-鯨魚館東側的兩條推薦線走同一條地面步道。主線 S11 與中央公園線 S30 的累積里程各自計算。2025 年 11 月的 `gaps-S11-back` 相機順序自 S11 段內 448.9 公尺往回至 319.3 公尺，後續相機進了停車場。步道以灰色六角磚銜接，停車場與平台在西，草皮輕軌在東。兩個木板道口的位置對應海邊路側的兩條橫向步道；這些取景尚無法量出輪椅通行所需的縫寬、高差。照片與影片只重現網站本身的 3D 畫面。[主線 S11 的步道與道口](corridor-ledger.html?route=harbor-108&section=S11) · [中央公園線 S30](corridor-ledger.html?route=central-52&section=S30)
+鯨魚館東側的兩條推薦線走同一條地面步道。主線 S11 與中央公園線 S30 的累積里程各自計算。2025 年 11 月的 `gaps-S11-back` 相機順序自 S11 段內 448.9 公尺往回至 319.3 公尺，後續相機進了停車場。步道以灰色六角磚銜接，停車場與平台在西，草皮輕軌在東。兩個木板道口的位置對應海邊路側的兩條橫向步道；這些取景尚無法量出輪椅通行所需的縫寬、高差。照片與影片只重現網站本身的 3D 畫面。
 
-[沿線施工清單與雙向實跑畫面](corridor-ledger.html)可依路線、路段查看地理和人物里程、兩端座標、街景、已建模物件、順逆通過或遇阻的範圍。[連續街景查核](continuous-street-review.md)另列每次進入位置、沿箭頭續行、拍攝年月和需要回到正確街側或樓層的位置。主線起點延伸及健身房選用支線不計入正式里程。
+[連續街景查核](continuous-street-review.md)另列每次進入位置、沿箭頭續行、拍攝年月和需要回到正確街側或樓層的位置。主線起點延伸及健身房選用支線不計入正式里程。
 
 ## 2026 年 12 月 1 日街景回填
 
-[三條路線逐段街景紀錄與 3D 畫面](https://momooooal.github.io/kaohsiung-harbor-run/docs/panorama-review.html)可依路線、證據類型與量測需求篩選。每段均有實際取景位置、可讀到的拍攝年月與觀看方向。[逐筆資料](panorama-evidence.json)保留原線識別、採用折線、各種移動方式、附近取景和未能載入的嘗試。以下舊清單仍可回查原始疑點，h05 的目前走法請看新紀錄 S05。
+[逐筆資料](panorama-evidence.json)保留原線識別、採用折線、各種移動方式、附近取景和未能載入的嘗試。以下舊清單仍可回查原始疑點，h05 的目前走法請看新紀錄 S05。
 
 - 比對基準為 `c8c790439b8ba987717ad8684b0870627a612653`。主線圖卡 `assets/routes/harbor-12.jpg` 的 SHA-256 為 `61973d46f87c65f718344b418e8e3f2ed31fd5ceb81f8a31af198eeb02fc0aca`。三條路線各自的折線雜湊見逐筆資料的 `geometry`。此次場景校正沒有改動正式路線幾何。
 - 維護通行提醒請更新 `data/access-followup.js`。正式路線依 `js/mobility.js` 的 `mainLegs` 取得；港灣採用路段另見 `data/harbor-course.js`。若改線，請以有向相鄰座標重新比對去回程，並重查設施入口、3D 清障及此紀錄的幾何版本。

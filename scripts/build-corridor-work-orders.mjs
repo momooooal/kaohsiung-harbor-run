@@ -189,7 +189,7 @@ for (const route of ledger.routes) {
     const ready = groups(rows,r=>r.ready)[0];
     const gap = groups(rows,r=>!r.hasRecent && '缺近期連續取景')[0];
     const issue = questions[parent]||cursor.fieldQuestions.slice(0,2).join('、');
-    const link = `[\`${parent}\` ${check.name}](corridor-ledger.html?route=${route.id}&section=${parent})`;
+    const link = `\`${parent}\` ${check.name}`;
     lines.push(`| ${link}<br>${issue} | ${formatGroup(ready,shots)} | ${formatGroup(gap,shots)} |`);
   }
   lines.push('');
