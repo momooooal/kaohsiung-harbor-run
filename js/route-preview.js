@@ -25,7 +25,7 @@ const waterfrontStarts={
   'central-52-street':{route:'central-52',name:'中央公園街廓',coordinates:[22.625607,120.297029],bearing:68},
   'heart-5-street':{route:'heart-5',name:'凹子底站外',coordinates:[22.656255,120.30341],bearing:169},
   'exhibition-park':{route:'harbor-108',name:'從公園接近高雄展覽館',coordinates:[22.60653,120.297457],bearing:8},
-  'chenggong-frontage':{route:'harbor-108',name:'成功二路・中鋼總部沿街',coordinates:[22.604485,120.301474],bearing:44},
+  'chenggong-frontage':{route:'harbor-108',name:'成功二路・中鋼總部沿街',coordinates:[22.6044059,120.3016116],bearing:340},
   'exhibition-south':{route:'harbor-108',name:'展覽館南側外牆',coordinates:[22.607179,120.298509],bearing:250},
   'terminal-walk':{route:'harbor-108',name:'旅運中心地面步道',coordinates:[22.6113023,120.2939722],bearing:297},
   'whale-trackside':{route:'harbor-108',name:'鯨魚堤岸軌道側步道',coordinates:[22.6154152,120.2924354],bearing:26},

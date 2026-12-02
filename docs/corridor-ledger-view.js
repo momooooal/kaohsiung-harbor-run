@@ -54,9 +54,16 @@ try{
         const {range,frames,blocked}=local[key];report.append(node('p',label+'從 '+km(range[0])+' 到 '+km(range[1])+' 公里，實際繪製 '+frames+' 幀。'+(blocked?'抵達限制邊界後停止。':'')));
       }
       report.append(node('p',local.limit));
-      for(const [index,file] of local.pair.files.entries()){
-        const pic=node('figure'),caption=(index?'修改後':'修改前')+' · '+km(local.pair.actorM)+' 公里，面向 '+local.pair.bearing+'°。';
-        const img=node('img');img.src=file;img.alt=caption;img.loading='lazy';pic.append(img,node('figcaption',caption));report.append(pic);
+      const locations={gate:'鼓波街牌樓',church:'臨海二路教堂',bus:'哈瑪星站公車候車處',heritage:'舊警察派出所',louvres:'車站通風百葉'};
+      for(const pair of [local.pair,...local.otherComparisons||[]]){
+        let gallery=report;
+        if(pair.location in locations){
+          gallery=node('details');gallery.append(node('summary',locations[pair.location]));report.append(gallery);
+        }
+        for(const [index,file] of pair.files.entries()){
+          const pic=node('figure'),caption=(index?'修改後':'修改前')+' · '+km(pair.actorM)+' 公里，面向 '+pair.bearing+'°。';
+          const img=node('img');img.src=file;img.alt=caption;img.loading='lazy';pic.append(img,node('figcaption',caption));gallery.append(pic);
+        }
       }
       runs.append(report);
     }
