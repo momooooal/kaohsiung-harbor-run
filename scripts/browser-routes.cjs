@@ -2,14 +2,14 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert')
 const server=http.createServer((req,res)=>{const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\/kaohsiung-harbor-run/,'');let file=path.resolve('.','.'+name);if(!file.startsWith(process.cwd()+path.sep)&&file!==process.cwd()){res.writeHead(403);return res.end()}if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');fs.readFile(file,(e,b)=>{if(e){res.writeHead(404);return res.end()}res.setHeader('Content-Type',({'.js':'text/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.json':'application/json'})[path.extname(file)]||'application/octet-stream');res.end(b)})}).listen(8784,'127.0.0.1');
 const base=process.env.TEST_URL||'http://127.0.0.1:8784/kaohsiung-harbor-run/',out=process.env.TEST_OUT||'test-results/routes';fs.mkdirSync(out,{recursive:true});
 (async()=>{const b=await chromium.launch({channel:'msedge'}),errors=[],results=[];try{for(const mobile of [false,true]){const c=await b.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:1000},isMobile:mobile,hasTouch:mobile});const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/maps\.googleapis\.com|google-maps-config/.test(r.url()))errors.push('Unexpected Google API request');});
-for(const [key,hash,selector] of [['home','/','.hero'],['community','/community','#gallery'],['timeline','/about','.story-list'],['contact','/about/contact','#contact']]){
+for(const [key,hash,selector] of [['home','/','.hero'],['community','/community','.chart-pair'],['timeline','/about','.story-list'],['contact','/about/contact','#contact']]){
  await p.goto(base+'#'+hash);
  await p.locator(selector).waitFor();
  if(key==='home'){
    assert.deepEqual(await p.locator('#nav-links a').allTextContents(),['首頁','友善地圖','3D 探索','公民共創','計畫介紹']);
    if(mobile){await p.locator('#menu-toggle').click();assert(await p.locator('#nav-links').isVisible());await p.locator('#menu-toggle').click();}
  }
- if(key==='community'){await p.locator('.gallery-card').first().click();await p.locator('#gallery-next').click();await p.waitForFunction(()=>{const image=document.querySelector('#gallery-large');return image?.complete && image.naturalWidth>0 && image.closest('dialog').open;});await p.locator('#gallery-close').click();await p.evaluate(()=>scrollTo(0,0));}
+ if(key==='community'){const summary=p.locator('.chart-pair summary').first();await summary.focus();await p.keyboard.press('Enter');assert(await summary.evaluate(el=>el.parentElement.open));await p.keyboard.press('Enter');await p.evaluate(()=>scrollTo(0,0));}
  if(key==='contact'){assert(await p.locator('#contact textarea').isDisabled());await p.locator('#contact').scrollIntoViewIfNeeded();}
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await p.screenshot({path:out+'/'+(mobile?'mobile':'desktop')+'-'+key+'.png',fullPage:key!=='contact'});

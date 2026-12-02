@@ -1,10 +1,11 @@
+import {communityPage} from './civic.js';
 import {previewPage,mountPreview} from './route-preview.js';
 let catalog;
 import {recommendationsPage,mountRecommendations} from './recommendations.js?v=services-20261130';
 import { friendlyDirectory } from './friendly-directory.js';
 import {notesSection} from './field-notes.js';
 import {reportMap,ride} from './report.js';
-import { loadData, publicItems, safeImagePath } from './data.js';
+import { loadData, publicItems } from './data.js';
 import { mountMap } from './map.js';
 import { mountExplore } from './explore.js';
 import {stationExitById} from '../data/station-exits.js';
@@ -82,7 +83,6 @@ function genericRoutePage(route) {
   return `${intro('VERIFIED ROUTE', name, summary, name)}<div class="wrap page-body">${photoBlock}<div class="status-note" style="margin:24px 0"><strong>資料來源：</strong>${escapeText(route.source)} · 查核日期：${escapeText(route.verifiedAt)}</div><div class="split"><div><h2>路線地圖</h2><div id="map-canvas" class="map-frame" aria-label="${name}路線地圖"></div><div style="display:none"><select id="map-selection"><option value="${escapeText(route.id)}">${name}</option></select><div id="map-info-title"></div><div id="map-info-summary"></div><div id="map-info-status"></div><div id="map-info-length"></div><a id="map-nav-link"></a><div id="map-visible-count"></div></div><p class="small muted">底圖 © OpenStreetMap contributors。請以最新現地資訊為準。</p></div><div><div class="section-card"><h2>${name}</h2><p>${summary}</p><ul class="info-list"><li><span>路線距離</span><strong>${length}</strong></li><li><span>路線軌跡</span><strong>${Array.isArray(route.path) ? '已查核' : '待確認'}</strong></li></ul><h3>交通資訊</h3><p>${escapeText(route.traffic || '交通資訊待補充。')}</p><a class="btn dark" href="#/map">開啟完整地圖 ↗</a></div><h2 style="margin-top:25px">沿線合作店家</h2><div id="store-list" class="empty-box">合作店家清單待確認。</div></div></div></div>`;
 }
 
-function communityPage(){return `<section class="wrap page-body"><h1>公民共創</h1><p class="lead">跑者出門最需要什麼？附近店家又能提供哪些幫助？</p><p>2026 年 7 月 10 日至 11 月 4 日，494 位跑者與 25 家店家分別填答。</p><h2>跑者想借用，店家能提供嗎？</h2><p>免費飲水的兩組比例接近，借廁所與寄物則有落差。以下各列可複選，兩組各用自己的母數。</p><table class="needs-table"><thead><tr><th>服務</th><th>跑者期待（494 人）</th><th>店家可提供（25 家）</th></tr></thead><tbody><tr><th>免費飲水</th><td>75.3%</td><td>76.0%</td></tr><tr><th>借廁所</th><td>77.7%</td><td>56.0%</td></tr><tr><th>寄物</th><td>37.4%</td><td>16.0%</td></tr></tbody></table><div id="survey-highlight"></div><div id="gallery"></div><h2>一起討論、一起走過</h2><p>10 月 26 日，32 位參與者在南鼓山聯合里活動中心討論選線、照明和人行空間。當日港灣踩線約 4.5 公里。</p><div class="participation-photos"><figure><img src="assets/discussion.jpg" alt="參與者分桌討論"><figcaption>從選線到補給，三桌輪流交換意見。</figcaption></figure><figure><img src="assets/departure.jpg" alt="跑友在捷運站外集合"><figcaption>在哈瑪星集合，準備出發踩線。</figcaption></figure><figure><img src="assets/meetup.jpg" alt="跑友在終點交流"><figcaption>回到終點，分享沿途觀察。</figcaption></figure></div><a href="#/routes/bay">看當日行程</a><details><summary>看座談討論</summary><div id="discussion-results"></div></details><details><summary>看各題問卷結果</summary><div id="survey-results"></div></details><dialog id="gallery-dialog" class="dialog" aria-label="調查結果放大檢視"><button type="button" id="gallery-close" class="btn dark">關閉</button><img id="gallery-large" alt=""><h3 id="gallery-title"></h3><p id="gallery-description"></p><div class="dialog-controls"><button type="button" class="btn outline" id="gallery-prev">← 上一張</button><button type="button" class="btn outline" id="gallery-next">下一張 →</button></div></dialog></section>`;}
 function aboutPage(){return `<section class="wrap page-body project-story"><h1>計畫介紹</h1><h2>這張地圖怎麼一路做起來</h2><ol class="story-list"><li><strong>2024</strong><div><h3>走跑高雄 1.0</h3><p>鼓勵市民用走路和跑步認識高雄。</p></div></li><li><strong>2025</strong><div><h3>從走跑高雄 2.0 到跑者驛站</h3><p>走跑活動串聯運動熱點。同年「跑者驛站–友善運動地圖」成為數位發展部全國公民科技試驗場域推廣案合作場域。</p></div></li><li><strong>2026</strong><div><h3>走跑高雄 3.0</h3><p>延續城市走跑活動。運發局也透過公民參與計畫，整理跑者與沿途商家的需求。</p></div></li><li><strong>7 月 10 日至 11 月 4 日</strong><div><h3>透過問卷聽需求</h3><p>分別詢問跑者需要哪些服務、店家願意提供什麼。</p></div></li><li><strong>10 月 26 日</strong><div><h3>一起討論、實地踩線</h3><p>跑者、店家與市民分桌討論，再到港灣觀察步道與沿途補給。</p></div></li><li><strong>問卷與踩線之後</strong><div><h3>把路線整理成地圖</h3><p>讓大家在出發前就能查到路線、交通與附近設施。</p></div></li><li><strong>後續更新</strong><div><h3>跟上場館與店家的變動</h3><p>依場館公告與實際回覆調整服務時間、入口和使用條件。</p></div></li></ol><section id="contact" tabindex="-1"><h2>與我們聯絡</h2><p>反映路線或設施資訊、提出跑步需求，或洽詢店家合作。</p><p>線上收件尚未開放。</p><fieldset disabled><legend>聯絡資料只用於回覆此次需求。</legend><label>姓名或稱呼<input autocomplete="name"></label><label>聯絡電話（選填）<input type="tel" autocomplete="tel"></label><label>需求內容（必填）<textarea required rows="4"></textarea></label></fieldset></section></section>`;}
 function filmPage(){
  return intro('ON LOCATION','港灣實景隨行','從哈瑪星出發，跟著實地拍攝的步行鏡頭看沿途街景。','港灣實景隨行')+
@@ -113,30 +113,10 @@ function renderResults() {
         const value = document.createElement('strong'); value.textContent = `${item.value}${result.unit || ''}`;
         track.append(bar); row.append(label, track, value); section.append(row);
       }
-      const source=document.createElement("p");source.textContent=result.source;section.append(source);if(result.id==='locations')document.querySelector('#survey-highlight').append(section);else surveyHost.append(section);
+      const source=document.createElement("p");source.textContent=result.sourceLocator || result.source;section.append(source);surveyHost.append(section);
     }
   }
-  const discussions = publicItems(data['community-results'], 'community-results');
-  const discussionHost = document.getElementById('discussion-results');
-  if (discussionHost && discussions.length) {
-    discussionHost.className = '';
-    discussionHost.replaceChildren();
-    discussions.forEach(item => { const article = document.createElement('article'); const h = document.createElement('h3'); h.textContent = item.title; const p = document.createElement('p'); p.textContent = item.summary; const source=document.createElement("small");source.textContent=item.source;article.append(h,p); discussionHost.append(article); });
-  }
-  const cards = publicItems(data.gallery, 'gallery').filter(item => safeImagePath(item.image));
-  const gallery = document.getElementById('gallery');
-  if (!gallery || !cards.length) return;
-  gallery.className = 'gallery-grid'; gallery.replaceChildren();
-  const dialog = document.getElementById('gallery-dialog');
-  let index = 0;
-  function show(i) { index = (i + cards.length) % cards.length; const item = cards[index]; const img = document.getElementById('gallery-large'); img.src = item.image; img.alt = item.alt; document.getElementById('gallery-title').textContent = item.title; document.getElementById('gallery-description').textContent = item.description; if (!dialog.open) dialog.showModal(); }
-  cards.forEach((item, i) => { const button = document.createElement('button'); button.type = 'button'; button.className = 'gallery-card'; const img = document.createElement('img'); img.src = item.image; img.alt = item.alt; const title = document.createElement('strong'); title.textContent = item.title; const summary = document.createElement('span'); summary.textContent = item.summary; button.append(img,title,summary); button.addEventListener('click',()=>show(i)); gallery.append(button); });
-  document.getElementById('gallery-close').onclick = () => dialog.close();
-  document.getElementById('gallery-prev').onclick = () => show(index - 1);
-  document.getElementById('gallery-next').onclick = () => show(index + 1);
-  let startX = 0;
-  dialog.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, {passive:true});
-  dialog.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - startX; if (Math.abs(dx) > 45) show(index + (dx < 0 ? 1 : -1)); }, {passive:true});
+
 }
 
 function render() {
