@@ -132,10 +132,17 @@ function build(g){
       const status=observed[0]?.kind??'insufficient';
       const closest=observed.filter(v=>v.kind===status).slice(0,3),chosen=closest.map(v=>v.n);
       const details=[];
-      if(deck)details.push({part:deck.span.id==='71001367'?'西湖長橋的木面、側欄與角色高度':'海豚步道的橋面、側欄與角色高度',way:deck.span.id});
+      if(deck){
+        const part=deck.span.id==='1016085105'?'高雄橋車道、人行帶、側梁和臨水欄杆；機動車道上的原折返停止導行':
+          deck.span.id==='71001367'?'西湖長橋的木面、側欄與角色高度':'海豚步道的橋面、側欄與角色高度';
+        details.push({part,way:deck.span.id});
+      }
       if(parent.key==='S06'&&closest.some(v=>v.ref?.seen?.includes('服務門')||v.ref?.seen?.includes('雙門')))details.push({part:'長牆基座的雙扇服務門與支撐'});
       const localStart=length+t*metres-parentStarts.get(parent.key),localEnd=length+u*metres-parentStarts.get(parent.key);
       if(parent.key==='S05'){
+        if(localEnd>578&&localStart<617)details.push({part:'時代大道、地面道口，以及路口南側夢時代站的側式月台與站棚',way:'427358216、427358217、1056803916、1056803917'});
+        if(localEnd>613&&localStart<811)details.push({part:'開敞用地與成功路之間的輕軌雙線、草軌、路側綠帶，東側為停車場',way:'1559431696、1559431698；國土測繪中心正射影像'});
+        if(localEnd>807&&localStart<898)details.push({part:'成功物流園區前的過軌接點、退縮門崗、玻璃圓塔與兩翼立面',way:'205022437、1268733641；台糖園區照片'});
         if(localEnd>1275&&localStart<1374)details.push({part:'成功二路東側球場網欄與候車區，輕軌在對面',way:'292137712 · node/2532281873'});
         if(localEnd>1404&&localStart<1464)details.push({part:'兩組街屋的紅棕色柱廊與退縮店面，中間保留巷口',way:'292515484 · 246576624'});
         if(localEnd>1720&&localStart<1838)details.push({part:'中鋼總部四個轉折樓體、菱格帷幕與臨路前庭',way:'198038582'});
@@ -217,6 +224,11 @@ function build(g){
       }
       if(parent.key==='S60'||parent.key==='S70'){
         details.push({part:'藝術櫥窗的紅磚色平頂、退縮玻璃外牆及四角支柱，入口淨寬未量測',way:'1274634217'});
+      }
+      if(['S61','S69'].includes(parent.key)){
+        const west=Math.min(p0.x,p1.x),east=Math.max(p0.x,p1.x);
+        if(east>250&&west<501)details.push({part:'從河岸看向同盟路的西區樹蔭與開敞處，樹冠成群分布；岸邊護欄和高差待現查'});
+        if(east>361&&west<414)details.push({part:'陸側萬應公祠的綠色翹簷、紅色小祠與兩側白柱棚',way:'node/2937042664'});
       }
       if(parent.key==='S59'&&localEnd>108&&localStart<154||parent.key==='S71'&&localEnd>15&&localStart<61){
         details.push({part:'從河岸往園內看，親子遊戲區的粉色飄帶座椅、紅色小圓凳與綠色鞦韆；區內位置為近似',way:'客委會中區圖 03 · way/215797516 · way/890555481'});

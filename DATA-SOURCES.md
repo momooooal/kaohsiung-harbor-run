@@ -259,3 +259,10 @@ S05 從成功橋往復興三路的逐點街景保存於 `docs/continuous-street-
 ### 盤花公園草坡礫石區
 
 客委會中區圖 03 將座椅放在中央舞臺西側的親子遊戲區、鞦韆東側。用光之塔、廁所、中央舞臺、河岸園路 890555481、園內縱向路 215797516 及國土測繪中心 PHOTO2 對應這個區域。場景中的座椅中心距採用的河岸路線約 23 公尺；屬區內位置估算。國土測繪中心影像用於核對園區與水岸形狀，影像浮水印年分不當作拍攝日期。2026 年 4 月發布的《高雄畫刊》現場照片顯示粉色曲帶、紅色圓凳、碎石場及綠色鞦韆，照片拍攝年月未載。實際設施入口、尺寸與地面淨寬仍待現查。[客委會中區圖](https://chakcg.kcg.gov.tw/cp.aspx?n=1BFAD4B0E6E6DD7C) · [高雄畫刊現場照片](https://takao.kcg.gov.tw/article/3801) · [國土測繪圖資服務](https://maps.nlsc.gov.tw/S09SOA/homePage.action)
+
+2026-12-02 盤花公園西段 S61／S69。兩趟沿同盟二路的箭頭序列由道路側看園區，對應 S61 段內約 99–251 公尺。2026 年 1 月的影像可辨識向路面的紅色小祠、伸出的綠色翹簷、白柱側棚及樹蔭間的空地。一處 2020 年 7 月的同路街景單獨保存。萬應公祠定位採 OpenStreetMap 節點 2937042664，西區樹冠範圍以國土測繪中心 PHOTO2 和園方西區圖交叉定位，拍攝年月未明。廟屋尺寸、樹高與株數為場景近似。河側門檻、鋪面縫、護欄及坡度仍待現查。[同盟二路向西北看廟](https://www.google.com/maps/@?api=1&map_action=pano&pano=e_Pe0f8CEGh5cTJgqIq4-A&heading=308) · [林帶東段](https://www.google.com/maps/@?api=1&map_action=pano&pano=J4rJPMHsLWa6BeKb715qkA&heading=308) · [園方分區地圖](https://chakcg.kcg.gov.tw/cp.aspx?n=1BFAD4B0E6E6DD7C) · [萬應公廟](https://www.openstreetmap.org/node/2937042664) · [國土測繪圖資服務](https://maps.nlsc.gov.tw/S09SOA/homePage.action)
+### 成功二路的夢時代站與成功物流園區
+
+主線從時代大道沿輕軌西側北行，在園區聯絡道跨軌接回成功二路。夢時代站在時代大道南側，為地面側式月台。場景用兩條獨立軌道、月台及棚架表示這個位置。3D 使用 OSM 地面軌道 1559431696、1559431698、月台 427358216、427358217、棚架 1056803916、1056803917 的平面位置。國土測繪中心 PHOTO2 可見西側大片未建土地與東側停車場，及其和時代大道的邊界；這項影像未取得拍攝年月。[高捷 C5 車站資料](https://www.krtc.com.tw/KLRT/station_info?n=C5) · [國土測繪圖資服務](https://maps.nlsc.gov.tw/S09SOA/homePage.action) · [地面軌道](https://www.openstreetmap.org/way/1559431696)
+
+成功二路四號的台糖成功物流園區有綠色圓弧玻璃塔樓、分色直框、入口門崗及受管制的倉儲空間。使用園區外牆 205022437、台糖的園區照片與 2026 年 6 月的成功二路車道街景比對，據此建置面向西側的立面。場景尺寸是近似值。北段取景紀錄在街景清單的「gaps-S05-back」；順著成功二路拍攝的車輛和採用線在聯絡道口分開，最後三處距採用線約 15 至 39 公尺。西側自行車道的連續近景、穿越車道的安全條件、園區入口門檻仍須另查。[台糖物流園區及照片](https://www.taisugar.com.tw/Ks/CP2.aspx?n=10290) · [管理單位的門禁說明](https://www.bip.gov.tw/page.aspx?pageid=09e1da06e8cbabf2) · [路口北側街景](https://www.google.com/maps/@?api=1&map_action=pano&pano=bRruXa37zNaeCb5vBaQVUg&heading=75) · [聯絡道口南方回看](https://www.google.com/maps/@?api=1&map_action=pano&pano=HgjT8YedFfUz20wPgNXJ5Q&heading=340)

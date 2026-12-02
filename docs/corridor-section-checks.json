@@ -189,38 +189,53 @@
         844
       ],
       "device": "Edge WebGL，手機視窗模擬",
-      "mode": "加速跑步",
+      "mode": "跑步，五種模式另測限制",
       "forward": {
         "range": [
-          2448.99,
-          2646.66
+          2447,
+          2455.282
         ],
-        "frames": 359,
+        "frames": 48,
         "perspective": "第一人稱",
-        "blocked": false
+        "blocked": true
       },
       "reverse": {
         "range": [
-          2645.652,
-          2446.487
+          2562,
+          2555.7
         ],
-        "frames": 336,
-        "perspective": "第三人稱",
-        "blocked": false
+        "frames": 48,
+        "perspective": "第一人稱",
+        "blocked": true
       },
       "pair": {
-        "actorM": 2547,
+        "actorM": 2483.18,
         "sceneXZ": [
-          70.449302,
-          -1176.378177
+          51.36,
+          -1176.132
         ],
-        "bearing": 86,
+        "bearing": 250,
+        "beforeCommit": "dc688f6fde10b50a8e4001c63a85dd950ea880ad",
         "files": [
-          "corridor-scenes/central-bridge-before.jpg",
-          "corridor-scenes/central-bridge-after.jpg"
+          "corridor-scenes/kaohsiung-span-before.jpg",
+          "corridor-scenes/kaohsiung-span-after.jpg"
         ]
       },
-      "limit": "從高雄橋東端走到市中一路限制邊界前折返。2024 年 4 月與 2026 年 6 月街景可見橋頭橫街寬白紋，旁邊另有自行車穿越邊線。對角線的標字細節及號誌時相仍待確認。"
+      "limit": "本次從限制範圍兩頭接近，跑步、健走及拐杖模式都會停止，仍可朝已走過的人行方向退回；輪椅與單車在原來的橋頭限制先停止。兩張橋上畫面均為定點查看。2026 年 6 月四個橋上車道視角、2025 年 3 月兩個河面側看位置、2022 年 7 月兩個南側人行道位置已分開記錄。側道與原路線之間的連接仍待確認。",
+      "otherComparisons": [
+        {
+          "actorM": 2547,
+          "sceneXZ": [
+            70.449302,
+            -1176.378177
+          ],
+          "bearing": 86,
+          "files": [
+            "corridor-scenes/central-bridge-before.jpg",
+            "corridor-scenes/central-bridge-after.jpg"
+          ]
+        }
+      ]
     },
     {
       "route": "central-52",
@@ -1474,6 +1489,184 @@
         ]
       },
       "limit": "從兩個方向沿同一條河岸跑過，再向內陸查看親子區。粉色飄帶、獨立紅凳、碎石和西側綠色鞦韆依市府刊出的現場照片建模。客委會中區圖與地理圖對照可確認遊戲區；個別座椅的精確坐標、拍攝日期、遊戲區出入口及無障礙條件仍未確認。"
+    },
+    {
+      "route": "harbor-108",
+      "parent": "S05",
+      "checked": "2026-12-02",
+      "geometry": "1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71",
+      "actorVersion": "7101c3bc84e9560a5a006faf5cc6242397333c626dd3fe29691557a0c1a69f7d",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬；實際設備效能未量測",
+      "mode": "跑步，47 公尺／秒加速檢查",
+      "forward": {
+        "range": [
+          2777.5,
+          3090.835
+        ],
+        "frames": 401,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          3091.5,
+          2778.146
+        ],
+        "frames": 401,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "location": "chenggong-logistics",
+        "actorM": 3064.8,
+        "sceneXZ": [
+          1450.435,
+          1373.458
+        ],
+        "bearing": 62,
+        "files": [
+          "corridor-scenes/harbor-chenggong-south-logistics-before.jpg",
+          "corridor-scenes/harbor-chenggong-south-logistics-after.jpg"
+        ]
+      },
+      "otherComparisons": [
+        {
+          "location": "chenggong-station",
+          "actorM": 2778.42,
+          "sceneXZ": [
+            1516.84,
+            1628.599
+          ],
+          "bearing": 159,
+          "files": [
+            "corridor-scenes/harbor-chenggong-south-station-before.jpg",
+            "corridor-scenes/harbor-chenggong-south-station-after.jpg"
+          ]
+        },
+        {
+          "location": "chenggong-crossing",
+          "actorM": 2982,
+          "sceneXZ": [
+            1447.452,
+            1437.209
+          ],
+          "bearing": 33,
+          "files": [
+            "corridor-scenes/harbor-chenggong-south-crossing-before.jpg",
+            "corridor-scenes/harbor-chenggong-south-crossing-after.jpg"
+          ]
+        }
+      ],
+      "limit": "從時代大道輕軌旁步道順向到台糖物流園區前，再反向返回。兩個沿途入口與選單均可進入同一條連續路線。2.985 公里附近線形從西側轉向車道，街景未證實可從這個接點安全過街。西側草場保留開敞，未將管制園區或軌道列為跑步範圍。"
+    },
+    {
+      "route": "heart-5",
+      "parent": "S61",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "checked": "2026-12-02",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          1698,
+          1995.494
+        ],
+        "frames": 426,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          1996,
+          1698.51
+        ],
+        "frames": 426,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 1840,
+        "sceneXZ": [
+          387.502,
+          -4445.706
+        ],
+        "bearing": 175,
+        "beforeCommit": "7f9b8e8",
+        "files": [
+          "corridor-scenes/west-park-shrine-before.jpg",
+          "corridor-scenes/west-park-shrine-after.jpg"
+        ]
+      },
+      "limit": "人物留在採用的河岸線，可往兩個方向經過萬應公祠和園區西段林帶。取景位於東南側同盟二路，能看見園地與廟的外觀；通往廟門的路緣、河側鋪面與通行寬度仍待現查。",
+      "otherComparisons": [
+        {
+          "actorM": 1750,
+          "sceneXZ": [
+            449.718,
+            -4510.738
+          ],
+          "bearing": 213,
+          "beforeCommit": "7f9b8e8",
+          "files": [
+            "corridor-scenes/west-park-shore-before.jpg",
+            "corridor-scenes/west-park-shore-after.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "route": "heart-5",
+      "parent": "S69",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "checked": "2026-12-02",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          3068,
+          3361.299
+        ],
+        "frames": 420,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          3362,
+          3068.697
+        ],
+        "frames": 419,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 3210,
+        "sceneXZ": [
+          377.49,
+          -4435.241
+        ],
+        "bearing": 60,
+        "beforeCommit": "7f9b8e8",
+        "files": [
+          "corridor-scenes/west-park-return-before.jpg",
+          "corridor-scenes/west-park-return-after.jpg"
+        ]
+      },
+      "limit": "人物留在採用的河岸線，可往兩個方向經過萬應公祠和園區西段林帶。取景位於東南側同盟二路，能看見園地與廟的外觀；通往廟門的路緣、河側鋪面與通行寬度仍待現查。"
     }
   ]
 }

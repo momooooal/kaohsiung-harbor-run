@@ -74,9 +74,9 @@ try{
     const sceneStarts={
       S05:'chenggong-frontage', S11:'whale-crossings', S14:'dolphin-deck', S16:'dayi-park-bend',
       S20:'penglai-footway', S22:'binhai-docks', S23:'binhai-stop', S24:'linhai-school',
-      S26:'library-boulevard', S30:'whale-central', S34:'shizhong', S37:'minsheng-arcades',
+      S26:'library-boulevard', S30:'whale-central', S33:'kaohsiung-bridge', S34:'shizhong', S37:'minsheng-arcades',
       S39:'central-park-lake', S46:'xinguang-shops', S51:'west-lake-shore', S52:'west-lake-stairs',
-      S54:'lake-crossing', S57:'longgu-bank', S59:'panhua-playground', S64:'vision-bridge',
+      S54:'lake-crossing', S57:'longgu-bank', S59:'panhua-playground', S61:'wanying-bank', S64:'vision-bridge',
       S71:'panhua-playground-return', S79:'west-lake-shore'
     };
     const visit=el('visit');visit.replaceChildren();
