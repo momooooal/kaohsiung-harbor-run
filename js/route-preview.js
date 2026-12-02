@@ -203,7 +203,15 @@ export function mountPreview(data,route,sectionId){
     if(harbor&&stop.id===route.stopIds.at(-1))d=total;
     destination.add(new Option(stop.name,String(d)));stopDistances.set(stop.id,d);
   }
-  if(harbor)destination.add(new Option('泓荒之力健身房（展覽館支線）','gym'));
+  const spurStops=new Map();
+  if(harbor){
+    const turn=at('gym'),outbound=full.slice(forkIndex,turn+1);
+    const forecourt=nearestDistance(outbound,fullLengths.slice(forkIndex,turn+1),project([22.6105965,120.3013309]));
+    spurStops.set('xinguang-gym-forecourt',forecourt);
+    spurStops.set('gym',fullLengths[turn]);
+    destination.add(new Option('新光路總館前廣場（展覽館支線）','xinguang-gym-forecourt'));
+    destination.add(new Option('泓荒之力健身房（展覽館支線）','gym'));
+  }
   for(const [id,start] of Object.entries(waterfrontStarts)){
     if(start.route!==route.variantId)continue;
     const target=project(start.coordinates),segment=new THREE.Line3(),foot=new THREE.Vector3();
@@ -231,7 +239,7 @@ export function mountPreview(data,route,sectionId){
     }
   }
   function depart(value,bearing){
-    if(value==='gym'){useSpur(true);relocate(fullLengths[at('gym')]);}
+    if(spurStops.has(value)){useSpur(true);relocate(spurStops.get(value));}
     else if(value!==''){
       const mainDistance=Number(value);
       relocate(spurEnabled&&mainDistance>mainLengths[forkIndex]?mainDistance+fullLengths[joinIndex]-mainLengths[forkIndex]:mainDistance,bearing);
@@ -239,7 +247,7 @@ export function mountPreview(data,route,sectionId){
     destination.value='';stage.focus({preventScroll:true});
   }
   destination.onchange=()=>depart(destination.value,destination.selectedOptions[0]?.dataset.bearing);
-  if(sectionId==='gym'&&harbor)depart('gym');
+  if(spurStops.has(sectionId))depart(sectionId);
   else if(stopDistances.has(sectionId))depart(String(stopDistances.get(sectionId)));
   const quality=el('preview-quality');quality.value='near';
   let shadowX=Infinity,shadowZ=Infinity;
@@ -333,7 +341,15 @@ export function mountPreview(data,route,sectionId){
     if(audit){
       const warning=upcoming!==seg&&restricted(upcoming)?' '+(upcoming.approach||'前方路段需改道。'):'';
       const stop=seg?.viewOnly||(hold?'此模式在此段停止導引，可選其他沿途地點查看。':'');
-      const msg=advice(seg,mode)+warning+(stop?' '+stop:'');
+      // The optional detour has its own chainage on both halves of the trip.
+      // Its street-side observations do not reclassify the official route.
+      const spurMetres=harbor&&spurEnabled?Math.min(next-fullLengths[forkIndex],fullLengths[joinIndex]-next):-1;
+      const frontage=spurMetres>=230&&spurMetres<=601;
+      const location=spurMetres<320?'成功二路東側轉角有樹穴與短柱。':
+        spurMetres<480?'新光路南側有車輛出入口與間斷植栽帶。':'總館前方是鋪面廣場，留意樹池與路口。';
+      const tip=mode==='wheelchair'?'路緣高差及可用淨寬尚未量測。':
+        mode==='cane'?'請留意地面接縫和樹池邊緣。':mode==='bike'?'路口請減速，依現場標誌決定是否牽行。':'經過出入口請留意進出車輛。';
+      const msg=(frontage&&!seg?location+tip:advice(seg,mode))+warning+(stop?' '+stop:'');
       const out=el('preview-access');if(out.textContent!==msg)out.textContent=msg;
     }
     const previousOffset=offset;

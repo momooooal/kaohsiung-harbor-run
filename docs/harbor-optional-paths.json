@@ -1,0 +1,7665 @@
+{
+ "checked": "2026-12-02",
+ "route": "harbor-108",
+ "scope": "站外延伸和展館健身房選用支線；相同支線的往返僅列一次，正式83段與12公里圖卡另行計算。",
+ "projection": "米制平面近似與場景底圖一致，經度差乘102820、緯度差乘110750；各支線從自身起點量起。照片取景與人物座標分開。相鄰相機僅計同年月、同類別、相機相距不逾35m、投影區間不逾30m且由箭頭進入者；按聯集長度計算，不向旁邊人行道外推。",
+ "paths": [
+  {
+   "key": "approach",
+   "geometryVersion": "8aade713ebd5584018bc94f73d6df5910ba361958caab47e2ff146a0cbe2dbee",
+   "start": [
+    22.606039,
+    120.307818
+   ],
+   "end": [
+    22.605421,
+    120.308296
+   ],
+   "geographicLengthM": 84.28,
+   "sections": [
+    {
+     "key": "approach1",
+     "name": "中山三路站前側街",
+     "startM": 0,
+     "endM": 64.55,
+     "cells": [
+      {
+       "edge": 0,
+       "m": [
+        0,
+        18.97
+       ],
+       "geo": [
+        [
+         22.606039,
+         120.307818
+        ],
+        [
+         22.6058985,
+         120.3079235
+        ]
+       ],
+       "heading": 145,
+       "recentDirectM": 0,
+       "recentSideM": 19,
+       "evidence": [
+        "optionalwalk-station-out#0",
+        "optionalwalk-station-out#1",
+        "optionalwalk-station-out#2",
+        "optionalwalk-station-out#3"
+       ]
+      },
+      {
+       "edge": 0,
+       "m": [
+        18.97,
+        37.94
+       ],
+       "geo": [
+        [
+         22.6058985,
+         120.3079235
+        ],
+        [
+         22.605758,
+         120.308029
+        ]
+       ],
+       "heading": 145,
+       "recentDirectM": 0,
+       "recentSideM": 19,
+       "evidence": [
+        "optionalwalk-station-out#2",
+        "optionalwalk-station-out#3",
+        "optionalwalk-station-out#4",
+        "optionalwalk-station-out#5"
+       ]
+      },
+      {
+       "edge": 1,
+       "m": [
+        37.94,
+        51.25
+       ],
+       "geo": [
+        [
+         22.605758,
+         120.308029
+        ],
+        [
+         22.6056627,
+         120.3081078
+        ]
+       ],
+       "heading": 142,
+       "recentDirectM": 0,
+       "recentSideM": 13.3,
+       "evidence": [
+        "optionalwalk-station-out#4",
+        "optionalwalk-station-out#5",
+        "optionalwalk-station-out#6"
+       ]
+      },
+      {
+       "edge": 1,
+       "m": [
+        51.25,
+        64.55
+       ],
+       "geo": [
+        [
+         22.6056627,
+         120.3081078
+        ],
+        [
+         22.6055674,
+         120.3081867
+        ]
+       ],
+       "heading": 142,
+       "recentDirectM": 0,
+       "recentSideM": 13.3,
+       "evidence": [
+        "optionalwalk-station-out#5",
+        "optionalwalk-station-out#6",
+        "optionalwalk-station-out#7"
+       ]
+      }
+     ],
+     "recentSameMonthDirectM": 0,
+     "recentSameMonthSideM": 64.6,
+     "anyRecentAdjacentM": 64.6,
+     "remainingRecentAdjacentM": 0
+    },
+    {
+     "key": "approach2",
+     "name": "站棚旁接回正式起點",
+     "startM": 64.55,
+     "endM": 84.28,
+     "cells": [
+      {
+       "edge": 0,
+       "m": [
+        64.55,
+        84.28
+       ],
+       "geo": [
+        [
+         22.6055674,
+         120.3081867
+        ],
+        [
+         22.605421,
+         120.308296
+        ]
+       ],
+       "heading": 145,
+       "recentDirectM": 0,
+       "recentSideM": 17.8,
+       "evidence": [
+        "optionalsupp-station-join-a#0",
+        "optionalsupp-station-join-a#1",
+        "optionalsupp-station-join-b#0",
+        "optionalsupp-station-join-b#1",
+        "optionalsupp-station-join-b#2"
+       ]
+      }
+     ],
+     "recentSameMonthDirectM": 0,
+     "recentSameMonthSideM": 17.8,
+     "anyRecentAdjacentM": 17.8,
+     "remainingRecentAdjacentM": 1.9
+    }
+   ]
+  },
+  {
+   "key": "gymSpur",
+   "geometryVersion": "d880660a097edcbd519d331afab0f9db55e1f115ab112605ddff3956bf4cd3ac",
+   "start": [
+    22.60762,
+    120.2998196
+   ],
+   "end": [
+    22.6124406,
+    120.3025515
+   ],
+   "geographicLengthM": 847.7,
+   "sections": [
+    {
+     "key": "gymSpur1",
+     "name": "展覽館出入口至成功二路",
+     "startM": 0,
+     "endM": 35.68,
+     "cells": [
+      {
+       "edge": 0,
+       "m": [
+        0,
+        16.56
+       ],
+       "geo": [
+        [
+         22.60762,
+         120.2998196
+        ],
+        [
+         22.6076723,
+         120.2999705
+        ]
+       ],
+       "heading": 70,
+       "recentDirectM": 13.6,
+       "recentSideM": 0,
+       "evidence": [
+        "optionalwalk-expo-junction#1",
+        "optionalwalk-expo-junction#2",
+        "optionalwalk-expo-junction#3",
+        "optionalwalk-expo-junction#0"
+       ]
+      },
+      {
+       "edge": 1,
+       "m": [
+        16.56,
+        21.3
+       ],
+       "geo": [
+        [
+         22.6076723,
+         120.2999705
+        ],
+        [
+         22.6076873,
+         120.3000137
+        ]
+       ],
+       "heading": 69,
+       "recentDirectM": 4.7,
+       "recentSideM": 0,
+       "evidence": [
+        "optionalwalk-expo-junction#2",
+        "optionalwalk-expo-junction#3"
+       ]
+      },
+      {
+       "edge": 2,
+       "m": [
+        21.3,
+        26
+       ],
+       "geo": [
+        [
+         22.6076873,
+         120.3000137
+        ],
+        [
+         22.6077022,
+         120.3000565
+        ]
+       ],
+       "heading": 69,
+       "recentDirectM": 0.4,
+       "recentSideM": 0,
+       "evidence": [
+        "optionalwalk-expo-junction#2",
+        "optionalwalk-expo-junction#3"
+       ]
+      },
+      {
+       "edge": 3,
+       "m": [
+        26,
+        35.68
+       ],
+       "geo": [
+        [
+         22.6077022,
+         120.3000565
+        ],
+        [
+         22.6077328,
+         120.3001447
+        ]
+       ],
+       "heading": 70,
+       "recentDirectM": 0,
+       "recentSideM": 0,
+       "evidence": []
+      }
+     ],
+     "recentSameMonthDirectM": 18.7,
+     "recentSameMonthSideM": 0,
+     "anyRecentAdjacentM": 18.7,
+     "remainingRecentAdjacentM": 17
+    },
+    {
+     "key": "gymSpur2",
+     "name": "成功二路至新光路口",
+     "startM": 35.68,
+     "endM": 316.32,
+     "cells": [
+      {
+       "edge": 0,
+       "m": [
+        35.68,
+        54.02
+       ],
+       "geo": [
+        [
+         22.6077328,
+         120.3001447
+        ],
+        [
+         22.6078892,
+         120.3000864
+        ]
+       ],
+       "heading": 341,
+       "recentDirectM": 0,
+       "recentSideM": 9.1,
+       "evidence": [
+        "optionalwalk-chenggong-north#0",
+        "optionalwalk-chenggong-north#1",
+        "optionalwalk-chenggong-north#2",
+        "optionalwalk-chenggong-north#3"
+       ]
+      },
+      {
+       "edge": 0,
+       "m": [
+        54.02,
+        72.35
+       ],
+       "geo": [
+        [
+         22.6078892,
+         120.3000864
+        ],
+        [
+         22.6080457,
+         120.3000281
+        ]
+       ],
+       "heading": 341,
+       "recentDirectM": 0,
+       "recentSideM": 18.3,
+       "evidence": [
+        "optionalwalk-chenggong-north#2",
+        "optionalwalk-chenggong-north#3",
+        "optionalwalk-chenggong-north#4"
+       ]
+      },
+      {
+       "edge": 0,
+       "m": [
+        72.35,
+        90.68
+       ],
+       "geo": [
+        [
+         22.6080457,
+         120.3000281
+        ],
+        [
+         22.6082021,
+         120.2999698
+        ]
+       ],
+       "heading": 341,
+       "recentDirectM": 0,
+       "recentSideM": 18.3,
+       "evidence": [
+        "optionalwalk-chenggong-north#3",
+        "optionalwalk-chenggong-north#4",
+        "optionalwalk-chenggong-north#5",
+        "optionalwalk-chenggong-north#6"
+       ]
+      },
+      {
+       "edge": 1,
+       "m": [
+        90.68,
+        107.51
+       ],
+       "geo": [
+        [
+         22.6082021,
+         120.2999698
+        ],
+        [
+         22.6083446,
+         120.2999131
+        ]
+       ],
+       "heading": 340,
+       "recentDirectM": 0,
+       "recentSideM": 3.4,
+       "evidence": [
+        "optionalwalk-chenggong-north#5",
+        "optionalwalk-chenggong-north#6"
+       ]
+      },
+      {
+       "edge": 2,
+       "m": [
+        107.51,
+        128.2
+       ],
+       "geo": [
+        [
+         22.6083446,
+         120.2999131
+        ],
+        [
+         22.6084039,
+         120.3001039
+        ]
+       ],
+       "heading": 71,
+       "recentDirectM": 0,
+       "recentSideM": 0,
+       "evidence": [
+        "optionalwalk-chenggong-north#7"
+       ]
+      },
+      {
+       "edge": 3,
+       "m": [
+        128.2,
+        139.02
+       ],
+       "geo": [
+        [
+         22.6084039,
+         120.3001039
+        ],
+        [
+         22.608496,
+         120.3000687
+        ]
+       ],
+       "heading": 340,
+       "recentDirectM": 0,
+       "recentSideM": 5,
+       "evidence": [
+        "optionalwalk-chenggong-north#8",
+        "optionalwalk-chenggong-north#9",
+        "optionalwalk-chenggong-north#7"
+       ]
+      },
+      {
+       "edge": 4,
+       "m": [
+        139.02,
+        162.25
+       ],
+       "geo": [
+        [
+         22.608496,
+         120.3000687
+        ],
+        [
+         22.608695,
+         120.2999974
+        ]
+       ],
+       "heading": 342,
+       "recentDirectM": 0,
+       "recentSideM": 23.2,
+       "evidence": [
+        "optionalwalk-chenggong-north#8",
+        "optionalwalk-chenggong-north#9",
+        "optionalwalk-chenggong-north#10",
+        "optionalwalk-chenggong-north#11"
+       ]
+      },
+      {
+       "edge": 5,
+       "m": [
+        162.25,
+        186.43
+       ],
+       "geo": [
+        [
+         22.608695,
+         120.2999974
+        ],
+        [
+         22.6089022,
+         120.2999232
+        ]
+       ],
+       "heading": 342,
+       "recentDirectM": 0,
+       "recentSideM": 24.2,
+       "evidence": [
+        "optionalwalk-chenggong-north#10",
+        "optionalwalk-chenggong-north#11",
+        "optionalwalk-chenggong-north#12",
+        "optionalwalk-chenggong-north#13"
+       ]
+      },
+      {
+       "edge": 5,
+       "m": [
+        186.43,
+        210.61
+       ],
+       "geo": [
+        [
+         22.6089022,
+         120.2999232
+        ],
+        [
+         22.6091094,
+         120.2998489
+        ]
+       ],
+       "heading": 342,
+       "recentDirectM": 0,
+       "recentSideM": 24.2,
+       "evidence": [
+        "optionalwalk-chenggong-north#12",
+        "optionalwalk-chenggong-north#13",
+        "optionalwalk-chenggong-north#14",
+        "optionalwalk-chenggong-north#15",
+        "optionalwalk-chenggong-north#16"
+       ]
+      },
+      {
+       "edge": 5,
+       "m": [
+        210.61,
+        234.79
+       ],
+       "geo": [
+        [
+         22.6091094,
+         120.2998489
+        ],
+        [
+         22.6093166,
+         120.2997747
+        ]
+       ],
+       "heading": 342,
+       "recentDirectM": 0,
+       "recentSideM": 24.2,
+       "evidence": [
+        "optionalwalk-chenggong-north#15",
+        "optionalwalk-chenggong-north#16",
+        "optionalwalk-chenggong-north#17",
+        "optionalwalk-chenggong-north#18"
+       ]
+      },
+      {
+       "edge": 5,
+       "m": [
+        234.79,
+        258.97
+       ],
+       "geo": [
+        [
+         22.6093166,
+         120.2997747
+        ],
+        [
+         22.6095237,
+         120.2997005
+        ]
+       ],
+       "heading": 342,
+       "recentDirectM": 0,
+       "recentSideM": 24.2,
+       "evidence": [
+        "optionalwalk-chenggong-north#17",
+        "optionalwalk-chenggong-north#18",
+        "optionalwalk-chenggong-north#19",
+        "optionalwalk-chenggong-north#20",
+        "optionalwalk-chenggong-north#21"
+       ]
+      },
+      {
+       "edge": 5,
+       "m": [
+        258.97,
+        283.15
+       ],
+       "geo": [
+        [
+         22.6095237,
+         120.2997005
+        ],
+        [
+         22.6097309,
+         120.2996262
+        ]
+       ],
+       "heading": 342,
+       "recentDirectM": 0,
+       "recentSideM": 24.2,
+       "evidence": [
+        "optionalwalk-chenggong-north#20",
+        "optionalwalk-chenggong-north#21",
+        "optionalwalk-chenggong-north#22",
+        "optionalwalk-chenggong-north#23"
+       ]
+      },
+      {
+       "edge": 5,
+       "m": [
+        283.15,
+        307.34
+       ],
+       "geo": [
+        [
+         22.6097309,
+         120.2996262
+        ],
+        [
+         22.6099381,
+         120.299552
+        ]
+       ],
+       "heading": 342,
+       "recentDirectM": 0,
+       "recentSideM": 24.2,
+       "evidence": [
+        "optionalwalk-chenggong-north#22",
+        "optionalwalk-chenggong-north#23",
+        "optionalwalk-chenggong-north#24",
+        "optionalwalk-chenggong-north#25"
+       ]
+      },
+      {
+       "edge": 6,
+       "m": [
+        307.34,
+        316.32
+       ],
+       "geo": [
+        [
+         22.6099381,
+         120.299552
+        ],
+        [
+         22.6100139,
+         120.2995209
+        ]
+       ],
+       "heading": 339,
+       "recentDirectM": 0,
+       "recentSideM": 2.2,
+       "evidence": [
+        "optionalwalk-chenggong-north#24",
+        "optionalwalk-chenggong-north#25"
+       ]
+      }
+     ],
+     "recentSameMonthDirectM": 0,
+     "recentSameMonthSideM": 224.7,
+     "anyRecentAdjacentM": 224.7,
+     "remainingRecentAdjacentM": 55.9
+    },
+    {
+     "key": "gymSpur3",
+     "name": "新光路、總館廣場至分流點",
+     "startM": 316.32,
+     "endM": 663.46,
+     "cells": [
+      {
+       "edge": 0,
+       "m": [
+        316.32,
+        335.53
+       ],
+       "geo": [
+        [
+         22.6100139,
+         120.2995209
+        ],
+        [
+         22.6100773,
+         120.2996948
+        ]
+       ],
+       "heading": 69,
+       "recentDirectM": 0,
+       "recentSideM": 19.2,
+       "evidence": [
+        "optionalwalk-block-east#2",
+        "optionalwalk-block-east#3",
+        "optionalwalk-block-east#4",
+        "optionalwalk-block-east#5"
+       ]
+      },
+      {
+       "edge": 1,
+       "m": [
+        335.53,
+        357.71
+       ],
+       "geo": [
+        [
+         22.6100773,
+         120.2996948
+        ],
+        [
+         22.6101427,
+         120.2998987
+        ]
+       ],
+       "heading": 71,
+       "recentDirectM": 0,
+       "recentSideM": 22.2,
+       "evidence": [
+        "optionalwalk-block-east#4",
+        "optionalwalk-block-east#5",
+        "optionalwalk-block-east#6",
+        "optionalwalk-block-east#7"
+       ]
+      },
+      {
+       "edge": 1,
+       "m": [
+        357.71,
+        379.9
+       ],
+       "geo": [
+        [
+         22.6101427,
+         120.2998987
+        ],
+        [
+         22.6102081,
+         120.3001027
+        ]
+       ],
+       "heading": 71,
+       "recentDirectM": 0,
+       "recentSideM": 22.2,
+       "evidence": [
+        "optionalwalk-block-east#6",
+        "optionalwalk-block-east#7",
+        "optionalwalk-block-east#8",
+        "optionalwalk-block-east#9",
+        "optionalwalk-block-east#10"
+       ]
+      },
+      {
+       "edge": 1,
+       "m": [
+        379.9,
+        402.09
+       ],
+       "geo": [
+        [
+         22.6102081,
+         120.3001027
+        ],
+        [
+         22.6102736,
+         120.3003066
+        ]
+       ],
+       "heading": 71,
+       "recentDirectM": 0,
+       "recentSideM": 22.2,
+       "evidence": [
+        "optionalwalk-block-east#9",
+        "optionalwalk-block-east#10",
+        "optionalwalk-block-east#11",
+        "optionalwalk-block-east#12"
+       ]
+      },
+      {
+       "edge": 1,
+       "m": [
+        402.09,
+        424.27
+       ],
+       "geo": [
+        [
+         22.6102736,
+         120.3003066
+        ],
+        [
+         22.610339,
+         120.3005106
+        ]
+       ],
+       "heading": 71,
+       "recentDirectM": 0,
+       "recentSideM": 22.2,
+       "evidence": [
+        "optionalwalk-block-east#11",
+        "optionalwalk-block-east#12",
+        "optionalwalk-block-east#13",
+        "optionalwalk-block-east#14"
+       ]
+      },
+      {
+       "edge": 1,
+       "m": [
+        424.27,
+        446.46
+       ],
+       "geo": [
+        [
+         22.610339,
+         120.3005106
+        ],
+        [
+         22.6104044,
+         120.3007145
+        ]
+       ],
+       "heading": 71,
+       "recentDirectM": 0,
+       "recentSideM": 22.2,
+       "evidence": [
+        "optionalwalk-block-east#13",
+        "optionalwalk-block-east#14",
+        "optionalwalk-block-east#15",
+        "optionalwalk-block-east#16"
+       ]
+      },
+      {
+       "edge": 1,
+       "m": [
+        446.46,
+        468.65
+       ],
+       "geo": [
+        [
+         22.6104044,
+         120.3007145
+        ],
+        [
+         22.6104698,
+         120.3009185
+        ]
+       ],
+       "heading": 71,
+       "recentDirectM": 0,
+       "recentSideM": 22.2,
+       "evidence": [
+        "optionalwalk-block-east#15",
+        "optionalwalk-block-east#16",
+        "optionalwalk-block-east#17",
+        "optionalwalk-block-east#18"
+       ]
+      },
+      {
+       "edge": 2,
+       "m": [
+        468.65,
+        486.45
+       ],
+       "geo": [
+        [
+         22.6104698,
+         120.3009185
+        ],
+        [
+         22.6105182,
+         120.3010836
+        ]
+       ],
+       "heading": 72,
+       "recentDirectM": 0,
+       "recentSideM": 17.8,
+       "evidence": [
+        "optionalwalk-block-east#17",
+        "optionalwalk-block-east#18",
+        "optionalwalk-block-east#19",
+        "optionalwalk-block-east#20"
+       ]
+      },
+      {
+       "edge": 3,
+       "m": [
+        486.45,
+        499.88
+       ],
+       "geo": [
+        [
+         22.6105182,
+         120.3010836
+        ],
+        [
+         22.6105574,
+         120.3012073
+        ]
+       ],
+       "heading": 71,
+       "recentDirectM": 0,
+       "recentSideM": 13.4,
+       "evidence": [
+        "optionalwalk-block-east#19",
+        "optionalwalk-block-east#20",
+        "optionalwalk-block-east#21",
+        "optionalsupp-middle-back#1",
+        "optionalsupp-middle-back#2"
+       ]
+      },
+      {
+       "edge": 3,
+       "m": [
+        499.88,
+        513.31
+       ],
+       "geo": [
+        [
+         22.6105574,
+         120.3012073
+        ],
+        [
+         22.6105965,
+         120.3013309
+        ]
+       ],
+       "heading": 71,
+       "recentDirectM": 0,
+       "recentSideM": 13.4,
+       "evidence": [
+        "optionalwalk-block-east#20",
+        "optionalwalk-block-east#21",
+        "optionalwalk-block-east#22",
+        "optionalwalk-block-east#23"
+       ]
+      },
+      {
+       "edge": 4,
+       "m": [
+        513.31,
+        534.78
+       ],
+       "geo": [
+        [
+         22.6105965,
+         120.3013309
+        ],
+        [
+         22.6106591,
+         120.3015285
+        ]
+       ],
+       "heading": 71,
+       "recentDirectM": 0,
+       "recentSideM": 21.5,
+       "evidence": [
+        "optionalwalk-block-east#22",
+        "optionalwalk-block-east#23",
+        "optionalwalk-block-east#24",
+        "optionalwalk-block-east#25"
+       ]
+      },
+      {
+       "edge": 5,
+       "m": [
+        534.78,
+        555.86
+       ],
+       "geo": [
+        [
+         22.6106591,
+         120.3015285
+        ],
+        [
+         22.6107205,
+         120.3017225
+        ]
+       ],
+       "heading": 71,
+       "recentDirectM": 0,
+       "recentSideM": 21.1,
+       "evidence": [
+        "optionalwalk-block-east#24",
+        "optionalwalk-block-east#25",
+        "optionalwalk-block-east#26",
+        "optionalwalk-block-east#27"
+       ]
+      },
+      {
+       "edge": 5,
+       "m": [
+        555.86,
+        576.94
+       ],
+       "geo": [
+        [
+         22.6107205,
+         120.3017225
+        ],
+        [
+         22.610782,
+         120.3019166
+        ]
+       ],
+       "heading": 71,
+       "recentDirectM": 0,
+       "recentSideM": 21.1,
+       "evidence": [
+        "optionalwalk-block-east#26",
+        "optionalwalk-block-east#27",
+        "optionalwalk-block-east#28",
+        "optionalwalk-block-east#29"
+       ]
+      },
+      {
+       "edge": 6,
+       "m": [
+        576.94,
+        600.82
+       ],
+       "geo": [
+        [
+         22.610782,
+         120.3019166
+        ],
+        [
+         22.6108516,
+         120.3021364
+        ]
+       ],
+       "heading": 71,
+       "recentDirectM": 0,
+       "recentSideM": 23.9,
+       "evidence": [
+        "optionalwalk-block-east#28",
+        "optionalwalk-block-east#29",
+        "optionalwalk-block-east#30",
+        "optionalwalk-block-east#31"
+       ]
+      },
+      {
+       "edge": 7,
+       "m": [
+        600.82,
+        621.7
+       ],
+       "geo": [
+        [
+         22.6108516,
+         120.3021364
+        ],
+        [
+         22.6109125,
+         120.3023286
+        ]
+       ],
+       "heading": 71,
+       "recentDirectM": 0,
+       "recentSideM": 20.9,
+       "evidence": [
+        "optionalwalk-block-east#30",
+        "optionalwalk-block-east#31",
+        "optionalwalk-block-east#32",
+        "optionalwalk-block-east#33"
+       ]
+      },
+      {
+       "edge": 7,
+       "m": [
+        621.7,
+        642.58
+       ],
+       "geo": [
+        [
+         22.6109125,
+         120.3023286
+        ],
+        [
+         22.6109733,
+         120.3025208
+        ]
+       ],
+       "heading": 71,
+       "recentDirectM": 0,
+       "recentSideM": 20.9,
+       "evidence": [
+        "optionalwalk-block-east#32",
+        "optionalwalk-block-east#33",
+        "optionalwalk-block-east#34",
+        "optionalwalk-block-east#35"
+       ]
+      },
+      {
+       "edge": 7,
+       "m": [
+        642.58,
+        663.46
+       ],
+       "geo": [
+        [
+         22.6109733,
+         120.3025208
+        ],
+        [
+         22.6110342,
+         120.302713
+        ]
+       ],
+       "heading": 71,
+       "recentDirectM": 0,
+       "recentSideM": 13.9,
+       "evidence": [
+        "optionalwalk-block-east#34",
+        "optionalwalk-block-east#35",
+        "optionalwalk-block-east#36"
+       ]
+      }
+     ],
+     "recentSameMonthDirectM": 0,
+     "recentSameMonthSideM": 340.2,
+     "anyRecentAdjacentM": 340.2,
+     "remainingRecentAdjacentM": 6.9
+    },
+    {
+     "key": "gymSpur4",
+     "name": "沿中華路口西側園道往北",
+     "startM": 663.46,
+     "endM": 743.5,
+     "cells": [
+      {
+       "edge": 0,
+       "m": [
+        663.46,
+        672.62
+       ],
+       "geo": [
+        [
+         22.6110342,
+         120.302713
+        ],
+        [
+         22.6111141,
+         120.3026902
+        ]
+       ],
+       "heading": 345,
+       "recentDirectM": 0,
+       "recentSideM": 9.1,
+       "evidence": [
+        "optionalwalk-turn-north#0",
+        "optionalwalk-turn-north#1",
+        "optionalwalk-turn-north#2"
+       ]
+      },
+      {
+       "edge": 1,
+       "m": [
+        672.62,
+        677.55
+       ],
+       "geo": [
+        [
+         22.6111141,
+         120.3026902
+        ],
+        [
+         22.6111572,
+         120.3026779
+        ]
+       ],
+       "heading": 345,
+       "recentDirectM": 0,
+       "recentSideM": 4.9,
+       "evidence": [
+        "optionalwalk-turn-north#1",
+        "optionalwalk-turn-north#2"
+       ]
+      },
+      {
+       "edge": 2,
+       "m": [
+        677.55,
+        684.64
+       ],
+       "geo": [
+        [
+         22.6111572,
+         120.3026779
+        ],
+        [
+         22.611219,
+         120.3026602
+        ]
+       ],
+       "heading": 345,
+       "recentDirectM": 0,
+       "recentSideM": 7.1,
+       "evidence": [
+        "optionalwalk-turn-north#1",
+        "optionalwalk-turn-north#2",
+        "optionalwalk-turn-north#3"
+       ]
+      },
+      {
+       "edge": 3,
+       "m": [
+        684.64,
+        686.07
+       ],
+       "geo": [
+        [
+         22.611219,
+         120.3026602
+        ],
+        [
+         22.6112311,
+         120.3026553
+        ]
+       ],
+       "heading": 339,
+       "recentDirectM": 0,
+       "recentSideM": 1.4,
+       "evidence": [
+        "optionalwalk-turn-north#2",
+        "optionalwalk-turn-north#3"
+       ]
+      },
+      {
+       "edge": 4,
+       "m": [
+        686.07,
+        699.79
+       ],
+       "geo": [
+        [
+         22.6112311,
+         120.3026553
+        ],
+        [
+         22.6113472,
+         120.3026086
+        ]
+       ],
+       "heading": 340,
+       "recentDirectM": 0,
+       "recentSideM": 13.7,
+       "evidence": [
+        "optionalwalk-turn-north#2",
+        "optionalwalk-turn-north#3",
+        "optionalwalk-turn-north#4",
+        "optionalwalk-turn-north#5"
+       ]
+      },
+      {
+       "edge": 4,
+       "m": [
+        699.79,
+        713.52
+       ],
+       "geo": [
+        [
+         22.6113472,
+         120.3026086
+        ],
+        [
+         22.6114633,
+         120.3025619
+        ]
+       ],
+       "heading": 340,
+       "recentDirectM": 0,
+       "recentSideM": 13.7,
+       "evidence": [
+        "optionalwalk-turn-north#4",
+        "optionalwalk-turn-north#5",
+        "optionalwalk-turn-north#6"
+       ]
+      },
+      {
+       "edge": 5,
+       "m": [
+        713.52,
+        715.69
+       ],
+       "geo": [
+        [
+         22.6114633,
+         120.3025619
+        ],
+        [
+         22.6114817,
+         120.3025545
+        ]
+       ],
+       "heading": 340,
+       "recentDirectM": 0,
+       "recentSideM": 2.2,
+       "evidence": [
+        "optionalwalk-turn-north#5",
+        "optionalwalk-turn-north#6",
+        "optionalwalk-turn-north#7"
+       ]
+      },
+      {
+       "edge": 6,
+       "m": [
+        715.69,
+        719.66
+       ],
+       "geo": [
+        [
+         22.6114817,
+         120.3025545
+        ],
+        [
+         22.6115155,
+         120.3025418
+        ]
+       ],
+       "heading": 341,
+       "recentDirectM": 0,
+       "recentSideM": 4,
+       "evidence": [
+        "optionalwalk-turn-north#6",
+        "optionalwalk-turn-north#7"
+       ]
+      },
+      {
+       "edge": 7,
+       "m": [
+        719.66,
+        726.21
+       ],
+       "geo": [
+        [
+         22.6115155,
+         120.3025418
+        ],
+        [
+         22.6115708,
+         120.3025191
+        ]
+       ],
+       "heading": 339,
+       "recentDirectM": 0,
+       "recentSideM": 6.6,
+       "evidence": [
+        "optionalwalk-turn-north#6",
+        "optionalwalk-turn-north#7"
+       ]
+      },
+      {
+       "edge": 8,
+       "m": [
+        726.21,
+        732.51
+       ],
+       "geo": [
+        [
+         22.6115708,
+         120.3025191
+        ],
+        [
+         22.6116237,
+         120.3024966
+        ]
+       ],
+       "heading": 338,
+       "recentDirectM": 0,
+       "recentSideM": 6.3,
+       "evidence": [
+        "optionalwalk-turn-north#6",
+        "optionalwalk-turn-north#7"
+       ]
+      },
+      {
+       "edge": 9,
+       "m": [
+        732.51,
+        743.5
+       ],
+       "geo": [
+        [
+         22.6116237,
+         120.3024966
+        ],
+        [
+         22.6117081,
+         120.3025528
+        ]
+       ],
+       "heading": 32,
+       "recentDirectM": 0,
+       "recentSideM": 11,
+       "evidence": [
+        "optionalwalk-turn-north#6",
+        "optionalwalk-turn-north#7"
+       ]
+      }
+     ],
+     "recentSameMonthDirectM": 0,
+     "recentSameMonthSideM": 80,
+     "anyRecentAdjacentM": 80,
+     "remainingRecentAdjacentM": 0
+    },
+    {
+     "key": "gymSpur5",
+     "name": "穿越路口至中華四路店址外",
+     "startM": 743.5,
+     "endM": 847.7,
+     "cells": [
+      {
+       "edge": 0,
+       "m": [
+        743.5,
+        750.74
+       ],
+       "geo": [
+        [
+         22.6117081,
+         120.3025528
+        ],
+        [
+         22.6117306,
+         120.3026189
+        ]
+       ],
+       "heading": 70,
+       "recentDirectM": 0,
+       "recentSideM": 7.2,
+       "evidence": [
+        "optionalwalk-gym-north#0",
+        "optionalwalk-gym-north#1"
+       ]
+      },
+      {
+       "edge": 1,
+       "m": [
+        750.74,
+        759.85
+       ],
+       "geo": [
+        [
+         22.6117306,
+         120.3026189
+        ],
+        [
+         22.6117563,
+         120.3027031
+        ]
+       ],
+       "heading": 72,
+       "recentDirectM": 0,
+       "recentSideM": 2.7,
+       "evidence": [
+        "optionalwalk-gym-north#0",
+        "optionalwalk-gym-north#1",
+        "optionalwalk-gym-door#8",
+        "optionalwalk-gym-door#9"
+       ]
+      },
+      {
+       "edge": 2,
+       "m": [
+        759.85,
+        771.57
+       ],
+       "geo": [
+        [
+         22.6117563,
+         120.3027031
+        ],
+        [
+         22.611796,
+         120.3028087
+        ]
+       ],
+       "heading": 68,
+       "recentDirectM": 0,
+       "recentSideM": 3.2,
+       "evidence": [
+        "optionalwalk-gym-door#6",
+        "optionalwalk-gym-door#7",
+        "optionalsupp-gym-address#6",
+        "optionalsupp-gym-address#7"
+       ]
+      },
+      {
+       "edge": 3,
+       "m": [
+        771.57,
+        790.6
+       ],
+       "geo": [
+        [
+         22.611796,
+         120.3028087
+        ],
+        [
+         22.6119571,
+         120.3027444
+        ]
+       ],
+       "heading": 340,
+       "recentDirectM": 0,
+       "recentSideM": 19,
+       "evidence": [
+        "optionalwalk-gym-door#4",
+        "optionalwalk-gym-door#5",
+        "optionalwalk-gym-door#6",
+        "optionalwalk-gym-door#7",
+        "optionalsupp-gym-address#4",
+        "optionalsupp-gym-address#5",
+        "optionalsupp-gym-address#6",
+        "optionalsupp-gym-address#7",
+        "optionalsupp-gym-opposite#5",
+        "optionalsupp-gym-opposite#6"
+       ]
+      },
+      {
+       "edge": 3,
+       "m": [
+        790.6,
+        809.63
+       ],
+       "geo": [
+        [
+         22.6119571,
+         120.3027444
+        ],
+        [
+         22.6121183,
+         120.3026801
+        ]
+       ],
+       "heading": 340,
+       "recentDirectM": 0,
+       "recentSideM": 19,
+       "evidence": [
+        "optionalwalk-gym-door#3",
+        "optionalwalk-gym-door#4",
+        "optionalwalk-gym-door#5",
+        "optionalsupp-gym-address#3",
+        "optionalsupp-gym-address#4",
+        "optionalsupp-gym-address#5",
+        "optionalsupp-gym-opposite#4",
+        "optionalsupp-gym-opposite#5",
+        "optionalsupp-gym-opposite#6"
+       ]
+      },
+      {
+       "edge": 3,
+       "m": [
+        809.63,
+        828.66
+       ],
+       "geo": [
+        [
+         22.6121183,
+         120.3026801
+        ],
+        [
+         22.6122794,
+         120.3026158
+        ]
+       ],
+       "heading": 340,
+       "recentDirectM": 0,
+       "recentSideM": 19,
+       "evidence": [
+        "optionalwalk-gym-door#1",
+        "optionalwalk-gym-door#2",
+        "optionalwalk-gym-door#3",
+        "optionalwalk-gym-door#4",
+        "optionalsupp-gym-address#1",
+        "optionalsupp-gym-address#2",
+        "optionalsupp-gym-address#3",
+        "optionalsupp-gym-address#4",
+        "optionalsupp-gym-opposite#2",
+        "optionalsupp-gym-opposite#3",
+        "optionalsupp-gym-opposite#4",
+        "optionalsupp-gym-opposite#5"
+       ]
+      },
+      {
+       "edge": 3,
+       "m": [
+        828.66,
+        847.7
+       ],
+       "geo": [
+        [
+         22.6122794,
+         120.3026158
+        ],
+        [
+         22.6124406,
+         120.3025515
+        ]
+       ],
+       "heading": 340,
+       "recentDirectM": 0,
+       "recentSideM": 19,
+       "evidence": [
+        "optionalwalk-gym-door#0",
+        "optionalwalk-gym-door#1",
+        "optionalwalk-gym-door#2",
+        "optionalsupp-gym-address#0",
+        "optionalsupp-gym-address#1",
+        "optionalsupp-gym-address#2",
+        "optionalsupp-gym-opposite#0",
+        "optionalsupp-gym-opposite#1",
+        "optionalsupp-gym-opposite#2",
+        "optionalsupp-gym-opposite#3"
+       ]
+      }
+     ],
+     "recentSameMonthDirectM": 0,
+     "recentSameMonthSideM": 89.2,
+     "anyRecentAdjacentM": 89.2,
+     "remainingRecentAdjacentM": 15
+    }
+   ]
+  }
+ ],
+ "attempts": [
+  {
+   "id": "optionalwalk-station-out",
+   "section": "approach1",
+   "requested": [
+    22.606039,
+    120.307818
+   ],
+   "lookAt": null,
+   "direction": 1,
+   "checked": "2026-12-02",
+   "stop": "接近路段出口",
+   "steps": [
+    {
+     "index": 0,
+     "projectionM": 0,
+     "offsetM": 6.8,
+     "camera": [
+      22.606099,
+      120.3078323
+     ],
+     "pano": "QtLBCBgeEl0O4k4T3Nft-g",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=QtLBCBgeEl0O4k4T3Nft-g&heading=139",
+     "road": "45 中山三路",
+     "headings": [
+      [
+       "F",
+       139
+      ],
+      [
+       "R",
+       232
+      ],
+      [
+       "B",
+       322
+      ],
+      [
+       "L",
+       52
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-10",
+       "2024-04",
+       "2018-11"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "QtLBCBgeEl0O4k4T3Nft-g"
+     },
+     "previousAction": null,
+     "complete": true,
+     "view": "側看",
+     "seen": "相機在中山三路側車道向東南，西南側方磚人行道有單車架、樹穴與街樹，東北側分隔植栽把側車道與主車流分開。"
+    },
+    {
+     "index": 1,
+     "projectionM": 5.5,
+     "offsetM": 5.1,
+     "camera": [
+      22.6060249,
+      120.3078893
+     ],
+     "pano": "GmIhrbZqiC4bAmy3o7Yl9A",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=GmIhrbZqiC4bAmy3o7Yl9A&heading=143",
+     "road": "45 中山三路",
+     "headings": [
+      [
+       "F",
+       143
+      ],
+      [
+       "R",
+       232
+      ],
+      [
+       "B",
+       322
+      ],
+      [
+       "L",
+       52
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-10",
+       "2024-04",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2016-04",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "GmIhrbZqiC4bAmy3o7Yl9A"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "相機在中山三路側車道向東南，西南側方磚人行道有單車架、樹穴與街樹，東北側分隔植栽把側車道與主車流分開。"
+    },
+    {
+     "index": 2,
+     "projectionM": 15.7,
+     "offsetM": 5.2,
+     "camera": [
+      22.6059501,
+      120.3079469
+     ],
+     "pano": "XkfOfI2Opcsho_h2mTzLdQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=XkfOfI2Opcsho_h2mTzLdQ&heading=142",
+     "road": "43 中山三路",
+     "headings": [
+      [
+       "F",
+       142
+      ],
+      [
+       "R",
+       232
+      ],
+      [
+       "B",
+       321
+      ],
+      [
+       "L",
+       52
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "XkfOfI2Opcsho_h2mTzLdQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "相機在中山三路側車道向東南，西南側方磚人行道有單車架、樹穴與街樹，東北側分隔植栽把側車道與主車流分開。"
+    },
+    {
+     "index": 3,
+     "projectionM": 25.9,
+     "offsetM": 5.5,
+     "camera": [
+      22.6058751,
+      120.308006
+     ],
+     "pano": "tm46Bb7zigRdvBTEmatfjQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=tm46Bb7zigRdvBTEmatfjQ&heading=142",
+     "road": "43 中山三路",
+     "headings": [
+      [
+       "F",
+       142
+      ],
+      [
+       "R",
+       230
+      ],
+      [
+       "B",
+       320
+      ],
+      [
+       "L",
+       50
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-04",
+       "2022-02",
+       "2021-03",
+       "2020-07",
+       "2019-05",
+       "2016-04",
+       "2012-01"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "tm46Bb7zigRdvBTEmatfjQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "沿車道經過西南側候車亭與方磚廣場，廣告面板和樹幹遮住其後。"
+    },
+    {
+     "index": 4,
+     "projectionM": 36.1,
+     "offsetM": 5.7,
+     "camera": [
+      22.6058011,
+      120.3080646
+     ],
+     "pano": "OKolKE0bTGZob8Jlrx0J7w",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=OKolKE0bTGZob8Jlrx0J7w&heading=141",
+     "road": "43 中山三路",
+     "headings": [
+      [
+       "F",
+       141
+      ],
+      [
+       "R",
+       229
+      ],
+      [
+       "B",
+       320
+      ],
+      [
+       "L",
+       49
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-10",
+       "2024-04",
+       "2022-02",
+       "2021-03",
+       "2020-07",
+       "2019-05",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "OKolKE0bTGZob8Jlrx0J7w"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "沿車道經過西南側候車亭與方磚廣場，廣告面板和樹幹遮住其後。"
+    },
+    {
+     "index": 5,
+     "projectionM": 46.5,
+     "offsetM": 5.7,
+     "camera": [
+      22.6057282,
+      120.3081233
+     ],
+     "pano": "VM3KSR5QdHlI1sgz1Rix-Q",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=VM3KSR5QdHlI1sgz1Rix-Q&heading=139",
+     "road": "43 中山三路",
+     "headings": [
+      [
+       "F",
+       139
+      ],
+      [
+       "R",
+       230
+      ],
+      [
+       "B",
+       319
+      ],
+      [
+       "L",
+       48
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2022-02",
+       "2021-03",
+       "2020-07",
+       "2018-11",
+       "2016-04",
+       "2012-01"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "VM3KSR5QdHlI1sgz1Rix-Q"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "路外有公車站牌、較寬的硬鋪、樹池和斜撐玻璃棚。車道相機沒有通過棚內或電梯門檻。"
+    },
+    {
+     "index": 6,
+     "projectionM": 56.5,
+     "offsetM": 5.5,
+     "camera": [
+      22.6056552,
+      120.3081819
+     ],
+     "pano": "4mgUARVWNiEASdM3UJXiaA",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=4mgUARVWNiEASdM3UJXiaA&heading=139",
+     "road": "43 中山三路",
+     "headings": [
+      [
+       "F",
+       139
+      ],
+      [
+       "R",
+       229
+      ],
+      [
+       "B",
+       319
+      ],
+      [
+       "L",
+       49
+      ]
+     ],
+     "history": {
+      "available": [
+       "2025-11",
+       "2024-10",
+       "2024-04",
+       "2022-02",
+       "2021-03",
+       "2020-07",
+       "2016-04",
+       "2012-01"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "4mgUARVWNiEASdM3UJXiaA"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "路外有公車站牌、較寬的硬鋪、樹池和斜撐玻璃棚。車道相機沒有通過棚內或電梯門檻。"
+    },
+    {
+     "index": 7,
+     "projectionM": 64.6,
+     "offsetM": 5.8,
+     "camera": [
+      22.6055812,
+      120.3082408
+     ],
+     "pano": "TjsCGZ9MYNNg9OooPKHEWg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=TjsCGZ9MYNNg9OooPKHEWg&heading=139",
+     "road": "43 中山三路",
+     "headings": [
+      [
+       "F",
+       139
+      ],
+      [
+       "R",
+       229
+      ],
+      [
+       "B",
+       319
+      ],
+      [
+       "L",
+       50
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-10",
+       "2024-04",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2016-04",
+       "2012-01",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "TjsCGZ9MYNNg9OooPKHEWg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "路外有公車站牌、較寬的硬鋪、樹池和斜撐玻璃棚。車道相機沒有通過棚內或電梯門檻。"
+    }
+   ]
+  },
+  {
+   "id": "optionalwalk-station-back",
+   "section": "approach1",
+   "requested": [
+    22.605571368507267,
+    120.30818341650789
+   ],
+   "lookAt": null,
+   "direction": -1,
+   "checked": "2026-12-02",
+   "stop": "目前方向沒有取得新的實際全景",
+   "steps": [
+    {
+     "index": 0,
+     "projectionM": 64.6,
+     "offsetM": 18.2,
+     "camera": [
+      22.6054292,
+      120.308283
+     ],
+     "pano": "9E6_U4yeHQuR-kiU30U7Qg",
+     "capture": "2025-11",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=9E6_U4yeHQuR-kiU30U7Qg&heading=325",
+     "road": "43 台17線",
+     "headings": [
+      [
+       "F",
+       325
+      ],
+      [
+       "R",
+       47
+      ],
+      [
+       "B",
+       138
+      ],
+      [
+       "L",
+       228
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-10",
+       "2024-04",
+       "2022-02"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "n2z_y4ItDzEgY_Nqazj4GQ",
+      "fallback": "日期選擇後重新於相同入口放置黃色小人"
+     },
+     "previousAction": null,
+     "complete": true,
+     "view": "側看",
+     "seen": "相機在中山三路玻璃棚西南側的鋪面，與原三點資料尾端隔約18公尺。白色斜撐、玻璃及矮牆近距離可辨，附近樹穴有矮植栽。沒有接到下一個全景。"
+    }
+   ]
+  },
+  {
+   "id": "optionalwalk-gym-door",
+   "section": "gymSpur5",
+   "requested": [
+    22.6124406,
+    120.3025515
+   ],
+   "lookAt": null,
+   "direction": -1,
+   "checked": "2026-12-02",
+   "stop": "目前方向沒有取得新的實際全景",
+   "steps": [
+    {
+     "index": 0,
+     "projectionM": 841.7,
+     "offsetM": 2.9,
+     "camera": [
+      22.6123808,
+      120.3025455
+     ],
+     "pano": "GPFtROuNFR8lNPD6E4wSKQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=GPFtROuNFR8lNPD6E4wSKQ&heading=171",
+     "road": "36 中華四路",
+     "headings": [
+      [
+       "F",
+       171
+      ],
+      [
+       "R",
+       243
+      ],
+      [
+       "B",
+       337
+      ],
+      [
+       "L",
+       66
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2022-01",
+       "2020-12",
+       "2019-05",
+       "2018-11",
+       "2017-06",
+       "2017-02",
+       "2016-03",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "GPFtROuNFR8lNPD6E4wSKQ"
+     },
+     "previousAction": null,
+     "complete": true,
+     "view": "側看",
+     "seen": "中華四路36號前，從機車側車道往東側看見橘褐色樓面、退縮騎樓、地面磚與停車格。無法由此單獨辨認38號大門。"
+    },
+    {
+     "index": 1,
+     "projectionM": 831.6,
+     "offsetM": 3,
+     "camera": [
+      22.6122951,
+      120.3025783
+     ],
+     "pano": "ocWlSeiZuaf46k5TkeijIw",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ocWlSeiZuaf46k5TkeijIw&heading=157",
+     "road": "32 中華四路",
+     "headings": [
+      [
+       "F",
+       157
+      ],
+      [
+       "R",
+       247
+      ],
+      [
+       "B",
+       337
+      ],
+      [
+       "L",
+       66
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-10",
+       "2024-04",
+       "2022-01",
+       "2020-12",
+       "2020-07",
+       "2018-11",
+       "2017-06",
+       "2017-02",
+       "2016-03",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "ocWlSeiZuaf46k5TkeijIw"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "從側車道連續向南經公寓店面、樹穴及紅磚人行空間。汽機車與騎樓柱遮擋部分地面，西側樹帶隔開主車道。"
+    },
+    {
+     "index": 2,
+     "projectionM": 821.4,
+     "offsetM": 3.1,
+     "camera": [
+      22.6122082,
+      120.3026118
+     ],
+     "pano": "_tC3jxI5rS1Xv8uxbNL1eQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=_tC3jxI5rS1Xv8uxbNL1eQ&heading=157",
+     "road": "28 中華四路",
+     "headings": [
+      [
+       "F",
+       157
+      ],
+      [
+       "R",
+       247
+      ],
+      [
+       "B",
+       336
+      ],
+      [
+       "L",
+       66
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-10",
+       "2024-04",
+       "2022-02",
+       "2020-12",
+       "2019-05",
+       "2018-11",
+       "2017-06",
+       "2017-02",
+       "2016-03",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "_tC3jxI5rS1Xv8uxbNL1eQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "從側車道連續向南經公寓店面、樹穴及紅磚人行空間。汽機車與騎樓柱遮擋部分地面，西側樹帶隔開主車道。"
+    },
+    {
+     "index": 3,
+     "projectionM": 811.1,
+     "offsetM": 3.2,
+     "camera": [
+      22.6121208,
+      120.3026457
+     ],
+     "pano": "-e3fuwykpRIOqZN43GaKsw",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=-e3fuwykpRIOqZN43GaKsw&heading=156",
+     "road": "22 中華四路",
+     "headings": [
+      [
+       "F",
+       156
+      ],
+      [
+       "R",
+       246
+      ],
+      [
+       "B",
+       336
+      ],
+      [
+       "L",
+       66
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "-e3fuwykpRIOqZN43GaKsw"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "從側車道連續向南經公寓店面、樹穴及紅磚人行空間。汽機車與騎樓柱遮擋部分地面，西側樹帶隔開主車道。"
+    },
+    {
+     "index": 4,
+     "projectionM": 800.6,
+     "offsetM": 3.4,
+     "camera": [
+      22.6120314,
+      120.30268
+     ],
+     "pano": "A0AkU_J9_ZYPZWAciBVodg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=A0AkU_J9_ZYPZWAciBVodg&heading=156",
+     "road": "20 中華四路",
+     "headings": [
+      [
+       "F",
+       156
+      ],
+      [
+       "R",
+       246
+      ],
+      [
+       "B",
+       337
+      ],
+      [
+       "L",
+       67
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-10"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "A0AkU_J9_ZYPZWAciBVodg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "從側車道連續向南經公寓店面、樹穴及紅磚人行空間。汽機車與騎樓柱遮擋部分地面，西側樹帶隔開主車道。"
+    },
+    {
+     "index": 5,
+     "projectionM": 790.3,
+     "offsetM": 3.4,
+     "camera": [
+      22.6119436,
+      120.3027141
+     ],
+     "pano": "ZywwbJIq3EbzXLdU54UAmw",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ZywwbJIq3EbzXLdU54UAmw&heading=178",
+     "road": "2 中華四路",
+     "headings": [
+      [
+       "F",
+       178
+      ],
+      [
+       "R",
+       267
+      ],
+      [
+       "B",
+       357
+      ],
+      [
+       "L",
+       87
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2022-01"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "ZywwbJIq3EbzXLdU54UAmw"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "靠近新光路街角，東側玻璃轉角樓面及斑馬線、西側狹長樹島可見。"
+    },
+    {
+     "index": 6,
+     "projectionM": 779.9,
+     "offsetM": 3.3,
+     "camera": [
+      22.6118559,
+      120.3027502
+     ],
+     "pano": "7uoD704GeGViGHjjPQGPIA",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=7uoD704GeGViGHjjPQGPIA&heading=231",
+     "road": "2 中華四路",
+     "headings": [
+      [
+       "F",
+       231
+      ],
+      [
+       "R",
+       304
+      ],
+      [
+       "B",
+       43
+      ],
+      [
+       "L",
+       131
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "7uoD704GeGViGHjjPQGPIA"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "靠近新光路街角，東側玻璃轉角樓面及斑馬線、西側狹長樹島可見。"
+    },
+    {
+     "index": 7,
+     "projectionM": 768.4,
+     "offsetM": 2.1,
+     "camera": [
+      22.6117676,
+      120.3027876
+     ],
+     "pano": "owtpaB-iSuBjBM0pcs9tvQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=owtpaB-iSuBjBM0pcs9tvQ&heading=250",
+     "road": "2 中華四路",
+     "headings": [
+      [
+       "F",
+       250
+      ],
+      [
+       "R",
+       336
+      ],
+      [
+       "B",
+       66
+      ],
+      [
+       "L",
+       157
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-04",
+       "2022-02",
+       "2020-12",
+       "2019-05",
+       "2018-11",
+       "2017-06",
+       "2017-02",
+       "2016-03",
+       "2011-12",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "owtpaB-iSuBjBM0pcs9tvQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "在中華／新光路口內，畫面可見穿越帶、轉角道路、標線和花台。"
+    },
+    {
+     "index": 8,
+     "projectionM": 758.7,
+     "offsetM": 4.5,
+     "camera": [
+      22.6117143,
+      120.3027062
+     ],
+     "pano": "1v5iMJDPBzLik9AfnmZI9g",
+     "capture": "2024-10",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=1v5iMJDPBzLik9AfnmZI9g&heading=246",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       246
+      ],
+      [
+       "R",
+       338
+      ],
+      [
+       "B",
+       67
+      ],
+      [
+       "L",
+       157
+      ]
+     ],
+     "history": {
+      "available": [
+       "2024-10",
+       "2024-04",
+       "2022-01",
+       "2020-12",
+       "2020-07",
+       "2019-06",
+       "2018-11",
+       "2016-03",
+       "2014-04",
+       "2011-12"
+      ],
+      "selected": "2024-10",
+      "selectedPano": "1v5iMJDPBzLik9AfnmZI9g"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "在中華／新光路口內，畫面可見穿越帶、轉角道路、標線和花台。"
+    },
+    {
+     "index": 9,
+     "projectionM": 755.3,
+     "offsetM": 9.2,
+     "camera": [
+      22.6116646,
+      120.3026893
+     ],
+     "pano": "WWG91oFERhFf-t_k7-OQWQ",
+     "capture": "2020-12",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=WWG91oFERhFf-t_k7-OQWQ&heading=248",
+     "road": "中華五路",
+     "headings": [
+      [
+       "F",
+       248
+      ],
+      [
+       "R",
+       337
+      ],
+      [
+       "B",
+       67
+      ],
+      [
+       "L",
+       158
+      ]
+     ],
+     "history": {
+      "available": [
+       "2020-12",
+       "2020-07"
+      ],
+      "selected": "2020-07",
+      "selectedPano": "WWG91oFERhFf-t_k7-OQWQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "取景已變為2020年12月，路口舊照片，不能與上一張接成近期連續人行路線。"
+    }
+   ]
+  },
+  {
+   "id": "optionalwalk-expo-junction",
+   "section": "gymSpur1",
+   "requested": [
+    22.60762,
+    120.2998196
+   ],
+   "lookAt": null,
+   "direction": 1,
+   "checked": "2026-12-02",
+   "stop": "目前方向沒有取得新的實際全景",
+   "steps": [
+    {
+     "index": 0,
+     "projectionM": 0,
+     "offsetM": 7.5,
+     "camera": [
+      22.6076026,
+      120.2997494
+     ],
+     "pano": "VcoW8tLC5Yqxwf3CBbxifA",
+     "capture": "2025-11",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=VcoW8tLC5Yqxwf3CBbxifA&heading=73",
+     "road": "高雄市",
+     "headings": [
+      [
+       "F",
+       73
+      ],
+      [
+       "R",
+       154
+      ],
+      [
+       "B",
+       245
+      ],
+      [
+       "L",
+       334
+      ]
+     ],
+     "history": {
+      "available": []
+     },
+     "previousAction": null,
+     "complete": true,
+     "view": "側看",
+     "seen": "展覽館東面鋪面邊緣、玻璃外牆、路旁小亭與當時的交通錐。"
+    },
+    {
+     "index": 1,
+     "projectionM": 3,
+     "offsetM": 0.2,
+     "camera": [
+      22.6076309,
+      120.2998468
+     ],
+     "pano": "yv8EJBpYtYtcRkp_5WyQqg",
+     "capture": "2025-11",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=yv8EJBpYtYtcRkp_5WyQqg&heading=65",
+     "road": "高雄市",
+     "headings": [
+      [
+       "F",
+       65
+      ],
+      [
+       "R",
+       155
+      ],
+      [
+       "B",
+       245
+      ],
+      [
+       "L",
+       335
+      ]
+     ],
+     "history": {
+      "available": []
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "原位置",
+     "seen": "相機從展館東側公共空間接近跨軌道口。地面鋪面與平面輕軌、低綠籬、轉彎標線可辨。"
+    },
+    {
+     "index": 2,
+     "projectionM": 13.4,
+     "offsetM": 0,
+     "camera": [
+      22.6076621,
+      120.2999413
+     ],
+     "pano": "hdqoBQczt6eOxt1UQfYVMA",
+     "capture": "2025-11",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=hdqoBQczt6eOxt1UQfYVMA&heading=64",
+     "road": "高雄市",
+     "headings": [
+      [
+       "F",
+       64
+      ],
+      [
+       "R",
+       155
+      ],
+      [
+       "B",
+       245
+      ],
+      [
+       "L",
+       334
+      ]
+     ],
+     "history": {
+      "available": []
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "原位置",
+     "seen": "相機從展館東側公共空間接近跨軌道口。地面鋪面與平面輕軌、低綠籬、轉彎標線可辨。"
+    },
+    {
+     "index": 3,
+     "projectionM": 21.7,
+     "offsetM": 2.4,
+     "camera": [
+      22.607709,
+      120.3000093
+     ],
+     "pano": "5U7zHb3wpI1xuhwu6cR-kA",
+     "capture": "2025-11",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=5U7zHb3wpI1xuhwu6cR-kA&heading=64",
+     "road": "高雄市",
+     "headings": [
+      [
+       "F",
+       64
+      ],
+      [
+       "R",
+       157
+      ],
+      [
+       "B",
+       246
+      ],
+      [
+       "L",
+       336
+      ]
+     ],
+     "history": {
+      "available": [
+       "2025-11",
+       "2011-06"
+      ],
+      "selected": "2025-11",
+      "selectedPano": "5U7zHb3wpI1xuhwu6cR-kA"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "原位置",
+     "seen": "相機在當時展館側平交道，可辨鋼軌與警示地面、對面車道，往對面接點的下一個全景沒有載入。"
+    }
+   ]
+  },
+  {
+   "id": "optionalwalk-chenggong-north",
+   "section": "gymSpur2",
+   "requested": [
+    22.6077328,
+    120.3001447
+   ],
+   "lookAt": null,
+   "direction": 1,
+   "checked": "2026-12-02",
+   "stop": "接近路段出口",
+   "steps": [
+    {
+     "index": 0,
+     "projectionM": 35.7,
+     "offsetM": 10.4,
+     "camera": [
+      22.6076765,
+      120.3002252
+     ],
+     "pano": "MnQAibrn4vPmn-HItio2rg",
+     "capture": "2024-10",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=MnQAibrn4vPmn-HItio2rg&heading=333",
+     "road": "39 成功二路",
+     "headings": [
+      [
+       "F",
+       333
+      ],
+      [
+       "R",
+       69
+      ],
+      [
+       "B",
+       158
+      ],
+      [
+       "L",
+       248
+      ]
+     ],
+     "history": {
+      "available": [
+       "2024-10",
+       "2024-04",
+       "2022-02",
+       "2020-12",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2017-03",
+       "2016-04",
+       "2015-03",
+       "2014-04",
+       "2011-12",
+       "2009-09"
+      ],
+      "selected": "2024-10",
+      "selectedPano": "MnQAibrn4vPmn-HItio2rg"
+     },
+     "previousAction": null,
+     "complete": true,
+     "view": "側看",
+     "seen": "相機在成功二路車道，東側有一排大樹、寬路緣與圍界，西側隔車道才到展館的弧形玻璃立面。"
+    },
+    {
+     "index": 1,
+     "projectionM": 38.6,
+     "offsetM": 5.5,
+     "camera": [
+      22.6077736,
+      120.3001862
+     ],
+     "pano": "oWk8Vt1b3MaHhidWjTKkxg",
+     "capture": "2024-10",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=oWk8Vt1b3MaHhidWjTKkxg&heading=337",
+     "road": "39 成功二路",
+     "headings": [
+      [
+       "F",
+       337
+      ],
+      [
+       "R",
+       68
+      ],
+      [
+       "B",
+       158
+      ],
+      [
+       "L",
+       247
+      ]
+     ],
+     "history": {
+      "available": [
+       "2024-10",
+       "2024-04",
+       "2020-12",
+       "2019-05",
+       "2018-11",
+       "2016-04",
+       "2015-03",
+       "2014-04",
+       "2009-09"
+      ],
+      "selected": "2024-10",
+      "selectedPano": "oWk8Vt1b3MaHhidWjTKkxg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "相機在成功二路車道，東側有一排大樹、寬路緣與圍界，西側隔車道才到展館的弧形玻璃立面。"
+    },
+    {
+     "index": 2,
+     "projectionM": 47.8,
+     "offsetM": 7.5,
+     "camera": [
+      22.6078138,
+      120.3000377
+     ],
+     "pano": "UbJ0eg_S8rhRc_tMBi4Gzw",
+     "capture": "2025-11",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=UbJ0eg_S8rhRc_tMBi4Gzw&heading=338",
+     "road": "39 成功二路",
+     "headings": [
+      [
+       "F",
+       338
+      ],
+      [
+       "R",
+       68
+      ],
+      [
+       "B",
+       158
+      ],
+      [
+       "L",
+       247
+      ]
+     ],
+     "history": {
+      "available": [
+       "2025-11",
+       "2022-02",
+       "2020-12",
+       "2019-05",
+       "2018-11",
+       "2017-07",
+       "2017-03",
+       "2016-04",
+       "2011-12"
+      ],
+      "selected": "2024-10",
+      "selectedPano": "UbJ0eg_S8rhRc_tMBi4Gzw"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "2025年11月沿成功二路近輕軌一側，向西可見草皮軌道、展館入口和玻璃立面，向東是對面樹列或工地。"
+    },
+    {
+     "index": 3,
+     "projectionM": 61.2,
+     "offsetM": 6.5,
+     "camera": [
+      22.6079308,
+      120.3000039
+     ],
+     "pano": "bxE-Awtq2DGfHHhjJXnHlg",
+     "capture": "2025-11",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=bxE-Awtq2DGfHHhjJXnHlg&heading=337",
+     "road": "39 成功二路",
+     "headings": [
+      [
+       "F",
+       337
+      ],
+      [
+       "R",
+       68
+      ],
+      [
+       "B",
+       157
+      ],
+      [
+       "L",
+       247
+      ]
+     ],
+     "history": {
+      "available": [
+       "2025-11",
+       "2024-10",
+       "2024-04",
+       "2022-02",
+       "2019-05",
+       "2018-11",
+       "2017-03",
+       "2016-04",
+       "2015-03",
+       "2014-03",
+       "2011-12"
+      ],
+      "selected": "2025-11",
+      "selectedPano": "bxE-Awtq2DGfHHhjJXnHlg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "2025年11月沿成功二路近輕軌一側，向西可見草皮軌道、展館入口和玻璃立面，向東是對面樹列或工地。"
+    },
+    {
+     "index": 4,
+     "projectionM": 74.4,
+     "offsetM": 6.9,
+     "camera": [
+      22.6080426,
+      120.2999582
+     ],
+     "pano": "Xg_FXjeZOWEIxJMPzrD6tQ",
+     "capture": "2025-11",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Xg_FXjeZOWEIxJMPzrD6tQ&heading=338",
+     "road": "39 成功二路",
+     "headings": [
+      [
+       "F",
+       338
+      ],
+      [
+       "R",
+       67
+      ],
+      [
+       "B",
+       157
+      ],
+      [
+       "L",
+       247
+      ]
+     ],
+     "history": {
+      "available": [
+       "2024-10"
+      ],
+      "selected": "2025-11",
+      "selectedPano": "Xg_FXjeZOWEIxJMPzrD6tQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "2025年11月沿成功二路近輕軌一側，向西可見草皮軌道、展館入口和玻璃立面，向東是對面樹列或工地。"
+    },
+    {
+     "index": 5,
+     "projectionM": 85.3,
+     "offsetM": 7.3,
+     "camera": [
+      22.6081343,
+      120.2999196
+     ],
+     "pano": "bkjN8Y0l2PiXJbdmSGJv9g",
+     "capture": "2025-11",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=bkjN8Y0l2PiXJbdmSGJv9g&heading=337",
+     "road": "39 成功二路",
+     "headings": [
+      [
+       "F",
+       337
+      ],
+      [
+       "R",
+       81
+      ],
+      [
+       "B",
+       166
+      ],
+      [
+       "L",
+       257
+      ]
+     ],
+     "history": {
+      "available": [
+       "2025-11",
+       "2024-10",
+       "2024-04",
+       "2022-02",
+       "2020-07",
+       "2017-07",
+       "2016-04",
+       "2014-04",
+       "2011-12",
+       "2009-08"
+      ],
+      "selected": "2025-11",
+      "selectedPano": "bkjN8Y0l2PiXJbdmSGJv9g"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "2025年11月沿成功二路近輕軌一側，向西可見草皮軌道、展館入口和玻璃立面，向東是對面樹列或工地。"
+    },
+    {
+     "index": 6,
+     "projectionM": 94.1,
+     "offsetM": 1.3,
+     "camera": [
+      22.6082349,
+      120.2999698
+     ],
+     "pano": "R4pVXkF4nahj7B3_qd9vyQ",
+     "capture": "2025-11",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=R4pVXkF4nahj7B3_qd9vyQ&heading=27",
+     "road": "45 成功二路",
+     "headings": [
+      [
+       "F",
+       27
+      ],
+      [
+       "R",
+       109
+      ],
+      [
+       "B",
+       201
+      ],
+      [
+       "L",
+       290
+      ]
+     ],
+     "history": {
+      "available": [
+       "2024-10"
+      ],
+      "selected": "2025-11",
+      "selectedPano": "R4pVXkF4nahj7B3_qd9vyQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "2025年11月沿成功二路近輕軌一側，向西可見草皮軌道、展館入口和玻璃立面，向東是對面樹列或工地。"
+    },
+    {
+     "index": 7,
+     "projectionM": 128.2,
+     "offsetM": 15.5,
+     "camera": [
+      22.6083392,
+      120.3002372
+     ],
+     "pano": "bPBKwu6B1FOHDA8fTyLE4g",
+     "capture": "2025-11",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=bPBKwu6B1FOHDA8fTyLE4g&heading=335",
+     "road": "2 林森四路",
+     "headings": [
+      [
+       "F",
+       335
+      ],
+      [
+       "R",
+       69
+      ],
+      [
+       "B",
+       158
+      ],
+      [
+       "L",
+       248
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-04",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2017-07"
+      ],
+      "selected": "2025-11",
+      "selectedPano": "bPBKwu6B1FOHDA8fTyLE4g"
+     },
+     "previousAction": "w",
+     "complete": true,
+     "view": "側看",
+     "seen": "取景轉到圍板、樹籬與園地間獨立鋪面，與既有線相隔約15.5公尺，不能確定能從前一車道步行轉入。"
+    },
+    {
+     "index": 8,
+     "projectionM": 134,
+     "offsetM": 3.7,
+     "camera": [
+      22.6084418,
+      120.300051
+     ],
+     "pano": "o6OPffkN8rB3UOMCvmOd7w",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=o6OPffkN8rB3UOMCvmOd7w&heading=338",
+     "road": "2 林森四路",
+     "headings": [
+      [
+       "F",
+       338
+      ],
+      [
+       "R",
+       68
+      ],
+      [
+       "B",
+       159
+      ],
+      [
+       "L",
+       248
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-04",
+       "2022-02",
+       "2020-07"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "o6OPffkN8rB3UOMCvmOd7w"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "回到車道在成功二路北行；路口有斑馬線，東側可見樹穴、工地圍板和出入口，西側隔道路可見展館。"
+    },
+    {
+     "index": 9,
+     "projectionM": 146.2,
+     "offsetM": 10.4,
+     "camera": [
+      22.6085279,
+      120.2999508
+     ],
+     "pano": "0hVrNQzJyXjVgWS0MEYerg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=0hVrNQzJyXjVgWS0MEYerg&heading=338",
+     "road": "47 成功二路",
+     "headings": [
+      [
+       "F",
+       338
+      ],
+      [
+       "R",
+       68
+      ],
+      [
+       "B",
+       158
+      ],
+      [
+       "L",
+       249
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-08",
+       "2024-04",
+       "2022-02",
+       "2020-12",
+       "2020-07",
+       "2019-05",
+       "2017-07",
+       "2015-03",
+       "2014-04",
+       "2011-11",
+       "2009-09"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "0hVrNQzJyXjVgWS0MEYerg"
+     },
+     "previousAction": "clickAhead",
+     "complete": true,
+     "view": "側看",
+     "seen": "回到車道在成功二路北行；路口有斑馬線，東側可見樹穴、工地圍板和出入口，西側隔道路可見展館。"
+    },
+    {
+     "index": 10,
+     "projectionM": 156.5,
+     "offsetM": 9.6,
+     "camera": [
+      22.6086183,
+      120.2999261
+     ],
+     "pano": "ABxCs7QTMKtrDRksBYugXw",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ABxCs7QTMKtrDRksBYugXw&heading=338",
+     "road": "47 成功二路",
+     "headings": [
+      [
+       "F",
+       338
+      ],
+      [
+       "R",
+       68
+      ],
+      [
+       "B",
+       158
+      ],
+      [
+       "L",
+       249
+      ]
+     ],
+     "history": {
+      "available": [
+       "2023-03",
+       "2021-01"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "ABxCs7QTMKtrDRksBYugXw"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "回到車道在成功二路北行；路口有斑馬線，東側可見樹穴、工地圍板和出入口，西側隔道路可見展館。"
+    },
+    {
+     "index": 11,
+     "projectionM": 166.7,
+     "offsetM": 9.6,
+     "camera": [
+      22.6087053,
+      120.2998952
+     ],
+     "pano": "n0urJEjvoWrC6ECjivcPcA",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=n0urJEjvoWrC6ECjivcPcA&heading=338",
+     "road": "47 成功二路",
+     "headings": [
+      [
+       "F",
+       338
+      ],
+      [
+       "R",
+       68
+      ],
+      [
+       "B",
+       158
+      ],
+      [
+       "L",
+       250
+      ]
+     ],
+     "history": {
+      "available": [
+       "2024-08",
+       "2024-04",
+       "2023-03",
+       "2022-02",
+       "2020-12",
+       "2019-05",
+       "2018-11",
+       "2017-03",
+       "2016-04",
+       "2015-03",
+       "2014-04",
+       "2011-11",
+       "2009-09"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "n0urJEjvoWrC6ECjivcPcA"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "回到車道在成功二路北行；路口有斑馬線，東側可見樹穴、工地圍板和出入口，西側隔道路可見展館。"
+    },
+    {
+     "index": 12,
+     "projectionM": 176.9,
+     "offsetM": 9.9,
+     "camera": [
+      22.6087918,
+      120.2998609
+     ],
+     "pano": "Pz6CjHsDhjSHIlGd-onMlQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Pz6CjHsDhjSHIlGd-onMlQ&heading=338",
+     "road": "71 成功二路",
+     "headings": [
+      [
+       "F",
+       338
+      ],
+      [
+       "R",
+       69
+      ],
+      [
+       "B",
+       159
+      ],
+      [
+       "L",
+       248
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-08",
+       "2024-04",
+       "2023-03",
+       "2022-02",
+       "2020-12"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "Pz6CjHsDhjSHIlGd-onMlQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "回到車道在成功二路北行；路口有斑馬線，東側可見樹穴、工地圍板和出入口，西側隔道路可見展館。"
+    },
+    {
+     "index": 13,
+     "projectionM": 187,
+     "offsetM": 10.2,
+     "camera": [
+      22.6088775,
+      120.299827
+     ],
+     "pano": "fRNn3C-de1_WGRqDlO1e4g",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=fRNn3C-de1_WGRqDlO1e4g&heading=338",
+     "road": "71 成功二路",
+     "headings": [
+      [
+       "F",
+       338
+      ],
+      [
+       "R",
+       69
+      ],
+      [
+       "B",
+       159
+      ],
+      [
+       "L",
+       249
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-04",
+       "2022-02",
+       "2020-12",
+       "2019-05",
+       "2018-11",
+       "2016-04",
+       "2015-03",
+       "2009-09"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "fRNn3C-de1_WGRqDlO1e4g"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "回到車道在成功二路北行；路口有斑馬線，東側可見樹穴、工地圍板和出入口，西側隔道路可見展館。"
+    },
+    {
+     "index": 14,
+     "projectionM": 197,
+     "offsetM": 10.5,
+     "camera": [
+      22.6089624,
+      120.299794
+     ],
+     "pano": "7lqZb4EkgzdLrS9XQ_z-6A",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=7lqZb4EkgzdLrS9XQ_z-6A&heading=338",
+     "road": "71 成功二路",
+     "headings": [
+      [
+       "F",
+       338
+      ],
+      [
+       "R",
+       68
+      ],
+      [
+       "B",
+       158
+      ],
+      [
+       "L",
+       248
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-10",
+       "2018-11"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "7lqZb4EkgzdLrS9XQ_z-6A"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "機動車道側看東側工地與樹列，西側展館玻璃、鄰側街廓與車流；施工圍板及停車不作永久物。"
+    },
+    {
+     "index": 15,
+     "projectionM": 206.9,
+     "offsetM": 10.7,
+     "camera": [
+      22.6090472,
+      120.2997618
+     ],
+     "pano": "AWUA-Uy5ADnJCcFFFd41pQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=AWUA-Uy5ADnJCcFFFd41pQ&heading=338",
+     "road": "71 成功二路",
+     "headings": [
+      [
+       "F",
+       338
+      ],
+      [
+       "R",
+       69
+      ],
+      [
+       "B",
+       158
+      ],
+      [
+       "L",
+       248
+      ]
+     ],
+     "history": {
+      "available": [
+       "2025-11",
+       "2024-10",
+       "2024-04",
+       "2020-12",
+       "2018-11",
+       "2017-07",
+       "2015-03",
+       "2011-11"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "AWUA-Uy5ADnJCcFFFd41pQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "機動車道側看東側工地與樹列，西側展館玻璃、鄰側街廓與車流；施工圍板及停車不作永久物。"
+    },
+    {
+     "index": 16,
+     "projectionM": 216.8,
+     "offsetM": 10.8,
+     "camera": [
+      22.6091313,
+      120.2997301
+     ],
+     "pano": "UOOVUkt29t1bkIwguk5CyQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=UOOVUkt29t1bkIwguk5CyQ&heading=338",
+     "road": "71 成功二路",
+     "headings": [
+      [
+       "F",
+       338
+      ],
+      [
+       "R",
+       69
+      ],
+      [
+       "B",
+       158
+      ],
+      [
+       "L",
+       248
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-10",
+       "2024-04",
+       "2020-12",
+       "2020-07",
+       "2017-03",
+       "2016-04",
+       "2014-04",
+       "2011-11",
+       "2009-09"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "UOOVUkt29t1bkIwguk5CyQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "機動車道側看東側工地與樹列，西側展館玻璃、鄰側街廓與車流；施工圍板及停車不作永久物。"
+    },
+    {
+     "index": 17,
+     "projectionM": 226.4,
+     "offsetM": 10.9,
+     "camera": [
+      22.6092138,
+      120.2996996
+     ],
+     "pano": "syzegF9oQHxTmD6tvLGTlw",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=syzegF9oQHxTmD6tvLGTlw&heading=338",
+     "road": "71 成功二路",
+     "headings": [
+      [
+       "F",
+       338
+      ],
+      [
+       "R",
+       69
+      ],
+      [
+       "B",
+       158
+      ],
+      [
+       "L",
+       248
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-10",
+       "2024-04",
+       "2022-02"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "syzegF9oQHxTmD6tvLGTlw"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "機動車道側看東側工地與樹列，西側展館玻璃、鄰側街廓與車流；施工圍板及停車不作永久物。"
+    },
+    {
+     "index": 18,
+     "projectionM": 238.1,
+     "offsetM": 11.4,
+     "camera": [
+      22.6093124,
+      120.2996596
+     ],
+     "pano": "YCPQl5CxRgvgsk0GnQ7c4w",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=YCPQl5CxRgvgsk0GnQ7c4w&heading=339",
+     "road": "71 成功二路",
+     "headings": [
+      [
+       "F",
+       339
+      ],
+      [
+       "R",
+       68
+      ],
+      [
+       "B",
+       159
+      ],
+      [
+       "L",
+       248
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2023-03"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "YCPQl5CxRgvgsk0GnQ7c4w"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "機動車道側看東側工地與樹列，西側展館玻璃、鄰側街廓與車流；施工圍板及停車不作永久物。"
+    },
+    {
+     "index": 19,
+     "projectionM": 248.4,
+     "offsetM": 11.8,
+     "camera": [
+      22.6093998,
+      120.299624
+     ],
+     "pano": "gkddkk7nncBuDj76xvvMKg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=gkddkk7nncBuDj76xvvMKg&heading=338",
+     "road": "71 成功二路",
+     "headings": [
+      [
+       "F",
+       338
+      ],
+      [
+       "R",
+       68
+      ],
+      [
+       "B",
+       158
+      ],
+      [
+       "L",
+       248
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-10",
+       "2024-04",
+       "2020-12",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2016-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "gkddkk7nncBuDj76xvvMKg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "機動車道側看東側工地與樹列，西側展館玻璃、鄰側街廓與車流；施工圍板及停車不作永久物。"
+    },
+    {
+     "index": 20,
+     "projectionM": 258.9,
+     "offsetM": 12,
+     "camera": [
+      22.6094889,
+      120.2995902
+     ],
+     "pano": "RAfJeUl9de1vgaqVB83kZw",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=RAfJeUl9de1vgaqVB83kZw&heading=338",
+     "road": "71 成功二路",
+     "headings": [
+      [
+       "F",
+       338
+      ],
+      [
+       "R",
+       68
+      ],
+      [
+       "B",
+       158
+      ],
+      [
+       "L",
+       248
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2009-09"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "RAfJeUl9de1vgaqVB83kZw"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "機動車道側看東側工地與樹列，西側展館玻璃、鄰側街廓與車流；施工圍板及停車不作永久物。"
+    },
+    {
+     "index": 21,
+     "projectionM": 269.3,
+     "offsetM": 12.1,
+     "camera": [
+      22.6095772,
+      120.2995571
+     ],
+     "pano": "-C0_WJoY2dXBeT-1DFg_6Q",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=-C0_WJoY2dXBeT-1DFg_6Q&heading=338",
+     "road": "71 成功二路",
+     "headings": [
+      [
+       "F",
+       338
+      ],
+      [
+       "R",
+       69
+      ],
+      [
+       "B",
+       158
+      ],
+      [
+       "L",
+       248
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-04",
+       "2023-03",
+       "2018-11",
+       "2017-03"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "-C0_WJoY2dXBeT-1DFg_6Q"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "機動車道側看東側工地與樹列，西側展館玻璃、鄰側街廓與車流；施工圍板及停車不作永久物。"
+    },
+    {
+     "index": 22,
+     "projectionM": 279.6,
+     "offsetM": 12.1,
+     "camera": [
+      22.6096654,
+      120.2995255
+     ],
+     "pano": "F4d-yJNzqb4Ny0T3wZYw8A",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=F4d-yJNzqb4Ny0T3wZYw8A&heading=338",
+     "road": "71 成功二路",
+     "headings": [
+      [
+       "F",
+       338
+      ],
+      [
+       "R",
+       69
+      ],
+      [
+       "B",
+       158
+      ],
+      [
+       "L",
+       249
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2022-02",
+       "2020-07",
+       "2011-11"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "F4d-yJNzqb4Ny0T3wZYw8A"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "機動車道側看東側工地與樹列，西側展館玻璃、鄰側街廓與車流；施工圍板及停車不作永久物。"
+    },
+    {
+     "index": 23,
+     "projectionM": 289.6,
+     "offsetM": 12.1,
+     "camera": [
+      22.6097512,
+      120.2994948
+     ],
+     "pano": "7pEqO0HwRuw8469_VTkMgg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=7pEqO0HwRuw8469_VTkMgg&heading=338",
+     "road": "71 成功二路",
+     "headings": [
+      [
+       "F",
+       338
+      ],
+      [
+       "R",
+       68
+      ],
+      [
+       "B",
+       158
+      ],
+      [
+       "L",
+       248
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-04",
+       "2019-05"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "7pEqO0HwRuw8469_VTkMgg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "接近新光路，木框樹穴、路旁箱體、東南角弧形硬鋪、短柱與橫向斑馬線清楚。"
+    },
+    {
+     "index": 24,
+     "projectionM": 299.3,
+     "offsetM": 12.3,
+     "camera": [
+      22.6098345,
+      120.2994632
+     ],
+     "pano": "bVloN3It6p1ah100i5YEbg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=bVloN3It6p1ah100i5YEbg&heading=337",
+     "road": "71 成功二路",
+     "headings": [
+      [
+       "F",
+       337
+      ],
+      [
+       "R",
+       67
+      ],
+      [
+       "B",
+       157
+      ],
+      [
+       "L",
+       247
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-10",
+       "2024-04",
+       "2023-03",
+       "2020-12",
+       "2019-05",
+       "2017-03",
+       "2014-04",
+       "2011-11",
+       "2009-09"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "bVloN3It6p1ah100i5YEbg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "接近新光路，木框樹穴、路旁箱體、東南角弧形硬鋪、短柱與橫向斑馬線清楚。"
+    },
+    {
+     "index": 25,
+     "projectionM": 309.5,
+     "offsetM": 12.4,
+     "camera": [
+      22.6099161,
+      120.299432
+     ],
+     "pano": "kmxUZX7QS1aS6BQOaJEg7w",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=kmxUZX7QS1aS6BQOaJEg7w&heading=337",
+     "road": "71 成功二路",
+     "headings": [
+      [
+       "F",
+       337
+      ],
+      [
+       "R",
+       66
+      ],
+      [
+       "B",
+       155
+      ],
+      [
+       "L",
+       246
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-08",
+       "2024-04",
+       "2022-02",
+       "2020-07",
+       "2018-11",
+       "2017-03",
+       "2016-04",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "kmxUZX7QS1aS6BQOaJEg7w"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "接近新光路，木框樹穴、路旁箱體、東南角弧形硬鋪、短柱與橫向斑馬線清楚。"
+    }
+   ]
+  },
+  {
+   "id": "optionalwalk-block-east",
+   "section": "gymSpur3",
+   "requested": [
+    22.6100139,
+    120.2995209
+   ],
+   "lookAt": null,
+   "direction": 1,
+   "checked": "2026-12-02",
+   "stop": "接近路段出口",
+   "steps": [
+    {
+     "index": 0,
+     "projectionM": 316.3,
+     "offsetM": 14.2,
+     "camera": [
+      22.6099161,
+      120.299432
+     ],
+     "pano": "kmxUZX7QS1aS6BQOaJEg7w",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=kmxUZX7QS1aS6BQOaJEg7w&heading=72",
+     "road": "71 成功二路",
+     "headings": [
+      [
+       "F",
+       72
+      ],
+      [
+       "R",
+       155
+      ],
+      [
+       "B",
+       246
+      ],
+      [
+       "L",
+       336
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2022-02",
+       "2018-11",
+       "2017-03"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "kmxUZX7QS1aS6BQOaJEg7w"
+     },
+     "previousAction": null,
+     "complete": true,
+     "view": "側看",
+     "seen": "在成功二路／新光路的車行路口向東轉，右側街角可見弧形鋪面、短柱、圍界，左側是分隔慢車道的小樹島。"
+    },
+    {
+     "index": 1,
+     "projectionM": 316.3,
+     "offsetM": 11.9,
+     "camera": [
+      22.6099992,
+      120.2994061
+     ],
+     "pano": "yJiLQyLFdhJSvS3S41RkDQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=yJiLQyLFdhJSvS3S41RkDQ&heading=66",
+     "road": "71 成功二路",
+     "headings": [
+      [
+       "F",
+       66
+      ],
+      [
+       "R",
+       156
+      ],
+      [
+       "B",
+       246
+      ],
+      [
+       "L",
+       335
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-10",
+       "2024-04",
+       "2020-12",
+       "2020-07",
+       "2019-05",
+       "2017-07",
+       "2017-03",
+       "2015-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "yJiLQyLFdhJSvS3S41RkDQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "在成功二路／新光路的車行路口向東轉，右側街角可見弧形鋪面、短柱、圍界，左側是分隔慢車道的小樹島。"
+    },
+    {
+     "index": 2,
+     "projectionM": 316.3,
+     "offsetM": 11.2,
+     "camera": [
+      22.6100418,
+      120.2994164
+     ],
+     "pano": "oQaqBPGEiCG4F5VBziOCZQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=oQaqBPGEiCG4F5VBziOCZQ&heading=66",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       66
+      ],
+      [
+       "R",
+       156
+      ],
+      [
+       "B",
+       246
+      ],
+      [
+       "L",
+       336
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2023-03",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "oQaqBPGEiCG4F5VBziOCZQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "在成功二路／新光路的車行路口向東轉，右側街角可見弧形鋪面、短柱、圍界，左側是分隔慢車道的小樹島。"
+    },
+    {
+     "index": 3,
+     "projectionM": 317.9,
+     "offsetM": 8,
+     "camera": [
+      22.6100862,
+      120.2995068
+     ],
+     "pano": "6OmmJNy4DeHWrbVaBv57PA",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=6OmmJNy4DeHWrbVaBv57PA&heading=66",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       66
+      ],
+      [
+       "R",
+       157
+      ],
+      [
+       "B",
+       246
+      ],
+      [
+       "L",
+       336
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2023-03",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "6OmmJNy4DeHWrbVaBv57PA"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "在成功二路／新光路的車行路口向東轉，右側街角可見弧形鋪面、短柱、圍界，左側是分隔慢車道的小樹島。"
+    },
+    {
+     "index": 4,
+     "projectionM": 327.8,
+     "offsetM": 7.2,
+     "camera": [
+      22.6101123,
+      120.2995993
+     ],
+     "pano": "EZPjP3RX9ao3eWINxLqsvQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=EZPjP3RX9ao3eWINxLqsvQ&heading=66",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       66
+      ],
+      [
+       "R",
+       157
+      ],
+      [
+       "B",
+       246
+      ],
+      [
+       "L",
+       337
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "EZPjP3RX9ao3eWINxLqsvQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "循新光路南側瀝青慢車道往東。南側有停車格、硬鋪、樹與當時工地圍界。北側狹長綠籬把另一條平行車行帶與帶樹園地分開。"
+    },
+    {
+     "index": 5,
+     "projectionM": 337.8,
+     "offsetM": 6.8,
+     "camera": [
+      22.6101424,
+      120.2996942
+     ],
+     "pano": "J-Zqn5AtupWuce5abOEM7A",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=J-Zqn5AtupWuce5abOEM7A&heading=67",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       67
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2022-02",
+       "2020-07",
+       "2018-11",
+       "2017-03",
+       "2016-03"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "J-Zqn5AtupWuce5abOEM7A"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "循新光路南側瀝青慢車道往東。南側有停車格、硬鋪、樹與當時工地圍界。北側狹長綠籬把另一條平行車行帶與帶樹園地分開。"
+    },
+    {
+     "index": 6,
+     "projectionM": 348.1,
+     "offsetM": 6.9,
+     "camera": [
+      22.6101736,
+      120.2997884
+     ],
+     "pano": "21zvgRfjhCpUYO1HvgthEQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=21zvgRfjhCpUYO1HvgthEQ&heading=67",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       67
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       247
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2023-03",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "21zvgRfjhCpUYO1HvgthEQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "循新光路南側瀝青慢車道往東。南側有停車格、硬鋪、樹與當時工地圍界。北側狹長綠籬把另一條平行車行帶與帶樹園地分開。"
+    },
+    {
+     "index": 7,
+     "projectionM": 358.4,
+     "offsetM": 7.1,
+     "camera": [
+      22.6102057,
+      120.2998827
+     ],
+     "pano": "04bw7v5y4ZWVB9t_zm7zrA",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=04bw7v5y4ZWVB9t_zm7zrA&heading=68",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       68
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2017-03",
+       "2016-03"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "04bw7v5y4ZWVB9t_zm7zrA"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "循新光路南側瀝青慢車道往東。南側有停車格、硬鋪、樹與當時工地圍界。北側狹長綠籬把另一條平行車行帶與帶樹園地分開。"
+    },
+    {
+     "index": 8,
+     "projectionM": 368.6,
+     "offsetM": 7.3,
+     "camera": [
+      22.6102375,
+      120.2999759
+     ],
+     "pano": "9WfirC95VecFuKz3lP42oQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=9WfirC95VecFuKz3lP42oQ&heading=67",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       67
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       247
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "9WfirC95VecFuKz3lP42oQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "循新光路南側瀝青慢車道往東。南側有停車格、硬鋪、樹與當時工地圍界。北側狹長綠籬把另一條平行車行帶與帶樹園地分開。"
+    },
+    {
+     "index": 9,
+     "projectionM": 378.5,
+     "offsetM": 7.4,
+     "camera": [
+      22.6102673,
+      120.3000665
+     ],
+     "pano": "yIkP6-Zj-IzAVb7YUPyfCQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=yIkP6-Zj-IzAVb7YUPyfCQ&heading=67",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       67
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2023-03",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "yIkP6-Zj-IzAVb7YUPyfCQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "循新光路南側瀝青慢車道往東。南側有停車格、硬鋪、樹與當時工地圍界。北側狹長綠籬把另一條平行車行帶與帶樹園地分開。"
+    },
+    {
+     "index": 10,
+     "projectionM": 388.7,
+     "offsetM": 7.5,
+     "camera": [
+      22.6102979,
+      120.30016
+     ],
+     "pano": "toWNKuPlzh3dlGEYk9qdRg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=toWNKuPlzh3dlGEYk9qdRg&heading=68",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       68
+      ],
+      [
+       "R",
+       157
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2016-03"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "toWNKuPlzh3dlGEYk9qdRg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "循新光路南側瀝青慢車道往東。南側有停車格、硬鋪、樹與當時工地圍界。北側狹長綠籬把另一條平行車行帶與帶樹園地分開。"
+    },
+    {
+     "index": 11,
+     "projectionM": 398.9,
+     "offsetM": 7.6,
+     "camera": [
+      22.6103291,
+      120.3002536
+     ],
+     "pano": "496capP7KweP2W8CQ67CKA",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=496capP7KweP2W8CQ67CKA&heading=68",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       68
+      ],
+      [
+       "R",
+       157
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       337
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2023-03",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "496capP7KweP2W8CQ67CKA"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "循新光路南側瀝青慢車道往東。南側有停車格、硬鋪、樹與當時工地圍界。北側狹長綠籬把另一條平行車行帶與帶樹園地分開。"
+    },
+    {
+     "index": 12,
+     "projectionM": 409.2,
+     "offsetM": 7.8,
+     "camera": [
+      22.610361,
+      120.3003472
+     ],
+     "pano": "QJUBJfVsS1WDfPt5s8VJzg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=QJUBJfVsS1WDfPt5s8VJzg&heading=67",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       67
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2023-03",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "QJUBJfVsS1WDfPt5s8VJzg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "循新光路南側瀝青慢車道往東。南側有停車格、硬鋪、樹與當時工地圍界。北側狹長綠籬把另一條平行車行帶與帶樹園地分開。"
+    },
+    {
+     "index": 13,
+     "projectionM": 419.5,
+     "offsetM": 7.9,
+     "camera": [
+      22.6103927,
+      120.3004415
+     ],
+     "pano": "_0u16NMFhJ14EHkhqpn-XQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=_0u16NMFhJ14EHkhqpn-XQ&heading=67",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       67
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       247
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2023-03",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2017-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "_0u16NMFhJ14EHkhqpn-XQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "循新光路南側瀝青慢車道往東。南側有停車格、硬鋪、樹與當時工地圍界。北側狹長綠籬把另一條平行車行帶與帶樹園地分開。"
+    },
+    {
+     "index": 14,
+     "projectionM": 429.6,
+     "offsetM": 8.1,
+     "camera": [
+      22.6104237,
+      120.3005336
+     ],
+     "pano": "ozR3WOc8PeaY2chBSA6gjA",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ozR3WOc8PeaY2chBSA6gjA&heading=67",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       67
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       247
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "ozR3WOc8PeaY2chBSA6gjA"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "循新光路南側瀝青慢車道往東。南側有停車格、硬鋪、樹與當時工地圍界。北側狹長綠籬把另一條平行車行帶與帶樹園地分開。"
+    },
+    {
+     "index": 15,
+     "projectionM": 439.7,
+     "offsetM": 8.3,
+     "camera": [
+      22.6104552,
+      120.3006265
+     ],
+     "pano": "7jxmg7P3I_9kZ6yPuguY4A",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=7jxmg7P3I_9kZ6yPuguY4A&heading=68",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       68
+      ],
+      [
+       "R",
+       157
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       337
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "7jxmg7P3I_9kZ6yPuguY4A"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "循新光路南側瀝青慢車道往東。南側有停車格、硬鋪、樹與當時工地圍界。北側狹長綠籬把另一條平行車行帶與帶樹園地分開。"
+    },
+    {
+     "index": 16,
+     "projectionM": 449.8,
+     "offsetM": 8.4,
+     "camera": [
+      22.6104857,
+      120.3007188
+     ],
+     "pano": "BT2NBmrPqLH_ptsGrkVchg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=BT2NBmrPqLH_ptsGrkVchg&heading=67",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       67
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2022-02",
+       "2018-11"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "BT2NBmrPqLH_ptsGrkVchg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "路旁小島有雙柱候車棚與窄分隔帶，號誌與成組行穿線通往對側。東行右側有路口、短柱與植栽分隔。"
+    },
+    {
+     "index": 17,
+     "projectionM": 459.9,
+     "offsetM": 8.3,
+     "camera": [
+      22.6105148,
+      120.3008119
+     ],
+     "pano": "yQunpY8Bp_kbQazWLAfYwA",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=yQunpY8Bp_kbQazWLAfYwA&heading=68",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       68
+      ],
+      [
+       "R",
+       159
+      ],
+      [
+       "B",
+       249
+      ],
+      [
+       "L",
+       339
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2018-11",
+       "2017-03",
+       "2016-03"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "yQunpY8Bp_kbQazWLAfYwA"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "路旁小島有雙柱候車棚與窄分隔帶，號誌與成組行穿線通往對側。東行右側有路口、短柱與植栽分隔。"
+    },
+    {
+     "index": 18,
+     "projectionM": 470,
+     "offsetM": 8.3,
+     "camera": [
+      22.6105453,
+      120.3009065
+     ],
+     "pano": "U6yNdw6zRmelF-Vr-t6_sw",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=U6yNdw6zRmelF-Vr-t6_sw&heading=69",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       69
+      ],
+      [
+       "R",
+       159
+      ],
+      [
+       "B",
+       249
+      ],
+      [
+       "L",
+       339
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "U6yNdw6zRmelF-Vr-t6_sw"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "路旁小島有雙柱候車棚與窄分隔帶，號誌與成組行穿線通往對側。東行右側有路口、短柱與植栽分隔。"
+    },
+    {
+     "index": 19,
+     "projectionM": 480.2,
+     "offsetM": 8.7,
+     "camera": [
+      22.610576,
+      120.301
+     ],
+     "pano": "KkrGOoUPIXNgHsacmxM8QA",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=KkrGOoUPIXNgHsacmxM8QA&heading=69",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       69
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "KkrGOoUPIXNgHsacmxM8QA"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "路旁小島有雙柱候車棚與窄分隔帶，號誌與成組行穿線通往對側。東行右側有路口、短柱與植栽分隔。"
+    },
+    {
+     "index": 20,
+     "projectionM": 491.2,
+     "offsetM": 9,
+     "camera": [
+      22.6106091,
+      120.3010994
+     ],
+     "pano": "PaxMT1gwPtW4Riyprto4lQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=PaxMT1gwPtW4Riyprto4lQ&heading=68",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       68
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       337
+      ]
+     ],
+     "history": {
+      "available": [
+       "2022-02",
+       "2020-07",
+       "2018-11",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "PaxMT1gwPtW4Riyprto4lQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "南側由圍界轉成圖書總館的灰色硬鋪廣場、矩形低花池及樹，廣場往內是退縮的樓下入口。北側另見樹園，未從道路進入館內。"
+    },
+    {
+     "index": 21,
+     "projectionM": 502.2,
+     "offsetM": 9.3,
+     "camera": [
+      22.6106435,
+      120.3012001
+     ],
+     "pano": "y7kPk7VS3hpVfi-95g8J3A",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=y7kPk7VS3hpVfi-95g8J3A&heading=68",
+     "road": "61 新光路",
+     "headings": [
+      [
+       "F",
+       68
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       247
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2022-02",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "y7kPk7VS3hpVfi-95g8J3A"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "南側由圍界轉成圖書總館的灰色硬鋪廣場、矩形低花池及樹，廣場往內是退縮的樓下入口。北側另見樹園，未從道路進入館內。"
+    },
+    {
+     "index": 22,
+     "projectionM": 512.8,
+     "offsetM": 9.4,
+     "camera": [
+      22.6106751,
+      120.3012965
+     ],
+     "pano": "KR_U4IZP9HgEYPI1lr4aPg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=KR_U4IZP9HgEYPI1lr4aPg&heading=68",
+     "road": "61 新光路",
+     "headings": [
+      [
+       "F",
+       68
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       247
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "KR_U4IZP9HgEYPI1lr4aPg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "南側由圍界轉成圖書總館的灰色硬鋪廣場、矩形低花池及樹，廣場往內是退縮的樓下入口。北側另見樹園，未從道路進入館內。"
+    },
+    {
+     "index": 23,
+     "projectionM": 523.1,
+     "offsetM": 9.5,
+     "camera": [
+      22.6107066,
+      120.3013916
+     ],
+     "pano": "OkhaEepE_meeanrKbicZNA",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=OkhaEepE_meeanrKbicZNA&heading=68",
+     "road": "61 新光路",
+     "headings": [
+      [
+       "F",
+       68
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       247
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2022-02",
+       "2019-05"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "OkhaEepE_meeanrKbicZNA"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "南側由圍界轉成圖書總館的灰色硬鋪廣場、矩形低花池及樹，廣場往內是退縮的樓下入口。北側另見樹園，未從道路進入館內。"
+    },
+    {
+     "index": 24,
+     "projectionM": 533.5,
+     "offsetM": 9.7,
+     "camera": [
+      22.610738,
+      120.3014864
+     ],
+     "pano": "Pl-NY0OqWmHj-GypmhJ7Vg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Pl-NY0OqWmHj-GypmhJ7Vg&heading=68",
+     "road": "61 新光路",
+     "headings": [
+      [
+       "F",
+       68
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2016-11",
+       "2016-03"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "Pl-NY0OqWmHj-GypmhJ7Vg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "南側由圍界轉成圖書總館的灰色硬鋪廣場、矩形低花池及樹，廣場往內是退縮的樓下入口。北側另見樹園，未從道路進入館內。"
+    },
+    {
+     "index": 25,
+     "projectionM": 543.7,
+     "offsetM": 9.8,
+     "camera": [
+      22.6107693,
+      120.3015798
+     ],
+     "pano": "oMJn_nYE30TWseJSHC59vg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=oMJn_nYE30TWseJSHC59vg&heading=68",
+     "road": "61 新光路",
+     "headings": [
+      [
+       "F",
+       68
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "oMJn_nYE30TWseJSHC59vg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "南側由圍界轉成圖書總館的灰色硬鋪廣場、矩形低花池及樹，廣場往內是退縮的樓下入口。北側另見樹園，未從道路進入館內。"
+    },
+    {
+     "index": 26,
+     "projectionM": 554.1,
+     "offsetM": 10,
+     "camera": [
+      22.6108012,
+      120.3016755
+     ],
+     "pano": "jiWMNEYvXhosNPE6IgPpdg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=jiWMNEYvXhosNPE6IgPpdg&heading=67",
+     "road": "61 新光路",
+     "headings": [
+      [
+       "F",
+       67
+      ],
+      [
+       "R",
+       159
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "jiWMNEYvXhosNPE6IgPpdg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "南側由圍界轉成圖書總館的灰色硬鋪廣場、矩形低花池及樹，廣場往內是退縮的樓下入口。北側另見樹園，未從道路進入館內。"
+    },
+    {
+     "index": 27,
+     "projectionM": 564.2,
+     "offsetM": 10.2,
+     "camera": [
+      22.6108318,
+      120.3017676
+     ],
+     "pano": "A5FHSAbL6T0t9fx5D4kJSg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=A5FHSAbL6T0t9fx5D4kJSg&heading=67",
+     "road": "49 新光路",
+     "headings": [
+      [
+       "F",
+       67
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "A5FHSAbL6T0t9fx5D4kJSg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "南側由圍界轉成圖書總館的灰色硬鋪廣場、矩形低花池及樹，廣場往內是退縮的樓下入口。北側另見樹園，未從道路進入館內。"
+    },
+    {
+     "index": 28,
+     "projectionM": 574.4,
+     "offsetM": 10.3,
+     "camera": [
+      22.6108629,
+      120.3018606
+     ],
+     "pano": "2LumBDAyvGpwzcMEEwOL6g",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=2LumBDAyvGpwzcMEEwOL6g&heading=68",
+     "road": "49 新光路",
+     "headings": [
+      [
+       "F",
+       68
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       337
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "2LumBDAyvGpwzcMEEwOL6g"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "新光路車道向東，南側總館廣場轉為停車場、機車格及街樹，北側隔路仍為園地與樹。"
+    },
+    {
+     "index": 29,
+     "projectionM": 584.4,
+     "offsetM": 10.5,
+     "camera": [
+      22.6108937,
+      120.3019528
+     ],
+     "pano": "_J8i30b2mtKMzhjMM-8d1Q",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=_J8i30b2mtKMzhjMM-8d1Q&heading=68",
+     "road": "47 新光路",
+     "headings": [
+      [
+       "F",
+       68
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2022-02",
+       "2019-05",
+       "2017-03",
+       "2016-03"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "_J8i30b2mtKMzhjMM-8d1Q"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "新光路車道向東，南側總館廣場轉為停車場、機車格及街樹，北側隔路仍為園地與樹。"
+    },
+    {
+     "index": 30,
+     "projectionM": 594.5,
+     "offsetM": 10.7,
+     "camera": [
+      22.6109244,
+      120.3020447
+     ],
+     "pano": "Z_TsT1RkoMIqO8kwFnSDGA",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Z_TsT1RkoMIqO8kwFnSDGA&heading=67",
+     "road": "47 新光路",
+     "headings": [
+      [
+       "F",
+       67
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       247
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2023-03",
+       "2018-11"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "Z_TsT1RkoMIqO8kwFnSDGA"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "新光路車道向東，南側總館廣場轉為停車場、機車格及街樹，北側隔路仍為園地與樹。"
+    },
+    {
+     "index": 31,
+     "projectionM": 604.4,
+     "offsetM": 10.8,
+     "camera": [
+      22.6109543,
+      120.3021358
+     ],
+     "pano": "oktsnnnqs6bI-5Uh6N1HGA",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=oktsnnnqs6bI-5Uh6N1HGA&heading=68",
+     "road": "47 新光路",
+     "headings": [
+      [
+       "F",
+       68
+      ],
+      [
+       "R",
+       159
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2023-03",
+       "2022-02",
+       "2019-05",
+       "2018-11",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "oktsnnnqs6bI-5Uh6N1HGA"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "新光路車道向東，南側總館廣場轉為停車場、機車格及街樹，北側隔路仍為園地與樹。"
+    },
+    {
+     "index": 32,
+     "projectionM": 614.2,
+     "offsetM": 10.9,
+     "camera": [
+      22.6109836,
+      120.3022258
+     ],
+     "pano": "kLAgqfJf8zIkuzvBmq7zjQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=kLAgqfJf8zIkuzvBmq7zjQ&heading=67",
+     "road": "47 新光路",
+     "headings": [
+      [
+       "F",
+       67
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       247
+      ],
+      [
+       "L",
+       339
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2023-03",
+       "2022-02",
+       "2019-05",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "kLAgqfJf8zIkuzvBmq7zjQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "新光路車道向東，南側總館廣場轉為停車場、機車格及街樹，北側隔路仍為園地與樹。"
+    },
+    {
+     "index": 33,
+     "projectionM": 624.2,
+     "offsetM": 11,
+     "camera": [
+      22.6110134,
+      120.3023171
+     ],
+     "pano": "_zfkWkDwOSnOO0qPRoshWA",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=_zfkWkDwOSnOO0qPRoshWA&heading=67",
+     "road": "25 新光路",
+     "headings": [
+      [
+       "F",
+       67
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2023-03",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "_zfkWkDwOSnOO0qPRoshWA"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "新光路車道向東，南側總館廣場轉為停車場、機車格及街樹，北側隔路仍為園地與樹。"
+    },
+    {
+     "index": 34,
+     "projectionM": 633.7,
+     "offsetM": 11.1,
+     "camera": [
+      22.6110422,
+      120.3024047
+     ],
+     "pano": "dHLWKY9uoS6ZjTLwaZ3OeQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=dHLWKY9uoS6ZjTLwaZ3OeQ&heading=68",
+     "road": "25 新光路",
+     "headings": [
+      [
+       "F",
+       68
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       337
+      ]
+     ],
+     "history": {
+      "available": [
+       "2025-11",
+       "2023-03",
+       "2022-02",
+       "2020-07",
+       "2018-11",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "dHLWKY9uoS6ZjTLwaZ3OeQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "新光路車道向東，南側總館廣場轉為停車場、機車格及街樹，北側隔路仍為園地與樹。"
+    },
+    {
+     "index": 35,
+     "projectionM": 647.4,
+     "offsetM": 11.3,
+     "camera": [
+      22.6110843,
+      120.3025299
+     ],
+     "pano": "uSAB74R7yetsHPL_zAOnYg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=uSAB74R7yetsHPL_zAOnYg&heading=68",
+     "road": "25 新光路",
+     "headings": [
+      [
+       "F",
+       68
+      ],
+      [
+       "R",
+       157
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2022-02",
+       "2020-07",
+       "2018-11",
+       "2017-03",
+       "2016-03",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "uSAB74R7yetsHPL_zAOnYg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "到達中華路口西南側，停車場邊界、低樹籬、行穿線與號誌可辨；從路邊到對側的無階銜接未量測。"
+    },
+    {
+     "index": 36,
+     "projectionM": 656.5,
+     "offsetM": 11.6,
+     "camera": [
+      22.6111129,
+      120.3026131
+     ],
+     "pano": "vGrtETnGnKMx7Ylw1fPZnQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=vGrtETnGnKMx7Ylw1fPZnQ&heading=68",
+     "road": "25 新光路",
+     "headings": [
+      [
+       "F",
+       68
+      ],
+      [
+       "R",
+       157
+      ],
+      [
+       "B",
+       248
+      ],
+      [
+       "L",
+       338
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2022-02",
+       "2020-07",
+       "2019-05",
+       "2017-03",
+       "2016-03"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "vGrtETnGnKMx7Ylw1fPZnQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "到達中華路口西南側，停車場邊界、低樹籬、行穿線與號誌可辨；從路邊到對側的無階銜接未量測。"
+    }
+   ]
+  },
+  {
+   "id": "optionalwalk-turn-north",
+   "section": "gymSpur4",
+   "requested": [
+    22.6110342,
+    120.302713
+   ],
+   "lookAt": null,
+   "direction": 1,
+   "checked": "2026-12-02",
+   "stop": "接近路段出口",
+   "steps": [
+    {
+     "index": 0,
+     "projectionM": 663.5,
+     "offsetM": 18.8,
+     "camera": [
+      22.6110259,
+      120.3028958
+     ],
+     "pano": "MFlkogoodh1Q-PZ0FlIXEQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=MFlkogoodh1Q-PZ0FlIXEQ&heading=346",
+     "road": "1488 中華五路",
+     "headings": [
+      [
+       "F",
+       346
+      ],
+      [
+       "R",
+       70
+      ],
+      [
+       "B",
+       160
+      ],
+      [
+       "L",
+       251
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2023-03",
+       "2022-02",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "MFlkogoodh1Q-PZ0FlIXEQ"
+     },
+     "previousAction": null,
+     "complete": true,
+     "view": "側看",
+     "seen": "相機在中華五路主車道進入新光路口。可見大型交叉口的多組行穿線、停車場西側與樹帶。"
+    },
+    {
+     "index": 1,
+     "projectionM": 668.7,
+     "offsetM": 17.1,
+     "camera": [
+      22.6111186,
+      120.3028605
+     ],
+     "pano": "1J_OflYKrkI-B6GcseA6-g",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=1J_OflYKrkI-B6GcseA6-g&heading=341",
+     "road": "中華五路",
+     "headings": [
+      [
+       "F",
+       341
+      ],
+      [
+       "R",
+       70
+      ],
+      [
+       "B",
+       160
+      ],
+      [
+       "L",
+       250
+      ]
+     ],
+     "history": {
+      "available": [
+       "2022-02",
+       "2014-04"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "1J_OflYKrkI-B6GcseA6-g"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "相機在中華五路主車道進入新光路口。可見大型交叉口的多組行穿線、停車場西側與樹帶。"
+    },
+    {
+     "index": 2,
+     "projectionM": 679.6,
+     "offsetM": 16.1,
+     "camera": [
+      22.6112123,
+      120.3028238
+     ],
+     "pano": "Gz4AzAZNB-Yb5rupUHZMrQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Gz4AzAZNB-Yb5rupUHZMrQ&heading=339",
+     "road": "中華五路",
+     "headings": [
+      [
+       "F",
+       339
+      ],
+      [
+       "R",
+       67
+      ],
+      [
+       "B",
+       157
+      ],
+      [
+       "L",
+       247
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-04",
+       "2022-02",
+       "2020-07",
+       "2019-06",
+       "2018-11",
+       "2017-06",
+       "2014-04",
+       "2011-12",
+       "2009-09"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "Gz4AzAZNB-Yb5rupUHZMrQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "相機在中華五路主車道進入新光路口。可見大型交叉口的多組行穿線、停車場西側與樹帶。"
+    },
+    {
+     "index": 3,
+     "projectionM": 689.3,
+     "offsetM": 15.5,
+     "camera": [
+      22.6113069,
+      120.302786
+     ],
+     "pano": "JagYdHrVEkTFbnfK3ythbA",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=JagYdHrVEkTFbnfK3ythbA&heading=338",
+     "road": "中華五路",
+     "headings": [
+      [
+       "F",
+       338
+      ],
+      [
+       "R",
+       65
+      ],
+      [
+       "B",
+       156
+      ],
+      [
+       "L",
+       246
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-04",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2014-04",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "JagYdHrVEkTFbnfK3ythbA"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "從車道北行，西側可見當時的施工圍板、另一側樹列與號誌。車道視點距採用線約15至19公尺，無法證實路口西側園道人行連接。"
+    },
+    {
+     "index": 4,
+     "projectionM": 696.8,
+     "offsetM": 15.5,
+     "camera": [
+      22.6113705,
+      120.3027604
+     ],
+     "pano": "7Arx65OkR-QcJNsSIrNi4g",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=7Arx65OkR-QcJNsSIrNi4g&heading=337",
+     "road": "中華五路",
+     "headings": [
+      [
+       "F",
+       337
+      ],
+      [
+       "R",
+       66
+      ],
+      [
+       "B",
+       156
+      ],
+      [
+       "L",
+       246
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-04",
+       "2022-01",
+       "2020-12",
+       "2020-07",
+       "2019-06",
+       "2019-05",
+       "2018-11"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "7Arx65OkR-QcJNsSIrNi4g"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "從車道北行，西側可見當時的施工圍板、另一側樹列與號誌。車道視點距採用線約15至19公尺，無法證實路口西側園道人行連接。"
+    },
+    {
+     "index": 5,
+     "projectionM": 704.3,
+     "offsetM": 15.5,
+     "camera": [
+      22.6114337,
+      120.3027343
+     ],
+     "pano": "1OSdYnfQ0VdO2fNIkPwsig",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=1OSdYnfQ0VdO2fNIkPwsig&heading=337",
+     "road": "中華五路",
+     "headings": [
+      [
+       "F",
+       337
+      ],
+      [
+       "R",
+       66
+      ],
+      [
+       "B",
+       157
+      ],
+      [
+       "L",
+       247
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-04",
+       "2022-02",
+       "2021-03",
+       "2019-06",
+       "2018-11",
+       "2017-06",
+       "2011-12",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "1OSdYnfQ0VdO2fNIkPwsig"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "從車道北行，西側可見當時的施工圍板、另一側樹列與號誌。車道視點距採用線約15至19公尺，無法證實路口西側園道人行連接。"
+    },
+    {
+     "index": 6,
+     "projectionM": 714.3,
+     "offsetM": 15.3,
+     "camera": [
+      22.6115181,
+      120.3026988
+     ],
+     "pano": "NOrUVBSJaemv5hTfAU068A",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=NOrUVBSJaemv5hTfAU068A&heading=350",
+     "road": "中華五路",
+     "headings": [
+      [
+       "F",
+       350
+      ],
+      [
+       "R",
+       81
+      ],
+      [
+       "B",
+       171
+      ],
+      [
+       "L",
+       261
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2021-03",
+       "2020-07",
+       "2019-05",
+       "2017-06",
+       "2016-03",
+       "2011-12"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "NOrUVBSJaemv5hTfAU068A"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "從車道北行，西側可見當時的施工圍板、另一側樹列與號誌。車道視點距採用線約15至19公尺，無法證實路口西側園道人行連接。"
+    },
+    {
+     "index": 7,
+     "projectionM": 743.5,
+     "offsetM": 22.9,
+     "camera": [
+      22.6116539,
+      120.3027675
+     ],
+     "pano": "N7V512-gXpR716aiL_q4qw",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=N7V512-gXpR716aiL_q4qw&heading=37",
+     "road": "新光路",
+     "headings": [
+      [
+       "F",
+       37
+      ],
+      [
+       "R",
+       110
+      ],
+      [
+       "B",
+       211
+      ],
+      [
+       "L",
+       298
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-04",
+       "2022-01",
+       "2021-03",
+       "2019-05",
+       "2018-11",
+       "2016-03",
+       "2014-04",
+       "2009-10"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "N7V512-gXpR716aiL_q4qw"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "轉到新光路口相機，偏離採用線約23公尺，回頭看得到中華路口的分隔島、車道與穿越帶。"
+    }
+   ]
+  },
+  {
+   "id": "optionalwalk-gym-north",
+   "section": "gymSpur5",
+   "requested": [
+    22.6117081,
+    120.3025528
+   ],
+   "lookAt": null,
+   "direction": 1,
+   "checked": "2026-12-02",
+   "stop": "下一影像吸附到過遠位置，保留缺口",
+   "steps": [
+    {
+     "index": 0,
+     "projectionM": 743.5,
+     "offsetM": 6.2,
+     "camera": [
+      22.6116816,
+      120.3024996
+     ],
+     "pano": "SKASHTanWyQAoUMXVCWxuA",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=SKASHTanWyQAoUMXVCWxuA&heading=63",
+     "road": "36 新光路",
+     "headings": [
+      [
+       "F",
+       63
+      ],
+      [
+       "R",
+       158
+      ],
+      [
+       "B",
+       247
+      ],
+      [
+       "L",
+       336
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-08",
+       "2019-05",
+       "2016-03"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "SKASHTanWyQAoUMXVCWxuA"
+     },
+     "previousAction": null,
+     "complete": true,
+     "view": "側看",
+     "seen": "從新光路側進入中華路口車道，能見斑馬線、短柱、交通號誌與角落硬鋪。"
+    },
+    {
+     "index": 1,
+     "projectionM": 753.4,
+     "offsetM": 14.9,
+     "camera": [
+      22.61161,
+      120.3026891
+     ],
+     "pano": "fl_KovJEpzzakp8nYT5b-g",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=fl_KovJEpzzakp8nYT5b-g&heading=48",
+     "road": "中華五路",
+     "headings": [
+      [
+       "F",
+       48
+      ],
+      [
+       "R",
+       132
+      ],
+      [
+       "B",
+       223
+      ],
+      [
+       "L",
+       313
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-04",
+       "2022-01",
+       "2021-03",
+       "2020-12",
+       "2020-07",
+       "2019-06",
+       "2018-11",
+       "2017-06",
+       "2016-03",
+       "2011-12",
+       "2009-10"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "fl_KovJEpzzakp8nYT5b-g"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "從新光路側進入中華路口車道，能見斑馬線、短柱、交通號誌與角落硬鋪。"
+    },
+    {
+     "index": 2,
+     "projectionM": 847.7,
+     "offsetM": 95.5,
+     "camera": [
+      22.6132938,
+      120.3026892
+     ],
+     "pano": "KTpD2jk6nFC4iRpGsGucvQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=KTpD2jk6nFC4iRpGsGucvQ&heading=337",
+     "road": "49 新光路28巷",
+     "headings": [
+      [
+       "F",
+       337
+      ],
+      [
+       "R",
+       66
+      ],
+      [
+       "B",
+       157
+      ],
+      [
+       "L",
+       246
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-04",
+       "2022-01",
+       "2017-06",
+       "2016-03"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "KTpD2jk6nFC4iRpGsGucvQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "錯位",
+     "seen": "下一相機吸附到新光路28巷，離採用線約95.5公尺，沒有用來填補中華四路側車道或店門。"
+    }
+   ]
+  },
+  {
+   "id": "optionalsupp-station-join-a",
+   "section": "approach2",
+   "requested": [
+    22.6055674,
+    120.3081867
+   ],
+   "lookAt": null,
+   "direction": 1,
+   "checked": "2026-12-02",
+   "stop": "接近路段出口",
+   "steps": [
+    {
+     "index": 0,
+     "projectionM": 76.8,
+     "offsetM": 5.8,
+     "camera": [
+      22.6055066,
+      120.3083004
+     ],
+     "pano": "n2z_y4ItDzEgY_Nqazj4GQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=n2z_y4ItDzEgY_Nqazj4GQ&heading=141",
+     "road": "43 中山三路",
+     "headings": [
+      [
+       "F",
+       141
+      ],
+      [
+       "R",
+       232
+      ],
+      [
+       "B",
+       322
+      ],
+      [
+       "L",
+       52
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-10",
+       "2024-04",
+       "2022-02",
+       "2019-05"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "n2z_y4ItDzEgY_Nqazj4GQ"
+     },
+     "previousAction": null,
+     "complete": true,
+     "view": "側看",
+     "seen": "從中山三路側車道朝東南接近獅甲正式起點，站棚在西南側，玻璃牆有白色斜撐，外側可見金屬扶手與紅緣石。"
+    },
+    {
+     "index": 1,
+     "projectionM": 84.3,
+     "offsetM": 6.6,
+     "camera": [
+      22.6054328,
+      120.3083586
+     ],
+     "pano": "rXkeo4hFVDiyhzCTZbXyvg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=rXkeo4hFVDiyhzCTZbXyvg&heading=142",
+     "road": "43 中山三路",
+     "headings": [
+      [
+       "F",
+       142
+      ],
+      [
+       "R",
+       232
+      ],
+      [
+       "B",
+       322
+      ],
+      [
+       "L",
+       52
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-10",
+       "2024-04",
+       "2021-03",
+       "2018-11"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "rXkeo4hFVDiyhzCTZbXyvg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "從中山三路側車道朝東南接近獅甲正式起點，站棚在西南側，玻璃牆有白色斜撐，外側可見金屬扶手與紅緣石。"
+    }
+   ]
+  },
+  {
+   "id": "optionalsupp-station-join-b",
+   "section": "approach2",
+   "requested": [
+    22.60542269030692,
+    120.30829473804272
+   ],
+   "lookAt": null,
+   "direction": -1,
+   "checked": "2026-12-02",
+   "stop": "接近路段出口",
+   "steps": [
+    {
+     "index": 0,
+     "projectionM": 84.3,
+     "offsetM": 6.6,
+     "camera": [
+      22.6054328,
+      120.3083586
+     ],
+     "pano": "rXkeo4hFVDiyhzCTZbXyvg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=rXkeo4hFVDiyhzCTZbXyvg&heading=327",
+     "road": "43 中山三路",
+     "headings": [
+      [
+       "F",
+       327
+      ],
+      [
+       "R",
+       52
+      ],
+      [
+       "B",
+       142
+      ],
+      [
+       "L",
+       232
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-10",
+       "2024-04",
+       "2022-02",
+       "2021-03",
+       "2019-05",
+       "2018-11",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "rXkeo4hFVDiyhzCTZbXyvg"
+     },
+     "previousAction": null,
+     "complete": true,
+     "view": "側看",
+     "seen": "由正式起點沿中山三路側車道反向看西北。站前廣場、方磚、樹池、白斜撐的玻璃側面與開口可見；相機沒有沿地面進電梯。"
+    },
+    {
+     "index": 1,
+     "projectionM": 76.8,
+     "offsetM": 5.8,
+     "camera": [
+      22.6055066,
+      120.3083004
+     ],
+     "pano": "n2z_y4ItDzEgY_Nqazj4GQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=n2z_y4ItDzEgY_Nqazj4GQ&heading=322",
+     "road": "43 中山三路",
+     "headings": [
+      [
+       "F",
+       322
+      ],
+      [
+       "R",
+       52
+      ],
+      [
+       "B",
+       142
+      ],
+      [
+       "L",
+       231
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-10",
+       "2024-04",
+       "2022-02",
+       "2021-03",
+       "2020-07",
+       "2019-05",
+       "2018-10",
+       "2016-04",
+       "2012-01",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "n2z_y4ItDzEgY_Nqazj4GQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "由正式起點沿中山三路側車道反向看西北。站前廣場、方磚、樹池、白斜撐的玻璃側面與開口可見；相機沒有沿地面進電梯。"
+    },
+    {
+     "index": 2,
+     "projectionM": 66.5,
+     "offsetM": 5.4,
+     "camera": [
+      22.6055812,
+      120.3082408
+     ],
+     "pano": "TjsCGZ9MYNNg9OooPKHEWg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=TjsCGZ9MYNNg9OooPKHEWg&heading=322",
+     "road": "43 中山三路",
+     "headings": [
+      [
+       "F",
+       322
+      ],
+      [
+       "R",
+       52
+      ],
+      [
+       "B",
+       141
+      ],
+      [
+       "L",
+       233
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2025-11",
+       "2024-10",
+       "2024-04",
+       "2022-02",
+       "2021-03",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2016-04",
+       "2012-01",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "TjsCGZ9MYNNg9OooPKHEWg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "由正式起點沿中山三路側車道反向看西北。站前廣場、方磚、樹池、白斜撐的玻璃側面與開口可見；相機沒有沿地面進電梯。"
+    }
+   ]
+  },
+  {
+   "id": "optionalsupp-gym-address",
+   "section": "gymSpur5",
+   "requested": [
+    22.612488,
+    120.302654
+   ],
+   "lookAt": [
+    22.6124977,
+    120.3027174
+   ],
+   "direction": -1,
+   "checked": "2026-12-02",
+   "stop": "到達本次巡覽範圍",
+   "steps": [
+    {
+     "index": 0,
+     "projectionM": 841.7,
+     "offsetM": 2.9,
+     "camera": [
+      22.6123808,
+      120.3025455
+     ],
+     "pano": "GPFtROuNFR8lNPD6E4wSKQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=GPFtROuNFR8lNPD6E4wSKQ&heading=55",
+     "road": "36 中華四路",
+     "headings": [
+      [
+       "F",
+       55
+      ],
+      [
+       "R",
+       140
+      ],
+      [
+       "B",
+       230
+      ],
+      [
+       "L",
+       321
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-10",
+       "2024-04",
+       "2022-01",
+       "2020-12",
+       "2020-07",
+       "2018-11",
+       "2017-06",
+       "2016-03",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "GPFtROuNFR8lNPD6E4wSKQ"
+     },
+     "previousAction": null,
+     "complete": true,
+     "view": "側看",
+     "seen": "相機吸附到中華四路36號，往東北看見橘色鄰店與北鄰街面。回訪放大可辨北鄰白色健身房招牌、騎樓及方柱。"
+    },
+    {
+     "index": 1,
+     "projectionM": 831.6,
+     "offsetM": 3,
+     "camera": [
+      22.6122951,
+      120.3025783
+     ],
+     "pano": "ocWlSeiZuaf46k5TkeijIw",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ocWlSeiZuaf46k5TkeijIw&heading=33",
+     "road": "32 中華四路",
+     "headings": [
+      [
+       "F",
+       33
+      ],
+      [
+       "R",
+       119
+      ],
+      [
+       "B",
+       209
+      ],
+      [
+       "L",
+       299
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2020-12",
+       "2020-07",
+       "2018-11",
+       "2017-06",
+       "2017-02",
+       "2016-03",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "ocWlSeiZuaf46k5TkeijIw"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "循路向南並回看38號一側，見紅磚街面、騎樓與街樹。離店漸遠，停車及遮蔭阻礙判讀地面。"
+    },
+    {
+     "index": 2,
+     "projectionM": 821.4,
+     "offsetM": 3.1,
+     "camera": [
+      22.6122082,
+      120.3026118
+     ],
+     "pano": "_tC3jxI5rS1Xv8uxbNL1eQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=_tC3jxI5rS1Xv8uxbNL1eQ&heading=21",
+     "road": "28 中華四路",
+     "headings": [
+      [
+       "F",
+       21
+      ],
+      [
+       "R",
+       105
+      ],
+      [
+       "B",
+       196
+      ],
+      [
+       "L",
+       285
+      ]
+     ],
+     "history": {
+      "available": [
+       "2024-10",
+       "2024-04",
+       "2022-02",
+       "2020-12",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2017-06",
+       "2017-02",
+       "2016-03",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "_tC3jxI5rS1Xv8uxbNL1eQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "循路向南並回看38號一側，見紅磚街面、騎樓與街樹。離店漸遠，停車及遮蔭阻礙判讀地面。"
+    },
+    {
+     "index": 3,
+     "projectionM": 811.1,
+     "offsetM": 3.2,
+     "camera": [
+      22.6121208,
+      120.3026457
+     ],
+     "pano": "-e3fuwykpRIOqZN43GaKsw",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=-e3fuwykpRIOqZN43GaKsw&heading=12",
+     "road": "22 中華四路",
+     "headings": [
+      [
+       "F",
+       12
+      ],
+      [
+       "R",
+       97
+      ],
+      [
+       "B",
+       186
+      ],
+      [
+       "L",
+       277
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2019-05"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "-e3fuwykpRIOqZN43GaKsw"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "循路向南並回看38號一側，見紅磚街面、騎樓與街樹。離店漸遠，停車及遮蔭阻礙判讀地面。"
+    },
+    {
+     "index": 4,
+     "projectionM": 800.6,
+     "offsetM": 3.4,
+     "camera": [
+      22.6120314,
+      120.30268
+     ],
+     "pano": "A0AkU_J9_ZYPZWAciBVodg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=A0AkU_J9_ZYPZWAciBVodg&heading=7",
+     "road": "20 中華四路",
+     "headings": [
+      [
+       "F",
+       7
+      ],
+      [
+       "R",
+       90
+      ],
+      [
+       "B",
+       181
+      ],
+      [
+       "L",
+       271
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-10",
+       "2024-04",
+       "2022-01",
+       "2020-12",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2017-06",
+       "2016-03",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "A0AkU_J9_ZYPZWAciBVodg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "循路向南並回看38號一側，見紅磚街面、騎樓與街樹。離店漸遠，停車及遮蔭阻礙判讀地面。"
+    },
+    {
+     "index": 5,
+     "projectionM": 790.3,
+     "offsetM": 3.4,
+     "camera": [
+      22.6119436,
+      120.3027141
+     ],
+     "pano": "ZywwbJIq3EbzXLdU54UAmw",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ZywwbJIq3EbzXLdU54UAmw&heading=359",
+     "road": "2 中華四路",
+     "headings": [
+      [
+       "F",
+       359
+      ],
+      [
+       "R",
+       87
+      ],
+      [
+       "B",
+       177
+      ],
+      [
+       "L",
+       267
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-04",
+       "2016-03"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "ZywwbJIq3EbzXLdU54UAmw"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "沿中華四路側車道進入新光路口，能見玻璃街角樓面及路旁過街，沒有進入健身房。"
+    },
+    {
+     "index": 6,
+     "projectionM": 779.9,
+     "offsetM": 3.3,
+     "camera": [
+      22.6118559,
+      120.3027502
+     ],
+     "pano": "7uoD704GeGViGHjjPQGPIA",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=7uoD704GeGViGHjjPQGPIA&heading=350",
+     "road": "2 中華四路",
+     "headings": [
+      [
+       "F",
+       350
+      ],
+      [
+       "R",
+       86
+      ],
+      [
+       "B",
+       174
+      ],
+      [
+       "L",
+       265
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2016-03",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "7uoD704GeGViGHjjPQGPIA"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "沿中華四路側車道進入新光路口，能見玻璃街角樓面及路旁過街，沒有進入健身房。"
+    },
+    {
+     "index": 7,
+     "projectionM": 768.4,
+     "offsetM": 2.1,
+     "camera": [
+      22.6117676,
+      120.3027876
+     ],
+     "pano": "owtpaB-iSuBjBM0pcs9tvQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=owtpaB-iSuBjBM0pcs9tvQ&heading=0",
+     "road": "2 中華四路",
+     "headings": [
+      [
+       "F",
+       0
+      ],
+      [
+       "R",
+       73
+      ],
+      [
+       "B",
+       174
+      ],
+      [
+       "L",
+       261
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2020-07"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "owtpaB-iSuBjBM0pcs9tvQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "沿中華四路側車道進入新光路口，能見玻璃街角樓面及路旁過街，沒有進入健身房。"
+    }
+   ]
+  },
+  {
+   "id": "optionalsupp-gym-opposite",
+   "section": "gymSpur5",
+   "requested": [
+    22.612526,
+    120.30248
+   ],
+   "lookAt": [
+    22.6124977,
+    120.3027174
+   ],
+   "direction": -1,
+   "checked": "2026-12-02",
+   "stop": "到達本次巡覽範圍",
+   "steps": [
+    {
+     "index": 0,
+     "projectionM": 847.7,
+     "offsetM": 4.8,
+     "camera": [
+      22.6124656,
+      120.3025135
+     ],
+     "pano": "IeTtjEhMYbf9DP5fnZn0bg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=IeTtjEhMYbf9DP5fnZn0bg&heading=74",
+     "road": "38 中華四路",
+     "headings": [
+      [
+       "F",
+       74
+      ],
+      [
+       "R",
+       169
+      ],
+      [
+       "B",
+       257
+      ],
+      [
+       "L",
+       347
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-10",
+       "2024-04",
+       "2016-03"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "IeTtjEhMYbf9DP5fnZn0bg"
+     },
+     "previousAction": null,
+     "complete": true,
+     "view": "側看",
+     "seen": "中華四路38號相機往東北回看，白底可讀「泓荒之力」招牌。白牌在橘色鄰店北邊隔一開間，門面在深色柱間退縮。"
+    },
+    {
+     "index": 1,
+     "projectionM": 841.7,
+     "offsetM": 2.9,
+     "camera": [
+      22.6123808,
+      120.3025455
+     ],
+     "pano": "GPFtROuNFR8lNPD6E4wSKQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=GPFtROuNFR8lNPD6E4wSKQ&heading=50",
+     "road": "36 中華四路",
+     "headings": [
+      [
+       "F",
+       50
+      ],
+      [
+       "R",
+       140
+      ],
+      [
+       "B",
+       231
+      ],
+      [
+       "L",
+       320
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-10",
+       "2020-12",
+       "2018-11",
+       "2017-06",
+       "2017-02",
+       "2016-03"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "GPFtROuNFR8lNPD6E4wSKQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "往南續行並轉頭看店面，較遠角度可分辨相鄰街面與停車，無法量得騎樓淨寬。"
+    },
+    {
+     "index": 2,
+     "projectionM": 831.6,
+     "offsetM": 3,
+     "camera": [
+      22.6122951,
+      120.3025783
+     ],
+     "pano": "ocWlSeiZuaf46k5TkeijIw",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ocWlSeiZuaf46k5TkeijIw&heading=33",
+     "road": "32 中華四路",
+     "headings": [
+      [
+       "F",
+       33
+      ],
+      [
+       "R",
+       119
+      ],
+      [
+       "B",
+       210
+      ],
+      [
+       "L",
+       300
+      ]
+     ],
+     "history": {
+      "available": [
+       "2024-04",
+       "2022-01",
+       "2018-11",
+       "2016-03",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "ocWlSeiZuaf46k5TkeijIw"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "往南續行並轉頭看店面，較遠角度可分辨相鄰街面與停車，無法量得騎樓淨寬。"
+    },
+    {
+     "index": 3,
+     "projectionM": 821.4,
+     "offsetM": 3.1,
+     "camera": [
+      22.6122082,
+      120.3026118
+     ],
+     "pano": "_tC3jxI5rS1Xv8uxbNL1eQ",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=_tC3jxI5rS1Xv8uxbNL1eQ&heading=21",
+     "road": "28 中華四路",
+     "headings": [
+      [
+       "F",
+       21
+      ],
+      [
+       "R",
+       104
+      ],
+      [
+       "B",
+       196
+      ],
+      [
+       "L",
+       286
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "_tC3jxI5rS1Xv8uxbNL1eQ"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "往南續行並轉頭看店面，較遠角度可分辨相鄰街面與停車，無法量得騎樓淨寬。"
+    },
+    {
+     "index": 4,
+     "projectionM": 811.1,
+     "offsetM": 3.2,
+     "camera": [
+      22.6121208,
+      120.3026457
+     ],
+     "pano": "-e3fuwykpRIOqZN43GaKsw",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=-e3fuwykpRIOqZN43GaKsw&heading=12",
+     "road": "22 中華四路",
+     "headings": [
+      [
+       "F",
+       12
+      ],
+      [
+       "R",
+       96
+      ],
+      [
+       "B",
+       187
+      ],
+      [
+       "L",
+       277
+      ]
+     ],
+     "history": {
+      "available": [
+       "2024-04",
+       "2018-11"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "-e3fuwykpRIOqZN43GaKsw"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "繼續向南到街廓南端，從機動車道回望街屋、街樹、騎樓、地面磚及街口。"
+    },
+    {
+     "index": 5,
+     "projectionM": 800.6,
+     "offsetM": 3.4,
+     "camera": [
+      22.6120314,
+      120.30268
+     ],
+     "pano": "A0AkU_J9_ZYPZWAciBVodg",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=A0AkU_J9_ZYPZWAciBVodg&heading=7",
+     "road": "20 中華四路",
+     "headings": [
+      [
+       "F",
+       7
+      ],
+      [
+       "R",
+       90
+      ],
+      [
+       "B",
+       180
+      ],
+      [
+       "L",
+       271
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-10",
+       "2024-04",
+       "2022-01",
+       "2020-12",
+       "2020-07",
+       "2019-05",
+       "2018-11",
+       "2017-06",
+       "2016-03",
+       "2009-08"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "A0AkU_J9_ZYPZWAciBVodg"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "繼續向南到街廓南端，從機動車道回望街屋、街樹、騎樓、地面磚及街口。"
+    },
+    {
+     "index": 6,
+     "projectionM": 790.3,
+     "offsetM": 3.4,
+     "camera": [
+      22.6119436,
+      120.3027141
+     ],
+     "pano": "ZywwbJIq3EbzXLdU54UAmw",
+     "capture": "2026-06",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ZywwbJIq3EbzXLdU54UAmw&heading=0",
+     "road": "2 中華四路",
+     "headings": [
+      [
+       "F",
+       0
+      ],
+      [
+       "R",
+       86
+      ],
+      [
+       "B",
+       177
+      ],
+      [
+       "L",
+       267
+      ]
+     ],
+     "history": {
+      "available": [
+       "2026-06",
+       "2024-10",
+       "2019-05",
+       "2018-11",
+       "2016-03"
+      ],
+      "selected": "2026-06",
+      "selectedPano": "ZywwbJIq3EbzXLdU54UAmw"
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "繼續向南到街廓南端，從機動車道回望街屋、街樹、騎樓、地面磚及街口。"
+    }
+   ]
+  },
+  {
+   "id": "optionalsupp-middle-back",
+   "section": "gymSpur3",
+   "requested": [
+    22.610477064971835,
+    120.3009432819597
+   ],
+   "lookAt": null,
+   "direction": -1,
+   "checked": "2026-12-02",
+   "stop": "街景相機偏離本段範圍",
+   "steps": [
+    {
+     "index": 0,
+     "projectionM": 489.3,
+     "offsetM": 8.6,
+     "camera": [
+      22.6104535,
+      120.301137
+     ],
+     "pano": "xOIp0tHd5OEyPcbPp4vl9Q",
+     "capture": "2025-11",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=xOIp0tHd5OEyPcbPp4vl9Q&heading=255",
+     "road": "高雄, 高雄市",
+     "headings": [
+      [
+       "F",
+       255
+      ],
+      [
+       "R",
+       337
+      ],
+      [
+       "B",
+       68
+      ],
+      [
+       "L",
+       157
+      ]
+     ],
+     "history": {
+      "available": []
+     },
+     "previousAction": null,
+     "complete": false,
+     "view": "側看",
+     "seen": "2025年11月在總館廣場西側由與道路垂直的小通道看向園地。第一個視角黑屏，另外三向可見樹、灰鋪及當時的圍界。"
+    },
+    {
+     "index": 1,
+     "projectionM": 488.3,
+     "offsetM": 18.5,
+     "camera": [
+      22.6103651,
+      120.3011588
+     ],
+     "pano": "66NJ5KIONq_Jjzj-TNU-gg",
+     "capture": "2025-11",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=66NJ5KIONq_Jjzj-TNU-gg&heading=248",
+     "road": "高雄, 高雄市",
+     "headings": [
+      [
+       "F",
+       248
+      ],
+      [
+       "R",
+       337
+      ],
+      [
+       "B",
+       67
+      ],
+      [
+       "L",
+       157
+      ]
+     ],
+     "history": {
+      "available": []
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "沿南側小通道逐漸離開新光路，近側有當時的工地圍板，遠側有矮植栽、園樹，沒有沿新光路側的東西向主方向前進。"
+    },
+    {
+     "index": 2,
+     "projectionM": 488.5,
+     "offsetM": 28.8,
+     "camera": [
+      22.6102785,
+      120.3011933
+     ],
+     "pano": "TOBOfsWUNRm2fsjdUZvrfg",
+     "capture": "2025-11",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=TOBOfsWUNRm2fsjdUZvrfg&heading=247",
+     "road": "高雄, 高雄市",
+     "headings": [
+      [
+       "F",
+       247
+      ],
+      [
+       "R",
+       337
+      ],
+      [
+       "B",
+       68
+      ],
+      [
+       "L",
+       156
+      ]
+     ],
+     "history": {
+      "available": []
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "側看",
+     "seen": "沿南側小通道逐漸離開新光路，近側有當時的工地圍板，遠側有矮植栽、園樹，沒有沿新光路側的東西向主方向前進。"
+    },
+    {
+     "index": 3,
+     "projectionM": 488.6,
+     "offsetM": 38.4,
+     "camera": [
+      22.610196,
+      120.3012244
+     ],
+     "pano": "tUlCDfcb4yjFOuyE6NynCA",
+     "capture": "2025-11",
+     "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=tUlCDfcb4yjFOuyE6NynCA&heading=247",
+     "road": "高雄, 高雄市",
+     "headings": [
+      [
+       "F",
+       247
+      ],
+      [
+       "R",
+       337
+      ],
+      [
+       "B",
+       67
+      ],
+      [
+       "L",
+       157
+      ]
+     ],
+     "history": {
+      "available": []
+     },
+     "previousAction": "ArrowUp",
+     "complete": true,
+     "view": "錯位",
+     "seen": "距採用線已逾38公尺。可見圍板與園內側徑，不能用來填補新光路人行道。"
+    }
+   ]
+  }
+ ],
+ "doorDetail": {
+  "capture": "2026-06",
+  "checked": "2026-12-02",
+  "parts": "白招牌、深色框柱、退縮玻璃門；南鄰隔一開間白色樓面再到橘色SPA。站在街上可分辨門面，路緣及門檻尺寸仍未知。",
+  "shopPoi": [
+   22.6124977,
+   120.3027174
+  ],
+  "terminal": [
+   22.6124406,
+   120.3025515
+  ],
+  "separationM": 18.2,
+  "approximateSignCenter": [
+   22.612517,
+   120.302585
+  ],
+  "basis": "兩個車道相機對同一白色招牌的水平視線近似交會；僅供立面建模，未實測位置。",
+  "views": [
+   {
+    "pano": "IeTtjEhMYbf9DP5fnZn0bg",
+    "camera": [
+     22.6124656,
+     120.3025135
+    ],
+    "heading": 80,
+    "requestedFov": 54,
+    "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=IeTtjEhMYbf9DP5fnZn0bg&heading=80&pitch=1&fov=54&hl=zh-TW"
+   },
+   {
+    "pano": "IeTtjEhMYbf9DP5fnZn0bg",
+    "camera": [
+     22.6124656,
+     120.3025135
+    ],
+    "heading": 65,
+    "requestedFov": 54,
+    "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=IeTtjEhMYbf9DP5fnZn0bg&heading=65&pitch=1&fov=54&hl=zh-TW"
+   },
+   {
+    "pano": "IeTtjEhMYbf9DP5fnZn0bg",
+    "camera": [
+     22.6124656,
+     120.3025135
+    ],
+    "heading": 95,
+    "requestedFov": 54,
+    "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=IeTtjEhMYbf9DP5fnZn0bg&heading=95&pitch=1&fov=54&hl=zh-TW"
+   },
+   {
+    "pano": "GPFtROuNFR8lNPD6E4wSKQ",
+    "camera": [
+     22.6123808,
+     120.3025455
+    ],
+    "heading": 54,
+    "requestedFov": 54,
+    "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=GPFtROuNFR8lNPD6E4wSKQ&heading=54&pitch=1&fov=54&hl=zh-TW"
+   },
+   {
+    "pano": "GPFtROuNFR8lNPD6E4wSKQ",
+    "camera": [
+     22.6123808,
+     120.3025455
+    ],
+    "heading": 39,
+    "requestedFov": 54,
+    "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=GPFtROuNFR8lNPD6E4wSKQ&heading=39&pitch=1&fov=54&hl=zh-TW"
+   },
+   {
+    "pano": "GPFtROuNFR8lNPD6E4wSKQ",
+    "camera": [
+     22.6123808,
+     120.3025455
+    ],
+    "heading": 69,
+    "requestedFov": 54,
+    "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=GPFtROuNFR8lNPD6E4wSKQ&heading=69&pitch=1&fov=54&hl=zh-TW"
+   }
+  ]
+ },
+ "olderChecks": [
+  {
+   "n": 514,
+   "area": "獅甲起點延伸",
+   "pano": "QtLBCBgeEl0O4k4T3Nft-g",
+   "capture": "2026-06",
+   "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=QtLBCBgeEl0O4k4T3Nft-g&heading=150",
+   "seen": "中山三路慢車側向車道及站前步行空間，兩者可區分。"
+  },
+  {
+   "n": 515,
+   "area": "獅甲起點延伸",
+   "pano": "OKolKE0bTGZob8Jlrx0J7w",
+   "capture": "2026-06",
+   "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=OKolKE0bTGZob8Jlrx0J7w&heading=330",
+   "seen": "樹列、人行鋪面、路側停車線可辨，電梯門檻未入鏡。"
+  },
+  {
+   "n": 516,
+   "area": "獅甲起點延伸",
+   "pano": "TjsCGZ9MYNNg9OooPKHEWg",
+   "capture": "2026-06",
+   "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=TjsCGZ9MYNNg9OooPKHEWg&heading=330",
+   "seen": "反向沿路可見人行空間與道路標線，不能判斷全段騎乘條件。"
+  },
+  {
+   "n": 517,
+   "area": "健身房支線",
+   "pano": "yv8EJBpYtYtcRkp_5WyQqg",
+   "capture": "2025-11",
+   "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=yv8EJBpYtYtcRkp_5WyQqg&heading=150",
+   "seen": "展館公園側樹列及方格鋪面；拍攝當時有活動錐，未當作永久車阻。"
+  },
+  {
+   "n": 518,
+   "area": "健身房支線",
+   "pano": "2LumBDAyvGpwzcMEEwOL6g",
+   "capture": "2026-06",
+   "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=2LumBDAyvGpwzcMEEwOL6g&heading=158.51",
+   "seen": "新光路49號樹列及建築前廣場，健身房門口不在近景。"
+  },
+  {
+   "n": 519,
+   "area": "健身房支線",
+   "pano": "IeTtjEhMYbf9DP5fnZn0bg",
+   "capture": "2026-06",
+   "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=IeTtjEhMYbf9DP5fnZn0bg&heading=330",
+   "seen": "中華四路商住街廓有行車與路側空間。未看清健身房門檻。"
+  }
+ ],
+ "counts": {
+  "attempts": 13,
+  "cameraVisits": 121,
+  "uniqueFourViews": 102,
+  "alsoInThe1224": 36,
+  "byCaptureMonth": {
+   "2026-06": 84,
+   "2025-11": 14,
+   "2024-10": 3,
+   "2020-12": 1
+  }
+ },
+ "adjustment": "展館支線可從展館轉彎至新光路總館及中華路口往返。3D 接口的草地／人行地面、樹帶、路緣由對應街側與可辨物決定。沿路實際有車道、軌道和街口，門檻及無障礙坡度仍需現勘。"
+}

@@ -2,6 +2,7 @@ import {mappedBuilding,mappedHeight,mappedColour,undergroundBuildings} from './m
 import {routeLandmarks} from './route-landmarks.js';
 import {shihjiaTowerKey} from './shihjia-alignment.js';
 import {isChenggongShopFace,chenggongApartmentHeight} from './chenggong-frontage.js';
+import {gymFrontEdge} from './gym-shopfront.js';
 import {coffeeWindow} from './coffee-window.js';
 import {ferryStreet,detailedFerryBuildings} from './ferry-street.js';
 import {walkingScenery} from './walking-scenery.js';
@@ -107,7 +108,12 @@ export function walkingCity(start=0, contextOnly=false, replaced=new Set(), rout
     const wall=shell==='redTile'?tint(0x97594e):shell==='workshop'?tint(0xb8b19b):shell==='plaster'?tint(0xb1a998):record?.['building:colour']?tint(mappedColour(record['building:colour'],0xb9b6ab)):facades[i%4];
     function face(a,b,bottom){tri(vert(a,bottom),vert(b,bottom),vert(a,h),wall);tri(vert(a,h),vert(b,bottom),vert(b,h),wall);}
     points.forEach((a,j)=>{const b=points[(j+1)%points.length];
-      if(contextOnly&&x===-480&&z===-949&&(j===1||j===2)){
+      if(contextOnly&&gymFrontEdge(a,b)){
+        // These two coarse footprint faces cut across the recessed, glazed
+        // ground-floor bays of Zhonghua 4th Road. The fitted frontage owns
+        // this height; retain the existing storeys, roof and rear walls.
+        if(h>7.44)face(a,b,7.44);
+      }else if(contextOnly&&x===-480&&z===-949&&(j===1||j===2)){
         const t=j===1?1-8.6/Math.hypot(b[0]-a[0],b[1]-a[1]):11.4/Math.hypot(b[0]-a[0],b[1]-a[1]);
         const cut=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];face(a,cut,j===2?5.07:base);face(cut,b,j===1?5.07:base);
       }else face(a,b,contextOnly&&isChenggongShopFace(a,b)?3.78:base);

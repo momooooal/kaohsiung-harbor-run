@@ -103,7 +103,7 @@ try{
       link.href='../#/explore/run/'+route.id+'/from/'+sceneStarts[group];visit.append(link);
     }
     const otherStarts={
-      S05:[['chenggong-ballpark-side','經貿園區站北側街口'],['dreammall-track','夢時代輕軌旁'],['chenggong-logistics','台糖物流園區前'],['gym','泓荒之力支線折返處']],
+      S05:[['chenggong-ballpark-side','經貿園區站北側街口'],['dreammall-track','夢時代輕軌旁'],['chenggong-logistics','台糖物流園區前'],['xinguang-gym-forecourt','新光路總館前廣場（支線）'],['gym','泓荒之力支線折返處']],
       S11:[['whale-roofs','鯨魚館草坡外階旁']],
       S30:[['whale-roofs-central','鯨魚館草坡外階旁']],
       S73:[['panhua-bank-steps','盤花公園南岸高低步道']]
@@ -129,7 +129,13 @@ try{
       image.alt=gym?'手機尺寸實跑的支線折返處與服務選單':'從獅甲站逆向行至邊界後再往前走的實際畫面';
       const photos=node('a','查看前後路段連續畫面'),archive=node('a','下載兩段的 147 張巡覽畫面');
       photos.href='corridor-scenes/optional-harbor-sequences.jpg';archive.href='corridor-scenes/optional-harbor-frames.zip';
-      const figure=node('figure');figure.append(image);extra.append(figure,photos,'　',archive);runs.append(extra);
+      const outlook=node('a','查看逐段街景、取景年月與待查入口');
+      outlook.href='https://github.com/momooooal/kaohsiung-harbor-run/blob/main/docs/harbor-optional-paths.md';
+      const figure=node('figure');figure.append(image);extra.append(figure,photos,'　',archive,'　',outlook);runs.append(extra);
+      if(gym){
+        const changes=node('a','比較新光路鋪面、總館前廣場與健身房門面');
+        changes.href='corridor-scenes/gym-spur-paving-shopfront.webp';extra.append('　',changes);
+      }
     }
     const recording=node('div');runs.append(recording);showRecording(recording,route.id,group);
     runs.append(streetWalks(route,group));

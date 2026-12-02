@@ -55,8 +55,12 @@ export function harborServices(data, route, project, scene, stage, focusStage) {
       const b = document.createElement('button'); b.type='button'; b.className='btn outline'; b.textContent=actions[s.type];
       const respond = () => {
         for (const other of menu.children) other.setAttribute('aria-pressed',String(other===b));
-        const condition=resource.display?.condition || s.publicNote || '使用前請先詢問。';
-        reply.textContent = s.visitorAdvice || [condition,s.type==='water' ? '是否需消費、是否收費，請以現場答覆為準。' : resource.display?.fee].filter(Boolean).join(' ');
+        const condition=resource.display?.condition || '使用前請先詢問。';
+        if(s.visitorAdvice)reply.textContent=s.visitorAdvice;
+        else if(s.runnerAccessConfirmed&&s.publicNote){
+          const note=/[。！？]$/.test(s.publicNote)?s.publicNote:s.publicNote+'。';
+          reply.textContent=[note,resource.display?.condition||s.restrictions].filter(Boolean).join(' ');
+        }else reply.textContent=[condition,s.type==='water' ? '是否需消費、是否收費，請以現場答覆為準。' : resource.display?.fee].filter(Boolean).join(' ');
       };
       b.onclick = respond; menu.append(b);
     }

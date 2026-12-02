@@ -11438,10 +11438,17 @@
         }
       ],
       "verificationNote": "已由店家官網確認中華四路 38 號與聯絡電話；官網場館介紹未列跑者單獨借用浴廁、寄物或補水價格，不能把教室租金當淋浴費。",
+      "entranceEvidence": {
+        "checkedAt": "2026-12-02",
+        "captureMonth": "2026-06",
+        "view": "https://www.google.com/maps/@?api=1&map_action=pano&pano=IeTtjEhMYbf9DP5fnZn0bg&heading=65",
+        "nearbyView": "https://www.google.com/maps/@?api=1&map_action=pano&pano=GPFtROuNFR8lNPD6E4wSKQ&heading=39",
+        "observation": "從中華四路可見店名、褐色方柱及柱後玻璃門。街景未量測門檻和入口淨寬。"
+      },
       "referenceUrl": "https://honhuangpower.wixsite.com/honhuangpower",
       "display": {
-        "entrance": "苓雅區中華四路 38 號。從路線繞過來，先到一樓櫃檯登記。",
-        "condition": "補水、廁所、寄物及盥洗使用前請先詢問。",
+        "entrance": "中華四路 38 號，找白色「泓荒之力」招牌。從柱後的玻璃門進入，到一樓櫃檯登記。入口高差尚未確認。",
+        "condition": "運動驛站服務須先到一樓櫃檯登記。",
         "hours": "週一至五 08:00–23:00；週六 08:00–20:00；週日休息"
       },
       "nearPoiIds": [

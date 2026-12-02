@@ -3,6 +3,7 @@
 import relief from '../data/walking-relief.js';
 import {streetShells} from './walking-corridors.js';
 import {isChenggongShopFace} from './chenggong-frontage.js';
+import {gymFrontEdge} from './gym-shopfront.js';
 import {mappedTransit} from './transit-street.js';
 
 function addRelief(scene) {
@@ -138,7 +139,7 @@ export function addRouteArchitecture(scene, buildings, legs, profiles, coffeeInt
     const warehouse=kind==='warehouse', seed=Math.abs(Math.round(x*37+z*19));
     const edges=p.map((a,i)=>frame(a,p[(i+1)%p.length],p)).filter(e=>e?.faces&&e.path.dist<46);
     for(const {len,box,path,siteA,siteB} of edges){
-      if((coffeeInterior||facadesOnly)&&isChenggongShopFace(siteA,siteB))continue;
+      if((coffeeInterior||facadesOnly)&&(isChenggongShopFace(siteA,siteB)||gymFrontEdge(siteA,siteB)))continue;
       const trim=trims[seed%trims.length],depth=Math.min(1.7,Math.max(.16,path.dist-.95));
       if(facadesOnly){
         // Outlines and heights come from the local extract. Window reveals and

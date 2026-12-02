@@ -30,6 +30,7 @@ import {chenggongSouth,chenggongSouthFootprints} from './chenggong-south.js';
 import {linhaiFootprints,linhaiStreet} from './linhai-street.js';
 import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {guyuanCorner,guyuanRearKey} from './guyuan-corner.js';
+import {gymShopfront} from './gym-shopfront.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
 // pier spacing and architectural profiles are visual interpretations in metres.
@@ -93,6 +94,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     const tree=new THREE.Sprite(leaves);tree.position.set(x,ground+height/2,z);tree.scale.set(height*.87*width,height,1);group(x,z).add(tree);
   }
   if(!precinctOnly){
+    gymShopfront({nearby,key,group,panel});
     populateRoute();
     drawKaohsiungTrafficDeck({nearby,key,group,beam,panel,P});
     westLakeTerrace({key,nearby,panel,slab,group});

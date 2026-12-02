@@ -10,7 +10,7 @@ import {binhaiBrickApron} from './binhai-harbor-stop.js';
 import {groundRoads} from './road-ownership.js';
 import {bridgeCrossingType,drawBridgeCycleStrip} from './kaohsiung-bridge-crossings.js';
 import {linhaiRoad} from './linhai-street.js';
-import {libraryCarriageway,isLibrarySidewalk,librarySidewalkSurface,libraryCrossing} from './library-boulevard.js';
+import {libraryCarriageway,isLibrarySidewalk,librarySidewalk,libraryCrossing,trimLibraryApproach} from './library-boulevard.js';
 import {xinguangPavers,xinguangSidewalk} from './xinguang-frontage.js';
 import {penglaiSurface,penglaiCarriageway} from './penglai-walk.js';
 import pedestrianAreas from '../data/pedestrian-areas.js';
@@ -169,7 +169,7 @@ export function streetGround(parent,points){
       const street=libraryCarriageway(p);
       if(street){strip(street.alignment,street.widths,'road',.050,n);continue;}
     }
-    if(kind==='path'&&isLibrarySidewalk(p)){strip(p,w,librarySidewalkSurface,.069);continue;}
+    if(kind==='path'&&isLibrarySidewalk(p)){librarySidewalk(p,w,quad);continue;}
     if(kind==='path'&&southBankWalk(p,w,surfaceType[s]||'path',strip))continue;
     if(kind==='path'&&siweiSidewalk(p,w,surfaceType[s]||'path',strip))continue;
     if(kind==='path'&&xinguangSidewalk(p,w,strip,quad))continue;
@@ -240,7 +240,7 @@ export function streetGround(parent,points){
     const start=p[0],westLanding=kind==='path'&&((start[0]===1342&&start[1]===-4721.3)||(start[0]===1344.2&&start[1]===-4727.6));
     const paired=kind==='road'&&dividedStreets[p[0].join()+':'+p.at(-1).join()+':'+p.length];
     const widths=paired?paired.widths.map(width=>width??w):(kind==='road'&&shizhongWidths(p,w))||w;
-    strip(p,widths,westLanding?'westLanding':surfaceType[s]||(kind==='road'?'road':'path'),kind==='road'?.050:.069,n);
+    strip(kind==='path'?trimLibraryApproach(p):p,widths,westLanding?'westLanding':surfaceType[s]||(kind==='road'?'road':'path'),kind==='road'?.050:.069,n);
     if(paired?.id==='296976208'){
       // Only the photographed Zhongshan block has counted lane separators.
       const i=p.findIndex(v=>v[0]===1128.5&&v[1]===-1426.7);

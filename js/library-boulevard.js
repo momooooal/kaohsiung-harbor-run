@@ -29,7 +29,66 @@ export function libraryCarriageway(line){
   return {alignment,widths};
 }
 export const isLibrarySidewalk=line=>line[0][0]===1196.7&&line[0][1]===109.3;
-export const librarySidewalkSurface=edge=>edge>=8&&edge<11?'slabs':'grass';
+// OSM 110041387 describes several blocks with one surface tag. Split the
+// drawing at the observed vehicle aprons, planted verge and library forecourt.
+// Distances run from the gym spur fork; these are scenery, not access ratings.
+const frontageSections=[
+  // Start, material, extent toward carriageway and toward the adjoining lot.
+  [230,'slabs',2.1,1.7],[249,'slabs',2.0,1.6],[258,'grass',1.3,1.3],
+  [264,'slabs',1.5,1.6],[275,'grass',1.3,1.3],[293,'slabs',2.6,2.0],
+  [304,'slabs',3.2,2.1],[319,'slabs',2.2,1.7],[325,'grass',1.3,1.3],
+  [372,'slabs',2.5,2.0],[385,'grass',1.3,1.3],
+  [422,'slabs',2.4,1.9],[433,'grass',1.3,1.3],
+  [460,'slabs',2.3,1.7],[475,'slabs',1.4,1.9],
+  [485,'xinguangGranite',1.4,4.0],[493,'xinguangGranite',1.4,5.1],
+  // Wide middle aisle through the planted forecourt, facing the suspended
+  // library. Leave the tree beds either side of the central entrance intact.
+  [525,'xinguangGranite',1.4,23],[546,'xinguangGranite',1.4,5.1],
+  [598,'xinguangGranite',1.4,3.1],[601,'grass',1.3,1.3],
+];
+export function librarySidewalk(line,width,quad){
+  // Shared miters keep the north-to-east turn and all seams closed.
+  const stations=[0],sections=[],points=[line[0]],half=width/2;
+  for(let i=1;i<line.length;i++)stations.push(stations[i-1]+Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));
+  const origin=stations[3]-139.0;
+  const section=(d,edge)=>{
+    if(d<230||d>=601)return [0,edge>=8&&edge<11?'slabs':'grass',half,half];
+    return frontageSections.findLast(row=>row[0]<=d);
+  };
+  for(let i=1;i<line.length;i++){
+    const a=line[i-1],b=line[i],lo=stations[i-1]-origin,hi=stations[i]-origin;
+    const cuts=frontageSections.map(row=>row[0]).filter(d=>d>lo&&d<hi);
+    let from=lo;
+    for(const d of [...cuts,hi]){
+      const t=(d-lo)/(hi-lo);
+      points.push(d===hi?b:[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);
+      sections.push(section((from+d)/2,i-1));from=d;
+    }
+  }
+  const normal=(a,b)=>{const x=b[0]-a[0],z=b[1]-a[1],s=Math.hypot(x,z)||1;return [-z/s,x/s];};
+  const crossSection=points.map((p,i)=>{
+    const a=normal(points[Math.max(0,i-1)],points[Math.max(1,i)]),
+      b=normal(points[Math.min(i,points.length-2)],points[Math.min(i+1,points.length-1)]);
+    const nx=a[0]+b[0],nz=a[1]+b[1],div=Math.max(.75,nx*b[0]+nz*b[1]);
+    return offset=>[p[0]+offset*nx/div,p[1]+offset*nz/div];
+  });
+  sections.forEach(([,material,road,inland],i)=>{
+    const a=crossSection[i],b=crossSection[i+1];
+    quad(a(-road),a(inland),b(-road),b(inland),.069,material);
+  });
+}
+
+// The mapped approaches into the library start on this very sidewalk. Let
+// the fitted forecourt own their first metres and start each continuation
+// exactly at its inner edge, avoiding two coplanar floors in the doorway.
+export function trimLibraryApproach(line){
+  const [a,b]=line;
+  const depth=a[0]===1139.6&&a[1]===-57.4?4:
+    a[0]===1185.4&&a[1]===-73?23:a[0]===1247.9&&a[1]===-94.3?3.1:0;
+  if(!depth||!b)return line;
+  const dx=b[0]-a[0],dz=b[1]-a[1],t=depth/(dx*.327+dz*.945);
+  return [[a[0]+dx*t,a[1]+dz*t],...line.slice(1)];
+}
 
 // Some map rows are inside the carriageway in the June panorama. Preserve
 // their longitudinal spacing and place them on the observed planted divider.
