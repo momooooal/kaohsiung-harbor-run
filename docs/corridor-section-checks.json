@@ -1384,6 +1384,96 @@
         ]
       },
       "limit": "從海音館外側進入彎道，走過公園側人行道、兩處樹蔭與輕軌高架，再到大義倉庫前銜接下一段。2026 年 6 月相機在車道上，樹冠、墩座植栽和地面標線為視覺近似；活動時的通行範圍與入口高差仍須另查。"
+    },
+    {
+      "route": "heart-5",
+      "parent": "S59",
+      "checked": "2026-12-02",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          1598,
+          1642.646
+        ],
+        "frames": 52,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          1643,
+          1598.199
+        ],
+        "frames": 63,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 1621.2,
+        "sceneXZ": [
+          528.504,
+          -4594.554
+        ],
+        "bearing": 135,
+        "beforeCommit": "dc688f6fde10b50a8e4001c63a85dd950ea880ad",
+        "files": [
+          "corridor-scenes/panhua-playground-river-before.jpg",
+          "corridor-scenes/panhua-playground-river-after.jpg"
+        ]
+      },
+      "limit": "從兩個方向沿同一條河岸跑過，再向內陸查看親子區。粉色飄帶、獨立紅凳、碎石和西側綠色鞦韆依市府刊出的現場照片建模。客委會中區圖與地理圖對照可確認遊戲區；個別座椅的精確坐標、拍攝日期、遊戲區出入口及無障礙條件仍未確認。"
+    },
+    {
+      "route": "heart-5",
+      "parent": "S71",
+      "checked": "2026-12-02",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          3420,
+          3464.801
+        ],
+        "frames": 62,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          3465,
+          3420.22
+        ],
+        "frames": 63,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 3449,
+        "sceneXZ": [
+          532.556,
+          -4598.588
+        ],
+        "bearing": 161,
+        "beforeCommit": "dc688f6fde10b50a8e4001c63a85dd950ea880ad",
+        "files": [
+          "corridor-scenes/panhua-playground-upstream-before.jpg",
+          "corridor-scenes/panhua-playground-upstream-after.jpg"
+        ]
+      },
+      "limit": "從兩個方向沿同一條河岸跑過，再向內陸查看親子區。粉色飄帶、獨立紅凳、碎石和西側綠色鞦韆依市府刊出的現場照片建模。客委會中區圖與地理圖對照可確認遊戲區；個別座椅的精確坐標、拍攝日期、遊戲區出入口及無障礙條件仍未確認。"
     }
   ]
 }

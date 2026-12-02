@@ -47,6 +47,8 @@ const waterfrontStarts={
   'west-lake-stairs':{route:'heart-5',name:'西湖花台旁階梯',coordinates:[22.652782,120.302811],bearing:113},
   'boai-west':{route:'heart-5',name:'博愛橋西側人行道',coordinates:[22.65327,120.303482],bearing:178},
   'panhua-showcase':{route:'heart-5',name:'盤花公園藝術櫥窗旁',coordinates:[22.65123,120.294915],bearing:82},
+  'panhua-playground':{route:'heart-5',name:'盤花公園親子區旁（去程）',coordinates:[22.6514858,120.2951401],travelBearing:225,bearing:135},
+  'panhua-playground-return':{route:'heart-5',name:'盤花公園親子區旁（回程）',coordinates:[22.6515222,120.2951795],travelBearing:45,bearing:149},
   'longgu-bank':{route:'heart-5',name:'盤花公園龍骨橋下',coordinates:[22.652137,120.29655],bearing:261},
   'lake-crossing':{route:'heart-5',name:'西湖跨湖長橋',coordinates:[22.652375,120.302516],bearing:254},
   'dolphin-deck':{route:'harbor-108',name:'海豚步道橋面',coordinates:[22.619605,120.291184],bearing:271},
@@ -188,10 +190,13 @@ export function mountPreview(data,route,sectionId){
   for(const [id,start] of Object.entries(waterfrontStarts)){
     if(start.route!==route.variantId)continue;
     const target=project(start.coordinates),segment=new THREE.Line3(),foot=new THREE.Vector3();
+    // The same riverbank occurs on both legs. Match the direction of
+    // travel first; the initial view may face a landmark beside the path.
+    const alongBearing=start.travelBearing??start.bearing;
     let best=Infinity,along=0;
     for(let i=1;i<points.length;i++){
       const a=points[i-1],b=points[i],bearing=Math.atan2(b.x-a.x,a.z-b.z)*180/Math.PI;
-      if(Math.abs((bearing-start.bearing+540)%360-180)>35)continue;
+      if(Math.abs((bearing-alongBearing+540)%360-180)>35)continue;
       segment.set(a,b).closestPointToPoint(target,true,foot);
       const gap=foot.distanceTo(target);
       if(gap<best){best=gap;along=lengths[i-1]+a.distanceTo(foot);}

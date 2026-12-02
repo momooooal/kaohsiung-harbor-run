@@ -255,3 +255,7 @@ S05 從成功橋往復興三路的逐點街景保存於 `docs/continuous-street-
 [成功二路 88 號取景，2026 年 6 月](https://www.google.com/maps/@?api=1&map_action=pano&pano=0HJkOhofsy_x-jYXfzCIJA&heading=61)用來定位面向道路的雨棚、階梯及前庭棕櫚。總部採 OSM 198038582；地址見[中鋼公司](https://www.csc.com.tw/csc/ch/ifo/ifo.html)。四個方筒、核心及每八層的轉折參考[建築師作品說明](https://www.krisyaoartech.com/en/projects/corporate/CHINA-STEEL-CORPORATION-HEADQUARTERS)。建築與立面材質在場景中自行繪製。總部前庭、球場與候車設施的入口通行條件仍須分別確認。
 
 大義公園與高架之間的彎道採步道 894199893 及輕軌雙線 224343173、435657353。2026 年 6 月的 21 個連續地面街景可見公園側六角鋪面、紅色路緣、樹蔭之間的草坪及橋墩下的斜紋和花台。固定樹群、柱腳與條紋尺寸為場景近似。街景相機在車道，入口高差、活動圍設及自行車規定另需確認。[草坪與地面車道](https://www.google.com/maps/@?api=1&map_action=pano&pano=kL3NAHWyi71g03X4alg05Q&heading=228) · [西段樹蔭與橋墩](https://www.google.com/maps/@?api=1&map_action=pano&pano=ysJL4Nu1PhmLtwAl9iuz-g&heading=260)
+
+### 盤花公園草坡礫石區
+
+客委會中區圖 03 將座椅放在中央舞臺西側的親子遊戲區、鞦韆東側。用光之塔、廁所、中央舞臺、河岸園路 890555481、園內縱向路 215797516 及國土測繪中心 PHOTO2 對應這個區域。場景中的座椅中心距採用的河岸路線約 23 公尺；屬區內位置估算。國土測繪中心影像用於核對園區與水岸形狀，影像浮水印年分不當作拍攝日期。2026 年 4 月發布的《高雄畫刊》現場照片顯示粉色曲帶、紅色圓凳、碎石場及綠色鞦韆，照片拍攝年月未載。實際設施入口、尺寸與地面淨寬仍待現查。[客委會中區圖](https://chakcg.kcg.gov.tw/cp.aspx?n=1BFAD4B0E6E6DD7C) · [高雄畫刊現場照片](https://takao.kcg.gov.tw/article/3801) · [國土測繪圖資服務](https://maps.nlsc.gov.tw/S09SOA/homePage.action)

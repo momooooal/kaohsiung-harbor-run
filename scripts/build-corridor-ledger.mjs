@@ -218,6 +218,9 @@ function build(g){
       if(parent.key==='S60'||parent.key==='S70'){
         details.push({part:'藝術櫥窗的紅磚色平頂、退縮玻璃外牆及四角支柱，入口淨寬未量測',way:'1274634217'});
       }
+      if(parent.key==='S59'&&localEnd>108&&localStart<154||parent.key==='S71'&&localEnd>15&&localStart<61){
+        details.push({part:'從河岸往園內看，親子遊戲區的粉色飄帶座椅、紅色小圓凳與綠色鞦韆；區內位置為近似',way:'客委會中區圖 03 · way/215797516 · way/890555481'});
+      }
       if(parent.key==='S56'||parent.key==='S74'){
         details.push({part:'龍心橋車道、兩邊人行帶、白色斜撐與橋頭行穿線；保留車道中心線限制',way:'43103883、1093723498'});
       }
