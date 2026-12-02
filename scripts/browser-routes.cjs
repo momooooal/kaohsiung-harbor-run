@@ -10,7 +10,7 @@ for(const [key,hash,selector] of [['home','/','.hero'],['community','/community'
    if(mobile){await p.locator('#menu-toggle').click();assert(await p.locator('#nav-links').isVisible());await p.locator('#menu-toggle').click();}
  }
  if(key==='community'){const summary=p.locator('.chart-pair summary').first();await summary.focus();await p.keyboard.press('Enter');assert(await summary.evaluate(el=>el.parentElement.open));await p.keyboard.press('Enter');await p.evaluate(()=>scrollTo(0,0));}
- if(key==='contact'){assert(await p.locator('#contact textarea').isDisabled());await p.locator('#contact').scrollIntoViewIfNeeded();}
+ if(key==='contact'){assert.equal(await p.locator('#contact textarea').count(),0);await p.locator('#contact').scrollIntoViewIfNeeded();}
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await p.screenshot({path:out+'/'+(mobile?'mobile':'desktop')+'-'+key+'.png',fullPage:key!=='contact'});
 }

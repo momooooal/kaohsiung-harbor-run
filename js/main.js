@@ -33,7 +33,7 @@ function shell(path, content) {
   return `
     <header class="site-header"><div class="wrap header-row"><a class="brand" href="#/" aria-label="跑出你的高雄，回首頁">${logo}<span>跑出你的高雄<small>高雄友善跑步地圖</small></span></a><button class="menu-toggle" id="menu-toggle" aria-label="開啟選單" aria-expanded="false" aria-controls="nav-links">☰</button><nav class="nav-links" id="nav-links" aria-label="主要導覽">${nav}</nav></div></header>
     <main id="main" tabindex="-1">${content}</main>
-    <footer class="site-footer"><div class="wrap"><div class="footer-grid"><div><div class="eyebrow light">KAOHSIUNG · MOVE TOGETHER</div><h3>跑出你的高雄</h3><p>查跑步路線、交通與沿途補給。</p></div><div><h3>探索網站</h3><div class="footer-links">${links.map(([p,l])=>`<a href="${href(p)}">${l}</a>`).join('')}<a href="#/about/contact">與我們聯絡</a></div></div><div><h3>資料與素材</h3><p class="small">計畫主辦：高雄市政府運動發展局。</p><p class="small">照片：<a href="https://commons.wikimedia.org/wiki/File:Kaohsiung_Harbour_-_KaohsiungHarbour4515.jpg" target="_blank" rel="noopener">lumoplank / Wikimedia Commons</a>（CC0）<br>地圖：© OpenStreetMap contributors</p></div></div><div class="footer-bottom">© 2026 跑出你的高雄</div></div></footer>`;
+    <footer class="site-footer"><div class="wrap"><div class="footer-grid"><div><div class="eyebrow light">KAOHSIUNG · MOVE TOGETHER</div><h3>跑出你的高雄</h3><p>查跑步路線、交通與沿途補給。</p></div><div><h3>探索網站</h3><div class="footer-links">${links.map(([p,l])=>`<a href="${href(p)}">${l}</a>`).join('')}</div></div><div><h3>資料與素材</h3><p class="small">計畫主辦：高雄市政府運動發展局。</p><p class="small">照片：<a href="https://commons.wikimedia.org/wiki/File:Kaohsiung_Harbour_-_KaohsiungHarbour4515.jpg" target="_blank" rel="noopener">lumoplank / Wikimedia Commons</a>（CC0）<br>地圖：© OpenStreetMap contributors</p></div></div><div class="footer-bottom">© 2026 跑出你的高雄</div></div></footer>`;
 }
 
 function intro(label, title, description, crumb) {
@@ -83,7 +83,25 @@ function genericRoutePage(route) {
   return `${intro('VERIFIED ROUTE', name, summary, name)}<div class="wrap page-body">${photoBlock}<div class="status-note" style="margin:24px 0"><strong>資料來源：</strong>${escapeText(route.source)} · 查核日期：${escapeText(route.verifiedAt)}</div><div class="split"><div><h2>路線地圖</h2><div id="map-canvas" class="map-frame" aria-label="${name}路線地圖"></div><div style="display:none"><select id="map-selection"><option value="${escapeText(route.id)}">${name}</option></select><div id="map-info-title"></div><div id="map-info-summary"></div><div id="map-info-status"></div><div id="map-info-length"></div><a id="map-nav-link"></a><div id="map-visible-count"></div></div><p class="small muted">底圖 © OpenStreetMap contributors。請以最新現地資訊為準。</p></div><div><div class="section-card"><h2>${name}</h2><p>${summary}</p><ul class="info-list"><li><span>路線距離</span><strong>${length}</strong></li><li><span>路線軌跡</span><strong>${Array.isArray(route.path) ? '已查核' : '待確認'}</strong></li></ul><h3>交通資訊</h3><p>${escapeText(route.traffic || '交通資訊待補充。')}</p><a class="btn dark" href="#/map">開啟完整地圖 ↗</a></div><h2 style="margin-top:25px">沿線合作店家</h2><div id="store-list" class="empty-box">合作店家清單待確認。</div></div></div></div>`;
 }
 
-function aboutPage(){return `<section class="wrap page-body project-story"><h1>計畫介紹</h1><h2>這張地圖怎麼一路做起來</h2><ol class="story-list"><li><strong>2024</strong><div><h3>走跑高雄 1.0</h3><p>鼓勵市民用走路和跑步認識高雄。</p></div></li><li><strong>2025</strong><div><h3>從走跑高雄 2.0 到跑者驛站</h3><p>走跑活動串聯運動熱點。同年「跑者驛站–友善運動地圖」成為數位發展部全國公民科技試驗場域推廣案合作場域。</p></div></li><li><strong>2026</strong><div><h3>走跑高雄 3.0</h3><p>延續城市走跑活動。運發局也透過公民參與計畫，整理跑者與沿途商家的需求。</p></div></li><li><strong>7 月 10 日至 11 月 4 日</strong><div><h3>透過問卷聽需求</h3><p>分別詢問跑者需要哪些服務、店家願意提供什麼。</p></div></li><li><strong>10 月 26 日</strong><div><h3>一起討論、實地踩線</h3><p>跑者、店家與市民分桌討論，再到港灣觀察步道與沿途補給。</p></div></li><li><strong>問卷與踩線之後</strong><div><h3>把路線整理成地圖</h3><p>讓大家在出發前就能查到路線、交通與附近設施。</p></div></li><li><strong>後續更新</strong><div><h3>跟上場館與店家的變動</h3><p>依場館公告與實際回覆調整服務時間、入口和使用條件。</p></div></li></ol><section id="contact" tabindex="-1"><h2>與我們聯絡</h2><p>反映路線或設施資訊、提出跑步需求，或洽詢店家合作。</p><p>線上收件尚未開放。</p><fieldset disabled><legend>聯絡資料只用於回覆此次需求。</legend><label>姓名或稱呼<input autocomplete="name"></label><label>聯絡電話（選填）<input type="tel" autocomplete="tel"></label><label>需求內容（必填）<textarea required rows="4"></textarea></label></fieldset></section></section>`;}
+function aboutPage(){
+  const repo='https://github.com/momooooal/kaohsiung-harbor-run';
+  const link=(url,name)=>`<a href="${url}">${name}</a>`;
+  const report='《高雄友善跑步地圖問卷分析報告 v7》';
+  const events=[
+    ['2024','走跑高雄起步','以運動 App 串聯城市場域，邀請市民走路、跑步。',link('https://takao.kcg.gov.tw/article/3381','高雄畫刊｜App 串聯運動熱點')],
+    ['2025','擴大走跑，也探索友善服務','走跑高雄 2.0 延續走跑活動。同年，高雄「跑者驛站－友善運動地圖」參與數位發展部公民科技試驗場域。',link('https://moda.gov.tw/press/press-releases/16574','數發部｜合作場域')+' · '+link('https://moda.gov.tw/press/press-releases/18306','階段成果')],
+    ['2026','整理跑者與店家的需求','走跑高雄 3.0 持續辦理。年度公民參與計畫蒐集跑者與沿途店家對路線和服務的想法。',link('https://www.marathonsworld.com/ExploreKaohsiung/3.0/index.php','走跑高雄 3.0')+' · 公民參與成果報告'],
+    ['2026.07.10','展開線上問卷','問卷開放至 11 月 4 日，分別詢問跑者需求與店家提供服務的意願。',report+'，p.5'],
+    ['2026.10.26','面對面討論與實地踩線','在南鼓山聯合里活動中心討論選線、安全與補給，再到港灣觀察沿途環境。',link('#/routes/bay','港灣踩線紀錄')+' · 公民參與成果報告 p.25–26、33'],
+    ['2026.11','完成問卷分析報告','依跑步時段、設施與沿途服務整理回覆，供地圖資訊與店家合作規劃參考。',report+'，表 8-2、8-6、9-1']
+  ];
+  return `<article class="wrap civic project-story"><header><h1>計畫介紹</h1><p>整理高雄的跑步路線、交通與沿途服務，讓民眾在出發前知道怎麼走、哪裡有需要的設施。</p><small>主辦單位｜高雄市政府運動發展局</small></header>
+  <section><h2>發展歷程</h2><ol class="story-list">${events.map(([date,title,body,source])=>`<li><strong>${date}</strong><div><h3>${title}</h3><p>${body}</p><small>${source}</small></div></li>`).join('')}</ol></section>
+  <section><h2>目前做到哪裡</h2><small>更新日期 2026.12.02</small><dl><dt>已公開</dt><dd>${link('#/map','友善地圖')}可查看路線與沿途設施，也可進入${link('#/explore','3D 探索')}預覽沿途環境。</dd><dt>持續核對</dt><dd>逐段核對路線、設施入口、服務時間與借用條件。各地點依個別紀錄標示。</dd><dt>後續建議</dt><dd>座談提出的夜間照明、路面坑洞與人行道占用，仍需現場查核並評估改善方式。</dd></dl></section>
+  <section><h2>資料與文件</h2><ul><li>${link('#/community','問卷報告摘錄與調查方法')} · ${report}</li><li>${link('#/routes/bay','公民參與活動紀錄')} · 當日行程、路線與據點</li><li>${link(repo+'/blob/main/DATA-SOURCES.md','網站圖資來源')} · 路網、街景與建模依據</li><li>${link(repo+'/blob/main/docs/meeting-followup.md','設施查核與更新紀錄')} · 已查資料與待確認項目</li></ul></section>
+  <p id="contact" tabindex="-1">本站目前尚未開放線上聯絡。</p></article>`;
+}
+
 function filmPage(){
  return intro('ON LOCATION','港灣實景隨行','從哈瑪星出發，跟著實地拍攝的步行鏡頭看沿途街景。','港灣實景隨行')+
  '<section class="wrap page-body"><iframe title="沿著高雄輕軌散步：現地拍攝" style="width:100%;aspect-ratio:16/9;border:0;background:#182823" src="https://www.youtube-nocookie.com/embed/cwMuB5xZztE" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p>影片由原作者透過 YouTube 播放。可在播放器調整速度；05:00 到駁二蓬萊區，27:30 到高雄流行音樂中心。拍攝行程與報告踩線範圍僅部分重疊。</p><p><a class="btn dark" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=cwMuB5xZztE">在 YouTube 觀看原片 ↗</a> <a class="btn outline" href="#/explore">進入可操作的 3D 路線</a></p></section>';
