@@ -32,7 +32,8 @@ const waterfrontStarts={
   'exhibition-park':{route:'harbor-108',name:'中油海洋天堂遊戲場旁',coordinates:[22.606242,120.297342],travelBearing:237,bearing:215},
   'exhibition-marina':{route:'harbor-108',name:'展覽館海側・22號碼頭旁',coordinates:[22.606437,120.296987],travelBearing:356,bearing:250},
   'chenggong-frontage':{route:'harbor-108',name:'成功二路・中鋼總部沿街',coordinates:[22.6044059,120.3016116],bearing:340},
-  'chenggong-c6':{route:'harbor-108',name:'成功二路・經貿園區站與棒球場',coordinates:[22.60103273,120.30277062],travelBearing:341,bearing:240},
+  'chenggong-c6':{route:'harbor-108',name:'查看經貿園區站與棒球場（車道停止導引）',coordinates:[22.60103273,120.30277062],travelBearing:341,bearing:240},
+  'chenggong-ballpark-side':{route:'harbor-108',name:'經貿園區站北側・棒球場側街口',coordinates:[22.6016736,120.3026745],travelBearing:340,bearing:340},
   'dreammall-track':{route:'harbor-108',name:'成功二路・夢時代輕軌與時代大道',coordinates:[22.5952948,120.3047524],travelBearing:340,bearing:161},
   'chenggong-logistics':{route:'harbor-108',name:'成功二路・台糖物流園區前',coordinates:[22.5975986,120.3041066],travelBearing:340,bearing:74},
   'exhibition-south':{route:'harbor-108',name:'展覽館南側外牆',coordinates:[22.607179,120.298509],bearing:250},
@@ -316,14 +317,22 @@ export function mountPreview(data,route,sectionId){
     let seg=segments[toFull(idx)],hold=false;
     if(next!==distance){
       const step=next>distance?1:-1;
+      const lo=Math.min(next,distance),hi=Math.max(next,distance);
       for(let i=previousIndex;;i+=step){
         const crossed=segments[toFull(i)];
-        if(restricted(crossed)){seg=crossed;hold=true;break;}
+        // Touching a common endpoint does not enter the neighbouring edge.
+        // A runner stopped exactly at its boundary can retreat on the open side.
+        if(lo<lengths[i+1]&&hi>lengths[i]&&restricted(crossed)){seg=crossed;hold=true;break;}
         if(i===idx)break;
       }
     }
     const upcoming=segments[toFull(sample(next+Math.sign(move||facingSign)*12).index)];
-    if(audit){const msg=advice(seg,mode)+(upcoming!==seg&&restricted(upcoming)?' 前方路段需改道。':'')+(hold?' 此模式在此段停止導引，可選其他沿途地點查看。':'');const out=el('preview-access');if(out.textContent!==msg)out.textContent=msg;}
+    if(audit){
+      const warning=upcoming!==seg&&restricted(upcoming)?' '+(upcoming.approach||'前方路段需改道。'):'';
+      const stop=seg?.viewOnly||(hold?'此模式在此段停止導引，可選其他沿途地點查看。':'');
+      const msg=advice(seg,mode)+warning+(stop?' '+stop:'');
+      const out=el('preview-access');if(out.textContent!==msg)out.textContent=msg;
+    }
     const previousOffset=offset;
     const side=clamp(offset+(free?move*Math.sin(yaw):turn*dt*2),free?-3.5:-2.1,free?3.5:2.1);
     let pose=poseAt(next,side),walked=next-distance;

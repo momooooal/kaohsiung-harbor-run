@@ -87,7 +87,7 @@ try{
       link.href='../#/explore/run/'+route.id+'/from/'+sceneStarts[group];visit.append(link);
     }
     const otherStarts={
-      S05:[['chenggong-c6','經貿園區站與棒球場'],['dreammall-track','夢時代輕軌旁'],['chenggong-logistics','台糖物流園區前']],
+      S05:[['chenggong-ballpark-side','經貿園區站北側街口'],['dreammall-track','夢時代輕軌旁'],['chenggong-logistics','台糖物流園區前']],
       S11:[['whale-roofs','鯨魚館草坡外階旁']],
       S30:[['whale-roofs-central','鯨魚館草坡外階旁']],
       S73:[['panhua-bank-steps','盤花公園南岸高低步道']]
@@ -95,6 +95,10 @@ try{
     for(const [id,name] of otherStarts[group]||[]){
       const link=node('a','從'+name+'出發');
       link.href='../#/explore/run/'+route.id+'/from/'+id;visit.append('　',link);
+    }
+    if(group==='S05'){
+      const link=node('a','查看經貿園區站與棒球場（原線在車道內）');
+      link.href='../#/explore/run/harbor-108/from/chenggong-c6';visit.append('　',link);
     }
     const runs=el('runs');runs.querySelector('video')?.pause();runs.replaceChildren();
     runs.append(corridorAtlas(route,group,atlasResume,(next,resume)=>{
@@ -106,6 +110,7 @@ try{
     const localChecks=route.sectionChecks?.filter(s=>s.parent===group)||[];
     for(const local of localChecks){
       const report=node('details');report.append(node('summary','這次修正後的往返與畫面比對'));
+      if(local.historicalPassage)report.append(node('p',local.historicalPassage));
       for(const [key,label] of [['forward','順向'],['reverse','逆向']]){
         const {range,frames,blocked}=local[key];report.append(node('p',label+'從 '+km(range[0])+' 到 '+km(range[1])+' 公里，實際繪製 '+frames+' 幀。'+(blocked?'抵達限制邊界後停止。':'')));
       }
@@ -150,7 +155,8 @@ try{
         dl.append(node('dt',k),node('dd',v));
       }
       d.append(dl);
-      if(localChecks.some(local=>['forward','reverse'].every(key=>{
+      if(c.accessNote)d.append(node('p',c.accessNote));
+      if(!c.accessNote&&localChecks.some(local=>['forward','reverse'].every(key=>{
           const r=local[key].range;return Math.min(...r)<=c.actorM[0]&&Math.max(...r)>=c.actorM[1];
         })))d.append(node('p','此格已在局部模型測試中以手機尺寸順向與逆向移動。'));
       for(const part of c.details||[]){

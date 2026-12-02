@@ -1,5 +1,6 @@
 import {accessNotes,chenggongReview} from '../data/access-followup.js';
 import {bridgeTrafficReview} from '../data/kaohsiung-bridge-review.js';
+import {c6Access} from '../data/chenggong-c6-access.js';
 import {chenggong} from '../data/harbor-course.js';
 import {previewCourse} from './preview-course.js';
 
@@ -25,7 +26,7 @@ export async function loadAudit(id) {
     const leg=route.geometry[0].segmentId;
     for(let i=1;i<chenggong.length;i++){
       const key=edgeKey(chenggong[i-1],chenggong[i],leg);
-      if(!edges.has(key))edges.set(key,chenggongReview);
+      edges.set(key,c6Access(chenggong[i-1],chenggong[i],edges.get(key)||chenggongReview));
     }
   }
   return {edges, route, modes:report.modeNames};

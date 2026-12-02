@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {mainLegs, edgeKey} from '../js/mobility.js';
+import {c6Access} from '../data/chenggong-c6-access.js';
 import {previewCourse} from '../js/preview-course.js';
 import {assemblePreviewLane} from '../js/preview-lane.js';
 import {bindRouteDecks} from '../js/route-decks.js';
@@ -262,7 +263,9 @@ function build(g){
       if(parent.key==='S59'&&localEnd>5&&localStart<72||parent.key==='S71'&&localEnd>98&&localStart<165){
         details.push({part:'視野南側光之塔及對岸博愛一路433巷石柱鏈條；未據對岸影像判定本岸通行'});
       }
+      const trafficReview=parent.key==='S05'&&c6Access(a,b,null);
       cells.push({id:g.id+'/'+String(cells.length+1).padStart(4,'0'),parent:parent.key,leg:legIds[i],edge:i,
+        ...(trafficReview&&{accessNote:trafficReview.modes.run.reason+' 五種方式均停止沿此線導行。'}),
         m:[fixed(length+t*metres),fixed(length+u*metres)],geo:[ll(a,b,t),ll(a,b,u)],
         actorM:[fixed(x-lane.origin),fixed(y-lane.origin)],actorXZ:[xz(actorAt(lane,x)),xz(actorAt(lane,y))],
         street:status,views:chosen,scene:details.length?'adjusted':'baseline',...(details.length&&{details}),forward:'unchecked',reverse:'unchecked'});
