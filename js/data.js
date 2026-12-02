@@ -1,4 +1,4 @@
-const FILES = ['routes', 'facilities', 'stores', 'survey-results', 'community-results', 'gallery'];
+const FILES = ['routes', 'facilities', 'stores', 'survey-results', 'community-results'];
 const SCHEMA_KEY = { routes:'route', facilities:'facility', stores:'store', 'survey-results':'surveyResult', 'community-results':'communityResult', gallery:'gallery' };
 
 export const FACILITY_CATEGORIES = [

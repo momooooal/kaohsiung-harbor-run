@@ -1,11 +1,11 @@
-import {communityPage} from './civic.js';
+import {communityPage} from './civic.js?v=20261202-final';
 import {previewPage,mountPreview} from './route-preview.js';
 let catalog;
 import {recommendationsPage,mountRecommendations} from './recommendations.js?v=services-20261130';
 import { friendlyDirectory } from './friendly-directory.js';
 import {notesSection} from './field-notes.js';
 import {reportMap,ride} from './report.js';
-import { loadData, publicItems } from './data.js';
+import { loadData, publicItems, safeImagePath } from './data.js';
 import { mountMap } from './map.js';
 import { mountExplore } from './explore.js';
 import {stationExitById} from '../data/station-exits.js';
@@ -117,7 +117,7 @@ function renderResults() {
   if (surveyHost && surveys.length) {
     surveyHost.className = '';
     surveyHost.replaceChildren();
-    for (const result of surveys) {
+    for (const result of surveys.filter(item => !['respondents','shop-needs'].includes(item.id))) {
       const section = document.createElement('section');
       section.className = 'chart';
       const title = document.createElement('h3'); title.textContent = result.title; section.append(title);

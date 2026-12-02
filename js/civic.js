@@ -10,7 +10,9 @@ const facilities = [
  ['置物櫃',30.7,29.4],['廁所',76.5,76.2],['救護用品',19.9,20.6],['標註 LGBTQ+ 友善空間',15.5,15],
  ['寄物服務',37.5,37.9],['借用沐浴空間',16.6,33.2]
 ];
-const services = [['借用廁所',384,14],['免費飲水',372,19],['寄物服務',185,4]];
+const services = [['借用廁所',384,14],['免費飲水',372,19],['寄物服務',185,4],
+ ['借用更衣空間',140,6],['販售運動補給品',134,8],['借用沐浴空間',119,2],['停車空間',118,2],
+ ['簡易醫藥箱',102,5],['手機充電',87,5],['提供冰塊',55,3],['借用吹風機',44,1],['提供免費 Wi-Fi',42,9]];
 const pct = n => n.toFixed(1)+'%';
 const fold = (name,body) => `<details><summary>${name}</summary>${body}</details>`;
 const table = (heads,rows) => `<table><thead><tr>${heads.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([name,...cells])=>`<tr><th scope="row">${name}</th>${cells.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -29,8 +31,8 @@ export function communityPage(){
  ${facilities.slice(0,4).map(([name,...values])=>pair(name,['女性','男性'],values)).join('')}
  <p>這次回覆中，不同群體勾選的設施需求有所差異。</p><small>複選，以各組回覆數為分母。另有 3 份非二元性別回覆未納入。依報告 p.33 表 8-6 重繪，原圖見 p.34。</small>
  ${fold('查看表 8-6 全部項目',table(['項目','女性','男性'],facilities.map(([name,...v])=>[name,...v.map(pct)])))}</section></div></section>
- <section><h2>跑者期待什麼，店家願意提供什麼？</h2>${table(serviceHeads,services.map(([name,r,s])=>[name,pct(r/runner*100),pct(s/shop*100)]))}
- <small>不同群體的複選回覆；實際服務與時段仍需逐一確認。報告 p.37，表 9-1，圖見 p.38。</small>${fold('查看各項回覆份數',table(serviceHeads,services.map(([name,r,s])=>[name,r+' 份',s+' 份'])))}
+ <section><h2>跑者期待什麼，店家願意提供什麼？</h2>${table(serviceHeads,services.slice(0,3).map(([name,r,s])=>[name,pct(r/runner*100),pct(s/shop*100)]))}
+ <small>不同群體的複選回覆；實際服務與時段仍需逐一確認。報告 p.37，表 9-1，圖見 p.38。</small>${fold('查看完整 12 項服務與回覆份數','<p>跑者題「您最希望友善跑步店家提供哪些服務？」；店家題「您若成為友善店家，願意提供哪些友善服務？」</p>'+table(serviceHeads,services.map(([name,r,s])=>[name,r+' 份（'+pct(r/runner*100)+'）',s+' 份（'+pct(s/shop*100)+'）'])))}
  <h3>合作前，先確認使用條件</h3><p>開放時間、借用方式、清潔管理與寄物責任，都會影響服務能否長期提供。</p></section>
  <section><h2>從現場討論，整理下一步</h2><div class="field-grid"><figure><img loading="lazy" src="assets/discussion.jpg" alt="參與者在南鼓山聯合里活動中心分桌討論跑步路線"><figcaption>2026 年 10 月 26 日，南鼓山聯合里活動中心。</figcaption></figure><div><p>當天有 32 人出席座談，分桌討論選線、安全與沿途補給。港灣踩線記錄 105 人次。</p>
  <h3>安全與人行空間</h3><p>參與者提到人車分流、夜間照明、坑洞與人行道占用。後續建議逐段記錄位置，供改善評估。</p>
