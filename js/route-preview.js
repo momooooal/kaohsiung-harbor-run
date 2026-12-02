@@ -18,6 +18,7 @@ export function previewPage(data,route){
 }
 
 const waterfrontStarts={
+  'wanying-bank':{route:'heart-5',name:'萬應公祠旁的河岸林帶',coordinates:[22.6501396,120.2937664],travelBearing:224,bearing:166},
   'harbor-108-street':{route:'harbor-108',name:'獅甲站外',coordinates:[22.605124,120.308518],bearing:145},
   'harbor-5-street':{route:'harbor-5',name:'總館街口',coordinates:[22.610493,120.302016],bearing:342},
   'love-21-street':{route:'love-21',name:'河東路北段',coordinates:[22.62637,120.289294],bearing:336},
@@ -26,6 +27,8 @@ const waterfrontStarts={
   'heart-5-street':{route:'heart-5',name:'凹子底站外',coordinates:[22.656255,120.30341],bearing:169},
   'exhibition-park':{route:'harbor-108',name:'從公園接近高雄展覽館',coordinates:[22.60653,120.297457],bearing:8},
   'chenggong-frontage':{route:'harbor-108',name:'成功二路・中鋼總部沿街',coordinates:[22.6044059,120.3016116],bearing:340},
+  'dreammall-track':{route:'harbor-108',name:'成功二路・夢時代輕軌與時代大道',coordinates:[22.5952948,120.3047524],travelBearing:340,bearing:161},
+  'chenggong-logistics':{route:'harbor-108',name:'成功二路・台糖物流園區前',coordinates:[22.5975986,120.3041066],travelBearing:340,bearing:74},
   'exhibition-south':{route:'harbor-108',name:'展覽館南側外牆',coordinates:[22.607179,120.298509],bearing:250},
   'terminal-walk':{route:'harbor-108',name:'旅運中心地面步道',coordinates:[22.6113023,120.2939722],bearing:297},
   'whale-trackside':{route:'harbor-108',name:'鯨魚堤岸軌道側步道',coordinates:[22.6154152,120.2924354],bearing:26},
@@ -38,6 +41,7 @@ const waterfrontStarts={
   'linhai-school':{route:'harbor-108',name:'臨海二路鼓山國小前',coordinates:[22.623420,120.271190],bearing:122},
   'linhai-station':{route:'harbor-108',name:'臨海二路哈瑪星站前',coordinates:[22.622095,120.273520],bearing:122},
   'shizhong':{route:'central-52',name:'市中一路街口',coordinates:[22.6222491,120.2922974],bearing:25},
+  'kaohsiung-bridge':{route:'central-52',name:'查看高雄橋東端車道折返（停止導行）',coordinates:[22.620622,120.290590],travelBearing:270,bearing:250},
   'minsheng-arcades':{route:'central-52',name:'民生二路側車道與騎樓',coordinates:[22.6252082,120.29585],bearing:86},
   'central-park-lake':{route:'central-52',name:'中央公園景觀湖畔',coordinates:[22.625439,120.298766],bearing:205},
   'library-boulevard':{route:'central-52',name:'新光路總館前庭與公車站',coordinates:[22.610480,120.300945],bearing:250},
@@ -54,6 +58,7 @@ const waterfrontStarts={
   'dolphin-deck':{route:'harbor-108',name:'海豚步道橋面',coordinates:[22.619605,120.291184],bearing:271},
   'dayi-park-bend':{route:'harbor-108',name:'大義公園・高架旁彎道',coordinates:[22.618161,120.287937],bearing:228},
   'zhongshan-park-side':{route:'central-52',name:'中山二路停車場街廓',coordinates:[22.62251,120.301117],bearing:161},
+  'siwei-junction':{route:'central-52',name:'中山二路與四維路口',coordinates:[22.616758,120.303275],bearing:342,travelBearing:162},
   'vision-bridge':{route:'heart-5',name:'願景橋橋面',coordinates:[22.6501057,120.2879637],bearing:355},
   'river-landing':{route:'love-21',name:'沿愛河親水步道',coordinates:[22.623487,120.290248],bearing:345},
   'river-avenue':{route:'love-21',name:'從河東路街口向北',coordinates:[22.625249,120.289823],bearing:337},

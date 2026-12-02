@@ -1,4 +1,5 @@
 import {accessNotes,chenggongReview} from '../data/access-followup.js';
+import {bridgeTrafficReview} from '../data/kaohsiung-bridge-review.js';
 import {chenggong} from '../data/harbor-course.js';
 import {previewCourse} from './preview-course.js';
 
@@ -16,7 +17,8 @@ export async function loadAudit(id) {
   for (const segment of route.segments) {
     const leg = route.geometry.find(g => g.segmentId === segment.geometryId);
     for (let i = segment.from; i < segment.to; i++) {
-      edges.set(edgeKey(leg.coordinates[i], leg.coordinates[i+1], leg.segmentId), segment);
+      const a=leg.coordinates[i],b=leg.coordinates[i+1];
+      edges.set(edgeKey(a,b,leg.segmentId),bridgeTrafficReview(segment,a,b));
     }
   }
   if(id==='harbor-108'){

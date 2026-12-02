@@ -2,6 +2,7 @@ import {corridorDetails} from './corridor-details.js';
 import {cityStreetDetails} from './city-street-details.js';
 import {isShizhongJunctionSignal} from './shizhong-junction.js';
 import {bridgeSignalApproach,drawBridgeSignalCorners} from './kaohsiung-bridge-crossings.js';
+import {drawKaohsiungTrafficDeck} from './kaohsiung-bridge-deck.js';
 import {isLibraryFrontageRow,libraryTreePosition} from './library-boulevard.js';
 import {xinguangTreeRow,xinguangTreePosition} from './xinguang-frontage.js';
 import {waterfrontBuildings} from './exhibition-quay-buildings.js';
@@ -22,6 +23,7 @@ import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.j
 import {westLakeShore} from './west-lake-shore.js';
 import {panhuaBridges} from './panhua-bridges.js';
 import {chenggongFrontage,steelTowerKey} from './chenggong-frontage.js';
+import {chenggongSouth,chenggongSouthFootprints} from './chenggong-south.js';
 import {linhaiFootprints,linhaiStreet} from './linhai-street.js';
 import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 
@@ -31,6 +33,7 @@ export const restoredFootprints=new Set(Object.values(survey.features).map(({lin
 // First vertex used by the legacy rounded ring assembled for the ten-stop walk.
 restoredFootprints.add("758,263");
 restoredFootprints.add(steelTowerKey);
+for(const id of chenggongSouthFootprints)restoredFootprints.add(id);
 restoredFootprints.add(binhaiStopFootprint);
 for(const id of guoyanTowers)restoredFootprints.add(id);
 for(const ring of whaleHalls)restoredFootprints.add(ring[0].map(Math.round).join());
@@ -85,8 +88,10 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
   }
   if(!precinctOnly){
     populateRoute();
+    drawKaohsiungTrafficDeck({nearby,key,group,beam,panel,P});
     westLakeTerrace({key,nearby,panel,slab,group});
     chenggongFrontage({key,nearby,group,slab,panel,beam,P});
+    chenggongSouth({key,nearby,group,slab,panel,beam,P,tree});
     buildRouteDecks({nearby,key,group,beam,panel,P});
     whaleWalkEdge({key,nearby,beam,panel,P,tree});
     penglaiMargins({key,nearby,panel,tree,group,beam,P,slab});
@@ -104,7 +109,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
       const n=Math.max(1,Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/3.8));
       for(let i=0;i<n;i++){const p=mix(a,b,i/n);beam(P(p,base),P(p,base+h),.053,0x727f7f);}
     }
-    for(const k of ['visionDeck','cityBridge','swingDeck'])slab(f[k],.13,k==='swingDeck'?0xaeaaa0:0x727778);
+    for(const k of ['visionDeck','swingDeck'])slab(f[k],.13,k==='swingDeck'?0xaeaaa0:0x727778);
     // The June 2026 view along the road shows two carriageways between
     // the arched pedestrian decks, a yellow divider and white crash rails.
     const bridgeAxis=[mix(f.visionWest[0],f.visionEast[1],.5),mix(f.visionWest[1],f.visionEast[0],.5)];
@@ -171,7 +176,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
         }
       }
     }
-    for(const line of [f.visionDeck,f.cityBridge]){
+    for(const line of [f.visionDeck]){
       for(let j=1;j<line.length;j++){
         const a=line[j-1],b=line[j];if(Math.hypot(a[0]-b[0],a[1]-b[1])>Math.min(45,Math.max(...line.map((v,i)=>Math.hypot(v[0]-line[(i+1)%line.length][0],v[1]-line[(i+1)%line.length][1])))*.85))rail(a,b);
       }

@@ -15,6 +15,7 @@ import {penglaiSurface,penglaiCarriageway} from './penglai-walk.js';
 import pedestrianAreas from '../data/pedestrian-areas.js';
 import {raisedTerraceWay,terraceHeight} from './west-lake-terrace.js';
 import {westShoreSurface} from './west-lake-shore.js';
+import {chenggongSouthGround,dreamMallBoulevard} from './chenggong-south.js';
 export {uncoveredRoadRuns} from './road-ownership.js';
 
 // Road edges meet at their bisectors. Vertices carry world-metre UVs so pavement
@@ -138,7 +139,9 @@ export function streetGround(parent,points){
       prev=sides;
     }
   }
+  if(near.has(key(1488,1551)))chenggongSouthGround(strip,quad);
   for(const [kind,w,n,s,p] of groundRoads){
+    if(kind==='road'&&dreamMallBoulevard(p,strip))continue;
     if(dayiParkSurface(p,w,surfaceType[s]||'path',strip,quad))continue;
     if(kind==='road'&&linhaiRoad(p,strip))continue;
     if(kind==='road'){

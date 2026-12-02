@@ -1,0 +1,148 @@
+import {canopies,groundRails,logisticsFootprint,platforms} from '../data/chenggong-south.js';
+
+// The light rail runs north on the west of Chenggong 2nd Rd. The signed
+// logistics entrance and the long parking yard are across the road, east.
+const railStart=[1518.85,1618.70],railEnd=[1382.45,1242.35];
+const ringKey=ring=>ring[0].map(Math.round).join();
+export const chenggongSouthFootprints=[logisticsFootprint,...canopies].map(ringKey);
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+function axis(a,b){
+  const length=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/length,dz=(b[1]-a[1])/length;
+  return (s,r=0)=>[a[0]+dx*s-dz*r,a[1]+dz*s+dx*r];
+}
+const corridor=axis(railStart,railEnd);
+// The street extract uses a 6 m fallback even for the section of Shidai
+// Boulevard between the retail plaza and the light rail. Use the carriageway
+// footprint here; the forecourt remains outside its north and south edges.
+export function dreamMallBoulevard(line,strip){
+  const a=line[0],b=line.at(-1);
+  if(a[0]===2483.3&&b[0]===1507.5){
+    const widths=line.map(([x])=>x>1900?6:x>1886?11:19);
+    strip(line,widths,'road',.050);
+    return true;
+  }
+  if(a[0]===1507.5&&b[0]===1181.8){
+    strip(line,16.1,'road',.050);
+    return true;
+  }
+  return false;
+}
+// PHOTO2 footprint seen from above; grass, hardstand and track bed stay
+// separate. Public access to either parcel is not implied.
+export function chenggongSouthGround(strip,quad){
+  quad([1375.5,1278.5],[1201.8,1340.7],[1490.2,1594.5],[1200.4,1698.1],.031,'grass');
+  const park=axis([1521.6,1478.0],[1706.4,1411.8]);
+  quad(park(0,0),park(0,55),park(322,0),park(322,55),.046,'road');
+  for(const row of [4,16,31,43]){
+    for(let s=5;s<=310;s+=3.2)strip([park(s,row),park(s,row+7.4)],.11,'line',.059);
+    strip([park(5,row),park(309,row)],.11,'line',.059);
+  }
+  for(const [from,to] of [[17,190],[205,391]]){
+    quad(corridor(from,-3.48),corridor(from,3.48),corridor(to,-3.48),corridor(to,3.48),.079,'grass');
+  }
+  // Paved level-crossing strips set into the track bed. They follow the
+  // railway corridor through the junction rather than the running line.
+  for(const [from,to] of [[-27,17],[190,205]]){
+    quad(corridor(from,-3.48),corridor(from,3.48),corridor(to,-3.48),corridor(to,3.48),.076,'slabs');
+  }
+  const road=axis([1537.84,1612.16],[1470.44,1424.64]);
+  for(const [from,to] of [[24,177],[209,222],[241,261],[285,308]]){
+    for(const r of [-.15,.15])strip([road(from,r),road(to,r)],.11,'yellow',.068);
+    for(const r of [-4.8,4.8])for(let d=from;d<to;d+=8.5)
+      strip([road(d,r),road(Math.min(d+3.2,to),r)],.12,'line',.068);
+  }
+  // The highway junction crosses the rail at d≈198. Carry the two rails
+  // through the inset road pavement but leave that opening free of hedges.
+}
+
+export function chenggongSouth({key,nearby,group,beam,panel,P,slab,tree}){
+  for(const line of groundRails)for(let i=1;i<line.length;i++){
+    const a=line[i-1],b=line[i],p=axis(a,b),length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    for(const r of [-.72,.72])panel(p(0,r),p(length,r),.106,.035,.077,0x808787);
+  }
+  if(!nearby.has(key(...railStart))&&!nearby.has(key(...railEnd)))return;
+  for(const [j,ring] of platforms.entries()){
+    slab(ring,.31,0xb7b4a7);
+    const face=j===0?[ring[2],ring[3]]:[ring[0],ring[5]];
+    panel(...face,.17,.31,.15,0xb8b5a9);
+    panel(...face,.324,.023,.19,0xc2a653);
+  }
+  for(const ring of canopies){
+    slab(ring,3.43,0xdadcd8);
+    for(const end of [0,1])panel(ring[end],ring[3-end],3.34,.19,.14,0xb7bebb);
+    const a=mix(ring[0],ring[1],.5),b=mix(ring[3],ring[2],.5);
+    for(const t of [.13,.50,.87]){
+      const foot=mix(a,b,t),left=mix(ring[0],ring[3],t),right=mix(ring[1],ring[2],t);
+      beam(P(foot,.31),P(foot,2.91),.105,0xa6b1aa);
+      for(const tip of [left,right])beam(P(foot,2.78),P(tip,3.38),.063,0xa5aca6);
+    }
+  }
+  // Low planted strip between the carriageway and the two tracks,
+  // interrupted by both paved crossings seen in the 2026-06 sequence.
+  for(const [from,to] of [[19,179],[211,386]]){
+    for(let s=from;s<to;s+=6){
+      const end=Math.min(s+6,to);
+      panel(corridor(s,5.12),corridor(end,5.12),.24,.32,.95,0x85897d);
+      panel(corridor(s,5.12),corridor(end,5.12),.52,.43,.91,s%3?0x75834f:0x7c8953);
+    }
+  }
+  // Two bus shelters flank the logistics campus, north of its first gate.
+  for(const [x,z] of [[1422.7,1336.7],[1434.2,1305.5]]){
+    const at=axis([x,z],[x-7,z-20]);
+    panel(at(-2.1),at(2.1),2.7,.16,1.74,0xb9aa78);
+    for(const s of [-1.82,1.82])beam(P(at(s,.65),.10),P(at(s,.65),2.64),.068,0x747e76);
+    panel(at(-1.7,.65),at(1.7,.65),1.46,1.48,.075,0xa7b3a6);
+    panel(at(-1.41,.37),at(1.41,.37),.50,.11,.42,0x7a8074);
+  }
+  // Chenggong Logistics Park: articulated footprint, curved green-glass
+  // lobby, silver spandrels and four colours of vertical fins on two wings.
+  const ring=logisticsFootprint;
+  slab(ring,20.8,0xbcc1b9);
+  const wings=[[ring[0],ring[1]],[ring[6],ring[7]]];
+  for(let i=1;i<ring.length;i++){
+    if(i>=2&&i<=6)continue; // The projecting glazed rotunda owns this section.
+    panel(ring[i-1],ring[i],10.39,20.78,.23,i<=7?0x537875:0xc0c4bd);
+  }
+  for(const [side,[a,b]] of wings.entries()){
+    for(const h of [1.05,4.52,8.58,12.64,16.7,20.75])panel(a,b,h,.71,.42,0xb8bfc0);
+    const face=axis(a,b),width=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    for(let j=0;j<=17;j++){
+      const p=face(width*j/17,.17);beam(P(p,1.4),P(p,20.45),.078,0x9aa8a5);
+    }
+    for(const [j,ink] of (side?[0xb75b57,0x447962,0x4d7291,0xd5b449]:[0xd5b449,0x4d7291,0x447962,0xb75b57]).entries()){
+      const f=face(width*j/3,.39);beam(P(f,.8),P(f,21.26),.35,ink);
+    }
+  }
+  const center=[1520.7,1338.9],radius=12.6,tower=[];
+  for(let j=0;j<=40;j++){
+    const t=j*Math.PI/20,c=[center[0]+radius*Math.cos(t),center[1]+radius*Math.sin(t)];tower.push(c);
+    if(j===0)continue;
+    const a=tower[j-1];
+    panel(a,c,15.80,31.6,.20,0x427171);
+    for(const h of [2.0,5.7,9.5,13.4,17.5,21.7,31.15])panel(a,c,h,h>30?.95:.62,.36,0xb5bfbd);
+    const mullion=[c[0]+.15*Math.cos(t),c[1]+.15*Math.sin(t)];
+    beam(P(mullion,1.1),P(mullion,30.7),.060,0x92a5a1);
+  }
+  slab(tower,31.64,0xb7c2be);
+  // The smaller, glazed gatehouse is in the apron, *not* on the running
+  // alignment. No track or facility entrance is added to the route.
+  const gate=axis([1474.2,1344.7],[1470.6,1334.7]);
+  const booth=[gate(-6,-5.0),gate(6,-5.0),gate(6,4.8),gate(-6,4.8)];
+  slab([...booth,booth[0]],5.26,0xcec9bc);
+  for(let i=0;i<4;i++){
+    const a=booth[i],b=booth[(i+1)%4];panel(a,b,2.46,4.90,.21,0x627c7a);
+    panel(a,b,4.87,.84,.57,0xc6c6bc);panel(a,b,1.0,.12,.27,0xb6c1b8);
+    for(let j=0;j<5;j++){const p=mix(a,b,j/5);beam(P(p,.1),P(p,4.5),.15,0xb2bab2);}
+  }
+  // White gateway walls lie behind the sidewalk on either side of the
+  // security booth. Leave both mapped campus vehicle approaches open.
+  const boundary=axis([1442.6,1304.0],[1494.5,1442.8]);
+  for(const [start,end] of [[0,28],[62,82],[108,126]]){
+    panel(boundary(start),boundary(end),.91,1.78,.69,0xd5d3c4);
+    panel(boundary(start),boundary(end),1.82,.12,.83,0xaaa99d);
+    for(let d=start;d<=end;d+=4.5)beam(P(boundary(d),.10),P(boundary(d),1.84),.08,0xb3b4a9);
+  }
+  // Rooftops and paved parking on the east, low vegetation on the west:
+  // only the trees visible along the eastern frontage are placed.
+  for(const [x,z] of [[1543,1587],[1537,1568],[1528,1543],[1519,1517],[1508,1488],[1491,1453],[1486,1440],[1474,1403],[1454,1330]])tree(x,z,.71,.95);
+}

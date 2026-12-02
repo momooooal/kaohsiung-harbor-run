@@ -1,0 +1,98 @@
+import survey from '../data/preview-landmarks.js';
+import {bridgeTrafficLine} from '../data/kaohsiung-bridge-review.js';
+import {surfaceTexture} from './daylight.js';
+
+// Deck boundary: OSM 1016085105. Both one-way roads and the two foot/cycle
+// ways are on layer 1. Coordinates below stay in the route's east/south grid.
+const [nw,ne,se,sw]=survey.features.cityBridge.line;
+const west=(nw[0]+sw[0])/2,east=(ne[0]+se[0])/2,length=east-west;
+const trafficXZ=bridgeTrafficLine.map(([lat,lon])=>[(lon-120.29)*102820,(22.61-lat)*110750]);
+const mix=(a,b,t)=>a+(b-a)*t;
+function section(d,side){
+  const t=d/length,n=nw.map((v,i)=>mix(v,ne[i],t)),s=sw.map((v,i)=>mix(v,se[i],t));
+  const f=.5+side/Math.hypot(s[0]-n[0],s[1]-n[1]);
+  return n.map((v,i)=>mix(v,s[i],f));
+}
+function height(x){
+  const t=Math.max(0,Math.min(1,(x-west)/length));
+  // Low visual crown above the river datum. Not a surveyed grade or clearance.
+  return 1.85*4*t*(1-t);
+}
+export function kaohsiungTrafficDeck(a,b){
+  // Only the adopted east roadway stub (and its short junction tie), in
+  // either direction. A camera below the bridge is not a walkable deck.
+  const same=(v,p)=>Math.hypot(v.x-p[0],v.z-p[1])<.06;
+  const endpoint=v=>same(v,trafficXZ[0])||same(v,trafficXZ[2]);
+  if(!(same(a,trafficXZ[1])&&endpoint(b)||same(b,trafficXZ[1])&&endpoint(a)))return null;
+  const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len<.05)return null;
+  return {span:{id:'1016085105',width:27},a:[a.x,a.z],dx:dx/len,dz:dz/len,len,height:t=>height(mix(a.x,b.x,t))};
+}
+
+export function drawKaohsiungTrafficDeck({nearby,key,group,beam,panel,P}){
+  if(!nearby.has(key(20,-1181)))return;
+  const chunks=44,tops=new Map();
+  const add=(name,l,r,from,to,offset=0)=>{
+    if(!tops.has(name))tops.set(name,{v:[],uv:[]});
+    const {v,uv}=tops.get(name),n=Math.max(1,Math.ceil((to-from)/3));
+    for(let k=0;k<n;k++){
+      const u=mix(from,to,k/n),w=mix(from,to,(k+1)/n);
+      for(const [d,s] of [[u,l],[u,r],[w,l],[w,l],[u,r],[w,r]]){
+        const p=section(d,s);v.push(p[0],height(p[0])+.14+offset,p[1]);uv.push(d/4.5,s/4.5);
+      }
+    }
+  };
+  add('road',-12.8,12.8,0,length);
+  for(const sign of [-1,1]){
+    const edge=d=>{
+      const t=d/length,b=nw.map((v,i)=>mix(v,ne[i],t)),a=sw.map((v,i)=>mix(v,se[i],t));
+      return sign*Math.hypot(a[0]-b[0],a[1]-b[1])/2;
+    };
+    const at=(d,s,h)=>{const p=section(d,s);return P(p,height(p[0])+.14+h);};
+    for(let j=0;j<chunks;j++){
+      const u=length*j/chunks,v=length*(j+1)/chunks,e0=edge(u),e1=edge(v);
+      // Sidewalk width changes with the mapped bridge footprint.
+      const finish='stone';if(!tops.has(finish))tops.set(finish,{v:[],uv:[]});
+      const batch=tops.get(finish),h=.11;
+      for(const [d,s] of [[u,12.8*sign],[u,e0],[v,12.8*sign],[v,12.8*sign],[u,e0],[v,e1]]){
+        const p=at(d,s,h);batch.v.push(p.x,p.y,p.z);batch.uv.push(d/4.5,s/4.5);
+      }
+      const edgeAt=(d,inset)=>section(d,edge(d)-sign*inset);
+      const outside=[edgeAt(u,.14),edgeAt(v,.14)],midY=height((outside[0][0]+outside[1][0])/2)+.14;
+      // From the river, the side girder is dark below a continuous pale fascia.
+      panel(...outside,midY-.19,.40,.42,0xb6b5a9);
+      panel(...outside,midY-.62,.47,.35,0x536463);
+      // Street View shows rectangular piers, a solid coping and a field
+      // of pale narrow uprights; the old two metal tubes have been removed.
+      const q=edgeAt(u,.19),q1=edgeAt(v,.19);
+      beam(at(u,e0-sign*.19,.11),at(u,e0-sign*.19,1.11),.16,0xa29e91,.18);
+      panel(q,q1,midY+1.10,.15,.31,0x817b70);
+      panel(q,q1,midY+.27,.14,.21,0xcecec2);
+      for(let k=1;k<=7;k++){
+        const d=mix(u,v,k/8),s=edge(d)-sign*.19;
+        beam(at(d,s,.30),at(d,s,1.03),.041,0xd5d5c8);
+      }
+      const curb=sign*12.79,ps=section(u,curb),pe=section(v,curb);
+      panel(ps,pe,height((ps[0]+pe[0])/2)+.195,.10,.11,0xa34d47);
+    }
+    add('yellow',sign*.14-.07,sign*.14+.07,0,length,.012);
+    add('white',sign*8.05-.07,sign*8.05+.07,0,length,.012);
+    for(let d=3;d<length;d+=9)add('white',sign*3.65-.065,sign*3.65+.065,d,Math.min(length,d+3.4),.012);
+  }
+  const finishes={road:[0xa09c95,'asphalt_02.jpg'],stone:[0xd0c8b5,'concrete_pavement_02.jpg'],white:[0xeee8d8],yellow:[0xe2b552]};
+  for(const [name,{v,uv}] of tops){
+    const [c,file]=finishes[name],map=file?surfaceTexture(file):null;
+    if(map)map.wrapS=map.wrapT=THREE.RepeatWrapping;
+    const mat=new THREE.MeshLambertMaterial({map,color:new THREE.Color(c).convertSRGBToLinear(),side:THREE.DoubleSide});
+    if(map)mat.addEventListener('dispose',()=>map.dispose());
+    if(name==='stone')mat.onBeforeCompile=s=>{
+      s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        vec2 tile=vUv*vec2(9.,14.);tile.x+=.5*mod(floor(tile.y),2.);
+        float seam=max(abs(fract(tile.x)-.5),abs(fract(tile.y)-.5));
+        diffuseColor.rgb*=1.-.26*smoothstep(.425,.49,seam)*(1.-smoothstep(.14,.5,max(fwidth(tile.x),fwidth(tile.y))));`);
+    };
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
+    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+    const mesh=new THREE.Mesh(geo,mat);mesh.name='kaohsiung-bridge-'+name;mesh.userData.walkingSurface=true;
+    group(20,-1181).add(mesh);
+  }
+}

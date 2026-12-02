@@ -3,6 +3,7 @@ import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {citySkyline} from './city-skyline.js';
 import {shihjiaTowerKey} from './shihjia-alignment.js';
 import {steelTowerKey} from './chenggong-frontage.js';
+import {chenggongSouthFootprints} from './chenggong-south.js';
 import {surfaceTexture} from './daylight.js';
 import {streetFrontages} from './street-frontages.js';
 import streets from '../data/route-streets.js';
@@ -57,6 +58,7 @@ export function mappedSurroundings(project,scene,points,city){
  for(const key of undergroundBuildings)covered.add(key);
  covered.add(shihjiaTowerKey);
  covered.add(steelTowerKey);
+ for(const id of chenggongSouthFootprints)covered.add(id);
  // The same two 173 m towers occur in rounded and sub-metre street layers.
  // Keep only the skyline geometry at every viewing distance.
  for(const key of [...guoyanTowers,'349,-993'])covered.add(key);
