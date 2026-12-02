@@ -109,6 +109,23 @@ export function exhibitionHall({panel,beam,P,group,tree,mix}){
         for(const h of [.32,2.32,4.15,6.5,7.65])panel(p,q,h,.075,.25,0xbac4bf);
         beam(P(p,.1),P(p,7.8),.07,0xa7b3b0);
         mesh.quad(xyz(p,7.95),xyz(q,7.95),wall(hi,0),wall(lo,0),0x868d88);
+      }else if(k===5&&j*len/count>=61&&(j+1)*len/count<=83){
+        // S06, November 2025. Two closed service bays interrupt the south
+        // plinth. The projection of the side views is 67–77 m along this wall.
+        const firstLeaf=j%3;
+        panel(p,q,1.60,3.12,.21,firstLeaf===1?0x818586:0x919393);
+        panel(p,q,3.41,.48,.26,0x6f7473);
+        panel(p,q,.10,.09,.32,0xaaa79c);
+        beam(P(point(lo,-1.55),.14),P(point(lo,-1.55),3.14),.036,0x606865);
+        if(firstLeaf!==0){
+          const handle=point(lo+.12/count,-1.53);
+          beam(P(handle,1.03),P(handle,1.42),.027,0x454b48);
+        }else{
+          const foot=point(lo,-.97),fork=P(foot,2.62);
+          beam(P(foot,.13),fork,.115,0xd9dacd);
+          beam(fork,P(point(lo-.37/count,-.96),4.17),.090,0xd9dacd);
+          beam(fork,P(point(lo+.37/count,-.96),4.17),.090,0xd9dacd);
+        }
       }else{
         panel(p,q,1.92,3.8,.23,0x68716f);
         panel(p,q,.68,1.28,.35,0x938f82);
@@ -148,6 +165,7 @@ export function exhibitionHall({panel,beam,P,group,tree,mix}){
       group(...apron[0]).add(new THREE.Mesh(g,m));
       // Bent downpipes run against the louvred plinth, clear of the path.
       for(let d=14;d<len-8;d+=18){
+        if(d>=61&&d<=83)continue;
         const t=d/len,top=P(point(t,-1.4),3.95),elbow=P(point(t,-1.4),.56);
         const run=P(point((d+.75)/len,-1.28),.48),foot=P(point((d+.82)/len,-1.28),.16);
         beam(top,elbow,.125,0xaab0ad);beam(elbow,run,.12,0xaab0ad);beam(run,foot,.12,0xaab0ad);

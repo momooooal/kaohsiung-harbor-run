@@ -1,0 +1,48 @@
+import streets from '../data/route-streets.js';
+
+// The older district extracts round their coordinates to metres. Accept that
+// rounding only along a matching edge; neighbouring sidewalks and junctions
+// crossing the centreline retain their own surface.
+const cells=new Map(),cellSize=40,tolerance=1.25;
+function visitCells(a,b,pad,visit){
+  for(let x=Math.floor((Math.min(a[0],b[0])-pad)/cellSize);x<=Math.floor((Math.max(a[0],b[0])+pad)/cellSize);x++)
+    for(let z=Math.floor((Math.min(a[1],b[1])-pad)/cellSize);z<=Math.floor((Math.max(a[1],b[1])+pad)/cellSize);z++)visit(x+','+z);
+}
+function prepare(){
+  for(const [,,,,line] of streets.roads)for(let i=1;i<line.length;i++){
+    const a=line[i-1],b=line[i],dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
+    if(length<.01)continue;
+    const edge={a,dx:dx/length,dz:dz/length,length};
+    visitCells(a,b,tolerance,key=>{
+      if(!cells.has(key))cells.set(key,[]);
+      cells.get(key).push(edge);
+    });
+  }
+}
+function owned(p,dx,dz){
+  const key=Math.floor(p[0]/cellSize)+','+Math.floor(p[1]/cellSize);
+  return cells.get(key)?.some(edge=>{
+    if(Math.abs(dx*edge.dx+dz*edge.dz)<.96)return false;
+    const x=p[0]-edge.a[0],z=p[1]-edge.a[1];
+    const d=Math.max(0,Math.min(edge.length,x*edge.dx+z*edge.dz));
+    return Math.hypot(x-edge.dx*d,z-edge.dz*d)<=tolerance;
+  });
+}
+export function uncoveredRoadRuns(line){
+  if(!cells.size)prepare();
+  const runs=[];let run;
+  for(let i=1;i<line.length;i++){
+    const a=line[i-1],b=line[i],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+    if(len<.01)continue;
+    const n=Math.ceil(len/5),at=t=>[a[0]+t*dx,a[1]+t*dz];
+    let lastUncovered=false;
+    for(let j=0;j<n;j++){
+      if(owned(at((j+.5)/n),dx/len,dz/len)){run=null;lastUncovered=false;continue;}
+      if(!run){run=[at(j/n)];runs.push(run);}
+      // Keep original bends without subdividing an uninterrupted straight.
+      if(lastUncovered)run.pop();
+      run.push(at((j+1)/n));lastUncovered=true;
+    }
+  }
+  return runs;
+}

@@ -1,7 +1,7 @@
 import {loadAudit,edgeKey,advice,transitLinks} from './mobility.js';
-import {previewCourse, nearestDistance, stationsAlong} from './preview-course.js';
+import {previewCourse, nearestDistance} from './preview-course.js';
 import {harborServices, endpointActions} from './harbor-services.js';
-import {stationWalkingPoint} from './shihjia-alignment.js';
+import {assemblePreviewLane} from './preview-lane.js';
 
 import {routeActor} from './route-actor.js';
 import {corridorCollisions} from './route-collision.js';
@@ -62,15 +62,8 @@ export function mountPreview(data,route,sectionId){
   scene.add(new THREE.HemisphereLight(0xfffbef,0x879188,1.02));const sun=new THREE.DirectionalLight(0xffedcc,1.22);sun.position.set(-30,60,25);scene.add(sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(768,768);Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,far:150});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0008;
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
-  let points=[],lengths=[],total=0;
-  const centerline=[], rawIndices=[], laneIndices=[];
-  for(const pair of raw){const p=stationWalkingPoint(route.variantId,project(pair));if(!centerline.length||p.distanceTo(centerline.at(-1))>.05)centerline.push(p);rawIndices.push(centerline.length-1);}
-  for(const [i,v] of centerline.entries()){
-    const lane=clearance?.[i]?.map(([x,z])=>new THREE.Vector3(x,0,z))||[v];
-    for(const p of lane){const length=points.length?p.distanceTo(points.at(-1)):0;if(points.length&&length<.006)continue;
-      total+=length;points.push(p);lengths.push(total);}
-    laneIndices.push(points.length-1);
-  }
+  const {full,fullLengths,main,mainLengths,origin,rawIndices,laneIndices,forkIndex,joinIndex}=assemblePreviewLane(course,route.variantId,project,clearance);
+  let points=full,lengths=fullLengths,total=fullLengths.at(-1);
   // Same coordinates may belong to different outward and return legs.
   const geometryLegs=harbor?null:route.geometry.flatMap(leg=>leg.coordinates.map(()=>leg.segmentId));
   const segments=[];
@@ -78,16 +71,11 @@ export function mountPreview(data,route,sectionId){
     const segment=audit.edges.get(edgeKey(raw[i-1],raw[i],geometryLegs?.[i]??route.geometry[0].segmentId));
     for(let k=laneIndices[rawIndices[i-1]];k<laneIndices[rawIndices[i]];k++)segments[k]=segment;
   }
-  const full=points,fullLengths=lengths;
   const at=tag=>laneIndices[rawIndices[course[tag]]];
-  const forkIndex=at('fork'),joinIndex=at('join');
-  const main=harbor?[...full.slice(0,forkIndex+1),...full.slice(joinIndex+1)]:full;
-  const mainLengths=harbor?stationsAlong(main):fullLengths;
-  const origin=harbor?fullLengths[at('start')]:0;
   const stops=[...new Set(route.stopIds)].map(id=>{const p=data.pois.find(p=>p.poiId===id);return {id,name:p.name,point:p.coordinates&&project(p.coordinates)};}).filter(p=>p.point);
   const nearest=p=>stops.reduce((a,b)=>a.point.distanceToSquared(p)<b.point.distanceToSquared(p)?a:b);
   const box=new THREE.BoxGeometry();
-  const city=walkingCity?.(0,true,restoredFootprints);
+  const city=walkingCity?.(0,true,restoredFootprints,full);
   if(city)scene.add(city.scene);
   const mapped=mappedSurroundings(project,scene,points,city);
   const chunks=new Map();

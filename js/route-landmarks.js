@@ -302,10 +302,33 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     const mesh=new THREE.InstancedMesh(shape,material,rows.length);
     rows.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,color.setHex(c).convertSRGBToLinear());});mesh.frustumCulled=false;g.add(mesh);
   }
-  return {update(p){for(const g of groups.values()){const [x,z]=g.userData.center;g.visible=Math.hypot(x-p.x,z-p.z)<360;}},dispose(){
+  // Roofs, piers and railings can extend well beyond their batching cell.
+  // Measure each instance once; this version of Three uses shared bounds for
+  // the underlying box/cylinder geometry, not all its placed instances.
+  const placement=new THREE.Matrix4(),world=new THREE.Matrix4(),extent=new THREE.Box3();
+  parent.updateMatrixWorld(true);
+  for(const g of groups.values()){
+    const bounds=new THREE.Box3();
+    g.traverse(o=>{
+      if(o.isSprite){
+        const center=o.getWorldPosition(new THREE.Vector3()),radius=Math.max(o.scale.x,o.scale.y);
+        bounds.union(extent.set(center.clone().addScalar(-radius),center.clone().addScalar(radius)));return;
+      }
+      if(!o.geometry)return;
+      const geometry=o.geometry;if(!geometry.boundingBox)geometry.computeBoundingBox();
+      if(o.isInstancedMesh){
+        for(let i=0;i<o.count;i++){
+          o.getMatrixAt(i,placement);world.multiplyMatrices(o.matrixWorld,placement);
+          bounds.union(extent.copy(geometry.boundingBox).applyMatrix4(world));
+        }
+      }else bounds.union(extent.copy(geometry.boundingBox).applyMatrix4(o.matrixWorld));
+    });
+    g.userData.bounds=bounds;
+  }
+  return {update(p){for(const g of groups.values())g.visible=g.userData.bounds.distanceToPoint(p)<(g.visible?385:350);},dispose(){
     releaseWalks();
     for(const g of groups.values()){
-      parent.remove(g);g.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh){o.geometry.dispose();o.material.dispose();}});
+      parent.remove(g);g.traverse(o=>{if(o.isInstancedMesh)o.dispose?.();else if(o.isMesh){o.geometry.dispose();o.material.dispose();}});
     }
     foliage.dispose();leaves.dispose();box.dispose();round.dispose();material.dispose();
   }};

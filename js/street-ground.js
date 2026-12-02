@@ -1,12 +1,16 @@
 import streets from '../data/route-streets.js';
 import {surfaceTexture} from './daylight.js';
+export {uncoveredRoadRuns} from './road-ownership.js';
 
 // Road edges meet at their bisectors. Vertices carry world-metre UVs so pavement
 // does not stretch at long segments. Existing detailed street surfaces sit above.
 export function streetGround(parent,points){
   const batches=new Map(),textures=[],materials=new Map(),near=new Set();
   const key=(x,z)=>Math.floor(x/125)+','+Math.floor(z/125);
-  for(const p of points)for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)near.add(key(p.x+125*i,p.z+125*j));
+  for(let i=0;i<points.length;i++){
+    const a=points[i],b=points[i+1]||a,n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/80));
+    for(let k=0;k<n;k++)for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)near.add(key(a.x+(b.x-a.x)*k/n+125*dx,a.z+(b.z-a.z)*k/n+125*dz));
+  }
   function finish(name,file,color){
     let map=null;if(file){map=surfaceTexture(file);map.wrapS=map.wrapT=THREE.RepeatWrapping;textures.push(map);}
     materials.set(name,new THREE.MeshLambertMaterial({map,color:new THREE.Color(color).convertSRGBToLinear(),side:THREE.DoubleSide}));
@@ -40,6 +44,10 @@ export function streetGround(parent,points){
   };
   const surfaceType={asphalt:'road',wood:'wood',grass:'grass',grass_paver:'grassBlock',fine_gravel:'gravel',paving_stones:'brick','concrete:plates':'slabs',concrete:'slabs',stepping_stones:'slabs'};
   function quad(a,b,c,d,h,type){
+    if(Math.hypot(c[0]-a[0],c[1]-a[1])>90){
+      const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],left=mid(a,c),right=mid(b,d);
+      quad(a,b,left,right,h,type);quad(left,right,c,d,h,type);return;
+    }
     const x=(a[0]+d[0])/2,z=(a[1]+d[1])/2,cell=key(x,z);if(!near.has(cell))return;
     const id=cell+type;if(!batches.has(id))batches.set(id,{x,z,type,pos:[],uv:[]});
     const batch=batches.get(id);
@@ -90,7 +98,8 @@ export function streetGround(parent,points){
   const objects=[];
   for(const batch of batches.values()){
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(batch.pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(batch.uv,2));geo.computeVertexNormals();
-    const mesh=new THREE.Mesh(geo,materials.get(batch.type));mesh.receiveShadow=true;parent.add(mesh);objects.push([mesh,batch.x,batch.z]);
+    geo.computeBoundingBox();
+    const mesh=new THREE.Mesh(geo,materials.get(batch.type));mesh.receiveShadow=true;parent.add(mesh);objects.push([mesh,geo.boundingBox]);
   }
-  return {update(p){for(const [m,x,z] of objects)m.visible=Math.hypot(p.x-x,p.z-z)<390;},dispose(){for(const [m] of objects)m.geometry.dispose();for(const m of materials.values())m.dispose();for(const t of textures)t.dispose();}};
+  return {update(p){for(const [m,b] of objects)m.visible=b.distanceToPoint(p)<(m.visible?405:375);},dispose(){for(const [m] of objects)m.geometry.dispose();for(const m of materials.values())m.dispose();for(const t of textures)t.dispose();}};
 }
