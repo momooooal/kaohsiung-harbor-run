@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三條路線的沿途施工與巡覽紀錄</title>
+<style>
+*{box-sizing:border-box}body{font:1rem/1.6 system-ui,"Microsoft JhengHei",sans-serif;color:#173c39;background:#f7f9f7;margin:0}main{max-width:70rem;margin:auto;padding:1.3rem clamp(.8rem,3vw,2.4rem) 4rem}a{color:#076267}h1{font-size:clamp(1.6rem,4vw,2.4rem)}fieldset,details{border:1px solid #b3c4bf;border-radius:.6rem;padding:.65rem .9rem;background:white;margin:.6rem 0}fieldset{display:flex;gap:.8rem;flex-wrap:wrap}select,button{font:inherit;padding:.4rem;max-width:100%}summary{cursor:pointer;font-weight:650}p,ul{margin:.5rem 0}summary:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ad5500}dl{display:grid;grid-template-columns:max-content 1fr;gap:.25rem .8rem}dd{margin:0;overflow-wrap:anywhere}figure{margin:.6rem 0}img{max-width:100%;height:auto}.note{color:#435951}
+@media(max-width:580px){dl{display:block}dt{font-weight:bold;margin-top:.5rem}select{display:block;width:100%}label{width:100%}}
+</style></head><body><main>
+<nav><a href="../#/map">友善地圖</a>　<a href="panorama-review.html">街景與通行紀錄</a></nav>
+<h1>三條路線的沿途施工與巡覽紀錄</h1>
+<p>每格列出地圖上的起訖、人物行進里程、附近已辨認的街景，以及場景與操作檢查結果。轉角和出入口附近的格子較短。</p>
+<fieldset><legend>選擇要查看的位置</legend><label>路線 <select id="route"></select></label><label>路段 <select id="parent"></select></label></fieldset>
+<p id="status" role="status">正在載入…</p><p id="issue"></p><div id="runs"></div><div id="cells"></div>
+<p class="note">里程依沿線位置累加。去回程同地的畫面可以共用，兩次通過的里程分開列。影像取景與可見範圍請逐筆查看，坡度、淨寬及無階連接仍須另查。</p>
+<p><a href="corridor-ledger.json">完整施工清單（JSON）</a></p></main>
+<script type="module" src="corridor-ledger-view.js"></script></body></html>
