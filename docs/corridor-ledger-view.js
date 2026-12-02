@@ -103,7 +103,7 @@ try{
       link.href='../#/explore/run/'+route.id+'/from/'+sceneStarts[group];visit.append(link);
     }
     const otherStarts={
-      S05:[['chenggong-ballpark-side','經貿園區站北側街口'],['dreammall-track','夢時代輕軌旁'],['chenggong-logistics','台糖物流園區前']],
+      S05:[['chenggong-ballpark-side','經貿園區站北側街口'],['dreammall-track','夢時代輕軌旁'],['chenggong-logistics','台糖物流園區前'],['gym','泓荒之力支線折返處']],
       S11:[['whale-roofs','鯨魚館草坡外階旁']],
       S30:[['whale-roofs-central','鯨魚館草坡外階旁']],
       S73:[['panhua-bank-steps','盤花公園南岸高低步道']]
@@ -121,6 +121,16 @@ try{
       section.value=next;atlasResume=resume;draw();saveSelection();
     }));
     atlasResume=null;
+    if(route.id==='harbor-108'&&(group==='S01'||group==='S05')){
+      const gym=group==='S05', extra=node('details');
+      extra.append(node('summary',gym?'展覽館至泓荒之力的支線往返':'從獅甲站起點向後探索'));
+      extra.append(node('p',gym?'從展覽館附近的分岔到健身房約 849 公尺，可原路返回。此段另計。':'從正式起點向後可探索約 84 公尺，抵達邊界後可轉向跑回起點。此段另計。'));
+      const image=node('img');image.loading='lazy';image.src='corridor-scenes/optional-'+(gym?'gym-service':'station-boundary')+'.jpg';
+      image.alt=gym?'手機尺寸實跑的支線折返處與服務選單':'從獅甲站逆向行至邊界後再往前走的實際畫面';
+      const photos=node('a','查看前後路段連續畫面'),archive=node('a','下載兩段的 147 張巡覽畫面');
+      photos.href='corridor-scenes/optional-harbor-sequences.jpg';archive.href='corridor-scenes/optional-harbor-frames.zip';
+      const figure=node('figure');figure.append(image);extra.append(figure,photos,'　',archive);runs.append(extra);
+    }
     const recording=node('div');runs.append(recording);showRecording(recording,route.id,group);
     runs.append(streetWalks(route,group));
     const localChecks=route.sectionChecks?.filter(s=>s.parent===group)||[];
