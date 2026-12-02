@@ -71,7 +71,7 @@ try{
     const cells=route.cells.filter(c=>c.parent===group),check=route.checks[group];
     el('status').textContent='地理折線 '+km(route.metres)+' 公里，3D 行進線 '+km(route.actorMetres)+' 公里。本段有 '+cells.length+' 格。';
     el('issue').textContent='待確認事項：'+check.issues.join('。');
-    const sceneStarts={S05:'chenggong-frontage',S11:'whale-crossings',S14:'dolphin-deck',S20:'penglai-footway',S24:'linhai-school',S26:'library-boulevard',S30:'whale-central',S34:'shizhong',S37:'minsheng-arcades',S39:'central-park-lake',S46:'xinguang-shops',S52:'west-lake-stairs',S57:'longgu-bank',S64:'vision-bridge'};
+    const sceneStarts={S05:'chenggong-frontage',S11:'whale-crossings',S14:'dolphin-deck',S16:'dayi-park-bend',S20:'penglai-footway',S22:'binhai-docks',S23:'binhai-stop',S22:'binhai-docks',S23:'binhai-stop',S24:'linhai-school',S26:'library-boulevard',S30:'whale-central',S34:'shizhong',S37:'minsheng-arcades',S39:'central-park-lake',S46:'xinguang-shops',S51:'west-lake-shore',S52:'west-lake-stairs',S54:'lake-crossing',S79:'west-lake-shore',S57:'longgu-bank',S64:'vision-bridge'};
     const visit=el('visit');visit.replaceChildren();
     if(sceneStarts[group]){
       const link=node('a','從這一段開啟 3D 探索');

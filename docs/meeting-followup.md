@@ -4,7 +4,7 @@
 
 環境部[高雄公廁名冊](https://data.gov.tw/dataset/34868)及各館舍官網交叉核對。文學館、公園、捷運站分開建檔。文學館公廁 E070000090–93，客家文物館 E050001741–45、E050002145。客家文物館標記採館內公廁點，不採整個園區的旅遊地標。R9 寄物櫃依[高捷紅線清單](https://www.krtc.com.tw/Service/convenient_service_more?id=6351b132e7144cebbc23ddf0fd2bbc06)。凹子底站參考位置與 1–4 號出口 OSM 節點保存在 recommendations.json；地理地圖用 stationCoordinates，3D 保留原路線參考點。農16不是集合出口。
 
-- 光之塔旁獨立公廁、美城里活動中心、主管所指中油站均待門牌或現場照片；勿用附近客家文物館代替。
+- 2026-12-02 核對光之塔北側、龍骨橋南岸的獨立公廁。市客委會[分區圖](https://chakcg.kcg.gov.tw/cp.aspx?n=1BFAD4B0E6E6DD7C)標 05 公共便所，含輪椅及尿布台圖示。環境部 E050001733 的位置與同一建物相符。[OSM 215797527](https://www.openstreetmap.org/way/215797527) 仍有 `wheelchair=no`；實際門檻、門寬、入口與河岸的銜接、開放時段及收費尚待確認。園區公廁與同盟二路 215 號客家文物館內的廁所分開。美城里活動中心、先前提及的中油站仍待核對。
 - 民生網球場為前金區民生二路11號。[運動場館名錄](https://iplay.sports.gov.tw/GymInfo/Index/11468)未確認路過跑者單獨借廁時間及費用。
 - 馬拉松世界高雄門市的[走跑活動](https://www.marathonsworld.com/ExploreKaohsiung/3.0/index.php)刊載兌換水壺；常態補水、服務時段及消費限制仍需店家答覆。
 - 中央公園線回程經中山二路往新光路，主管所指大遠百路段的兩端與路側待確認。未重畫路線。

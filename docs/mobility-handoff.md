@@ -86,7 +86,7 @@
 - heart-5-out-61-67 西湖步橋至龍心橋南端河岸 22.652052,120.30209 → 22.65227,120.301413。接橋坡度/高差、共用道寬度、轉彎視距與雨後排水。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
 - heart-5-out-67-72 龍心橋上橋後折回的定位支線 22.65227,120.301413 → 22.65227,120.301413。橋側人行空間與上橋坡道、是否需要此定位支線、折返會車/轉身空間。run blocked / walk blocked / bike blocked / wheelchair blocked / cane blocked
 - heart-5-out-72-90 龍心橋南側至盤花公園公廁外主線 22.65227,120.301413 → 22.652115,120.296198。路面根系隆起或坑洞需現勘、路燈、臨水欄杆及混流、公園改造後路徑是否一致。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
-- heart-5-out-90-97 盤花公園公廁短支線 22.652115,120.296198 → 22.652115,120.296198。廁所開放狀態、無障礙廁間、入口坡度及門檻、自行車停放位置。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- heart-5-out-90-97 盤花公園公廁短支線 22.652115,120.296198 → 22.652115,120.296198。2026-12-02 以客委會分區圖 05 與環境部 E050001733 確認河畔公廁；園方標有無障礙廁所與尿布台。實際開放時段、入口坡度、門寬、門檻與自行車停放位置待現查。詳見[設施交接](meeting-followup.md)。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
 - heart-5-out-97-102 公廁至藝術櫥窗外主線 22.652115,120.296198 → 22.65123,120.294915。路徑與遊戲區界線、小輪與拐杖易卡接縫、人流交會。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
 - heart-5-out-102-105 盤花公園藝術櫥窗短支線 22.65123,120.294915 → 22.65123,120.294915。改造後實際材質、入口高差及淨寬、是否需保留走到定位點的折返。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
 - heart-5-out-105-113 盤花公園至中華路口東側 22.65123,120.294915 → 22.649307,120.292192。路口視距、河岸排水與鋪面高差、臨水護欄。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
@@ -100,7 +100,7 @@
 - heart-5-return-23-31 中華路口至藝術櫥窗主線 22.649307,120.292192 → 22.65123,120.294915。共用路段人流、排水及接縫、路口接續。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
 - heart-5-return-31-34 藝術櫥窗定位折返支線 22.65123,120.294915 → 22.65123,120.294915。現況材質與門檻、是否應只在主線標示景點。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
 - heart-5-return-34-39 藝術櫥窗至公廁外主線 22.65123,120.294915 → 22.652115,120.296198。硬鋪面連續性、接縫、排水、混流。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
-- heart-5-return-39-46 公廁定位折返支線 22.652115,120.296198 → 22.652115,120.296198。入口坡道及門檻、廁間可用性、停車區。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
+- heart-5-return-39-46 公廁定位折返支線 22.652115,120.296198 → 22.652115,120.296198。回程使用同一處園區 05 公廁（panhua-restroom）。廁間有園方圖示，接回河岸的門檻、轉身空間、廁間現況及可停車位置仍待確認。run conditional / walk conditional / bike dismount / wheelchair unverified / cane unverified
 - heart-5-return-46-64 盤花公園至龍心橋南側主線 22.652115,120.296198 → 22.65227,120.301413。鋪面、樹根及接縫需現勘、夜間照明、人流交會。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified
 - heart-5-return-64-69 龍心橋定位短支線回程 22.65227,120.301413 → 22.65227,120.301413。移除定位支線後主線接續、橋端人行空間。run blocked / walk blocked / bike blocked / wheelchair blocked / cane blocked
 - heart-5-return-69-75 龍心橋南側至西湖步橋入口 22.65227,120.301413 → 22.652052,120.30209。高架步橋入口坡度、地面繞行路徑接點。run conditional / walk conditional / bike conditional / wheelchair unverified / cane unverified

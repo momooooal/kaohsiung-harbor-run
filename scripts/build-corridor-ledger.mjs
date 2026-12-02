@@ -45,7 +45,10 @@ function photosFor(row){
   }
   for(const chain of walks.filter(w=>w.route===row.route&&w.version===row.geometryVersion)){
     for(const s of chain.steps){
-      if(s.segment!==row.key||!s.camera||!['direct','side'].includes(s.view))continue;
+      // The first two northbound road cameras in this sequence precede the
+      // westward turn that starts S23. Their side views show the S22 dock row.
+      const target=chain.id==='steady-S23'&&['--rFOUYmFGGk80pPsxFIfg','nSbqc05ybRg9NHEXbmf_ig'].includes(s.pano)?'S22':s.segment;
+      if(target!==row.key||!s.camera||!['direct','side'].includes(s.view))continue;
       const kind=s.view==='side'?'side':!s.captured?'directUndated':s.withinThreeYears?'directRecent':'directOlder';
       accepted.set(s.pano+'|'+kind,{n:chain.id+'#'+s.index,p:project(s.camera),kind,ref:{camera:s.camera,heading:s.headingFRBL[0],captured:s.captured,checked:chain.checked,pano:s.pano,link:s.link,seen:s.seen}});
     }
@@ -152,6 +155,12 @@ function build(g){
         if(localEnd>99&&localStart<149)details.push({part:'新光路橫向穿越線分止於等候島，藍頂候車棚、樹列缺口與設備箱各有位置',way:'node/3470829696 · way/1251524286'});
         if(localEnd>149&&localStart<249.2)details.push({part:'西側街廓的主、側車道和分段樹籬；工地出入位置留缺口',way:'way/28567451 · way/28567623'});
       }
+      if(parent.key==='S22'&&localEnd>405&&localStart<447.3){
+        details.push({part:'港側自行車停放架、服務資訊牌與紅磚帶；對街騎樓另行定位',way:'node/8270288867 · way/25356220'});
+      }
+      if(parent.key==='S23'&&localEnd>0&&localStart<51){
+        details.push({part:'隧道口公車站紅色拱棚、座椅和通告板，兩端保留停車場出入口',way:'way/1388687894 · way/1388687893 · way/775991494'});
+      }
       if(parent.key==='S33'&&Math.min(p0.x,p1.x)<=115&&Math.max(p0.x,p1.x)>=78&&Math.min(p0.z,p1.z)<=-1163&&Math.max(p0.z,p1.z)>=-1199){
         details.push({part:'高雄橋東端的行人斑馬紋、自行車穿越邊線及路側號誌',way:'way/1019760720 · way/1019915754'});
       }
@@ -163,6 +172,9 @@ function build(g){
           details.push({part:'軌道側六角鋪面、西側停車場與平台分界、分設的木板道口',way:'way/597011577 · way/782670998 · way/782671000'});
         }
         if(parent.key==='S11'&&localEnd>459.1&&localStart<526.7)details.push({part:'軌道側六角鋪面與西側白欄；沿水步道另行定位'});
+      }
+      if(parent.key==='S16'&&localEnd>19.5&&localStart<221.3){
+        details.push({part:'高架旁的公園彎道、六角磚、路側斜紋、柱腳花台，以及兩處樹蔭間的開放草坪',way:'way/894199893 · way/224343173 · way/435657353'});
       }
       if(parent.key==='S20'){
         if(localEnd>75&&localStart<266.9)details.push({part:'蓬萊區窄瀝青步道、黃色虛線，以及軌道、候車棚與停車場之間的分隔',way:'526535896、753276573'});
@@ -193,6 +205,12 @@ function build(g){
       }
       if(parent.key==='S52'||parent.key==='S78'){
         details.push({part:'西湖花台旁兩段階梯、中段平台及矮擋牆，人物隨踏面升降；旁路尚未證實可通行',way:'914568045'});
+      }
+      if(parent.key==='S54'||parent.key==='S76'){
+        const from=parent.key==='S54'?localStart:115.1-localEnd;
+        const to=parent.key==='S54'?localEnd:115.1-localStart;
+        if(to>25&&from<62.3)details.push({part:'西湖跨湖長木橋南側的下層觀景區、兩端下梯、紅褐棚面與淺色支柱；今日開放情形未確認',way:'way/71001367 · way/914568046 · way/1093723499'});
+        if(to>108)details.push({part:'西端欄杆在橋面邊線收尾，落地後轉入岸邊園路',way:'way/1093723499'});
       }
       if(parent.key==='S67'&&localEnd>136&&localStart<366){
         details.push({part:'同盟三路實際分隔島上的棕櫚，河岸鋪面仍待查',way:'751873650–751873652'});

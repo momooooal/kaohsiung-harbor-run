@@ -1097,6 +1097,293 @@
           ]
         }
       ]
+    },
+    {
+      "route": "harbor-108",
+      "parent": "S22",
+      "checked": "2026-12-02",
+      "geometry": "1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71",
+      "actorVersion": "7101c3bc84e9560a5a006faf5cc6242397333c626dd3fe29691557a0c1a69f7d",
+      "viewport": [
+        390,
+        844
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "跑步",
+      "forward": {
+        "range": [
+          9995.96,
+          10047.879
+        ],
+        "frames": 80,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          10047.651,
+          9992.105
+        ],
+        "frames": 102,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "otherModes": [
+        {
+          "mode": "輪椅",
+          "forward": {
+            "range": [
+              9995.96,
+              10047.437
+            ],
+            "frames": 86,
+            "perspective": "第一人稱",
+            "blocked": false
+          },
+          "reverse": {
+            "range": [
+              10047.648,
+              9992.099
+            ],
+            "frames": 99,
+            "perspective": "第三人稱",
+            "blocked": false
+          }
+        }
+      ],
+      "pair": {
+        "actorM": 10023,
+        "sceneXZ": [
+          -2067.93,
+          -1494.267
+        ],
+        "bearing": 332,
+        "beforeCommit": "66ccb66a5ead2e4522045a2e9a3c67fc48250ce8",
+        "files": [
+          "corridor-scenes/harbor-binhai-docks-before.jpg",
+          "corridor-scenes/harbor-binhai-docks-after.jpg"
+        ]
+      },
+      "limit": "從港側單車架旁向北經過停車出入口，接上 S23 的候車區，再返回。另以輪椅低視角重跑。2026 年 6 月由道路側看，站牌與車架可以辨認；停放區及碼頭的使用條件仍須另查。"
+    },
+    {
+      "route": "harbor-108",
+      "parent": "S23",
+      "checked": "2026-12-02",
+      "geometry": "1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71",
+      "actorVersion": "7101c3bc84e9560a5a006faf5cc6242397333c626dd3fe29691557a0c1a69f7d",
+      "viewport": [
+        390,
+        844
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "跑步",
+      "forward": {
+        "range": [
+          10048.427,
+          10117.291
+        ],
+        "frames": 116,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          10116.951,
+          10048.199
+        ],
+        "frames": 126,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "otherModes": [
+        {
+          "mode": "輪椅",
+          "forward": {
+            "range": [
+              10047.998,
+              10117.179
+            ],
+            "frames": 113,
+            "perspective": "第一人稱",
+            "blocked": false
+          },
+          "reverse": {
+            "range": [
+              10117.499,
+              10048.196
+            ],
+            "frames": 118,
+            "perspective": "第三人稱",
+            "blocked": false
+          }
+        }
+      ],
+      "pair": {
+        "actorM": 10047,
+        "sceneXZ": [
+          -2066.279,
+          -1518.169
+        ],
+        "bearing": 342,
+        "beforeCommit": "66ccb66a5ead2e4522045a2e9a3c67fc48250ce8",
+        "files": [
+          "corridor-scenes/harbor-binhai-stop-before.jpg",
+          "corridor-scenes/harbor-binhai-stop-after.jpg"
+        ]
+      },
+      "limit": "由 S22 經過位在港側的拱頂候車亭，走過兩個停車出入口，經路口轉入臨海二路，再原路返回。另以輪椅低視角重跑。場景沿室外道路移動；路緣高低、站亭淨寬與坡度未量測。"
+    },
+    {
+      "route": "heart-5",
+      "parent": "S54",
+      "checked": "2026-12-02",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          623,
+          751.81
+        ],
+        "frames": 185,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          752,
+          623.194
+        ],
+        "frames": 185,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 695,
+        "sceneXZ": [
+          1280.164,
+          -4691.136
+        ],
+        "bearing": 101,
+        "beforeCommit": "77b286fc1702984bb3a8347aa4d2d8b08a66e472",
+        "files": [
+          "corridor-scenes/west-lake-gallery-west-before.jpg",
+          "corridor-scenes/west-lake-gallery-west-after.jpg"
+        ]
+      },
+      "limit": "2011 年 9 月街景曾見有縫木棚；2018 年 1 月與 2020 年 10 月可見後來的紅褐棚面，2020 年 1 月夜景見下層階梯開口。2021 年 4 月的取景顯示西端白色折角欄杆。兩端實跑且回看上層木面與南側下層觀景區，另測試輪椅低視角於橋中段來回。下層今日開放狀態、尺寸與無障礙條件未確認。",
+      "otherComparisons": [
+        {
+          "location": "東端前行可見南側橋內樓梯",
+          "actorM": 650,
+          "sceneXZ": [
+            1323.912,
+            -4695.574
+          ],
+          "bearing": 241,
+          "beforeCommit": "77b286fc1702984bb3a8347aa4d2d8b08a66e472",
+          "files": [
+            "corridor-scenes/west-lake-gallery-east-before.jpg",
+            "corridor-scenes/west-lake-gallery-east-after.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "route": "heart-5",
+      "parent": "S76",
+      "checked": "2026-12-02",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          4311,
+          4441.2
+        ],
+        "frames": 187,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          4442,
+          4311.8
+        ],
+        "frames": 187,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 4392,
+        "sceneXZ": [
+          1302.367,
+          -4691.954
+        ],
+        "bearing": 106,
+        "beforeCommit": "77b286fc1702984bb3a8347aa4d2d8b08a66e472",
+        "files": [
+          "corridor-scenes/west-lake-gallery-lower-before.jpg",
+          "corridor-scenes/west-lake-gallery-lower-after.jpg"
+        ]
+      },
+      "limit": "2011 年 9 月街景曾見有縫木棚；2018 年 1 月與 2020 年 10 月可見後來的紅褐棚面，2020 年 1 月夜景見下層階梯開口。2021 年 4 月的取景顯示西端白色折角欄杆。兩端實跑且回看上層木面與南側下層觀景區，另測試輪椅低視角於橋中段來回。下層今日開放狀態、尺寸與無障礙條件未確認。"
+    },
+    {
+      "route": "harbor-108",
+      "parent": "S16",
+      "checked": "2026-12-02",
+      "geometry": "1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71",
+      "actorVersion": "7101c3bc84e9560a5a006faf5cc6242397333c626dd3fe29691557a0c1a69f7d",
+      "viewport": [
+        390,
+        844
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          7368.762,
+          7743.553
+        ],
+        "frames": 690,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          7741.931,
+          7365.295
+        ],
+        "frames": 690,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 7450,
+        "sceneXZ": [
+          -212.108,
+          -903.924
+        ],
+        "bearing": 228,
+        "beforeCommit": "f02e0f63413586fa3a79a68ff289854b179b9e4d",
+        "files": [
+          "corridor-scenes/dayi-park-before.jpg",
+          "corridor-scenes/dayi-park-after.jpg"
+        ]
+      },
+      "limit": "從海音館外側進入彎道，走過公園側人行道、兩處樹蔭與輕軌高架，再到大義倉庫前銜接下一段。2026 年 6 月相機在車道上，樹冠、墩座植栽和地面標線為視覺近似；活動時的通行範圍與入口高差仍須另查。"
     }
   ]
 }
