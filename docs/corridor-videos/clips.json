@@ -414,6 +414,225 @@
           ]
         }
       }
+    },
+    {
+      "id": "guyuan-corner",
+      "route": "harbor-108",
+      "section": "S21",
+      "sections": [
+        "S21"
+      ],
+      "title": "沿鼓山一路經鼓元街口",
+      "sourceCommit": "f608e14382951d55c48be9d639a62e569fb3396c",
+      "recordedUrl": "https://momooooal.github.io/kaohsiung-harbor-run/#/explore/run/harbor-108",
+      "file": "guyuan-corner.webm",
+      "poster": "guyuan-corner.jpg",
+      "range": [
+        9108,
+        9188.393
+      ],
+      "direction": "順向",
+      "perspective": "第一人稱",
+      "mode": "跑步",
+      "speedFactor": 1,
+      "modeMetresPerSecond": 6.2,
+      "seconds": 13.01,
+      "guides": false,
+      "initialSideViewDegrees": 47,
+      "lookInput": false,
+      "canvas": [
+        398,
+        464
+      ],
+      "renderFrames": 778,
+      "blockedFrames": 0,
+      "sceneFloorRange": [
+        0,
+        0
+      ],
+      "bytes": 847245,
+      "validation": {
+        "codec": "VP9",
+        "samplesAt2Hz": 26,
+        "distinct": 26,
+        "minMeanLuma": 135.25,
+        "maxMeanLuma": 173.37,
+        "meanPixelChange": 15.54,
+        "browserPlayback": {
+          "playing": true,
+          "playsInline": true,
+          "preload": "none",
+          "duration": 13,
+          "size": [
+            398,
+            464
+          ],
+          "displayWidth": 333.625,
+          "seeks": [
+            [
+              1.16,
+              136,
+              820978299
+            ],
+            [
+              6.6,
+              131.8,
+              -1864187572
+            ],
+            [
+              12.53,
+              156.3,
+              1136862384
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "minsheng-west-corner",
+      "route": "central-52",
+      "section": "S36",
+      "sections": [
+        "S36"
+      ],
+      "title": "民生二路西段沿街轉角",
+      "sourceCommit": "f608e14382951d55c48be9d639a62e569fb3396c",
+      "recordedUrl": "https://momooooal.github.io/kaohsiung-harbor-run/#/explore/run/central-52",
+      "file": "minsheng-west-corner.webm",
+      "poster": "minsheng-west-corner.jpg",
+      "range": [
+        3093,
+        3173.394
+      ],
+      "direction": "順向",
+      "perspective": "第一人稱",
+      "mode": "跑步",
+      "speedFactor": 1,
+      "modeMetresPerSecond": 6.2,
+      "seconds": 13,
+      "guides": false,
+      "initialSideViewDegrees": 47,
+      "lookInput": false,
+      "canvas": [
+        398,
+        464
+      ],
+      "renderFrames": 776,
+      "blockedFrames": 0,
+      "sceneFloorRange": [
+        0,
+        0
+      ],
+      "bytes": 806817,
+      "validation": {
+        "codec": "VP9",
+        "samplesAt2Hz": 26,
+        "distinct": 26,
+        "minMeanLuma": 107.81,
+        "maxMeanLuma": 151.01,
+        "meanPixelChange": 21.96,
+        "browserPlayback": {
+          "playing": true,
+          "playsInline": true,
+          "preload": "none",
+          "duration": 12.95,
+          "size": [
+            398,
+            464
+          ],
+          "displayWidth": 333.625,
+          "seeks": [
+            [
+              1.15,
+              111.4,
+              -1579986798
+            ],
+            [
+              6.54,
+              144.4,
+              -430798096
+            ],
+            [
+              12.48,
+              103.9,
+              688008119
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "tongmeng-bridgefront",
+      "route": "heart-5",
+      "section": "S67",
+      "sections": [
+        "S67"
+      ],
+      "title": "同盟三路・願景橋東側街廓",
+      "sourceCommit": "f608e14382951d55c48be9d639a62e569fb3396c",
+      "recordedUrl": "https://momooooal.github.io/kaohsiung-harbor-run/#/explore/run/heart-5",
+      "file": "tongmeng-bridgefront.webm",
+      "poster": "tongmeng-bridgefront.jpg",
+      "range": [
+        2633,
+        2713.496
+      ],
+      "direction": "順向",
+      "perspective": "第一人稱",
+      "mode": "跑步",
+      "speedFactor": 1,
+      "modeMetresPerSecond": 6.2,
+      "seconds": 13.01,
+      "guides": false,
+      "initialSideViewDegrees": 60,
+      "lookInput": false,
+      "canvas": [
+        398,
+        464
+      ],
+      "renderFrames": 781,
+      "blockedFrames": 0,
+      "sceneFloorRange": [
+        0,
+        0
+      ],
+      "bytes": 1227579,
+      "validation": {
+        "codec": "VP9",
+        "samplesAt2Hz": 26,
+        "distinct": 26,
+        "minMeanLuma": 127.8,
+        "maxMeanLuma": 148.77,
+        "meanPixelChange": 21.75,
+        "browserPlayback": {
+          "playing": true,
+          "playsInline": true,
+          "preload": "none",
+          "duration": 12.95,
+          "size": [
+            398,
+            464
+          ],
+          "displayWidth": 333.625,
+          "seeks": [
+            [
+              1.17,
+              123.3,
+              1966501817
+            ],
+            [
+              6.56,
+              126.5,
+              -1899054753
+            ],
+            [
+              12.65,
+              139.6,
+              -1807363210
+            ]
+          ]
+        }
+      }
     }
   ]
 }

@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -96,9 +97,19 @@ def main():
     for route, tour in zip(routes, tours):
         check_source(route, tour)
     TARGET.mkdir(exist_ok=True)
+    indexes = [TARGET / f"{r['id']}-{s}.json" for r in routes for s in r["checks"]]
+    def packaged_sheets():
+        return {sheet["file"] for index in indexes if index.is_file()
+                for direction in read(index)["directions"].values() for sheet in direction["sheets"]}
+    previous = packaged_sheets()
     for route, tour in zip(routes, tours):
         build(route, tour)
         print(route["id"], {key: len(run["cellImages"]) for key, run in tour["runs"].items()}, flush=True)
+    # Retire only files identified by the previous set of section indexes,
+    # after all new sections have been written. Unrelated assets are preserved.
+    for name in previous - packaged_sheets():
+        if re.fullmatch(r"[0-9a-f]{7}-S[0-9]{2}-[fr]-[1-9][0-9]*\.webp", name):
+            (TARGET / name).unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

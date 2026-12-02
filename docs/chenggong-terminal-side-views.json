@@ -1,0 +1,2620 @@
+{
+  "route": "harbor-108",
+  "geometry": "1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71",
+  "checked": "2026-12-02",
+  "interpretation": "成功二路只把車道相機實際看清的轉角、分隔及行穿線記作側看。旅運中心一鏈全部取於2011年，與今天的上下層配置不可相互替代。既有兩段車道停導及旅運中心地面通行資訊均維持。",
+  "attempts": [
+    {
+      "id": "c6-south-east-side",
+      "requested": [
+        22.599615,
+        120.303518
+      ],
+      "target": [
+        22.599571,
+        120.303438
+      ],
+      "entrance": "成功二路與南端街口的棒球場側，朝西南回看接點",
+      "direction": 1,
+      "initialHistory": {
+        "available": [
+          "2024-08",
+          "2024-04"
+        ],
+        "selected": "2026-07",
+        "selectedPano": "kiFC7eeHDNoA-KLn206CQA"
+      },
+      "steps": [
+        {
+          "index": 0,
+          "pano": "kiFC7eeHDNoA-KLn206CQA",
+          "camera": [
+            22.5996517,
+            120.3034689
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=kiFC7eeHDNoA-KLn206CQA&heading=206",
+          "capture": "2026-07",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1103,
+          "offsetM": 9.2,
+          "street": "中華五路939巷",
+          "headings": [
+            [
+              "F",
+              206
+            ],
+            [
+              "R",
+              279
+            ],
+            [
+              "B",
+              20
+            ],
+            [
+              "L",
+              105
+            ]
+          ],
+          "previousAction": null,
+          "history": {
+            "available": [
+              "2024-08",
+              "2024-04"
+            ],
+            "selected": "2026-07",
+            "selectedPano": "kiFC7eeHDNoA-KLn206CQA"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "中華五路939巷口向西南看成功二路。灰短柱立於轉角磚面，路上有斑馬線；回望巷內可見欄杆、樹木與紅線。"
+        },
+        {
+          "index": 1,
+          "pano": "3O5KnSD_c4yvWcJdjVacgA",
+          "camera": [
+            22.599636,
+            120.3033487
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=3O5KnSD_c4yvWcJdjVacgA&heading=129",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1120,
+          "offsetM": 4.2,
+          "street": "5 成功二路",
+          "headings": [
+            [
+              "F",
+              129
+            ],
+            [
+              "R",
+              215
+            ],
+            [
+              "B",
+              305
+            ],
+            [
+              "L",
+              34
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2018-11",
+              "2014-04"
+            ],
+            "selected": "2024-04",
+            "selectedPano": "3O5KnSD_c4yvWcJdjVacgA"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "相機已在成功二路車道。回望巷口可見草地、路緣、斑馬線及號誌，無法連續看到東側路面。"
+        },
+        {
+          "index": 2,
+          "pano": "41yY4R6XZpwQj2sjYHCASA",
+          "camera": [
+            22.599723,
+            120.3033159
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=41yY4R6XZpwQj2sjYHCASA&heading=140",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1130.2,
+          "offsetM": 4.3,
+          "street": "5 成功二路",
+          "headings": [
+            [
+              "F",
+              140
+            ],
+            [
+              "R",
+              230
+            ],
+            [
+              "B",
+              320
+            ],
+            [
+              "L",
+              50
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2024-10",
+              "2024-04",
+              "2022-02",
+              "2020-07",
+              "2017-03"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "41yY4R6XZpwQj2sjYHCASA"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "相機已在成功二路車道。回望巷口可見草地、路緣、斑馬線及號誌，無法連續看到東側路面。"
+        },
+        {
+          "index": 3,
+          "pano": "fa95Rfc6fivNlZ9uqBrE_g",
+          "camera": [
+            22.5998094,
+            120.3032822
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=fa95Rfc6fivNlZ9uqBrE_g&heading=150",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1140.4,
+          "offsetM": 4.2,
+          "street": "5 成功二路",
+          "headings": [
+            [
+              "F",
+              150
+            ],
+            [
+              "R",
+              235
+            ],
+            [
+              "B",
+              326
+            ],
+            [
+              "L",
+              55
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2022-02",
+              "2018-11",
+              "2017-07",
+              "2014-04"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "fa95Rfc6fivNlZ9uqBrE_g"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "沿中心分向線北移。側看東側街廓的長白圍板和樹木，路緣和轉角交接部分被車輛遮住。"
+        },
+        {
+          "index": 4,
+          "pano": "xGmUP3OsUD0vccB41k4G4Q",
+          "camera": [
+            22.5998951,
+            120.3032484
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=xGmUP3OsUD0vccB41k4G4Q&heading=155",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1150.5,
+          "offsetM": 4.2,
+          "street": "16 成功二路",
+          "headings": [
+            [
+              "F",
+              155
+            ],
+            [
+              "R",
+              238
+            ],
+            [
+              "B",
+              328
+            ],
+            [
+              "L",
+              58
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2024-10",
+              "2024-04",
+              "2016-04",
+              "2011-12"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "xGmUP3OsUD0vccB41k4G4Q"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "沿中心分向線北移。側看東側街廓的長白圍板和樹木，路緣和轉角交接部分被車輛遮住。"
+        },
+        {
+          "index": 5,
+          "pano": "_B9b9x3HQIwM-EcyCsJOYw",
+          "camera": [
+            22.5999801,
+            120.3032139
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=_B9b9x3HQIwM-EcyCsJOYw&heading=158",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1160.5,
+          "offsetM": 4,
+          "street": "16 成功二路",
+          "headings": [
+            [
+              "F",
+              158
+            ],
+            [
+              "R",
+              239
+            ],
+            [
+              "B",
+              330
+            ],
+            [
+              "L",
+              60
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2024-04",
+              "2018-11",
+              "2014-04"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "_B9b9x3HQIwM-EcyCsJOYw"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "沿中心分向線北移。側看東側街廓的長白圍板和樹木，路緣和轉角交接部分被車輛遮住。"
+        },
+        {
+          "index": 6,
+          "pano": "yg2tnLSj0kZuzzbcWkhPdw",
+          "camera": [
+            22.6000669,
+            120.3031784
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=yg2tnLSj0kZuzzbcWkhPdw&heading=147",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1170.8,
+          "offsetM": 3.8,
+          "street": "8 成功二路",
+          "headings": [
+            [
+              "F",
+              147
+            ],
+            [
+              "R",
+              243
+            ],
+            [
+              "B",
+              330
+            ],
+            [
+              "L",
+              61
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2024-10",
+              "2024-04",
+              "2022-02",
+              "2021-03",
+              "2020-07",
+              "2019-05",
+              "2018-11",
+              "2017-07",
+              "2017-03",
+              "2016-04",
+              "2015-03",
+              "2014-04",
+              "2011-12",
+              "2009-08"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "yg2tnLSj0kZuzzbcWkhPdw"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "沿中心分向線北移。側看東側街廓的長白圍板和樹木，路緣和轉角交接部分被車輛遮住。"
+        },
+        {
+          "index": 7,
+          "pano": "HXsybkC9AMQNxlup-gNzUw",
+          "camera": [
+            22.6001546,
+            120.303142
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=HXsybkC9AMQNxlup-gNzUw&heading=148",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1181.2,
+          "offsetM": 3.5,
+          "street": "8 成功二路",
+          "headings": [
+            [
+              "F",
+              148
+            ],
+            [
+              "R",
+              243
+            ],
+            [
+              "B",
+              331
+            ],
+            [
+              "L",
+              62
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2014-04"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "HXsybkC9AMQNxlup-gNzUw"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "沿中心分向線北移。側看東側街廓的長白圍板和樹木，路緣和轉角交接部分被車輛遮住。"
+        },
+        {
+          "index": 8,
+          "pano": "ckCzMeqUhC39WBmWFASzMw",
+          "camera": [
+            22.6002413,
+            120.3031063
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ckCzMeqUhC39WBmWFASzMw&heading=148",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1191.5,
+          "offsetM": 3.3,
+          "street": "8 成功二路",
+          "headings": [
+            [
+              "F",
+              148
+            ],
+            [
+              "R",
+              244
+            ],
+            [
+              "B",
+              332
+            ],
+            [
+              "L",
+              62
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2014-04",
+              "2009-08"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "ckCzMeqUhC39WBmWFASzMw"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "從車道穿過下一個畫有斑馬線的側街口。東側從圍板轉為住宅底層、店面和車輛出入口。"
+        },
+        {
+          "index": 9,
+          "pano": "v0E-uG2MD5vlMB7f3l-8Rw",
+          "camera": [
+            22.6003283,
+            120.3030703
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=v0E-uG2MD5vlMB7f3l-8Rw&heading=148",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1201.8,
+          "offsetM": 3.1,
+          "street": "8 成功二路",
+          "headings": [
+            [
+              "F",
+              148
+            ],
+            [
+              "R",
+              243
+            ],
+            [
+              "B",
+              333
+            ],
+            [
+              "L",
+              63
+            ]
+          ],
+          "previousAction": "w",
+          "history": {
+            "available": [
+              "2026-06",
+              "2024-10",
+              "2020-12",
+              "2020-07",
+              "2019-05",
+              "2014-04",
+              "2009-08"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "v0E-uG2MD5vlMB7f3l-8Rw"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "從車道穿過下一個畫有斑馬線的側街口。東側從圍板轉為住宅底層、店面和車輛出入口。"
+        },
+        {
+          "index": 10,
+          "pano": "iF3Mm4hOEjl046OWZRRUQQ",
+          "camera": [
+            22.6004149,
+            120.3030355
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=iF3Mm4hOEjl046OWZRRUQQ&heading=149",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1212.1,
+          "offsetM": 2.9,
+          "street": "8 成功二路",
+          "headings": [
+            [
+              "F",
+              149
+            ],
+            [
+              "R",
+              245
+            ],
+            [
+              "B",
+              333
+            ],
+            [
+              "L",
+              63
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2024-10",
+              "2024-04",
+              "2022-02",
+              "2021-03",
+              "2020-07",
+              "2019-05",
+              "2018-11",
+              "2017-07",
+              "2017-03",
+              "2016-04",
+              "2015-03",
+              "2014-04",
+              "2011-12",
+              "2009-08"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "iF3Mm4hOEjl046OWZRRUQQ"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "從車道穿過下一個畫有斑馬線的側街口。東側從圍板轉為住宅底層、店面和車輛出入口。"
+        },
+        {
+          "index": 11,
+          "pano": "r20H6t8-s1xG6iZTKHoyFw",
+          "camera": [
+            22.6005011,
+            120.3030013
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=r20H6t8-s1xG6iZTKHoyFw&heading=149",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1222.2,
+          "offsetM": 2.8,
+          "street": "8 成功二路",
+          "headings": [
+            [
+              "F",
+              149
+            ],
+            [
+              "R",
+              245
+            ],
+            [
+              "B",
+              334
+            ],
+            [
+              "L",
+              63
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2024-08",
+              "2024-04",
+              "2019-05",
+              "2018-11",
+              "2017-07",
+              "2015-03",
+              "2011-12",
+              "2009-08"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "r20H6t8-s1xG6iZTKHoyFw"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "從車道穿過下一個畫有斑馬線的側街口。東側從圍板轉為住宅底層、店面和車輛出入口。"
+        },
+        {
+          "index": 12,
+          "pano": "Sv3zxmVKNmz1r-YJSlzvhg",
+          "camera": [
+            22.6005871,
+            120.3029684
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Sv3zxmVKNmz1r-YJSlzvhg&heading=149",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1232.3,
+          "offsetM": 2.8,
+          "street": "8 成功二路",
+          "headings": [
+            [
+              "F",
+              149
+            ],
+            [
+              "R",
+              245
+            ],
+            [
+              "B",
+              333
+            ],
+            [
+              "L",
+              64
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2024-10",
+              "2024-04",
+              "2022-02",
+              "2021-03",
+              "2020-07",
+              "2018-11",
+              "2015-03",
+              "2011-12",
+              "2009-08"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "Sv3zxmVKNmz1r-YJSlzvhg"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "從車道穿過下一個畫有斑馬線的側街口。東側從圍板轉為住宅底層、店面和車輛出入口。"
+        },
+        {
+          "index": 13,
+          "pano": "2eGRzY7AkDSjU-eQlFaXIQ",
+          "camera": [
+            22.6006739,
+            120.3029356
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=2eGRzY7AkDSjU-eQlFaXIQ&heading=150",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1242.5,
+          "offsetM": 2.9,
+          "street": "8 成功二路",
+          "headings": [
+            [
+              "F",
+              150
+            ],
+            [
+              "R",
+              245
+            ],
+            [
+              "B",
+              334
+            ],
+            [
+              "L",
+              63
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2024-10",
+              "2024-04",
+              "2022-02",
+              "2021-03",
+              "2019-05",
+              "2017-03",
+              "2016-04",
+              "2011-12",
+              "2009-08"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "2eGRzY7AkDSjU-eQlFaXIQ"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "相機仍在機動車道，西側近軌道可見月台護欄，東側是球場方向的圍欄、廣告板與路外人行區。"
+        },
+        {
+          "index": 14,
+          "pano": "Q1wE4mKoLNEqtCS2v7v-SA",
+          "camera": [
+            22.6007602,
+            120.3029018
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Q1wE4mKoLNEqtCS2v7v-SA&heading=149",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1252.7,
+          "offsetM": 2.7,
+          "street": "8 成功二路",
+          "headings": [
+            [
+              "F",
+              149
+            ],
+            [
+              "R",
+              245
+            ],
+            [
+              "B",
+              333
+            ],
+            [
+              "L",
+              64
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2024-10",
+              "2024-04",
+              "2022-02",
+              "2020-07",
+              "2017-07",
+              "2017-03",
+              "2014-04",
+              "2011-12",
+              "2009-08"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "Q1wE4mKoLNEqtCS2v7v-SA"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "相機仍在機動車道，西側近軌道可見月台護欄，東側是球場方向的圍欄、廣告板與路外人行區。"
+        }
+      ],
+      "end": "走到本次轉角補查的取景範圍末端"
+    },
+    {
+      "id": "c6-middle-zhenqin",
+      "requested": [
+        22.601756,
+        120.302724
+      ],
+      "target": [
+        22.601786,
+        120.302579
+      ],
+      "entrance": "正勤路從東側向成功二路看球場轉角",
+      "direction": -1,
+      "initialHistory": {
+        "available": [
+          "2024-04",
+          "2021-03",
+          "2020-07",
+          "2018-11",
+          "2011-12"
+        ],
+        "selected": "2026-07",
+        "selectedPano": "06GtyaR2cLGAX94ka2SbKw"
+      },
+      "steps": [
+        {
+          "index": 0,
+          "pano": "06GtyaR2cLGAX94ka2SbKw",
+          "camera": [
+            22.6018192,
+            120.3026753
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=06GtyaR2cLGAX94ka2SbKw&heading=247",
+          "capture": "2026-07",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1389,
+          "offsetM": 5.7,
+          "street": "86 正勤路",
+          "headings": [
+            [
+              "F",
+              247
+            ],
+            [
+              "R",
+              336
+            ],
+            [
+              "B",
+              66
+            ],
+            [
+              "L",
+              156
+            ]
+          ],
+          "previousAction": null,
+          "history": {
+            "available": [
+              "2024-04",
+              "2021-03",
+              "2020-07",
+              "2018-11",
+              "2011-12"
+            ],
+            "selected": "2026-07",
+            "selectedPano": "06GtyaR2cLGAX94ka2SbKw"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "正勤路車道向西南西看成功二路；右轉看北側店面騎樓，反看可見球場側路緣、路外鋪面與數支短柱。"
+        },
+        {
+          "index": 1,
+          "pano": "Pds4IHvqeN5oGDNfSSsmJg",
+          "camera": [
+            22.6018403,
+            120.3025659
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Pds4IHvqeN5oGDNfSSsmJg&heading=167",
+          "capture": "2024-08",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1395.1,
+          "offsetM": 4.1,
+          "street": "86 正勤路",
+          "headings": [
+            [
+              "F",
+              167
+            ],
+            [
+              "R",
+              254
+            ],
+            [
+              "B",
+              344
+            ],
+            [
+              "L",
+              75
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2024-08",
+              "2019-05",
+              "2018-11",
+              "2017-03",
+              "2014-04"
+            ],
+            "selected": "2024-08",
+            "selectedPano": "Pds4IHvqeN5oGDNfSSsmJg"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "從路口機動車道可見東側便利商店、球場街角、號誌與橫向斑馬線。各次拍攝在不同年月，不能接成同月路緣巡覽。"
+        },
+        {
+          "index": 2,
+          "pano": "-X7KxZ6XP65XLPHU5JBy8w",
+          "camera": [
+            22.6017913,
+            120.302515
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=-X7KxZ6XP65XLPHU5JBy8w&heading=97",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1409.9,
+          "offsetM": 10,
+          "street": "7 成功二路",
+          "headings": [
+            [
+              "F",
+              97
+            ],
+            [
+              "R",
+              182
+            ],
+            [
+              "B",
+              272
+            ],
+            [
+              "L",
+              2
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2021-03",
+              "2015-03",
+              "2009-08"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "-X7KxZ6XP65XLPHU5JBy8w"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "從路口機動車道可見東側便利商店、球場街角、號誌與橫向斑馬線。各次拍攝在不同年月，不能接成同月路緣巡覽。"
+        },
+        {
+          "index": 3,
+          "pano": "2fE2JEtOponl7Dz0Ln98Jw",
+          "camera": [
+            22.6017047,
+            120.3025474
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=2fE2JEtOponl7Dz0Ln98Jw&heading=13",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1361,
+          "offsetM": 3.9,
+          "street": "5 成功二路",
+          "headings": [
+            [
+              "F",
+              13
+            ],
+            [
+              "R",
+              107
+            ],
+            [
+              "B",
+              197
+            ],
+            [
+              "L",
+              286
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2024-08",
+              "2024-04",
+              "2018-11",
+              "2017-03",
+              "2015-03"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "2fE2JEtOponl7Dz0Ln98Jw"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "折回成功二路車道向南。東側是球場鐵網、樹帶及路外硬鋪；西側另有軌道邊界。沒有進入東側步道。"
+        },
+        {
+          "index": 4,
+          "pano": "4WMeZRNvKx7I2tuzyo449A",
+          "camera": [
+            22.6016195,
+            120.3025793
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=4WMeZRNvKx7I2tuzyo449A&heading=357",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1353.5,
+          "offsetM": 2.1,
+          "street": "5 成功二路",
+          "headings": [
+            [
+              "F",
+              357
+            ],
+            [
+              "R",
+              87
+            ],
+            [
+              "B",
+              176
+            ],
+            [
+              "L",
+              266
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2024-10",
+              "2024-04",
+              "2022-02",
+              "2020-07",
+              "2019-05",
+              "2018-11",
+              "2015-03",
+              "2011-12",
+              "2009-08"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "4WMeZRNvKx7I2tuzyo449A"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "折回成功二路車道向南。東側是球場鐵網、樹帶及路外硬鋪；西側另有軌道邊界。沒有進入東側步道。"
+        },
+        {
+          "index": 5,
+          "pano": "IoPJe5YkpKBLxscKderfnA",
+          "camera": [
+            22.6015332,
+            120.3026112
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=IoPJe5YkpKBLxscKderfnA&heading=349",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1343.4,
+          "offsetM": 2.1,
+          "street": "42 成功二路",
+          "headings": [
+            [
+              "F",
+              349
+            ],
+            [
+              "R",
+              80
+            ],
+            [
+              "B",
+              170
+            ],
+            [
+              "L",
+              260
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2024-04",
+              "2021-03",
+              "2016-04",
+              "2011-12"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "IoPJe5YkpKBLxscKderfnA"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "折回成功二路車道向南。東側是球場鐵網、樹帶及路外硬鋪；西側另有軌道邊界。沒有進入東側步道。"
+        },
+        {
+          "index": 6,
+          "pano": "GQMUIES0jNVUn23592N_ug",
+          "camera": [
+            22.6014467,
+            120.3026427
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=GQMUIES0jNVUn23592N_ug&heading=342",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1333.3,
+          "offsetM": 2.1,
+          "street": "42 成功二路",
+          "headings": [
+            [
+              "F",
+              342
+            ],
+            [
+              "R",
+              78
+            ],
+            [
+              "B",
+              167
+            ],
+            [
+              "L",
+              257
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2024-04",
+              "2022-02",
+              "2021-03",
+              "2017-07",
+              "2017-03",
+              "2011-12"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "GQMUIES0jNVUn23592N_ug"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "折回成功二路車道向南。東側是球場鐵網、樹帶及路外硬鋪；西側另有軌道邊界。沒有進入東側步道。"
+        },
+        {
+          "index": 7,
+          "pano": "q9hGUhIoDo3fCMKj3ZtsGw",
+          "camera": [
+            22.6013608,
+            120.3026738
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=q9hGUhIoDo3fCMKj3ZtsGw&heading=341",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1323.3,
+          "offsetM": 2.1,
+          "street": "42 成功二路",
+          "headings": [
+            [
+              "F",
+              341
+            ],
+            [
+              "R",
+              77
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2024-10",
+              "2022-02",
+              "2021-03",
+              "2017-07",
+              "2017-03",
+              "2016-04",
+              "2014-04",
+              "2011-12",
+              "2009-08"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "q9hGUhIoDo3fCMKj3ZtsGw"
+          },
+          "fourViewsInspected": false,
+          "evidence": "視角不全",
+          "seen": "第七號相機只讀到兩個方向，未取得完整可審照片。"
+        }
+      ],
+      "end": "最後相機只讀到兩向，四向影像載入逾時"
+    },
+    {
+      "id": "c6-north-zhongqin",
+      "requested": [
+        22.603735,
+        120.30198
+      ],
+      "target": [
+        22.603704,
+        120.301852
+      ],
+      "entrance": "中勤路東側回看成功二路北端的過街及路側",
+      "direction": -1,
+      "initialHistory": {
+        "available": [
+          "2018-11",
+          "2017-03",
+          "2016-04",
+          "2014-04"
+        ],
+        "selected": "2024-04",
+        "selectedPano": "CAEJxE4SpyX4fvCph9N8JA"
+      },
+      "steps": [
+        {
+          "index": 0,
+          "pano": "CAEJxE4SpyX4fvCph9N8JA",
+          "camera": [
+            22.6037956,
+            120.3019712
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CAEJxE4SpyX4fvCph9N8JA&heading=238",
+          "capture": "2024-04",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1646.6,
+          "offsetM": 12.1,
+          "street": "忠勤路",
+          "headings": [
+            [
+              "F",
+              238
+            ],
+            [
+              "R",
+              311
+            ],
+            [
+              "B",
+              48
+            ],
+            [
+              "L",
+              137
+            ]
+          ],
+          "previousAction": null,
+          "history": {
+            "available": [
+              "2018-11",
+              "2017-03",
+              "2016-04",
+              "2014-04"
+            ],
+            "selected": "2024-04",
+            "selectedPano": "CAEJxE4SpyX4fvCph9N8JA"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "從中勤路側街的機動車道向西南看。成功二路街口有人行橫道、黃緣石及招牌，東側停車出入口另在路旁。"
+        },
+        {
+          "index": 1,
+          "pano": "HZ3SUyrrMRc_FRNY0fWDUQ",
+          "camera": [
+            22.6037681,
+            120.3018584
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=HZ3SUyrrMRc_FRNY0fWDUQ&heading=178",
+          "capture": "2024-04",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1647.6,
+          "offsetM": 0.2,
+          "street": "忠勤路",
+          "headings": [
+            [
+              "F",
+              178
+            ],
+            [
+              "R",
+              273
+            ],
+            [
+              "B",
+              1
+            ],
+            [
+              "L",
+              92
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2024-04",
+              "2022-02",
+              "2020-12",
+              "2020-07",
+              "2018-11",
+              "2016-04",
+              "2014-04",
+              "2011-12"
+            ],
+            "selected": "2024-04",
+            "selectedPano": "HZ3SUyrrMRc_FRNY0fWDUQ"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "中勤路西端的行穿線與路緣可見；網布、交通錐及停車屬當時狀況，不作永久障礙。"
+        },
+        {
+          "index": 2,
+          "pano": "Ve66E3lx60P-M0Qn1IMvaw",
+          "camera": [
+            22.6037278,
+            120.3017682
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Ve66E3lx60P-M0Qn1IMvaw&heading=99",
+          "capture": "2024-10",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1633.9,
+          "offsetM": 2.6,
+          "street": "86 成功二路",
+          "headings": [
+            [
+              "F",
+              99
+            ],
+            [
+              "R",
+              195
+            ],
+            [
+              "B",
+              283
+            ],
+            [
+              "L",
+              14
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2024-10",
+              "2024-04",
+              "2022-02",
+              "2020-12",
+              "2019-05",
+              "2017-07",
+              "2017-03",
+              "2014-04"
+            ],
+            "selected": "2024-10",
+            "selectedPano": "Ve66E3lx60P-M0Qn1IMvaw"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "中勤路西端的行穿線與路緣可見；網布、交通錐及停車屬當時狀況，不作永久障礙。"
+        },
+        {
+          "index": 3,
+          "pano": "heKYU07bGyvhW2RlrSWlbg",
+          "camera": [
+            22.6036163,
+            120.3018055
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=heKYU07bGyvhW2RlrSWlbg&heading=28",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1617.9,
+          "offsetM": 4.9,
+          "street": "86 成功二路",
+          "headings": [
+            [
+              "F",
+              28
+            ],
+            [
+              "R",
+              112
+            ],
+            [
+              "B",
+              203
+            ],
+            [
+              "L",
+              292
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2024-10",
+              "2024-04",
+              "2020-12",
+              "2020-07",
+              "2018-11",
+              "2017-07",
+              "2017-03",
+              "2015-03",
+              "2014-04",
+              "2009-08"
+            ],
+            "selected": "2024-10",
+            "selectedPano": "heKYU07bGyvhW2RlrSWlbg"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "沿成功二路車道南移，兩向分隔線清楚。東側樹帶、矮緣和臨地邊界與行車面分開，部分被樹幹、車輛掩住。"
+        },
+        {
+          "index": 4,
+          "pano": "4Su5wUPJ6YYAy6HKMAQTBg",
+          "camera": [
+            22.6035294,
+            120.3018383
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=4Su5wUPJ6YYAy6HKMAQTBg&heading=3",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1607.7,
+          "offsetM": 4.7,
+          "street": "86 成功二路",
+          "headings": [
+            [
+              "F",
+              3
+            ],
+            [
+              "R",
+              90
+            ],
+            [
+              "B",
+              181
+            ],
+            [
+              "L",
+              270
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2024-10",
+              "2024-04",
+              "2022-02",
+              "2020-12",
+              "2020-07",
+              "2019-05",
+              "2018-11",
+              "2017-07",
+              "2017-03",
+              "2011-12",
+              "2009-08"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "4Su5wUPJ6YYAy6HKMAQTBg"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "沿成功二路車道南移，兩向分隔線清楚。東側樹帶、矮緣和臨地邊界與行車面分開，部分被樹幹、車輛掩住。"
+        },
+        {
+          "index": 5,
+          "pano": "vZvxOv2N_uMEwsps_aEPBw",
+          "camera": [
+            22.6034429,
+            120.301871
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=vZvxOv2N_uMEwsps_aEPBw&heading=353",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1597.6,
+          "offsetM": 4.5,
+          "street": "84 成功二路",
+          "headings": [
+            [
+              "F",
+              353
+            ],
+            [
+              "R",
+              82
+            ],
+            [
+              "B",
+              172
+            ],
+            [
+              "L",
+              262
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2024-04",
+              "2022-02",
+              "2020-07",
+              "2019-05",
+              "2018-11",
+              "2017-07",
+              "2017-03",
+              "2015-03",
+              "2014-04"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "vZvxOv2N_uMEwsps_aEPBw"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "沿成功二路車道南移，兩向分隔線清楚。東側樹帶、矮緣和臨地邊界與行車面分開，部分被樹幹、車輛掩住。"
+        },
+        {
+          "index": 6,
+          "pano": "RgFOEbrQn91I0H89IK6ywA",
+          "camera": [
+            22.6033562,
+            120.3019029
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=RgFOEbrQn91I0H89IK6ywA&heading=348",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1587.4,
+          "offsetM": 4.2,
+          "street": "84 成功二路",
+          "headings": [
+            [
+              "F",
+              348
+            ],
+            [
+              "R",
+              79
+            ],
+            [
+              "B",
+              169
+            ],
+            [
+              "L",
+              259
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2024-10",
+              "2024-04",
+              "2022-02",
+              "2020-12",
+              "2019-05",
+              "2018-11",
+              "2015-03",
+              "2009-08"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "RgFOEbrQn91I0H89IK6ywA"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "沿成功二路車道南移，兩向分隔線清楚。東側樹帶、矮緣和臨地邊界與行車面分開，部分被樹幹、車輛掩住。"
+        },
+        {
+          "index": 7,
+          "pano": "LAxHVp0dM1TvBiurXCeK6Q",
+          "camera": [
+            22.6032693,
+            120.301934
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=LAxHVp0dM1TvBiurXCeK6Q&heading=343",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1577.3,
+          "offsetM": 3.9,
+          "street": "84 成功二路",
+          "headings": [
+            [
+              "F",
+              343
+            ],
+            [
+              "R",
+              78
+            ],
+            [
+              "B",
+              166
+            ],
+            [
+              "L",
+              258
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2024-10",
+              "2024-04",
+              "2022-02",
+              "2020-12",
+              "2020-07",
+              "2019-05",
+              "2018-11"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "LAxHVp0dM1TvBiurXCeK6Q"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "沿成功二路車道南移，兩向分隔線清楚。東側樹帶、矮緣和臨地邊界與行車面分開，部分被樹幹、車輛掩住。"
+        },
+        {
+          "index": 8,
+          "pano": "RlgsJHiyShQaKW2auTAhsg",
+          "camera": [
+            22.6031813,
+            120.3019658
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=RlgsJHiyShQaKW2auTAhsg&heading=342",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1567,
+          "offsetM": 3.5,
+          "street": "9 成功二路",
+          "headings": [
+            [
+              "F",
+              342
+            ],
+            [
+              "R",
+              77
+            ],
+            [
+              "B",
+              164
+            ],
+            [
+              "L",
+              256
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2024-10",
+              "2024-04",
+              "2022-02",
+              "2020-12",
+              "2020-07",
+              "2019-05",
+              "2018-11",
+              "2017-07",
+              "2017-03",
+              "2015-03",
+              "2014-04",
+              "2011-12",
+              "2009-08"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "RlgsJHiyShQaKW2auTAhsg"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "沿成功二路車道南移，兩向分隔線清楚。東側樹帶、矮緣和臨地邊界與行車面分開，部分被樹幹、車輛掩住。"
+        },
+        {
+          "index": 9,
+          "pano": "3r02hhclVZZqcAx7JUUHqg",
+          "camera": [
+            22.6030933,
+            120.301999
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=3r02hhclVZZqcAx7JUUHqg&heading=339",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1556.7,
+          "offsetM": 3.3,
+          "street": "9 成功二路",
+          "headings": [
+            [
+              "F",
+              339
+            ],
+            [
+              "R",
+              77
+            ],
+            [
+              "B",
+              164
+            ],
+            [
+              "L",
+              254
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2024-10",
+              "2024-04",
+              "2020-12",
+              "2020-07",
+              "2019-05",
+              "2018-11",
+              "2017-07",
+              "2015-03",
+              "2009-08"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "3r02hhclVZZqcAx7JUUHqg"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "沿成功二路車道南移，兩向分隔線清楚。東側樹帶、矮緣和臨地邊界與行車面分開，部分被樹幹、車輛掩住。"
+        },
+        {
+          "index": 10,
+          "pano": "q47np-SOzKgPn6O1SaQt6g",
+          "camera": [
+            22.6030077,
+            120.3020325
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=q47np-SOzKgPn6O1SaQt6g&heading=338",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1546.6,
+          "offsetM": 3.3,
+          "street": "82 成功二路",
+          "headings": [
+            [
+              "F",
+              338
+            ],
+            [
+              "R",
+              75
+            ],
+            [
+              "B",
+              163
+            ],
+            [
+              "L",
+              253
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2024-10",
+              "2024-04",
+              "2022-02",
+              "2020-12",
+              "2020-07"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "q47np-SOzKgPn6O1SaQt6g"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "東側有車輛出入口、黃網狀線及停車設施。車道視點無法量測路緣或辨別入口兩端完整的行人淨空。"
+        },
+        {
+          "index": 11,
+          "pano": "9Am43ypUWI_Tj3jfDBFynQ",
+          "camera": [
+            22.6029228,
+            120.302065
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=9Am43ypUWI_Tj3jfDBFynQ&heading=338",
+          "capture": "2026-06",
+          "withinThreeYears": true,
+          "segment": "S05",
+          "segmentM": 1536.6,
+          "offsetM": 3.1,
+          "street": "82 成功二路",
+          "headings": [
+            [
+              "F",
+              338
+            ],
+            [
+              "R",
+              73
+            ],
+            [
+              "B",
+              162
+            ],
+            [
+              "L",
+              253
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": [
+              "2026-06",
+              "2017-07",
+              "2011-12"
+            ],
+            "selected": "2026-06",
+            "selectedPano": "9Am43ypUWI_Tj3jfDBFynQ"
+          },
+          "fourViewsInspected": true,
+          "evidence": "車道側看路外人行空間",
+          "seen": "東側有車輛出入口、黃網狀線及停車設施。車道視點無法量測路緣或辨別入口兩端完整的行人淨空。"
+        }
+      ],
+      "end": "走到本次轉角補查的取景範圍末端"
+    },
+    {
+      "id": "terminal-corner",
+      "requested": [
+        22.610051,
+        120.296774
+      ],
+      "target": [
+        22.610097,
+        120.29671
+      ],
+      "entrance": "展館北側從地面入口看向旅運中心南側",
+      "direction": 1,
+      "initialHistory": {
+        "available": []
+      },
+      "steps": [
+        {
+          "index": 0,
+          "pano": "cNJP2nEmsWjPqTj2jPyKEw",
+          "camera": [
+            22.6099881,
+            120.2967178
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=cNJP2nEmsWjPqTj2jPyKEw&heading=0",
+          "capture": "2011-06",
+          "withinThreeYears": false,
+          "segment": "S09",
+          "segmentM": 124.1,
+          "offsetM": 8.5,
+          "street": "Google",
+          "headings": [
+            [
+              "F",
+              0
+            ],
+            [
+              "R",
+              81
+            ],
+            [
+              "B",
+              171
+            ],
+            [
+              "L",
+              261
+            ]
+          ],
+          "previousAction": null,
+          "history": {
+            "available": []
+          },
+          "fourViewsInspected": true,
+          "evidence": "歷史影像，港區場地已異",
+          "seen": "2011 年取景從覆蓋棚、外階和護欄附近看向當時綠色工地圍板與管制入口。相機高度只代表舊構造，不能定位到今天的平台層。"
+        },
+        {
+          "index": 1,
+          "pano": "3fejUcSMYL8Y_yWWDbeMPQ",
+          "camera": [
+            22.6100133,
+            120.2966042
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=3fejUcSMYL8Y_yWWDbeMPQ&heading=45",
+          "capture": "2011-06",
+          "withinThreeYears": false,
+          "segment": "S10",
+          "segmentM": 4.1,
+          "offsetM": 6.5,
+          "street": "Google",
+          "headings": [
+            [
+              "F",
+              45
+            ],
+            [
+              "R",
+              135
+            ],
+            [
+              "B",
+              225
+            ],
+            [
+              "L",
+              315
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": []
+          },
+          "fourViewsInspected": true,
+          "evidence": "歷史影像，港區場地已異",
+          "seen": "2011 年相機移向當時港區入口與分隔步徑。可見黑柱、管制牌、轉彎標示及圍網，沒有拍到今天的旅運中心。"
+        },
+        {
+          "index": 2,
+          "pano": "z9rseNFQPwqTVOKlWlFkPw",
+          "camera": [
+            22.6100801,
+            120.2965635
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=z9rseNFQPwqTVOKlWlFkPw&heading=78",
+          "capture": "2011-06",
+          "withinThreeYears": false,
+          "segment": "S10",
+          "segmentM": 11.2,
+          "offsetM": 1.7,
+          "street": "Google",
+          "headings": [
+            [
+              "F",
+              78
+            ],
+            [
+              "R",
+              168
+            ],
+            [
+              "B",
+              258
+            ],
+            [
+              "L",
+              348
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": []
+          },
+          "fourViewsInspected": true,
+          "evidence": "歷史影像，港區場地已異",
+          "seen": "2011 年相機移向當時港區入口與分隔步徑。可見黑柱、管制牌、轉彎標示及圍網，沒有拍到今天的旅運中心。"
+        },
+        {
+          "index": 3,
+          "pano": "hFCvqRx3d3z634pecIbg7Q",
+          "camera": [
+            22.6101037,
+            120.2964956
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=hFCvqRx3d3z634pecIbg7Q&heading=86",
+          "capture": "2011-06",
+          "withinThreeYears": false,
+          "segment": "S10",
+          "segmentM": 18.6,
+          "offsetM": 2.5,
+          "street": "Google",
+          "headings": [
+            [
+              "F",
+              86
+            ],
+            [
+              "R",
+              178
+            ],
+            [
+              "B",
+              267
+            ],
+            [
+              "L",
+              356
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": []
+          },
+          "fourViewsInspected": true,
+          "evidence": "歷史影像，港區場地已異",
+          "seen": "2011 年相機移向當時港區入口與分隔步徑。可見黑柱、管制牌、轉彎標示及圍網，沒有拍到今天的旅運中心。"
+        },
+        {
+          "index": 4,
+          "pano": "SS-GwWFOb23MSUEF8ggl0g",
+          "camera": [
+            22.6101119,
+            120.2964277
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=SS-GwWFOb23MSUEF8ggl0g&heading=88",
+          "capture": "2011-06",
+          "withinThreeYears": false,
+          "segment": "S10",
+          "segmentM": 25.2,
+          "offsetM": 4.8,
+          "street": "Google",
+          "headings": [
+            [
+              "F",
+              88
+            ],
+            [
+              "R",
+              179
+            ],
+            [
+              "B",
+              269
+            ],
+            [
+              "L",
+              359
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": []
+          },
+          "fourViewsInspected": true,
+          "evidence": "歷史影像，港區場地已異",
+          "seen": "2011 年當時的分隔鋪面、狹長植栽島、鐵網與工地圍板。連續舊影像無法證明現有地面步道、坡道或服務車道連通。"
+        },
+        {
+          "index": 5,
+          "pano": "JIcahLMNf6vpmW4deI1yPw",
+          "camera": [
+            22.6101333,
+            120.2963442
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=JIcahLMNf6vpmW4deI1yPw&heading=91",
+          "capture": "2011-06",
+          "withinThreeYears": false,
+          "segment": "S10",
+          "segmentM": 34,
+          "offsetM": 6.6,
+          "street": "Google",
+          "headings": [
+            [
+              "F",
+              91
+            ],
+            [
+              "R",
+              181
+            ],
+            [
+              "B",
+              271
+            ],
+            [
+              "L",
+              1
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": []
+          },
+          "fourViewsInspected": true,
+          "evidence": "歷史影像，港區場地已異",
+          "seen": "2011 年當時的分隔鋪面、狹長植栽島、鐵網與工地圍板。連續舊影像無法證明現有地面步道、坡道或服務車道連通。"
+        },
+        {
+          "index": 6,
+          "pano": "HyuQ1jDs8vN0jyWPN-i2xA",
+          "camera": [
+            22.6101644,
+            120.296272
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=HyuQ1jDs8vN0jyWPN-i2xA&heading=94",
+          "capture": "2011-06",
+          "withinThreeYears": false,
+          "segment": "S10",
+          "segmentM": 42.1,
+          "offsetM": 6.8,
+          "street": "Google",
+          "headings": [
+            [
+              "F",
+              94
+            ],
+            [
+              "R",
+              185
+            ],
+            [
+              "B",
+              275
+            ],
+            [
+              "L",
+              4
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": []
+          },
+          "fourViewsInspected": true,
+          "evidence": "歷史影像，港區場地已異",
+          "seen": "2011 年當時的分隔鋪面、狹長植栽島、鐵網與工地圍板。連續舊影像無法證明現有地面步道、坡道或服務車道連通。"
+        },
+        {
+          "index": 7,
+          "pano": "SQ6PeztlQ4OuowJZyC-2Ug",
+          "camera": [
+            22.610199,
+            120.2961938
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=SQ6PeztlQ4OuowJZyC-2Ug&heading=97",
+          "capture": "2011-06",
+          "withinThreeYears": false,
+          "segment": "S10",
+          "segmentM": 51,
+          "offsetM": 7,
+          "street": "Google",
+          "headings": [
+            [
+              "F",
+              97
+            ],
+            [
+              "R",
+              187
+            ],
+            [
+              "B",
+              278
+            ],
+            [
+              "L",
+              7
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": []
+          },
+          "fourViewsInspected": true,
+          "evidence": "歷史影像，港區場地已異",
+          "seen": "2011 年當時的分隔鋪面、狹長植栽島、鐵網與工地圍板。連續舊影像無法證明現有地面步道、坡道或服務車道連通。"
+        },
+        {
+          "index": 8,
+          "pano": "o4_EmP8P89XJNVb7DzBOlQ",
+          "camera": [
+            22.610238,
+            120.2961076
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=o4_EmP8P89XJNVb7DzBOlQ&heading=100",
+          "capture": "2011-06",
+          "withinThreeYears": false,
+          "segment": "S10",
+          "segmentM": 60.9,
+          "offsetM": 7.1,
+          "street": "Google",
+          "headings": [
+            [
+              "F",
+              100
+            ],
+            [
+              "R",
+              189
+            ],
+            [
+              "B",
+              279
+            ],
+            [
+              "L",
+              10
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": []
+          },
+          "fourViewsInspected": true,
+          "evidence": "歷史影像，港區場地已異",
+          "seen": "2011 年當時的分隔鋪面、狹長植栽島、鐵網與工地圍板。連續舊影像無法證明現有地面步道、坡道或服務車道連通。"
+        },
+        {
+          "index": 9,
+          "pano": "HdvbQCVL8yCAnF1-EWqbSA",
+          "camera": [
+            22.610281,
+            120.2960181
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=HdvbQCVL8yCAnF1-EWqbSA&heading=102",
+          "capture": "2011-06",
+          "withinThreeYears": false,
+          "segment": "S10",
+          "segmentM": 71.3,
+          "offsetM": 7,
+          "street": "Google",
+          "headings": [
+            [
+              "F",
+              102
+            ],
+            [
+              "R",
+              191
+            ],
+            [
+              "B",
+              281
+            ],
+            [
+              "L",
+              11
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": []
+          },
+          "fourViewsInspected": true,
+          "evidence": "歷史影像，港區場地已異",
+          "seen": "2011 年當時的分隔鋪面、狹長植栽島、鐵網與工地圍板。連續舊影像無法證明現有地面步道、坡道或服務車道連通。"
+        },
+        {
+          "index": 10,
+          "pano": "a9PcHeePXT4975XiJiQFOA",
+          "camera": [
+            22.6103272,
+            120.2959258
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=a9PcHeePXT4975XiJiQFOA&heading=103",
+          "capture": "2011-06",
+          "withinThreeYears": false,
+          "segment": "S10",
+          "segmentM": 82,
+          "offsetM": 6.7,
+          "street": "Google",
+          "headings": [
+            [
+              "F",
+              103
+            ],
+            [
+              "R",
+              193
+            ],
+            [
+              "B",
+              283
+            ],
+            [
+              "L",
+              13
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": []
+          },
+          "fourViewsInspected": true,
+          "evidence": "歷史影像，港區場地已異",
+          "seen": "2011 年當時的分隔鋪面、狹長植栽島、鐵網與工地圍板。連續舊影像無法證明現有地面步道、坡道或服務車道連通。"
+        },
+        {
+          "index": 11,
+          "pano": "0GloEiE4U5nwIMZrOaoilg",
+          "camera": [
+            22.6103665,
+            120.2958315
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=0GloEiE4U5nwIMZrOaoilg&heading=104",
+          "capture": "2011-06",
+          "withinThreeYears": false,
+          "segment": "S10",
+          "segmentM": 92.7,
+          "offsetM": 7.1,
+          "street": "Google",
+          "headings": [
+            [
+              "F",
+              104
+            ],
+            [
+              "R",
+              193
+            ],
+            [
+              "B",
+              284
+            ],
+            [
+              "L",
+              14
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": []
+          },
+          "fourViewsInspected": true,
+          "evidence": "歷史影像，港區場地已異",
+          "seen": "2011 年當時的分隔鋪面、狹長植栽島、鐵網與工地圍板。連續舊影像無法證明現有地面步道、坡道或服務車道連通。"
+        },
+        {
+          "index": 12,
+          "pano": "ortLFNm8Bsj6QcsZcXkS4Q",
+          "camera": [
+            22.6104073,
+            120.2957394
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ortLFNm8Bsj6QcsZcXkS4Q&heading=105",
+          "capture": "2011-06",
+          "withinThreeYears": false,
+          "segment": "S10",
+          "segmentM": 103.1,
+          "offsetM": 7.3,
+          "street": "Google",
+          "headings": [
+            [
+              "F",
+              105
+            ],
+            [
+              "R",
+              194
+            ],
+            [
+              "B",
+              284
+            ],
+            [
+              "L",
+              14
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": []
+          },
+          "fourViewsInspected": true,
+          "evidence": "歷史影像，港區場地已異",
+          "seen": "2011 年當時的分隔鋪面、狹長植栽島、鐵網與工地圍板。連續舊影像無法證明現有地面步道、坡道或服務車道連通。"
+        },
+        {
+          "index": 13,
+          "pano": "kLApFsRTF-svIiZ0MfeGQQ",
+          "camera": [
+            22.6104516,
+            120.2956443
+          ],
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=kLApFsRTF-svIiZ0MfeGQQ&heading=106",
+          "capture": "2011-06",
+          "withinThreeYears": false,
+          "segment": "S10",
+          "segmentM": 114.1,
+          "offsetM": 7.3,
+          "street": "Google",
+          "headings": [
+            [
+              "F",
+              106
+            ],
+            [
+              "R",
+              194
+            ],
+            [
+              "B",
+              285
+            ],
+            [
+              "L",
+              15
+            ]
+          ],
+          "previousAction": "ArrowUp",
+          "history": {
+            "available": []
+          },
+          "fourViewsInspected": true,
+          "evidence": "歷史影像，港區場地已異",
+          "seen": "2011 年當時的分隔鋪面、狹長植栽島、鐵網與工地圍板。連續舊影像無法證明現有地面步道、坡道或服務車道連通。"
+        }
+      ],
+      "end": "走到本次轉角補查的取景範圍末端"
+    }
+  ],
+  "counts": {
+    "attempts": 4,
+    "positionsLogged": 49,
+    "uniqueFourViews": 48,
+    "previouslyLogged": 43,
+    "uniqueFourViewsByCapture": {
+      "2026-07": 2,
+      "2026-06": 28,
+      "2024-08": 1,
+      "2024-04": 2,
+      "2024-10": 1,
+      "2011-06": 14
+    }
+  },
+  "allThreeRegisters": {
+    "baselineUnique": 1204,
+    "s36Additional": 15,
+    "theseFourChainsAdditional": 5,
+    "unique": 1224,
+    "withinThreeYears": 932,
+    "older": 292,
+    "undated": 0,
+    "byYear": {
+      "2011": 88,
+      "2014": 6,
+      "2015": 104,
+      "2016": 2,
+      "2017": 34,
+      "2018": 4,
+      "2020": 11,
+      "2022": 42,
+      "2023": 1,
+      "2024": 205,
+      "2025": 211,
+      "2026": 516
+    },
+    "byCaptureMonth": {
+      "2011-06": 74,
+      "2011-09": 14,
+      "2014-03": 6,
+      "2015-11": 104,
+      "2016-07": 1,
+      "2016-12": 1,
+      "2017-03": 34,
+      "2018-01": 1,
+      "2018-02": 1,
+      "2018-09": 1,
+      "2018-11": 1,
+      "2020-01": 2,
+      "2020-07": 1,
+      "2020-10": 6,
+      "2020-11": 1,
+      "2020-12": 1,
+      "2022-01": 14,
+      "2022-02": 3,
+      "2022-07": 23,
+      "2022-10": 2,
+      "2023-08": 1,
+      "2024-03": 28,
+      "2024-04": 117,
+      "2024-07": 8,
+      "2024-08": 27,
+      "2024-10": 20,
+      "2024-12": 5,
+      "2025-02": 1,
+      "2025-03": 2,
+      "2025-04": 12,
+      "2025-11": 196,
+      "2026-01": 118,
+      "2026-02": 2,
+      "2026-03": 16,
+      "2026-06": 365,
+      "2026-07": 15
+    }
+  },
+  "terminalRecentContext": [
+    {
+      "capture": "2026-03",
+      "camera": [
+        22.6100422,
+        120.2964314
+      ],
+      "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhC31USwXncGMHTVAOL8JklG&heading=300",
+      "seen": "2026 年 3 月的地面視角，採用線南南西方約 12 公尺，可見灰色路面、行穿線和草皮輕軌。路口以外無法證明採用線上的通路銜接。"
+    },
+    {
+      "capture": "2026-03",
+      "camera": [
+        22.6100855,
+        120.2963442
+      ],
+      "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhAa3sOpM6uA3lNF-b2g9ASA&heading=292",
+      "seen": "2026 年 3 月的地面視角，採用線南南西方約 12 公尺，可見灰色路面、行穿線和草皮輕軌。路口以外無法證明採用線上的通路銜接。"
+    },
+    {
+      "capture": "2026-03",
+      "camera": [
+        22.6101211,
+        120.2962542
+      ],
+      "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhAvOy2uoxqJw4rcN-393AmS&heading=292",
+      "seen": "2026 年 3 月的地面視角，採用線南南西方約 12 公尺，可見灰色路面、行穿線和草皮輕軌。路口以外無法證明採用線上的通路銜接。"
+    },
+    {
+      "capture": "2026-03",
+      "camera": [
+        22.6101548,
+        120.2961638
+      ],
+      "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhDowXGyD0QB92i7gYU6MLD_&heading=291",
+      "seen": "2026 年 3 月的地面視角，採用線南南西方約 12 公尺，可見灰色路面、行穿線和草皮輕軌。路口以外無法證明採用線上的通路銜接。"
+    },
+    {
+      "capture": "2026-03",
+      "camera": [
+        22.6101938,
+        120.2960759
+      ],
+      "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhDLcCAGfMtMIGiMB4UlpcOz&heading=291",
+      "seen": "2026 年 3 月的地面視角，採用線南南西方約 12 公尺，可見灰色路面、行穿線和草皮輕軌。路口以外無法證明採用線上的通路銜接。"
+    },
+    {
+      "capture": "2026-03",
+      "camera": [
+        22.6102312,
+        120.2959862
+      ],
+      "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhCCdwNej0vGT5-4UwgKmNaO&heading=292",
+      "seen": "2026 年 3 月的地面視角，採用線南南西方約 12 公尺，可見灰色路面、行穿線和草皮輕軌。路口以外無法證明採用線上的通路銜接。"
+    },
+    {
+      "capture": "2026-03",
+      "camera": [
+        22.610263,
+        120.2958944
+      ],
+      "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhDM0MZFVZn6fY20TMdPEokG&heading=292",
+      "seen": "地面步道在旅運中心南側建物與北側草皮軌道之間，步道兩側有低灌木與喬木；與圖資路線相距約 12 至 15 公尺，不能視為高架出入口的直接影像。"
+    },
+    {
+      "capture": "2026-03",
+      "camera": [
+        22.610297,
+        120.2958036
+      ],
+      "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhDRi5xD4PcS_KvVBzg04GbZ&heading=292",
+      "seen": "地面步道在旅運中心南側建物與北側草皮軌道之間，步道兩側有低灌木與喬木；與圖資路線相距約 12 至 15 公尺，不能視為高架出入口的直接影像。"
+    },
+    {
+      "capture": "2026-03",
+      "camera": [
+        22.6103443,
+        120.2957201
+      ],
+      "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhALnHmQwCJj9MtmuhBQV36J&heading=292",
+      "seen": "地面步道在旅運中心南側建物與北側草皮軌道之間，步道兩側有低灌木與喬木；與圖資路線相距約 12 至 15 公尺，不能視為高架出入口的直接影像。"
+    },
+    {
+      "capture": "2026-03",
+      "camera": [
+        22.6104032,
+        120.2956459
+      ],
+      "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhDSJGvvh_t9o-26YMceRVgz&heading=292",
+      "seen": "地面步道在旅運中心南側建物與北側草皮軌道之間，步道兩側有低灌木與喬木；與圖資路線相距約 12 至 15 公尺，不能視為高架出入口的直接影像。"
+    },
+    {
+      "capture": "2026-03",
+      "camera": [
+        22.6104428,
+        120.2955576
+      ],
+      "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhAyChTSL5uQtaRU8LLm5h4n&heading=292",
+      "seen": "地面步道在旅運中心南側建物與北側草皮軌道之間，步道兩側有低灌木與喬木；與圖資路線相距約 12 至 15 公尺，不能視為高架出入口的直接影像。"
+    },
+    {
+      "capture": "2026-03",
+      "camera": [
+        22.6104785,
+        120.2954678
+      ],
+      "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhDj_p3FBLyxxnvnEJ7TSo1O&heading=292",
+      "seen": "地面步道在旅運中心南側建物與北側草皮軌道之間，步道兩側有低灌木與喬木；與圖資路線相距約 12 至 15 公尺，不能視為高架出入口的直接影像。"
+    },
+    {
+      "capture": "2026-03",
+      "camera": [
+        22.6105183,
+        120.2953795
+      ],
+      "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhDWc2Gp4vu6MPy2Ne2VKsue&heading=293",
+      "seen": "靠近旅運中心高架實牆，地面灰磚路和輕軌之間有樹帶，牆另一邊有車行服務空間。"
+    },
+    {
+      "capture": "2024-12",
+      "camera": [
+        22.6104619,
+        120.2953019
+      ],
+      "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgIDv08b7EQ&heading=300",
+      "seen": "不同年月相機吸附到寬廣的港區道路，隔著花台可見旁邊園地；與採用折線橫距 22 公尺，未確認層級。"
+    }
+  ],
+  "next": "請從球場東側步道本身、三個巷口路外側進入，檢查路緣和出入口，另從旅運中心今日日間的地面通道兩端相向前進。綠色圍板或當時設施不能作為永久現況依據。"
+}

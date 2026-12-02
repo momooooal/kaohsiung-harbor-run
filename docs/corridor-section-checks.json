@@ -2401,6 +2401,241 @@
           ]
         }
       ]
+    },
+    {
+      "key": "tongmeng-bridgefront",
+      "route": "heart-5",
+      "parent": "S67",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "checked": "2026-12-02",
+      "viewport": [
+        428,
+        844
+      ],
+      "device": "Edge WebGL，手機視窗與觸控模擬",
+      "mode": "跑步、健走",
+      "forward": {
+        "range": [
+          2618,
+          2713.2
+        ],
+        "frames": 137,
+        "perspective": "第一人稱跑步",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          2714,
+          2618.8
+        ],
+        "frames": 137,
+        "perspective": "第三人稱健走",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 2682,
+        "sceneXZ": [
+          -111,
+          -4421.84
+        ],
+        "bearing": 166,
+        "beforeCommit": "5810267",
+        "files": [
+          "corridor-scenes/tongmeng-before-garden.jpg",
+          "corridor-scenes/tongmeng-after-garden.jpg"
+        ]
+      },
+      "otherComparisons": [
+        {
+          "actorM": 2647,
+          "sceneXZ": [
+            -145.63,
+            -4426.5
+          ],
+          "bearing": 144,
+          "beforeCommit": "5810267",
+          "files": [
+            "corridor-scenes/tongmeng-before-approach.jpg",
+            "corridor-scenes/tongmeng-after-approach.jpg"
+          ]
+        },
+        {
+          "actorM": 2687,
+          "sceneXZ": [
+            -106.09,
+            -4420.9
+          ],
+          "bearing": 247,
+          "beforeCommit": "5810267",
+          "files": [
+            "corridor-scenes/tongmeng-before-return.jpg",
+            "corridor-scenes/tongmeng-after-return.jpg"
+          ]
+        },
+        {
+          "actorM": 2663,
+          "sceneXZ": [
+            -129.66,
+            -4425.42
+          ],
+          "bearing": 300,
+          "beforeCommit": "5810267",
+          "files": [
+            "corridor-scenes/tongmeng-before-treeline.jpg",
+            "corridor-scenes/tongmeng-after-treeline.jpg"
+          ]
+        }
+      ],
+      "limit": "從北側河岸步道進入後正逆通過，隔路查看同盟三路南側三個原有建物基座上的拱窗塔樓、綠玻璃街角與球館前庭。街景相機位於機動車道；樹冠可辨，河岸鋪面、淨寬和高差仍待確認。"
+    },
+    {
+      "key": "guyuan-corner",
+      "route": "harbor-108",
+      "parent": "S21",
+      "geometry": "1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71",
+      "actorVersion": "7101c3bc84e9560a5a006faf5cc6242397333c626dd3fe29691557a0c1a69f7d",
+      "checked": "2026-12-02",
+      "viewport": [
+        390,
+        844
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          9134,
+          9187.2
+        ],
+        "frames": 153,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          9188,
+          9134.59
+        ],
+        "frames": 150,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 9154,
+        "sceneXZ": [
+          -1613.91,
+          -1141.98
+        ],
+        "bearing": 270,
+        "beforeCommit": "5fb2fa2",
+        "files": [
+          "corridor-scenes/guyuan-before-corner.jpg",
+          "corridor-scenes/guyuan-after-corner.jpg"
+        ]
+      },
+      "otherComparisons": [
+        {
+          "actorM": 9139,
+          "sceneXZ": [
+            -1605.72,
+            -1154.54
+          ],
+          "bearing": 233,
+          "beforeCommit": "5fb2fa2",
+          "files": [
+            "corridor-scenes/guyuan-before-approach.jpg",
+            "corridor-scenes/guyuan-after-approach.jpg"
+          ]
+        },
+        {
+          "actorM": 9173,
+          "sceneXZ": [
+            -1623.51,
+            -1125.58
+          ],
+          "bearing": 9,
+          "beforeCommit": "5fb2fa2",
+          "files": [
+            "corridor-scenes/guyuan-before-return.jpg",
+            "corridor-scenes/guyuan-after-return.jpg"
+          ]
+        }
+      ],
+      "limit": "2025 年 11 月及 2026 年 6 月取景可辨鼓元街口西南角灰磁磚、圓柱、窄窗和樹蔭。樓高與柱距為目視近似。店面入口高低差及有效淨寬尚未量測。"
+    },
+    {
+      "key": "minsheng-west-corner",
+      "route": "central-52",
+      "parent": "S36",
+      "geometry": "b146f91586e0b0eb771cb31f89ca0f2454d202c978a1b18b46267e8b38829784",
+      "actorVersion": "25933a0b105b4d243a5fe43622c3ea86533e551cb65641fab13a81c9122dba88",
+      "checked": "2026-12-02",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          3081,
+          3167.79
+        ],
+        "frames": 125,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          3168,
+          3081.2
+        ],
+        "frames": 125,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 3130,
+        "sceneXZ": [
+          251.39,
+          -1551.11
+        ],
+        "bearing": 233,
+        "beforeCommit": "5810267",
+        "files": [
+          "corridor-scenes/minsheng-west-before-east.jpg",
+          "corridor-scenes/minsheng-west-after-east.jpg"
+        ]
+      },
+      "otherComparisons": [
+        {
+          "actorM": 3101,
+          "sceneXZ": [
+            223.99,
+            -1541.62
+          ],
+          "bearing": 89,
+          "beforeCommit": "5810267",
+          "files": [
+            "corridor-scenes/minsheng-west-before-west.jpg",
+            "corridor-scenes/minsheng-west-after-west.jpg"
+          ]
+        },
+        {
+          "actorM": 3145.5,
+          "sceneXZ": [
+            265.99,
+            -1556.32
+          ],
+          "bearing": 120,
+          "beforeCommit": "5810267",
+          "files": [
+            "corridor-scenes/minsheng-west-before-frontage.jpg",
+            "corridor-scenes/minsheng-west-after-frontage.jpg"
+          ]
+        }
+      ],
+      "limit": "2024 年 10 月道路相機可見巷口短柱、低石牆與東側捲門；2024 年 4 月側巷只補足前後關係。現行標線、路緣高差、入口淨寬與騎乘條件仍待核對。"
     }
   ]
 }

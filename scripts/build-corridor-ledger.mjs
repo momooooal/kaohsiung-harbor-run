@@ -199,6 +199,12 @@ function build(g){
       if(parent.key==='S34'&&localEnd>210.7&&localStart<234.8){
         details.push({part:'光復二街口的路幅、路側號誌、停止線及綠帶，兩側人行銜接仍待確認',way:'way/267234705 · way/1342652631–1342652633'});
       }
+      if(parent.key==='S21'&&(localStart+localEnd)/2>123.4&&(localStart+localEnd)/2<155.3){
+        details.push({part:'鼓元街西南角退縮的街屋、灰色小磁磚和白圓柱，可從鼓山一路兩個方向看見',way:'way/60881241 · way/205152895'});
+      }
+      if(parent.key==='S36'&&(localStart+localEnd)/2>=4&&(localStart+localEnd)/2<=50){
+        details.push({part:'民生二路南側巷口的短柱、樹地邊緣與鋪面前場。人行銜接的淨寬及高差未量測',way:'way/1337646433 · way/1337646434 · way/215078054'});
+      }
       if(parent.key==='S37'&&localEnd>3.2&&localStart<87.9){
         details.push({part:'民生二路南側騎樓、柱列和花台；北側綠島隔開側車道與主車道',way:'way/28553150 · way/909621616 · way/380341048'});
       }
@@ -234,6 +240,9 @@ function build(g){
       }
       if(parent.key==='S67'&&localEnd>136&&localStart<366){
         details.push({part:'同盟三路實際分隔島上的棕櫚，河岸鋪面仍待查',way:'751873650–751873652'});
+      }
+      if(parent.key==='S67'&&(localStart+localEnd)/2>=18.41&&(localStart+localEnd)/2<=85.80){
+        details.push({part:'願景橋東側同盟三路的拱窗門廳、退縮塔樓、玻璃街角及球館山牆；隔路側看的人行入口未量測',way:'way/374649197 · way/1232427015 · way/374649167'});
       }
       if(parent.key==='S60'||parent.key==='S70'){
         details.push({part:'藝術櫥窗的紅磚色平頂、退縮玻璃外牆及四角支柱，入口淨寬未量測',way:'1274634217'});

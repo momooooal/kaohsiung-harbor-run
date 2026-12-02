@@ -1,0 +1,897 @@
+{
+  "route": "central-52",
+  "segment": "S36",
+  "geometry": "b146f91586e0b0eb771cb31f89ca0f2454d202c978a1b18b46267e8b38829784",
+  "checked": "2026-12-02",
+  "notes": "街景相機位於民生二路側車道或附近道路。本補錄與原1,204個四向全景分開列出。去重使用全景識別；轉動視角與同址回訪不增加獨立取景數。",
+  "attempts": [
+    {
+      "chain": "minshengcorner-lane-east",
+      "requested": [
+        22.624013,
+        120.292184
+      ],
+      "direction": 1,
+      "stop": "街景相機偏離本段範圍",
+      "initialHistory": {
+        "available": [
+          "2024-10",
+          "2024-04",
+          "2022-02",
+          "2020-12",
+          "2020-07",
+          "2018-11",
+          "2014-04"
+        ],
+        "selected": "2024-04",
+        "selectedPano": "Dv5PWrbdwjNckd8uU_Gcww"
+      },
+      "steps": [
+        {
+          "index": 0,
+          "camera": [
+            22.6240156,
+            120.2922004
+          ],
+          "pano": "Dv5PWrbdwjNckd8uU_Gcww",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Dv5PWrbdwjNckd8uU_Gcww&heading=67",
+          "capture": "2024-10",
+          "history": null,
+          "headings": [
+            [
+              "F",
+              67
+            ],
+            [
+              "R",
+              158
+            ],
+            [
+              "B",
+              248
+            ],
+            [
+              "L",
+              337
+            ]
+          ],
+          "offsetM": 9.4,
+          "segmentM": 15.3,
+          "road": "195 民生二路",
+          "from": null,
+          "previousProjectionDifferenceM": null,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "民生二路南側側車道。北側分隔帶與南側低白建物、街角短柱可辨。"
+        },
+        {
+          "index": 1,
+          "camera": [
+            22.6240485,
+            120.2922979
+          ],
+          "pano": "YLhftxs2JCyYUp-BNa8mnQ",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=YLhftxs2JCyYUp-BNa8mnQ&heading=68",
+          "capture": "2024-10",
+          "history": null,
+          "headings": [
+            [
+              "F",
+              68
+            ],
+            [
+              "R",
+              155
+            ],
+            [
+              "B",
+              245
+            ],
+            [
+              "L",
+              335
+            ]
+          ],
+          "offsetM": 9.5,
+          "segmentM": 26.3,
+          "road": "193 民生二路",
+          "from": "ArrowUp",
+          "previousProjectionDifferenceM": 11,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "民生二路南側側車道。北側分隔帶與南側低白建物、街角短柱可辨。"
+        },
+        {
+          "index": 2,
+          "camera": [
+            22.6242976,
+            120.2930408
+          ],
+          "pano": "iRAR24KdzbSgUFPBEGmx6Q",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=iRAR24KdzbSgUFPBEGmx6Q&heading=65",
+          "capture": "2024-10",
+          "history": null,
+          "headings": [
+            [
+              "F",
+              65
+            ],
+            [
+              "R",
+              156
+            ],
+            [
+              "B",
+              246
+            ],
+            [
+              "L",
+              335
+            ]
+          ],
+          "offsetM": 9.9,
+          "segmentM": 107.4,
+          "road": "171 民生二路",
+          "from": "ArrowUp",
+          "previousProjectionDifferenceM": 81.1,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "沿側車道相隔81.1公尺後抵達另一間褐色騎樓，跳距不納入連續取景。"
+        },
+        {
+          "index": 3,
+          "camera": [
+            22.6246554,
+            120.2935656
+          ],
+          "pano": "DocPxKBQ8VGf5ATDfgBYLg",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=DocPxKBQ8VGf5ATDfgBYLg&heading=65",
+          "capture": "2024-10",
+          "history": null,
+          "headings": [
+            [
+              "F",
+              65
+            ],
+            [
+              "R",
+              156
+            ],
+            [
+              "B",
+              246
+            ],
+            [
+              "L",
+              336
+            ]
+          ],
+          "offsetM": 31.4,
+          "segmentM": 159.6,
+          "road": "成功一路",
+          "from": "ArrowUp",
+          "previousProjectionDifferenceM": 52.2,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "位置落在成功一路主車道，僅見其分隔島、號誌與寬行穿線，無法確認民生二路側街步道。"
+        },
+        {
+          "index": 4,
+          "camera": [
+            22.6246988,
+            120.2935491
+          ],
+          "pano": "iQx96caB7CsYElglbh_zEw",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=iQx96caB7CsYElglbh_zEw&heading=66",
+          "capture": "2024-10",
+          "history": null,
+          "headings": [
+            [
+              "F",
+              66
+            ],
+            [
+              "R",
+              156
+            ],
+            [
+              "B",
+              246
+            ],
+            [
+              "L",
+              337
+            ]
+          ],
+          "offsetM": 34,
+          "segmentM": 172.1,
+          "road": "成功一路",
+          "from": "ArrowUp",
+          "previousProjectionDifferenceM": 12.5,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "位置落在成功一路主車道，僅見其分隔島、號誌與寬行穿線，無法確認民生二路側街步道。"
+        }
+      ]
+    },
+    {
+      "chain": "minshengcorner-lane-west",
+      "requested": [
+        22.624125,
+        120.292502
+      ],
+      "direction": -1,
+      "stop": "page.screenshot: Timeout 6000ms exceeded.",
+      "initialHistory": {
+        "available": [
+          "2024-10",
+          "2022-02",
+          "2020-07",
+          "2018-11",
+          "2017-06",
+          "2016-03"
+        ],
+        "selected": "2024-10",
+        "selectedPano": "IYhr6dzEvJ-0SgbwGa8wSw"
+      },
+      "steps": [
+        {
+          "index": 0,
+          "camera": [
+            22.6241426,
+            120.2925754
+          ],
+          "pano": "IYhr6dzEvJ-0SgbwGa8wSw",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=IYhr6dzEvJ-0SgbwGa8wSw&heading=251",
+          "capture": "2024-10",
+          "history": null,
+          "headings": [
+            [
+              "F",
+              251
+            ]
+          ],
+          "offsetM": 9.8,
+          "segmentM": 56.6,
+          "road": "185 民生二路",
+          "from": null,
+          "previousProjectionDifferenceM": null,
+          "fourViewsInspected": false,
+          "source": "附近道路側看",
+          "seen": "已取得相機，原四向截圖超時。同一全景另由 s36return-reverse-lane 第0點成功回訪。"
+        }
+      ]
+    },
+    {
+      "chain": "minshengcorner-side-street",
+      "requested": [
+        22.623833,
+        120.292358
+      ],
+      "direction": 1,
+      "stop": "到達本次巡覽範圍",
+      "initialHistory": {
+        "available": [
+          "2024-04",
+          "2022-02",
+          "2020-12",
+          "2018-11",
+          "2014-04"
+        ],
+        "selected": "2024-04",
+        "selectedPano": "gjFWY9iuiylPU7DMrp-dtw"
+      },
+      "steps": [
+        {
+          "index": 0,
+          "camera": [
+            22.6237766,
+            120.2924163
+          ],
+          "pano": "gjFWY9iuiylPU7DMrp-dtw",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=gjFWY9iuiylPU7DMrp-dtw&heading=75",
+          "capture": "2024-04",
+          "history": null,
+          "headings": [
+            [
+              "F",
+              75
+            ],
+            [
+              "R",
+              149
+            ],
+            [
+              "B",
+              250
+            ],
+            [
+              "L",
+              336
+            ]
+          ],
+          "offsetM": 22.9,
+          "segmentM": 27.7,
+          "road": "高雄, 高雄市",
+          "from": null,
+          "previousProjectionDifferenceM": null,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "南側街角與成功一路343巷。可看見低屋後方、鐵板圍籬與民生二路樹冠。"
+        },
+        {
+          "index": 1,
+          "camera": [
+            22.6237245,
+            120.2924792
+          ],
+          "pano": "FKrQcdF3oGIZFN9-ElYJ5A",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=FKrQcdF3oGIZFN9-ElYJ5A&heading=69",
+          "capture": "2024-04",
+          "history": null,
+          "headings": [
+            [
+              "F",
+              69
+            ],
+            [
+              "R",
+              155
+            ],
+            [
+              "B",
+              245
+            ],
+            [
+              "L",
+              336
+            ]
+          ],
+          "offsetM": 30.5,
+          "segmentM": 31.7,
+          "road": "36 成功一路343巷",
+          "from": "ArrowUp",
+          "previousProjectionDifferenceM": 4,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "南側街角與成功一路343巷。可看見低屋後方、鐵板圍籬與民生二路樹冠。"
+        },
+        {
+          "index": 2,
+          "camera": [
+            22.6237521,
+            120.2925774
+          ],
+          "pano": "qVXvNKbpoaGTLaEuMXY9ag",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=qVXvNKbpoaGTLaEuMXY9ag&heading=65",
+          "capture": "2024-04",
+          "history": null,
+          "headings": [
+            [
+              "F",
+              65
+            ],
+            [
+              "R",
+              155
+            ],
+            [
+              "B",
+              245
+            ],
+            [
+              "L",
+              335
+            ]
+          ],
+          "offsetM": 31,
+          "segmentM": 42.2,
+          "road": "36 成功一路343巷",
+          "from": "ArrowUp",
+          "previousProjectionDifferenceM": 10.5,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "內巷視線受矮樓遮蔽，隔壁私有停車場出入口位於巷側。"
+        },
+        {
+          "index": 3,
+          "camera": [
+            22.6237849,
+            120.2926717
+          ],
+          "pano": "lFN3GSRpry9YpVwPjgjJnQ",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=lFN3GSRpry9YpVwPjgjJnQ&heading=66",
+          "capture": "2024-04",
+          "history": null,
+          "headings": [
+            [
+              "F",
+              66
+            ],
+            [
+              "R",
+              155
+            ],
+            [
+              "B",
+              246
+            ],
+            [
+              "L",
+              336
+            ]
+          ],
+          "offsetM": 30.8,
+          "segmentM": 52.6,
+          "road": "34 成功一路343巷",
+          "from": "ArrowUp",
+          "previousProjectionDifferenceM": 10.4,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "內巷視線受矮樓遮蔽，隔壁私有停車場出入口位於巷側。"
+        },
+        {
+          "index": 4,
+          "camera": [
+            22.6238118,
+            120.2927635
+          ],
+          "pano": "gFLOGAPFVtwv32YOGT35CA",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=gFLOGAPFVtwv32YOGT35CA&heading=65",
+          "capture": "2024-04",
+          "history": null,
+          "headings": [
+            [
+              "F",
+              65
+            ],
+            [
+              "R",
+              156
+            ],
+            [
+              "B",
+              246
+            ],
+            [
+              "L",
+              336
+            ]
+          ],
+          "offsetM": 31.2,
+          "segmentM": 62.5,
+          "road": "26 成功一路343巷",
+          "from": "ArrowUp",
+          "previousProjectionDifferenceM": 9.9,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "沿內巷可見民宅外牆、門窗、停車或空地。不能從這些相機判斷民生二路人行動線。"
+        },
+        {
+          "index": 5,
+          "camera": [
+            22.6238457,
+            120.2928618
+          ],
+          "pano": "JAmszRrVKQc7_gNgqYWzeA",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=JAmszRrVKQc7_gNgqYWzeA&heading=65",
+          "capture": "2024-04",
+          "history": null,
+          "headings": [
+            [
+              "F",
+              65
+            ],
+            [
+              "R",
+              156
+            ],
+            [
+              "B",
+              245
+            ],
+            [
+              "L",
+              336
+            ]
+          ],
+          "offsetM": 31.1,
+          "segmentM": 73.3,
+          "road": "31 成功一路343巷",
+          "from": "ArrowUp",
+          "previousProjectionDifferenceM": 10.8,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "沿內巷可見民宅外牆、門窗、停車或空地。不能從這些相機判斷民生二路人行動線。"
+        },
+        {
+          "index": 6,
+          "camera": [
+            22.6238767,
+            120.2929527
+          ],
+          "pano": "YMTiMtoir9kavWQtKP8pIg",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=YMTiMtoir9kavWQtKP8pIg&heading=66",
+          "capture": "2024-04",
+          "history": null,
+          "headings": [
+            [
+              "F",
+              66
+            ],
+            [
+              "R",
+              155
+            ],
+            [
+              "B",
+              245
+            ],
+            [
+              "L",
+              335
+            ]
+          ],
+          "offsetM": 31,
+          "segmentM": 83.2,
+          "road": "25 成功一路343巷",
+          "from": "ArrowUp",
+          "previousProjectionDifferenceM": 9.9,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "沿內巷可見民宅外牆、門窗、停車或空地。不能從這些相機判斷民生二路人行動線。"
+        },
+        {
+          "index": 7,
+          "camera": [
+            22.6239056,
+            120.2930464
+          ],
+          "pano": "ybAZFESyndGgojglxBUWGg",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=ybAZFESyndGgojglxBUWGg&heading=66",
+          "capture": "2024-04",
+          "history": null,
+          "headings": [
+            [
+              "F",
+              66
+            ],
+            [
+              "R",
+              155
+            ],
+            [
+              "B",
+              245
+            ],
+            [
+              "L",
+              336
+            ]
+          ],
+          "offsetM": 31.2,
+          "segmentM": 93.4,
+          "road": "23 成功一路343巷",
+          "from": "ArrowUp",
+          "previousProjectionDifferenceM": 10.2,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "沿內巷可見民宅外牆、門窗、停車或空地。不能從這些相機判斷民生二路人行動線。"
+        },
+        {
+          "index": 8,
+          "camera": [
+            22.6239379,
+            120.2931396
+          ],
+          "pano": "QiTdwMV2vwuRIdEBZkuzxA",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=QiTdwMV2vwuRIdEBZkuzxA&heading=66",
+          "capture": "2024-04",
+          "history": null,
+          "headings": [
+            [
+              "F",
+              66
+            ],
+            [
+              "R",
+              155
+            ],
+            [
+              "B",
+              246
+            ],
+            [
+              "L",
+              336
+            ]
+          ],
+          "offsetM": 31.1,
+          "segmentM": 103.6,
+          "road": "19 成功一路343巷",
+          "from": "ArrowUp",
+          "previousProjectionDifferenceM": 10.2,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "沿內巷可見民宅外牆、門窗、停車或空地。不能從這些相機判斷民生二路人行動線。"
+        }
+      ]
+    },
+    {
+      "chain": "s36return-reverse-lane",
+      "requested": [
+        22.624125,
+        120.292502
+      ],
+      "direction": -1,
+      "stop": "接近路段出口",
+      "initialHistory": {
+        "available": [
+          "2024-10",
+          "2020-07",
+          "2018-11",
+          "2016-03"
+        ],
+        "selected": "2024-10",
+        "selectedPano": "IYhr6dzEvJ-0SgbwGa8wSw"
+      },
+      "steps": [
+        {
+          "index": 0,
+          "camera": [
+            22.6241426,
+            120.2925754
+          ],
+          "pano": "IYhr6dzEvJ-0SgbwGa8wSw",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=IYhr6dzEvJ-0SgbwGa8wSw&heading=251",
+          "capture": "2024-10",
+          "history": {
+            "available": [
+              "2024-10",
+              "2020-07",
+              "2018-11",
+              "2016-03"
+            ],
+            "selected": "2024-10",
+            "selectedPano": "IYhr6dzEvJ-0SgbwGa8wSw"
+          },
+          "headings": [
+            [
+              "F",
+              251
+            ],
+            [
+              "R",
+              336
+            ],
+            [
+              "B",
+              67
+            ],
+            [
+              "L",
+              156
+            ]
+          ],
+          "offsetM": 9.8,
+          "segmentM": 56.6,
+          "road": "185 民生二路",
+          "from": null,
+          "previousProjectionDifferenceM": null,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "車道向西南西，右側為有草地和樹的分隔帶。左側臨街可見樹、退縮樓面、圍板與轉角。"
+        },
+        {
+          "index": 1,
+          "camera": [
+            22.6241112,
+            120.2924839
+          ],
+          "pano": "tQCRR0RVglLSPFWRVemU1Q",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=tQCRR0RVglLSPFWRVemU1Q&heading=247",
+          "capture": "2024-10",
+          "history": {
+            "available": [
+              "2024-10",
+              "2022-02",
+              "2020-07",
+              "2017-06",
+              "2016-03",
+              "2012-01",
+              "2009-08"
+            ],
+            "selected": "2024-10",
+            "selectedPano": "tQCRR0RVglLSPFWRVemU1Q"
+          },
+          "headings": [
+            [
+              "F",
+              247
+            ],
+            [
+              "R",
+              337
+            ],
+            [
+              "B",
+              67
+            ],
+            [
+              "L",
+              157
+            ]
+          ],
+          "offsetM": 9.7,
+          "segmentM": 46.6,
+          "road": "191 民生二路",
+          "from": "ArrowUp",
+          "previousProjectionDifferenceM": 10,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "車道向西南西，右側為有草地和樹的分隔帶。左側臨街可見樹、退縮樓面、圍板與轉角。"
+        },
+        {
+          "index": 2,
+          "camera": [
+            22.6240797,
+            120.2923916
+          ],
+          "pano": "AvWHD2xfXZyfID8e5wxpsw",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=AvWHD2xfXZyfID8e5wxpsw&heading=248",
+          "capture": "2024-10",
+          "history": {
+            "available": [
+              "2017-06",
+              "2012-01",
+              "2009-08"
+            ],
+            "selected": "2024-10",
+            "selectedPano": "AvWHD2xfXZyfID8e5wxpsw"
+          },
+          "headings": [
+            [
+              "F",
+              248
+            ],
+            [
+              "R",
+              338
+            ],
+            [
+              "B",
+              68
+            ],
+            [
+              "L",
+              158
+            ]
+          ],
+          "offsetM": 9.6,
+          "segmentM": 36.5,
+          "road": "193 民生二路",
+          "from": "ArrowUp",
+          "previousProjectionDifferenceM": 10.1,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "逐點接近路口，看向南側可見低白建物、街口短灰柱、路面分隔與退縮。"
+        },
+        {
+          "index": 3,
+          "camera": [
+            22.6240156,
+            120.2922004
+          ],
+          "pano": "Dv5PWrbdwjNckd8uU_Gcww",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Dv5PWrbdwjNckd8uU_Gcww&heading=248",
+          "capture": "2024-10",
+          "history": {
+            "available": [
+              "2024-10",
+              "2024-04",
+              "2022-02",
+              "2020-12",
+              "2020-07",
+              "2018-11",
+              "2017-06",
+              "2016-03",
+              "2014-04",
+              "2012-01",
+              "2009-08"
+            ],
+            "selected": "2024-10",
+            "selectedPano": "Dv5PWrbdwjNckd8uU_Gcww"
+          },
+          "headings": [
+            [
+              "F",
+              248
+            ],
+            [
+              "R",
+              321
+            ],
+            [
+              "B",
+              56
+            ],
+            [
+              "L",
+              146
+            ]
+          ],
+          "offsetM": 9.4,
+          "segmentM": 15.3,
+          "road": "195 民生二路",
+          "from": "ArrowUp",
+          "previousProjectionDifferenceM": 21.2,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "逐點接近路口，看向南側可見低白建物、街口短灰柱、路面分隔與退縮。"
+        },
+        {
+          "index": 4,
+          "camera": [
+            22.6239816,
+            120.2920975
+          ],
+          "pano": "iqhQ6aAckWvhq1WSbPv_ow",
+          "link": "https://www.google.com/maps/@?api=1&map_action=pano&pano=iqhQ6aAckWvhq1WSbPv_ow&heading=197",
+          "capture": "2024-10",
+          "history": {
+            "available": [
+              "2024-10",
+              "2024-04",
+              "2022-02",
+              "2020-12",
+              "2018-11",
+              "2017-06",
+              "2014-04",
+              "2012-01",
+              "2009-08"
+            ],
+            "selected": "2024-10",
+            "selectedPano": "iqhQ6aAckWvhq1WSbPv_ow"
+          },
+          "headings": [
+            [
+              "F",
+              197
+            ],
+            [
+              "R",
+              288
+            ],
+            [
+              "B",
+              18
+            ],
+            [
+              "L",
+              108
+            ]
+          ],
+          "offsetM": 9.1,
+          "segmentM": 4.1,
+          "road": "199 民生二路",
+          "from": "ArrowUp",
+          "previousProjectionDifferenceM": 11.2,
+          "fourViewsInspected": true,
+          "source": "附近道路側看",
+          "seen": "抵路口東側，可見緣石、穿越方向與分隔帶；每一處緣石高差及等候淨寬未量測。"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "attempts": 4,
+    "steps": 20,
+    "distinctInspectedPanos": 18,
+    "repeatedFromMainReview": 3,
+    "additionalUnique": 15,
+    "byCaptureMonth": {
+      "2024-10": 9,
+      "2024-04": 9
+    }
+  }
+}

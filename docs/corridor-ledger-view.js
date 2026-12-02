@@ -31,7 +31,8 @@ try{
         video.poster='corridor-videos/'+clip.poster;video.src='corridor-videos/'+clip.file;
         const caption=node('figcaption',clip.title+' · '+clip.direction+' '+km(clip.range[0])+' 至 '+km(clip.range[1])+' 公里。');
         const figure=node('figure');figure.append(video,caption);details.append(figure);
-        details.append(node('p',clip.perspective+' · '+clip.mode+' · '+(clip.speedFactor===1?'原速':clip.speedFactor+' 倍速度')+' · '+Math.round(clip.seconds)+' 秒 · 手機尺寸模擬。'));
+        const angle=clip.initialSideViewDegrees?' 鏡頭固定朝行進方向右前方 '+clip.initialSideViewDegrees+'°。':'';
+        details.append(node('p',clip.perspective+' · '+clip.mode+' · '+(clip.speedFactor===1?'原速':clip.speedFactor+' 倍速度')+' · '+Math.round(clip.seconds)+' 秒 · 手機尺寸模擬。'+angle));
         const commit=clip.sourceCommit||index.sourceCommit;
         const file=node('a','開啟影片檔'),version=node('a','錄影版本 '+commit.slice(0,7));
         file.href=video.src;version.href='https://github.com/momooooal/kaohsiung-harbor-run/commit/'+commit;
@@ -52,6 +53,17 @@ try{
         if(!s){details.append(node('p','這個版本還沒有連續街景紀錄。'));return;}
         const ranges=a=>a.length?a.map(([a,b])=>a+'–'+b+' 公尺').join('、'):'無';
         details.append(node('p','以下公尺數從本段起點算起。'));
+        if (['S05','S09','S10','S36'].includes(group)) {
+          const supplement=node('p'),link=node('a');
+          if(group==='S36'){
+            supplement.append('民生二路另外從側車道順行、逆行及南側巷內補看。');
+            link.textContent='查看 2024 年 4 月及 10 月的取景位置';link.href='minsheng-corner-panorama.json';
+          }else{
+            supplement.append(group==='S05'?'東側三個街口可辨認行穿線、短柱及轉角，街景尚未連續走通路外人行帶。':'向旅運中心南側前進的十四個全景均攝於 2011 年 6 月。現今平台與地面之間的接線仍待確認。');
+            link.textContent='查看街口、旅運中心及鄰近位置的補查';link.href='chenggong-terminal-side-views.json';
+          }
+          supplement.append(' ',link);details.append(supplement);
+        }
         for(const [label,spans] of [['有相鄰直接取景',s.directCameraIntervalsM],['有附近道路側向取景',s.sideCameraIntervalsM],['尚缺連續直接取景',s.stillWithoutContinuousDirectObservationsM]]){
           details.append(node('p',label+'　'+ranges(spans)));
         }
@@ -72,14 +84,18 @@ try{
     const route=routes.find(row=>row.id===choice.value),group=section.value;
     const cells=route.cells.filter(c=>c.parent===group),check=route.checks[group];
     el('status').textContent='地理折線 '+km(route.metres)+' 公里，3D 行進線 '+km(route.actorMetres)+' 公里。本段有 '+cells.length+' 格。';
+    const corrected=cells.filter(c=>c.scene==='adjusted').length;
+    const forward=cells.filter(c=>c.forward==='traversed').length;
+    const reverse=cells.filter(c=>c.reverse==='traversed').length;
+    el('coverage').textContent='本段有 '+corrected+' 格已依證據校正局部場景。'+(route.tour?(route.tour.current?'本版':'上一版')+'人物完整走過的格數為順向 '+forward+' 格、逆向 '+reverse+' 格。':'本段尚無雙向巡覽紀錄。');
     el('issue').textContent='待確認事項：'+check.issues.join('。');
     const sceneStarts={
       S05:'chenggong-frontage', S07:'exhibition-park', S08:'exhibition-marina', S11:'whale-crossings', S14:'dolphin-deck', S16:'dayi-park-bend',
-      S20:'penglai-footway', S22:'binhai-docks', S23:'binhai-stop', S24:'linhai-school',
-      S26:'library-boulevard', S30:'whale-central', S33:'kaohsiung-bridge', S34:'shizhong', S37:'minsheng-arcades',
+      S20:'penglai-footway', S21:'guyuan-corner', S22:'binhai-docks', S23:'binhai-stop', S24:'linhai-school',
+      S26:'library-boulevard', S30:'whale-central', S33:'kaohsiung-bridge', S34:'shizhong', S36:'minsheng-west-corner', S37:'minsheng-arcades',
       S39:'central-park-lake', S41:'urban-spotlight', S43:'siwei-junction', S46:'xinguang-shops', S51:'west-lake-shore', S52:'west-lake-stairs',
       S54:'lake-crossing', S57:'longgu-bank', S59:'panhua-playground', S61:'wanying-bank', S64:'vision-bridge',
-      S71:'panhua-playground-return', S73:'tongmeng-river-bend', S79:'west-lake-shore'
+      S67:'tongmeng-bridgefront', S71:'panhua-playground-return', S73:'tongmeng-river-bend', S79:'west-lake-shore'
     };
     const visit=el('visit');visit.replaceChildren();
     if(sceneStarts[group]){
