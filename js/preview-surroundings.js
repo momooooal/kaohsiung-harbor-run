@@ -5,6 +5,7 @@ import {citySkyline} from './city-skyline.js';
 import {longxinRiverChannel} from './longxin-river-channel.js';
 import {shihjiaTowerKey} from './shihjia-alignment.js';
 import {steelTowerKey} from './chenggong-frontage.js';
+import {c6RoofKeys} from './chenggong-c6.js';
 import {chenggongSouthFootprints} from './chenggong-south.js';
 import {surfaceTexture} from './daylight.js';
 import {streetFrontages} from './street-frontages.js';
@@ -62,6 +63,7 @@ export function mappedSurroundings(project,scene,points,city){
  for(const key of undergroundBuildings)covered.add(key);
  covered.add(shihjiaTowerKey);
  covered.add(steelTowerKey);
+ for(const key of c6RoofKeys)covered.add(key);
  for(const id of chenggongSouthFootprints)covered.add(id);
  // The same two 173 m towers occur in rounded and sub-metre street layers.
  // Keep only the skyline geometry at every viewing distance.
@@ -128,6 +130,7 @@ export function mappedSurroundings(project,scene,points,city){
   update(position){skyline.update(position);roads.update(position);frontages.update(position);updateArchitecture(position.x,position.z);const point=new THREE.Vector2(position.x,position.z);if(last.distanceTo(point)<18)return;last=point;
    for(const site of sites){const d=site.bounds.distanceToPoint(point),range=site.corner?1100:305;if(d<range&&!site.object)site.object=mesh(site);if(d>range+45&&site.object){group.remove(site.object);site.object.geometry.dispose();site.object=null;}} },
   leavesBank(from,to){
+    if(riverChannel?.offUpperWalk(to.x,to.z)&&!riverChannel.offUpperWalk(from.x,from.z))return true;
     const p=new THREE.Vector2(to.x,to.z);
     // Deck footprints and the mapped boardwalk are traversable above water.
     if(['visionDeck','boaiDeck','cityBridge','swingDeck'].some(k=>inRing(to.x,to.z,survey.features[k].line)))return false;

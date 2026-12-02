@@ -139,11 +139,15 @@ function build(g){
       }
       if(parent.key==='S06'&&closest.some(v=>v.ref?.seen?.includes('服務門')||v.ref?.seen?.includes('雙門')))details.push({part:'長牆基座的雙扇服務門與支撐'});
       const localStart=length+t*metres-parentStarts.get(parent.key),localEnd=length+u*metres-parentStarts.get(parent.key);
+      if(parent.key==='S07'&&localEnd>7.7)details.push({part:'中油海洋天堂遊戲區的黑色安全鋪面、圓塔與滑梯；草格線與現況遊戲場邊界待核對',way:'823309613；街景 18、19；國土測繪中心正射影像'});
+      if(parent.key==='S08'&&localStart<157){
+        details.push({part:localStart<85?'22號碼頭圓形架高露台、陸域廣場、臨水白欄與海側步道':'南北泊區、碼頭錨泊支棧與展覽館西入口前草坪；角色留在陸上',way:'427358204、1136363107、823309599；街景 21；國土測繪中心正射影像'});
+      }
       if(parent.key==='S05'){
         if(localEnd>578&&localStart<617)details.push({part:'時代大道、地面道口，以及路口南側夢時代站的側式月台與站棚',way:'427358216、427358217、1056803916、1056803917'});
         if(localEnd>613&&localStart<811)details.push({part:'開敞用地與成功路之間的輕軌雙線、草軌、路側綠帶，東側為停車場',way:'1559431696、1559431698；國土測繪中心正射影像'});
         if(localEnd>807&&localStart<898)details.push({part:'成功物流園區前的過軌接點、退縮門崗、玻璃圓塔與兩翼立面',way:'205022437、1268733641；台糖園區照片'});
-        if(localEnd>1275&&localStart<1374)details.push({part:'成功二路東側球場網欄與候車區，輕軌在對面',way:'292137712 · node/2532281873'});
+        if(localEnd>1225&&localStart<1374)details.push({part:'經貿園區站的兩個側式月台、玻璃屏與軌道，對街為棒球場紅土內野、網欄與公車候車亭',way:'292137712、427358210、427358215、1056803918、1056803919；街景 closeout-chenggong-mid'});
         if(localEnd>1404&&localStart<1464)details.push({part:'兩組街屋的紅棕色柱廊與退縮店面，中間保留巷口',way:'292515484 · 246576624'});
         if(localEnd>1720&&localStart<1838)details.push({part:'中鋼總部四個轉折樓體、菱格帷幕與臨路前庭',way:'198038582'});
       }
@@ -175,6 +179,10 @@ function build(g){
         // Both routes follow the same northern trackside alignment. S30 starts
         // at a different location, so register against the actual positions.
         const z=(p0.z+p1.z)/2;
+        const x=(p0.x+p1.x)/2;
+        if(z>=-712&&z<=-660&&Math.abs(x-(278.8+(-z-660.8)*.485))<4){
+          details.push({part:'臨軌步道西側北三座鯨魚館，草坡屋面和北側外階向西升高'});
+        }
         if(z>=-557.4&&z<=-440.5&&Math.abs((p0.x+p1.x)/2-(173+(-z-440)*.47))<5){
           details.push({part:'軌道側六角鋪面、西側停車場與平台分界、分設的木板道口',way:'way/597011577 · way/782670998 · way/782671000'});
         }
@@ -196,6 +204,10 @@ function build(g){
       if(parent.key==='S39'&&localEnd>22.5&&localStart<107.4){
         if(localStart<41)details.push({part:'景觀湖北側分岔的樹蔭'});
         if(localEnd>41)details.push({part:'景觀湖岸、湖心島、岸植與對面的彩虹大橋',way:'relation/17059403 · way/617203425'});
+      }
+      if(parent.key==='S41'){
+        if(localEnd>149&&localStart<182)details.push({part:'五福路側狹長植栽帶的三支城市光廊燈柱',way:'兩個 2026-06 五福路相機交會；園內鋪面未查明'});
+        if(localEnd>184&&localStart<244)details.push({part:'公園側兩組候車亭、四面公告框及中間開口',way:'way/1335860851 · node/1305101359 · way/1571285585'});
       }
       if(parent.key==='S46'){
         if(localEnd>16&&localStart<91.7)details.push({part:'新光路南側店面、捲門與退縮門廊，米灰花磚、路樹之間的車格和西端轉角',way:'way/1257068167 · way/229155785 · way/229155787'});
@@ -238,6 +250,11 @@ function build(g){
       }
       if(parent.key==='S57'&&localEnd>510&&localStart<573||parent.key==='S73'&&localEnd>15&&localStart<78){
         details.push({part:'龍骨橋白色拱架、懸吊橋面與兩岸金屬梯；地面路線下穿南端引橋',way:'215797520、215797502、215797510、215797511、1093723497'});
+      }
+      if(['S57','S73'].includes(parent.key)){
+        const west=Math.min(p0.x,p1.x),east=Math.max(p0.x,p1.x);
+        if(east>680&&west<1050)details.push({part:'南岸河灣的行道與園地間有成群樹冠和林間空地。正射圖用於位置，北岸側看只能辨認輪廓'});
+        if((east>800&&west<872)||(east>927&&west<967))details.push({part:'對岸博愛一路433巷的陸側矮牆與綠籬，南岸步道門檻及淨寬未實測'});
       }
       if(parent.key==='S62'||parent.key==='S68'){
         details.push({part:'治平橋南端的橋側人行面、分隔、東側樹列與箱體，過街後路徑仍依原限制',way:'1093723496、918134013、918134015'});

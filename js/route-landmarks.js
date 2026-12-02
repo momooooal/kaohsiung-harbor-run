@@ -24,6 +24,7 @@ import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.j
 import {westLakeShore} from './west-lake-shore.js';
 import {panhuaBridges} from './panhua-bridges.js';
 import {chenggongFrontage,steelTowerKey} from './chenggong-frontage.js';
+import {c6RoofKeys} from './chenggong-c6.js';
 import {chenggongSouth,chenggongSouthFootprints} from './chenggong-south.js';
 import {linhaiFootprints,linhaiStreet} from './linhai-street.js';
 import {binhaiStopFootprint} from './binhai-harbor-stop.js';
@@ -34,6 +35,7 @@ export const restoredFootprints=new Set(Object.values(survey.features).map(({lin
 // First vertex used by the legacy rounded ring assembled for the ten-stop walk.
 restoredFootprints.add("758,263");
 restoredFootprints.add(steelTowerKey);
+for(const key of c6RoofKeys)restoredFootprints.add(key);
 for(const id of chenggongSouthFootprints)restoredFootprints.add(id);
 restoredFootprints.add(binhaiStopFootprint);
 for(const id of guoyanTowers)restoredFootprints.add(id);
@@ -91,7 +93,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     populateRoute();
     drawKaohsiungTrafficDeck({nearby,key,group,beam,panel,P});
     westLakeTerrace({key,nearby,panel,slab,group});
-    chenggongFrontage({key,nearby,group,slab,panel,beam,P});
+    chenggongFrontage({key,nearby,group,slab,panel,beam,P,tree});
     chenggongSouth({key,nearby,group,slab,panel,beam,P,tree});
     expoWestMarina({key,nearby,group,slab,panel,beam,P,tree});
     buildRouteDecks({nearby,key,group,beam,panel,P});

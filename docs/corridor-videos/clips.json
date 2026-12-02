@@ -197,6 +197,223 @@
           ]
         }
       }
+    },
+    {
+      "id": "exhibition-marina",
+      "route": "harbor-108",
+      "section": "S08",
+      "sections": [
+        "S07",
+        "S08"
+      ],
+      "title": "展覽館園地接 22 號碼頭",
+      "sourceCommit": "39d522e7299670c9c377a5ac2ffd6fd9c96bd14d",
+      "recordedUrl": "https://momooooal.github.io/kaohsiung-harbor-run/#/explore/run/harbor-108",
+      "file": "exhibition-marina.webm",
+      "poster": "exhibition-marina.jpg",
+      "range": [
+        4699,
+        4833.046
+      ],
+      "direction": "順向",
+      "perspective": "第一人稱",
+      "mode": "跑步",
+      "speedFactor": 1,
+      "modeMetresPerSecond": 6.2,
+      "seconds": 21.77,
+      "guides": false,
+      "lookInput": false,
+      "canvas": [
+        398,
+        464
+      ],
+      "renderFrames": 1286,
+      "blockedFrames": 0,
+      "sceneFloorRange": [
+        0,
+        0
+      ],
+      "bytes": 1084381,
+      "validation": {
+        "codec": "VP9",
+        "samplesAt2Hz": 43,
+        "distinct": 43,
+        "minMeanLuma": 166.01,
+        "maxMeanLuma": 210.53,
+        "meanPixelChange": 11.01,
+        "browserPlayback": {
+          "playing": true,
+          "playsInline": true,
+          "preload": "none",
+          "duration": 21.72,
+          "size": [
+            398,
+            464
+          ],
+          "displayWidth": 333.625,
+          "seeks": [
+            [
+              1.22,
+              172.6,
+              853263696
+            ],
+            [
+              10.95,
+              173.4,
+              -1114499101
+            ],
+            [
+              21.28,
+              176.4,
+              1241199301
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "urban-spotlight",
+      "route": "central-52",
+      "section": "S41",
+      "sections": [
+        "S41"
+      ],
+      "title": "城市光廊廣場往五福路候車區",
+      "sourceCommit": "39d522e7299670c9c377a5ac2ffd6fd9c96bd14d",
+      "recordedUrl": "https://momooooal.github.io/kaohsiung-harbor-run/#/explore/run/central-52",
+      "file": "urban-spotlight.webm",
+      "poster": "urban-spotlight.jpg",
+      "range": [
+        4554,
+        4668.081
+      ],
+      "direction": "順向",
+      "perspective": "第一人稱",
+      "mode": "跑步",
+      "speedFactor": 1,
+      "modeMetresPerSecond": 6.2,
+      "seconds": 18.42,
+      "guides": false,
+      "lookInput": false,
+      "canvas": [
+        398,
+        464
+      ],
+      "renderFrames": 1102,
+      "blockedFrames": 0,
+      "sceneFloorRange": [
+        0,
+        0
+      ],
+      "bytes": 948813,
+      "validation": {
+        "codec": "VP9",
+        "samplesAt2Hz": 37,
+        "distinct": 37,
+        "minMeanLuma": 160.76,
+        "maxMeanLuma": 178.87,
+        "meanPixelChange": 11.42,
+        "browserPlayback": {
+          "playing": true,
+          "playsInline": true,
+          "preload": "none",
+          "duration": 18.39,
+          "size": [
+            398,
+            464
+          ],
+          "displayWidth": 333.625,
+          "seeks": [
+            [
+              1.16,
+              162,
+              2088252982
+            ],
+            [
+              9.28,
+              161.5,
+              -19682551
+            ],
+            [
+              17.95,
+              162.1,
+              -1611802018
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "tongmeng-river-bend",
+      "route": "heart-5",
+      "section": "S73",
+      "sections": [
+        "S73"
+      ],
+      "title": "同盟河灣沿南岸往龍心橋",
+      "sourceCommit": "39d522e7299670c9c377a5ac2ffd6fd9c96bd14d",
+      "recordedUrl": "https://momooooal.github.io/kaohsiung-harbor-run/#/explore/run/heart-5",
+      "file": "tongmeng-river-bend.webm",
+      "poster": "tongmeng-river-bend.jpg",
+      "range": [
+        3770,
+        3904.024
+      ],
+      "direction": "順向",
+      "perspective": "第一人稱",
+      "mode": "跑步",
+      "speedFactor": 1,
+      "modeMetresPerSecond": 6.2,
+      "seconds": 21.66,
+      "guides": false,
+      "lookInput": false,
+      "canvas": [
+        398,
+        464
+      ],
+      "renderFrames": 1293,
+      "blockedFrames": 0,
+      "sceneFloorRange": [
+        0,
+        0
+      ],
+      "bytes": 1447707,
+      "validation": {
+        "codec": "VP9",
+        "samplesAt2Hz": 43,
+        "distinct": 43,
+        "minMeanLuma": 142.75,
+        "maxMeanLuma": 151.83,
+        "meanPixelChange": 7.47,
+        "browserPlayback": {
+          "playing": true,
+          "playsInline": true,
+          "preload": "none",
+          "duration": 21.61,
+          "size": [
+            398,
+            464
+          ],
+          "displayWidth": 333.625,
+          "seeks": [
+            [
+              1.17,
+              139,
+              -692257404
+            ],
+            [
+              10.89,
+              144.9,
+              1330967332
+            ],
+            [
+              21.15,
+              137,
+              1056402202
+            ]
+          ]
+        }
+      }
     }
   ]
 }

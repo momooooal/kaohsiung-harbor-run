@@ -1667,6 +1667,631 @@
         ]
       },
       "limit": "人物留在採用的河岸線，可往兩個方向經過萬應公祠和園區西段林帶。取景位於東南側同盟二路，能看見園地與廟的外觀；通往廟門的路緣、河側鋪面與通行寬度仍待現查。"
+    },
+    {
+      "route": "harbor-108",
+      "checked": "2026-12-02",
+      "geometry": "1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71",
+      "actorVersion": "7101c3bc84e9560a5a006faf5cc6242397333c626dd3fe29691557a0c1a69f7d",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "跑步，加速至 38 公尺／秒",
+      "forward": {
+        "range": [
+          4697.6,
+          4890.64
+        ],
+        "frames": 279,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          4891.3,
+          4698.013
+        ],
+        "frames": 292,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "parent": "S07",
+      "pair": {
+        "location": "expo-west-junction",
+        "actorM": 4704,
+        "sceneXZ": [
+          740.774,
+          424.678
+        ],
+        "bearing": 269,
+        "files": [
+          "corridor-scenes/expo-west-junction-before.jpg",
+          "corridor-scenes/expo-west-junction-after.jpg"
+        ]
+      },
+      "limit": "這次行走包含 S07 與 S08 的接點。原線草格鋪面在遊戲區西北側與新鋪面之間的高差及淨寬仍待查核。"
+    },
+    {
+      "route": "harbor-108",
+      "checked": "2026-12-02",
+      "geometry": "1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71",
+      "actorVersion": "7101c3bc84e9560a5a006faf5cc6242397333c626dd3fe29691557a0c1a69f7d",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "跑步，加速至 38 公尺／秒",
+      "forward": {
+        "range": [
+          4697.6,
+          4890.64
+        ],
+        "frames": 279,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          4891.3,
+          4698.013
+        ],
+        "frames": 292,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "parent": "S08",
+      "pair": {
+        "location": "expo-west-round",
+        "actorM": 4765,
+        "sceneXZ": [
+          718.726,
+          398.04
+        ],
+        "bearing": 264,
+        "files": [
+          "corridor-scenes/expo-west-round-before.jpg",
+          "corridor-scenes/expo-west-round-after.jpg"
+        ]
+      },
+      "otherComparisons": [
+        {
+          "location": "expo-west-garden",
+          "actorM": 4748,
+          "sceneXZ": [
+            718.63,
+            414.973
+          ],
+          "bearing": 98,
+          "files": [
+            "corridor-scenes/expo-west-garden-before.jpg",
+            "corridor-scenes/expo-west-garden-after.jpg"
+          ]
+        },
+        {
+          "location": "expo-west-shore",
+          "actorM": 4821,
+          "sceneXZ": [
+            707.643,
+            343.449
+          ],
+          "bearing": 311,
+          "files": [
+            "corridor-scenes/expo-west-shore-before.jpg",
+            "corridor-scenes/expo-west-shore-after.jpg"
+          ]
+        },
+        {
+          "location": "expo-west-north",
+          "actorM": 4878,
+          "sceneXZ": [
+            697.427,
+            295.882
+          ],
+          "bearing": 189,
+          "files": [
+            "corridor-scenes/expo-west-north-before.jpg",
+            "corridor-scenes/expo-west-north-after.jpg"
+          ]
+        }
+      ],
+      "limit": "由 S07 接入海側步道，再回頭看向草地和遊戲場。水上棧橋及圓形平台不納入人物路徑。碼頭現時閘門、草格線通行帶與高程仍待現地核實。"
+    },
+    {
+      "route": "central-52",
+      "parent": "S43",
+      "checked": "2026-12-02",
+      "geometry": "b146f91586e0b0eb771cb31f89ca0f2454d202c978a1b18b46267e8b38829784",
+      "actorVersion": "25933a0b105b4d243a5fe43622c3ea86533e551cb65641fab13a81c9122dba88",
+      "viewport": [
+        760,
+        740
+      ],
+      "device": "Edge WebGL；另用 430×844 手機視窗操作五種模式",
+      "mode": "腳踏車",
+      "forward": {
+        "range": [
+          5369.808,
+          5469.476
+        ],
+        "frames": 134,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          5445.4,
+          5369.808
+        ],
+        "frames": 102,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 5445.4,
+        "sceneXZ": [
+          1368.211,
+          -749.693
+        ],
+        "bearing": 347,
+        "files": [
+          "corridor-scenes/siwei-north-before.jpg",
+          "corridor-scenes/siwei-north-after.jpg"
+        ]
+      },
+      "otherComparisons": [
+        {
+          "actorM": 5445.4,
+          "sceneXZ": [
+            1368.211,
+            -749.693
+          ],
+          "bearing": 94,
+          "files": [
+            "corridor-scenes/siwei-east-before.jpg",
+            "corridor-scenes/siwei-east-after.jpg"
+          ]
+        },
+        {
+          "actorM": 5445.4,
+          "sceneXZ": [
+            1368.211,
+            -749.693
+          ],
+          "bearing": 236,
+          "files": [
+            "corridor-scenes/siwei-west-before.jpg",
+            "corridor-scenes/siwei-west-after.jpg"
+          ]
+        }
+      ],
+      "limit": "中山二路與四維路口的車行折線以腳踏車模式穿過，逆向用於場景檢查。跑步、健走、輪椅與拐杖分別在兩個方向停止。近年可見的磚面、騎樓和街角無法證實整條人行線無階連通。"
+    },
+    {
+      "route": "central-52",
+      "parent": "S41",
+      "checked": "2026-12-02",
+      "geometry": "b146f91586e0b0eb771cb31f89ca0f2454d202c978a1b18b46267e8b38829784",
+      "actorVersion": "25933a0b105b4d243a5fe43622c3ea86533e551cb65641fab13a81c9122dba88",
+      "viewport": [
+        390,
+        844
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "跑步",
+      "forward": {
+        "range": [
+          4416.102,
+          4671.397
+        ],
+        "frames": 499,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          4669.02,
+          4414.894
+        ],
+        "frames": 441,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "otherModes": [
+        {
+          "mode": "輪椅",
+          "forward": {
+            "range": [
+              4417.531,
+              4671.364
+            ],
+            "frames": 429,
+            "perspective": "第一人稱",
+            "blocked": false
+          },
+          "reverse": {
+            "range": [
+              4670.452,
+              4414.923
+            ],
+            "frames": 467,
+            "perspective": "第三人稱",
+            "blocked": false
+          }
+        }
+      ],
+      "pair": {
+        "actorM": 4608.67,
+        "sceneXZ": [
+          1045.677,
+          -1454.146
+        ],
+        "bearing": 114,
+        "beforeCommit": "cf19be2a9065ff41589f4ae905ead1b7a7669b61",
+        "files": [
+          "corridor-scenes/spotlight-before.jpg",
+          "corridor-scenes/spotlight-after.jpg"
+        ]
+      },
+      "otherComparisons": [
+        {
+          "actorM": 4608.67,
+          "sceneXZ": [
+            1045.677,
+            -1454.146
+          ],
+          "bearing": 228,
+          "beforeCommit": "cf19be2a9065ff41589f4ae905ead1b7a7669b61",
+          "files": [
+            "corridor-scenes/spotlight-lights-before.jpg",
+            "corridor-scenes/spotlight-lights-after.jpg"
+          ]
+        }
+      ],
+      "limit": "從公園內順逆經過燈柱與五福路候車亭。輪椅低視角完成模型穿行，五福路車道拍到的植栽、候車亭和座椅不能確認園內通道高差與淨寬。"
+    },
+    {
+      "route": "heart-5",
+      "parent": "S57",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "checked": "2026-12-02",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          998,
+          1414.493
+        ],
+        "frames": 595,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          1415,
+          998.641
+        ],
+        "frames": 582,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 1300,
+        "sceneXZ": [
+          794.23,
+          -4643.644
+        ],
+        "bearing": 206,
+        "beforeCommit": "b1fee84",
+        "files": [
+          "corridor-scenes/river-bend-approach-before.jpg",
+          "corridor-scenes/river-bend-approach-after.jpg"
+        ]
+      },
+      "limit": "河面低於兩岸堤面。南側林地有開闊草地，北側是博愛一路433巷的矮牆與樹籬。2026年1月的連續取景在北岸，樹冠位置另以國土測繪中心正射圖校正。水位、樹高為場景近似；南岸路段高差、樹根和接縫仍待現勘。",
+      "key": "longxin-bend"
+    },
+    {
+      "route": "heart-5",
+      "parent": "S73",
+      "geometry": "ee016718f7df441c9813e571c7a52727df3e0b6c5117d9e00b8ee521dc4d7373",
+      "actorVersion": "822d58094dc499e2dc9d80ebea54d4300ac26d08e8737886768b663bb08589f7",
+      "checked": "2026-12-02",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          3640,
+          4044.586
+        ],
+        "frames": 553,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          4045,
+          3640.389
+        ],
+        "frames": 577,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 3810,
+        "sceneXZ": [
+          832.568,
+          -4619.265
+        ],
+        "bearing": 138,
+        "beforeCommit": "b1fee84",
+        "files": [
+          "corridor-scenes/river-bend-grove-before.jpg",
+          "corridor-scenes/river-bend-grove-after.jpg"
+        ]
+      },
+      "limit": "河面低於兩岸堤面。南側林地有開闊草地，北側是博愛一路433巷的矮牆與樹籬。2026年1月的連續取景在北岸，樹冠位置另以國土測繪中心正射圖校正。水位、樹高為場景近似；南岸路段高差、樹根和接縫仍待現勘。",
+      "otherComparisons": [
+        {
+          "actorM": 3768,
+          "sceneXZ": [
+            797.465,
+            -4642.326
+          ],
+          "bearing": 30,
+          "beforeCommit": "b1fee84",
+          "files": [
+            "corridor-scenes/river-bend-river-before.jpg",
+            "corridor-scenes/river-bend-river-after.jpg"
+          ]
+        }
+      ],
+      "key": "longxin-bend"
+    },
+    {
+      "route": "harbor-108",
+      "parent": "S05",
+      "checked": "2026-12-02",
+      "geometry": "1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71",
+      "actorVersion": "7101c3bc84e9560a5a006faf5cc6242397333c626dd3fe29691557a0c1a69f7d",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "跑步，加速至 38 公尺／秒",
+      "forward": {
+        "range": [
+          3355.7,
+          3586.622
+        ],
+        "frames": 361,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          3587,
+          3356.462
+        ],
+        "frames": 365,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "location": "c6-platform",
+        "actorM": 3481,
+        "sceneXZ": [
+          1313.075,
+          993.125
+        ],
+        "bearing": 240,
+        "files": [
+          "corridor-scenes/harbor-c6-platform-before.jpg",
+          "corridor-scenes/harbor-c6-platform-after.jpg"
+        ]
+      },
+      "otherComparisons": [
+        {
+          "location": "c6-field",
+          "actorM": 3492,
+          "sceneXZ": [
+            1309.556,
+            982.703
+          ],
+          "bearing": 92,
+          "files": [
+            "corridor-scenes/harbor-c6-field-before.jpg",
+            "corridor-scenes/harbor-c6-field-after.jpg"
+          ]
+        },
+        {
+          "location": "c6-bus",
+          "actorM": 3462,
+          "sceneXZ": [
+            1319.153,
+            1011.126
+          ],
+          "bearing": 63,
+          "files": [
+            "corridor-scenes/harbor-c6-bus-before.jpg",
+            "corridor-scenes/harbor-c6-bus-after.jpg"
+          ]
+        },
+        {
+          "location": "c6-north",
+          "actorM": 3521,
+          "sceneXZ": [
+            1300.28,
+            955.226
+          ],
+          "bearing": 182,
+          "files": [
+            "corridor-scenes/harbor-c6-north-before.jpg",
+            "corridor-scenes/harbor-c6-north-after.jpg"
+          ]
+        }
+      ],
+      "limit": "西側是輕軌經貿園區站的兩個側式月台，東側另有球場邊的公車候車亭。3D 採用線在這段仍靠近車道中央，這次沒有改畫正式行進路線。站外至月台的完整通行寬度、高差及適合不同方式的街側仍待查核。"
+    },
+    {
+      "route": "harbor-108",
+      "parent": "S11",
+      "key": "whale-north-steps",
+      "geometry": "1b9f2e7e291eafdf4855f4f9130cb4ce4df4ee550bc1206b13d6424cf385dd71",
+      "actorVersion": "7101c3bc84e9560a5a006faf5cc6242397333c626dd3fe29691557a0c1a69f7d",
+      "checked": "2026-12-02",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機尺寸模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          6308,
+          6397.687
+        ],
+        "frames": 122,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          6398,
+          6308.679
+        ],
+        "frames": 125,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 6362,
+        "sceneXZ": [
+          292.339,
+          -688.646
+        ],
+        "bearing": 321,
+        "beforeCommit": "39d522e",
+        "files": [
+          "corridor-scenes/whale-north-harbor-middle-before.jpg",
+          "corridor-scenes/whale-north-harbor-middle-after.jpg"
+        ]
+      },
+      "otherComparisons": [
+        {
+          "actorM": 6331,
+          "sceneXZ": [
+            278.788,
+            -660.765
+          ],
+          "bearing": 300,
+          "beforeCommit": "39d522e",
+          "files": [
+            "corridor-scenes/whale-north-harbor-south-before.jpg",
+            "corridor-scenes/whale-north-harbor-south-after.jpg"
+          ]
+        },
+        {
+          "actorM": 6386,
+          "sceneXZ": [
+            302.831,
+            -710.232
+          ],
+          "bearing": 332,
+          "beforeCommit": "39d522e",
+          "files": [
+            "corridor-scenes/whale-north-harbor-north-before.jpg",
+            "corridor-scenes/whale-north-harbor-north-after.jpg"
+          ]
+        }
+      ],
+      "limit": "由臨軌地面看北三館草坡屋面、北緣外階及高側欄杆。沿途照片未提供階寬、坡度及屋面對外開放條件。"
+    },
+    {
+      "route": "central-52",
+      "parent": "S30",
+      "key": "whale-north-steps",
+      "geometry": "b146f91586e0b0eb771cb31f89ca0f2454d202c978a1b18b46267e8b38829784",
+      "actorVersion": "25933a0b105b4d243a5fe43622c3ea86533e551cb65641fab13a81c9122dba88",
+      "checked": "2026-12-02",
+      "viewport": [
+        478,
+        820
+      ],
+      "device": "Edge WebGL，手機視窗模擬",
+      "mode": "加速跑步",
+      "forward": {
+        "range": [
+          1718,
+          1805.209
+        ],
+        "frames": 122,
+        "perspective": "第一人稱",
+        "blocked": false
+      },
+      "reverse": {
+        "range": [
+          1806,
+          1718.367
+        ],
+        "frames": 121,
+        "perspective": "第三人稱",
+        "blocked": false
+      },
+      "pair": {
+        "actorM": 1772,
+        "sceneXZ": [
+          292.245,
+          -688.451
+        ],
+        "bearing": 321,
+        "beforeCommit": "39d522e",
+        "files": [
+          "corridor-scenes/whale-north-central-middle-before.jpg",
+          "corridor-scenes/whale-north-central-middle-after.jpg"
+        ]
+      },
+      "otherComparisons": [
+        {
+          "actorM": 1741,
+          "sceneXZ": [
+            278.694,
+            -660.57
+          ],
+          "bearing": 300,
+          "beforeCommit": "39d522e",
+          "files": [
+            "corridor-scenes/whale-north-central-south-before.jpg",
+            "corridor-scenes/whale-north-central-south-after.jpg"
+          ]
+        },
+        {
+          "actorM": 1796,
+          "sceneXZ": [
+            302.736,
+            -710.037
+          ],
+          "bearing": 332,
+          "beforeCommit": "39d522e",
+          "files": [
+            "corridor-scenes/whale-north-central-north-before.jpg",
+            "corridor-scenes/whale-north-central-north-after.jpg"
+          ]
+        }
+      ],
+      "limit": "由臨軌地面看北三館草坡屋面、北緣外階及高側欄杆。沿途照片未提供階寬、坡度及屋面對外開放條件。"
     }
   ]
 }

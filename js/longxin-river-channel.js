@@ -1,4 +1,5 @@
 import river from '../data/preview-river.js';
+import {bankBreaks,benchLevel,appendBankSection,cutBankMaterial,offUpperWalk} from './panhua-south-bank.js';
 
 // The two monotone shores between Longgu and Longxin are part of the same
 // OSM river polygon. Use its vertices for both the terrain cut and bank mesh.
@@ -17,7 +18,7 @@ function bankStations(){
     const i=line.findIndex(p=>p[0]>=x),a=line[Math.max(0,i-1)],b=line[i];
     return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]||1);
   };
-  const xs=[...new Set([724,735,748,756,1028,1042,1053,1060,...north.concat(south).map(p=>p[0])])];
+  const xs=[...new Set([724,735,748,756,1028,1042,1053,1060,...bankBreaks,...north.concat(south).map(p=>p[0])])];
   return xs.filter(x=>x>=724&&x<=1060).sort((a,b)=>a-b).map(x=>[x,ordinate(north,x),ordinate(south,x)]);
 }
 
@@ -44,6 +45,10 @@ function cutChannel(material){
 function mesh(scene,positions,material,name){
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.computeVertexNormals();
+  if(material.map){
+    const uv=[];for(let i=0;i<positions.length;i+=3)uv.push(positions[i],positions[i+2]);
+    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  }
   const part=new THREE.Mesh(geo,material);part.name=name;scene.add(part);return part;
 }
 
@@ -51,24 +56,33 @@ export function longxinRiverChannel(scene,points,water,park){
   if(!points.some(p=>p.x>724&&p.x<1060&&p.z> -4710&&p.z< -4560))return null;
   const surface=water.clone();surface.onBeforeCompile=water.onBeforeCompile;
   const concrete=new THREE.MeshLambertMaterial({color:0x89877c,side:THREE.DoubleSide});
-  const waterFaces=[],bankFaces=[];
+  const waterFaces=[],bankFaces=[],upperBank={ledge:[],slope:[],steps:[],risers:[]};
   const quad=(array,a,b,c,d)=>array.push(...a,...b,...c,...a,...c,...d);
   function crossSection([x,n,s]){
     const factor=Math.min(1,(x-724)/32,(1060-x)/32);
     const y=.024-factor*1.25,offset=factor*.64;
-    return [[x,.024,n],[x,y,n+offset],[x,y,s-offset],[x,.024,s]];
+    return [[x,.024,n],[x,y,n+offset],[x,y,s-offset],[x,benchLevel(x),s]];
   }
   let prev=crossSection(stations[0]);
-  for(const st of stations.slice(1)){
+  for(const [i,st] of stations.slice(1).entries()){
     const next=crossSection(st);
     quad(waterFaces,prev[1],prev[2],next[2],next[1]);
     quad(bankFaces,prev[0],prev[1],next[1],next[0]);
     quad(bankFaces,prev[2],prev[3],next[3],next[2]);
+    appendBankSection(stations[i],st,upperBank);
     prev=next;
   }
   const parts=[mesh(scene,waterFaces,surface,'龍心橋南岸河灣水面'),mesh(scene,bankFaces,concrete,'河灣兩岸擋土面')];
+  for(const [name,polys,ink] of [['臨水下層平台',upperBank.ledge,0xa7a397],['園路與低岸之間的草坡',upperBank.slope,0x8d956b],
+    ['兩處臨河側階踏面',upperBank.steps,0xbdb6a8],['臨河側階立面',upperBank.risers,0x837c75]]){
+    const finish=polys===upperBank.slope?park.clone():
+      new THREE.MeshLambertMaterial({color:new THREE.Color(ink).convertSRGBToLinear(),side:THREE.DoubleSide});
+    if(polys===upperBank.slope)finish.color.setHex(0x989b78).convertSRGBToLinear();
+    parts.push(mesh(scene,polys,finish,name));
+  }
   cutChannel(water);cutChannel(park);
-  return {cutTerrain:cutChannel,dispose(){
+  cutBankMaterial(park);
+  return {cutTerrain(material){cutChannel(material);cutBankMaterial(material);},offUpperWalk,dispose(){
     for(const part of parts){scene.remove(part);part.geometry.dispose();part.material.dispose();}
   }};
 }

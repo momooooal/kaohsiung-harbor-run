@@ -1,4 +1,5 @@
 import {marinaBerths} from './marina-berths.js';
+import {steppedWhaleRoof} from './whale-roof-steps.js';
 import {hallOutline,westDoor,whaleHalls} from '../data/exhibition-quay.js';
 
 // A single coloured mesh per building. Only aluminium cassettes have edge seams.
@@ -234,8 +235,12 @@ export function whaleHall(ring,{panel,beam,P,mix,slab,group}){
   const dx=(b[0]-a[0])/length,dz=(b[1]-a[1])/length;
   const inland=p=>(p[0]-a[0])*(-dz)+(p[1]-a[1])*dx;
   const depth=Math.max(...ring.map(inland));
-  const h=p=>.8+7.8*(1-THREE.MathUtils.clamp(inland(p)/depth,0,1));
-  slab(ring,.12,0xc7c7be);slab(ring,0,0x748c4c,h);
+  const stepped=whaleHalls.slice(0,3).includes(ring);
+  const foot=stepped ? .14 : .8;
+  const h=p=>foot+(8.6-foot)*(1-THREE.MathUtils.clamp(inland(p)/depth,0,1));
+  slab(ring,.12,0xc7c7be);
+  if(stepped)steppedWhaleRoof(ring,h,{group,mesh});
+  else slab(ring,0,0x748c4c,h);
   for(let j=1;j<ring.length;j++){
     const p=ring[j-1],q=ring[j];
     if(j===1){
@@ -255,7 +260,9 @@ export function whaleHall(ring,{panel,beam,P,mix,slab,group}){
       }
       for(const y of [lower,2.55,5.35,upper])panel(g,i,y,.065,.13,0xc1c9c5);
     }else{
-      mesh.quad(xyz(p,.1),xyz(q,.1),xyz(q,h(q)),xyz(p,h(p)),0xc7ccc3);
+      const planted=stepped&&j>=7;
+      mesh.quad(xyz(p,.1),xyz(q,.1),xyz(q,h(q)),xyz(p,h(p)),planted?0x647957:0xc7ccc3);
+      if(stepped&&(j===5||j===6))continue; // Grass and the low stair entrance meet the east apron.
       beam(P(p,h(p)),P(q,h(q)),.095,0xc5cac4);
       if(Math.hypot(q[0]-p[0],q[1]-p[1])>9){
         for(let n=0;n<8;n++){

@@ -16,7 +16,9 @@ import {penglaiSurface,penglaiCarriageway} from './penglai-walk.js';
 import pedestrianAreas from '../data/pedestrian-areas.js';
 import {raisedTerraceWay,terraceHeight} from './west-lake-terrace.js';
 import {westShoreSurface} from './west-lake-shore.js';
+import {cutBankMaterial,southBankWalk} from './panhua-south-bank.js';
 import {chenggongSouthGround,dreamMallBoulevard} from './chenggong-south.js';
+import {c6Ground} from './chenggong-c6.js';
 export {uncoveredRoadRuns} from './road-ownership.js';
 
 // Road edges meet at their bisectors. Vertices carry world-metre UVs so pavement
@@ -38,6 +40,15 @@ export function streetGround(parent,points){
   finish('parkCurbRed',null,0xa44442);
   finish('wood','wood_planks_grey.jpg',0xb4aaa0);
   finish('grass','aerial_grass_rock.jpg',0xbdc99d);
+  if(near.has(key(798,-4640)))cutBankMaterial(materials.get('grass'));
+  // Across the water the Jan 2026 view shows the light hard surface. Its
+  // joints are indistinct, so retain only a subdued, unpatterned grain.
+  finish('panhuaStone','concrete_pavement_02.jpg',0xe3ded3);
+  materials.get('panhuaStone').onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      float grain=dot(diffuseColor.rgb,vec3(.23,.65,.12));
+      diffuseColor.rgb=vec3(.36,.35,.32)*(.67+.64*grain);`);
+  };
   finish('islandSoil','aerial_grass_rock.jpg',0xc2a998);
   materials.get('islandSoil').onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
@@ -143,6 +154,7 @@ export function streetGround(parent,points){
     }
   }
   if(near.has(key(1488,1551)))chenggongSouthGround(strip,quad);
+  if(near.has(key(1299,1008)))c6Ground(strip,quad);
   for(const [kind,w,n,s,p] of groundRoads){
     if(kind==='road'&&dreamMallBoulevard(p,strip))continue;
     if(dayiParkSurface(p,w,surfaceType[s]||'path',strip,quad))continue;
@@ -158,6 +170,7 @@ export function streetGround(parent,points){
       if(street){strip(street.alignment,street.widths,'road',.050,n);continue;}
     }
     if(kind==='path'&&isLibrarySidewalk(p)){strip(p,w,librarySidewalkSurface,.069);continue;}
+    if(kind==='path'&&southBankWalk(p,w,surfaceType[s]||'path',strip))continue;
     if(kind==='path'&&siweiSidewalk(p,w,surfaceType[s]||'path',strip))continue;
     if(kind==='path'&&xinguangSidewalk(p,w,strip,quad))continue;
     if(kind==='path'&&westShoreSurface(p,w,surfaceType[s]||'path',strip,quad))continue;

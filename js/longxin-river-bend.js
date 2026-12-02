@@ -1,3 +1,5 @@
+import {southBankPosts} from './panhua-south-bank.js';
+
 // Crown groups digitised from NLSC PHOTO2. Keep the open south-bank meadow
 // between the two groups and the running path along the outside of the bend.
 // Width and height are visual approximations, independent of mobility data.
@@ -50,6 +52,7 @@ function foliage(){
 }
 
 export function longxinRiverBend({nearby,key,panel,beam,P,tree,group}){
+  if(nearby.has(key(785,-4647)))southBankPosts({P,beam,panel});
   const clusters=new Map();
   for(const [x,z,radius] of groves){
     if(!nearby.has(key(x,z)))continue;

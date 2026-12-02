@@ -16,7 +16,7 @@ try{
     try{
       videoIndex??=fetch('corridor-videos/clips.json').then(r=>{if(!r.ok)throw Error();return r.json();});
       const index=await videoIndex;
-      const clip=index.clips.find(c=>c.route===route&&c.section===section);
+      const clip=index.clips.find(c=>c.route===route&&(c.section===section||c.sections?.includes(section)));
       if(!clip||!host.isConnected)return;
       const details=node('details'),summary=node('summary','播放這段 3D 行進');
       details.append(summary);host.append(details);
@@ -31,8 +31,9 @@ try{
         const caption=node('figcaption',clip.title+' · '+clip.direction+' '+km(clip.range[0])+' 至 '+km(clip.range[1])+' 公里。');
         const figure=node('figure');figure.append(video,caption);details.append(figure);
         details.append(node('p',clip.perspective+' · '+clip.mode+' · '+(clip.speedFactor===1?'原速':clip.speedFactor+' 倍速度')+' · '+Math.round(clip.seconds)+' 秒 · 手機尺寸模擬。'));
-        const file=node('a','開啟影片檔'),version=node('a','錄影版本 '+index.sourceCommit.slice(0,7));
-        file.href=video.src;version.href='https://github.com/momooooal/kaohsiung-harbor-run/commit/'+index.sourceCommit;
+        const commit=clip.sourceCommit||index.sourceCommit;
+        const file=node('a','開啟影片檔'),version=node('a','錄影版本 '+commit.slice(0,7));
+        file.href=video.src;version.href='https://github.com/momooooal/kaohsiung-harbor-run/commit/'+commit;
         details.append(file,'　',version);
       });
     }catch{videoIndex=null;}
@@ -72,17 +73,27 @@ try{
     el('status').textContent='地理折線 '+km(route.metres)+' 公里，3D 行進線 '+km(route.actorMetres)+' 公里。本段有 '+cells.length+' 格。';
     el('issue').textContent='待確認事項：'+check.issues.join('。');
     const sceneStarts={
-      S05:'chenggong-frontage', S11:'whale-crossings', S14:'dolphin-deck', S16:'dayi-park-bend',
+      S05:'chenggong-frontage', S07:'exhibition-park', S08:'exhibition-marina', S11:'whale-crossings', S14:'dolphin-deck', S16:'dayi-park-bend',
       S20:'penglai-footway', S22:'binhai-docks', S23:'binhai-stop', S24:'linhai-school',
       S26:'library-boulevard', S30:'whale-central', S33:'kaohsiung-bridge', S34:'shizhong', S37:'minsheng-arcades',
-      S39:'central-park-lake', S46:'xinguang-shops', S51:'west-lake-shore', S52:'west-lake-stairs',
+      S39:'central-park-lake', S41:'urban-spotlight', S43:'siwei-junction', S46:'xinguang-shops', S51:'west-lake-shore', S52:'west-lake-stairs',
       S54:'lake-crossing', S57:'longgu-bank', S59:'panhua-playground', S61:'wanying-bank', S64:'vision-bridge',
-      S71:'panhua-playground-return', S79:'west-lake-shore'
+      S71:'panhua-playground-return', S73:'tongmeng-river-bend', S79:'west-lake-shore'
     };
     const visit=el('visit');visit.replaceChildren();
     if(sceneStarts[group]){
       const link=node('a','從這一段開啟 3D 探索');
       link.href='../#/explore/run/'+route.id+'/from/'+sceneStarts[group];visit.append(link);
+    }
+    const otherStarts={
+      S05:[['chenggong-c6','經貿園區站與棒球場'],['dreammall-track','夢時代輕軌旁'],['chenggong-logistics','台糖物流園區前']],
+      S11:[['whale-roofs','鯨魚館草坡外階旁']],
+      S30:[['whale-roofs-central','鯨魚館草坡外階旁']],
+      S73:[['panhua-bank-steps','盤花公園南岸高低步道']]
+    };
+    for(const [id,name] of otherStarts[group]||[]){
+      const link=node('a','從'+name+'出發');
+      link.href='../#/explore/run/'+route.id+'/from/'+id;visit.append('　',link);
     }
     const runs=el('runs');runs.querySelector('video')?.pause();runs.replaceChildren();
     const recording=node('div');runs.append(recording);showRecording(recording,route.id,group);
@@ -94,7 +105,9 @@ try{
         const {range,frames,blocked}=local[key];report.append(node('p',label+'從 '+km(range[0])+' 到 '+km(range[1])+' 公里，實際繪製 '+frames+' 幀。'+(blocked?'抵達限制邊界後停止。':'')));
       }
       report.append(node('p',local.limit));
-      const locations={gate:'鼓波街牌樓',church:'鼓山長老教會',bus:'哈瑪星站公車候車處',heritage:'永光行（原高雄警察署）',louvres:'捷興二街口水平格柵'};
+      const locations={gate:'鼓波街牌樓',church:'鼓山長老教會',bus:'哈瑪星站公車候車處',heritage:'永光行（原高雄警察署）',louvres:'捷興二街口水平格柵',
+        'c6-platform':'經貿園區站玻璃屏','c6-north':'由北往南回望車站','c6-field':'對街的棒球練習場','c6-bus':'球場邊的公車候車亭',
+        'expo-west-junction':'遊戲場邊往海側','expo-west-garden':'回看中油海洋天堂','expo-west-round':'22 號碼頭圓形平台','expo-west-shore':'海側廣場與泊區','expo-west-north':'從展覽館入口回望'};
       for(const pair of [local.pair,...local.otherComparisons||[]]){
         let gallery=report;
         if(pair.location in locations){
@@ -135,7 +148,10 @@ try{
       if(localChecks.some(local=>['forward','reverse'].every(key=>{
           const r=local[key].range;return Math.min(...r)<=c.actorM[0]&&Math.max(...r)>=c.actorM[1];
         })))d.append(node('p','此格已在局部模型測試中以手機尺寸順向與逆向移動。'));
-      for(const part of c.details||[])d.append(node('p',part.part+(part.way?'（OpenStreetMap '+part.way+'）':'')));
+      for(const part of c.details||[]){
+        const source=part.way&&(/^\d+(?:[、–-]\d+)*$/.test(part.way)?'OpenStreetMap '+part.way:part.way);
+        d.append(node('p',part.part+(source?'（'+source+'）':'')));
+      }
       for(const k of c.views){const p=route.views[k],a=node('a','查看街景'),line=node('p',(p.captured||'拍攝年月未確認')+' · '+p.seen+'　');a.href=p.link;line.append(a);d.append(line);}
       content.append(d);
     }

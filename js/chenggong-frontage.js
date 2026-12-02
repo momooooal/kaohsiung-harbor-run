@@ -1,4 +1,5 @@
 import {streetPalms} from './street-palms.js';
+import {chenggongC6} from './chenggong-c6.js';
 
 // Chenggong 2nd Rd looking north: the playing field and the CSC
 // entrance lie east of traffic. The light rail is on the opposite side.
@@ -16,9 +17,17 @@ export function chenggongApartmentHeight(first){
   return close(first,arcadeFronts[0][1])||close(first,arcadeFronts[1][0])?37:null;
 }
 
-export function chenggongFrontage({nearby,key,group,slab,panel,beam,P}){
+export function chenggongFrontage({nearby,key,group,slab,panel,beam,P,tree}){
+  chenggongC6({nearby,key,group,slab,panel,beam,P,tree});
   if(nearby.has(key(...field[1]))){
     slab([...field,field[0]],.04,0x769965);
+    // The brick-red infield occupies the south-west corner, not the entire
+    // pitch. Its boundary is visible in the NLSC orthophoto and June 2026
+    // side views. Avoid inventing markings or turning it into a running lane.
+    const infield=[[1345.5,1014.6],[1355.4,1017.7],[1369.7,1012.2],[1380.2,1006.2],[1385.7,1001],
+      [1387.9,995.5],[1386.2,986.7],[1380.7,977.9],[1373.5,970.5],[1365,968.6],
+      [1356.4,971.4],[1348.7,972.5],[1341.8,976],[1338.6,981.5],[1336.1,986.4]];
+    slab([...infield,infield[0]],.077,0xb5806d);
     const a=field[1],b=field[2],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
     const p=(s,n=0)=>[a[0]+((b[0]-a[0])*s+(b[1]-a[1])*n)/len,a[1]+((b[1]-a[1])*s-(b[0]-a[0])*n)/len];
     for(let i=0;i<=22;i++){
@@ -33,10 +42,6 @@ export function chenggongFrontage({nearby,key,group,slab,panel,beam,P}){
       const h=s=>.36+(direction>0?(s-i)/2.2:1-(s-i)/2.2)*3.42;
       beam(P(p(lo),h(lo)),P(p(hi),h(hi)),.012,0x73987a);
     }
-    const bx=1314.7,bz=980.4,stop=(s,n)=>[bx+.34*s+.94*n,bz+.94*s-.34*n];
-    panel(stop(-2.4,.22),stop(2.4,.22),2.55,.15,1.75,0x6e9690);
-    for(const s of [-2.11,2.11])beam(P(stop(s,.7),.14),P(stop(s,.7),2.53),.065,0x527a72);
-    panel(stop(-1.93,.69),stop(1.93,.69),1.31,1.36,.08,0xa3b9b3);
   }
   // Two shopfronts on either side of a lane. Only these photographed
   // street-facing ground floors are recessed. Preserve the side walls.

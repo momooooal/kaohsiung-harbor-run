@@ -18,7 +18,10 @@ export function previewPage(data,route){
 }
 
 const waterfrontStarts={
+  'whale-roofs':{route:'harbor-108',name:'鯨魚堤岸・草坡外階旁',coordinates:[22.6162342,120.2928517],travelBearing:26,bearing:280},
+  'whale-roofs-central':{route:'central-52',name:'鯨魚堤岸・草坡外階旁',coordinates:[22.6162342,120.2928517],travelBearing:26,bearing:280},
   'tongmeng-river-bend':{route:'heart-5',name:'龍骨橋往龍心橋・南岸河灣',coordinates:[22.651725,120.298071],travelBearing:122,bearing:122},
+  'panhua-bank-steps':{route:'heart-5',name:'盤花公園・南岸高低步道',coordinates:[22.651818,120.297911],travelBearing:122,bearing:285},
   'wanying-bank':{route:'heart-5',name:'萬應公祠旁的河岸林帶',coordinates:[22.6501396,120.2937664],travelBearing:224,bearing:166},
   'harbor-108-street':{route:'harbor-108',name:'獅甲站外',coordinates:[22.605124,120.308518],bearing:145},
   'harbor-5-street':{route:'harbor-5',name:'總館街口',coordinates:[22.610493,120.302016],bearing:342},
@@ -29,6 +32,7 @@ const waterfrontStarts={
   'exhibition-park':{route:'harbor-108',name:'中油海洋天堂遊戲場旁',coordinates:[22.606242,120.297342],travelBearing:237,bearing:215},
   'exhibition-marina':{route:'harbor-108',name:'展覽館海側・22號碼頭旁',coordinates:[22.606437,120.296987],travelBearing:356,bearing:250},
   'chenggong-frontage':{route:'harbor-108',name:'成功二路・中鋼總部沿街',coordinates:[22.6044059,120.3016116],bearing:340},
+  'chenggong-c6':{route:'harbor-108',name:'成功二路・經貿園區站與棒球場',coordinates:[22.60103273,120.30277062],travelBearing:341,bearing:240},
   'dreammall-track':{route:'harbor-108',name:'成功二路・夢時代輕軌與時代大道',coordinates:[22.5952948,120.3047524],travelBearing:340,bearing:161},
   'chenggong-logistics':{route:'harbor-108',name:'成功二路・台糖物流園區前',coordinates:[22.5975986,120.3041066],travelBearing:340,bearing:74},
   'exhibition-south':{route:'harbor-108',name:'展覽館南側外牆',coordinates:[22.607179,120.298509],bearing:250},

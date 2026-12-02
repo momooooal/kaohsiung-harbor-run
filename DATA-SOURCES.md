@@ -266,3 +266,13 @@ S05 從成功橋往復興三路的逐點街景保存於 `docs/continuous-street-
 主線從時代大道沿輕軌西側北行，在園區聯絡道跨軌接回成功二路。夢時代站在時代大道南側，為地面側式月台。場景用兩條獨立軌道、月台及棚架表示這個位置。3D 使用 OSM 地面軌道 1559431696、1559431698、月台 427358216、427358217、棚架 1056803916、1056803917 的平面位置。國土測繪中心 PHOTO2 可見西側大片未建土地與東側停車場，及其和時代大道的邊界；這項影像未取得拍攝年月。[高捷 C5 車站資料](https://www.krtc.com.tw/KLRT/station_info?n=C5) · [國土測繪圖資服務](https://maps.nlsc.gov.tw/S09SOA/homePage.action) · [地面軌道](https://www.openstreetmap.org/way/1559431696)
 
 成功二路四號的台糖成功物流園區有綠色圓弧玻璃塔樓、分色直框、入口門崗及受管制的倉儲空間。使用園區外牆 205022437、台糖的園區照片與 2026 年 6 月的成功二路車道街景比對，據此建置面向西側的立面。場景尺寸是近似值。北段取景紀錄在街景清單的「gaps-S05-back」；順著成功二路拍攝的車輛和採用線在聯絡道口分開，最後三處距採用線約 15 至 39 公尺。西側自行車道的連續近景、穿越車道的安全條件、園區入口門檻仍須另查。[台糖物流園區及照片](https://www.taisugar.com.tw/Ks/CP2.aspx?n=10290) · [管理單位的門禁說明](https://www.bip.gov.tw/page.aspx?pageid=09e1da06e8cbabf2) · [路口北側街景](https://www.google.com/maps/@?api=1&map_action=pano&pano=bRruXa37zNaeCb5vBaQVUg&heading=75) · [聯絡道口南方回看](https://www.google.com/maps/@?api=1&map_action=pano&pano=HgjT8YedFfUz20wPgNXJ5Q&heading=340)
+
+中山二路與四維三／四路的四角，使用 OSM 建物 265617143、265617139、591749170 的既有輪廓，以及國土測繪中心 PHOTO2 屋頂影像輔助定位東北角建物。三次街景操作核對柱廊、綠窗、銀行招牌、分隔島與道路面。正射影像的拍攝年月未明，近似建模尺寸不能用來判定無障礙。2025 年 11 月的西側步行影像與 2024 年 4 月、2026 年 6 月的中山路車道相機分開紀錄。[街景與模型比對](docs/siwei-junction-review.md) · [國土測繪圖資服務](https://maps.nlsc.gov.tw/) · [港都分行資訊](https://www.fubon.com/Fubon_Portal/financialholdings/gmaps/gmaps_points.jsp?map_sno=B1525310002)
+
+## 展覽館南側的中油海洋天堂與 22 號碼頭
+
+碼頭地面與水邊採用 OSM 427358204、1136363107，公園及海側步道採用 823309613、823309599（© OpenStreetMap contributors，ODbL）。依國土測繪中心 PHOTO2 分辨遊戲場、草地、碼頭廣場和棧橋；該處正射影像拍攝時間未確認。參考 2025 年 11 月的遊戲場影像、2022 年 7 月公園平行步道和 2020 年 10 月碼頭平台，僅以自行繪製的物件呈現。中油及碼頭業者資料用來核對設施名稱及用途。[定位、來源及未確認接點](docs/expo-west-marina-review.md)
+
+## 成功二路的經貿園區站與正勤路南側球場
+
+2026-12-02 對照 2026-06 成功二路車道連續街景（closeout-chenggong-mid 的第 0–21 張）、國土測繪中心 PHOTO2 與高雄捷運車站資料。西望玻璃長屏的視線落在經貿園區站，南北端可見月台與軌道。OSM 的兩個站棚 1056803918、1056803919 原按一般建物顯示為 8 公尺實心外牆；現依棚頂輪廓、月台 427358210 及 427358215 建模。東側公車候車亭按正射影像可見的短棚落位，原站點 2532281873 僅作位置參考。球場 292137712 的紅土內野集中在西南角。正射圖拍攝日期未明，最後一張不同年代的全景不併入 2026-06 的證據。人物路線靠近車道的問題仍須逐側查核。[高雄捷運 C6](https://www.krtc.com.tw/KLRT/station_info?n=C6) · [西望站棚](https://www.google.com/maps/@?api=1&map_action=pano&pano=favboW705BKP_wDuHjXtng&heading=246) · [東望候車亭](https://www.google.com/maps/@?api=1&map_action=pano&pano=YYhtiAaQv1f4OSb_8nA_yw&heading=66) · [國土測繪圖資](https://maps.nlsc.gov.tw/) · [OSM 球場](https://www.openstreetmap.org/way/292137712)
