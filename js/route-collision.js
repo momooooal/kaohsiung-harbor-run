@@ -17,12 +17,23 @@ export function corridorCollisions(points) {
       if(!cells.has(id))cells.set(id,[]);cells.get(id).push(record);
     }
   }
-  const bounds=new THREE.Box3(), matrix=new THREE.Matrix4(), source=new THREE.Matrix4();
+  const bounds=new THREE.Box3(), matrix=new THREE.Matrix4(), source=new THREE.Matrix4(), identity=new THREE.Matrix4();
   const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
   function add(group){
     group.updateMatrixWorld(true);
     group.traverse(obj=>{
       if(!obj.isMesh||obj.userData.walkingSurface||obj.material?.transparent||obj.material?.fog===false||obj.material?.isShaderMaterial)return;
+      if(obj.userData.treeTrunks){
+        // Each tree uses two crossed image planes for its foliage. Their empty
+        // corners are several metres from the trunk and cannot block a walker.
+        for(const [x,z,h] of obj.userData.treeTrunks){
+          const radius=Math.max(.10,h*.032);
+          bounds.min.set(x-radius,0,z-radius);bounds.max.set(x+radius,h*.58,z+radius);
+          bounds.applyMatrix4(obj.matrixWorld);
+          register(bounds,()=>({box:bounds.clone(),inverse:identity,world:identity}));
+        }
+        return;
+      }
       const g=obj.geometry;
       if(!g.boundingBox)g.computeBoundingBox();
       if(obj.isInstancedMesh){

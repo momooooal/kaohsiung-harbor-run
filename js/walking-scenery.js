@@ -272,6 +272,7 @@ export function walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings=false}
   });thickets.frustumCulled=false;scene.add(thickets);
   const foliage=texture('tree.png');
   const trees=new THREE.InstancedMesh(new THREE.PlaneGeometry(),new THREE.MeshBasicMaterial({map:foliage,color:0xd3d8bd,alphaTest:.33,side:THREE.DoubleSide}),plants.length*2);
+  trees.userData.treeTrunks=plants;
   const shadeCanvas=document.createElement('canvas');shadeCanvas.width=shadeCanvas.height=64;
   const ctx=shadeCanvas.getContext('2d'),g=ctx.createRadialGradient(32,32,1,32,32,31);
   g.addColorStop(0,'rgba(40,48,27,.5)');g.addColorStop(1,'rgba(40,48,27,0)');ctx.fillStyle=g;ctx.fillRect(0,0,64,64);
