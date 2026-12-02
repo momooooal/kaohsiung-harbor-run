@@ -44,10 +44,10 @@ export function lightRailStreet(code,root,length=39,platforms=null){
   matrices.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,new THREE.Color(color).convertSRGBToLinear())});mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;root.add(mesh);
 }
 
-export function mappedTransit(scene,putBox){
+export function mappedTransit(scene,putBox,hasLovePierViaduct=false){
   const roots=[];
   for(const [code,platforms] of Object.entries(precincts.platforms)){
-    if(platforms.length!==2)continue;
+    if(platforms.length!==2||(code==='C11'&&hasLovePierViaduct))continue;
     const points=platforms.flat(),center=points.reduce(([x,z],p)=>[x+p[0]/points.length,z+p[1]/points.length],[0,0]);
     // Covariance gives the along-track axis even for the curved Love Pier deck.
     let xx=0,zz=0,xz=0;

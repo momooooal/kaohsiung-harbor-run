@@ -45,7 +45,10 @@ export function corridorDetails({nearby,key,points,beam,panel,slab,P}){
     }
     return false;
   }
-  for(const [kind,,line] of features){
+  for(const [kind,id,line] of features){
+    // Both western approach tracks descend on an embankment at C11.
+    // Their rails and surface are already built by lovePierViaduct.
+    if(kind==='track'&&(id==='w509451210'||id==='w509451211'))continue;
     if(!line.some(p=>nearby.has(key(...p))))continue;
     const [x,z]=line[0];
     if(kind==='bus'||kind==='bollard'){

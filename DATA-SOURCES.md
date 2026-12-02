@@ -179,3 +179,15 @@
 以六條推薦路線所有去回程的地理線段建立查詢範圍。scripts/compile-corridor-details.py 從既有 OpenStreetMap XML 摘錄選出地面軌道、圍牆、碼頭、球場、站牌等，按 OSM ID 去重。場景內的物件為辨識類型的原創模型，精確外觀與現況仍需現勘。建物高度優先採明列的公尺數；僅有樓層時，每層以 3.15 公尺估算。第三方圖資 © OpenStreetMap contributors (ODbL)。
 
 全程街景比對索引為 data/corridor-viewpoints.json。每筆分開保存推薦位置、實際街景位置、影像日期與偏移；同一路段的不同方向分開記錄。2025 年 11 月旅運中心至光榮碼頭的地面視點補核輕軌草軌。沿線綠地與停車場依 OSM 面狀輪廓渲染。
+
+### 鯨魚堤岸內側步道與分隔道路
+
+2026-12-02 沿鯨魚堤岸內側步道連續查看七個攝於 2025-11 的地面全景，對應港灣線 S11 段內約 459–527 公尺。步道朝東北，草軌在東側，混凝土矮牆與白色直欄在西側，矮牆後方可見鯨魚館屋頂。六角塊鋪面限於此可辨識範圍，欄杆高度、間距為視覺估算。西側沿水步道另有線形。[南側向北](https://www.google.com/maps/@?api=1&map_action=pano&pano=_Mn-7VIOiSH9U-mqlHSKvw&heading=26) · [中段向西](https://www.google.com/maps/@?api=1&map_action=pano&pano=F7mHzQlYMRO2tznU9jbODg&heading=296) · [北端回望](https://www.google.com/maps/@?api=1&map_action=pano&pano=LA6kmtynaMrvKstRj0w_nA&heading=206)
+
+場景中七條分隔道路的 42 條單向 OSM 道路，原先一律以六公尺車道建模。現在使用同名反向車道在該處的橫向間距估算瀝青範圍，以十七公尺為上限，並留出中間分隔空間。有明列寬度、不同樓層或無法配對者沿用原處理。資料與產生程式為 `data/divided-streets.js`、`scripts/build-divided-streets.mjs`；顯示寬度只用於建模。中山二路西側街廓的車道標線則限於已看過的路段。底圖向量 © OpenStreetMap contributors。[S43 街景紀錄](docs/continuous-street-review.md)
+
+### 中央公園景觀湖與北側園路
+
+湖岸和湖心島採用 [OSM 水域關係 17059403](https://www.openstreetmap.org/relation/17059403)，資料版本為 2024 年 1 月。彩虹大橋的位置、方向及橋寬依[橋面輪廓 617203425](https://www.openstreetmap.org/way/617203425)與[步橋軸線 323772771](https://www.openstreetmap.org/way/323772771)；© OpenStreetMap contributors，ODbL。[高雄旅遊網](https://khh.travel/zh-tw/attractions/detail/336/)也記載中央公園的景觀湖。跑者沿湖岸行進，橋為岸邊可見的地標。
+
+2026 年 12 月 2 日對照園路 2015 年 11 月的連續街景，可見北側分岔的樹蔭、岸邊灌木與遠處紅白桁架。實際相機位置及逐點連結在 `docs/continuous-street-review.json` 的 `follow-S39-entry`。樹冠、橋的拱高及桁架間距是目視近似。2026 年 6 月的街外視角無法確認園內橋況；文學館入口高差仍待現勘。

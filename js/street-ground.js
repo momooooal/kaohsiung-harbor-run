@@ -1,5 +1,7 @@
 import streets from '../data/route-streets.js';
 import {surfaceTexture} from './daylight.js';
+import {trackside,isWhaleWalk} from './whale-trackside.js';
+import dividedStreets from '../data/divided-streets.js';
 export {uncoveredRoadRuns} from './road-ownership.js';
 
 // Road edges meet at their bisectors. Vertices carry world-metre UVs so pavement
@@ -22,6 +24,15 @@ export function streetGround(parent,points){
   finish('grass','aerial_grass_rock.jpg',0xbdc99d);
   finish('gravel','aerial_grass_rock.jpg',0xaca99d);
   finish('slabs','concrete_pavement_02.jpg',0xc3c0b9);
+  finish('quayHex','concrete_pavement_02.jpg',0xc1bca8);
+  materials.get('quayHex').onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      vec2 p=vUv*16.,tile=vec2(1.,1.73205);
+      vec2 a=mod(p,tile)-.5*tile,b=mod(p-.5*tile,tile)-.5*tile;
+      vec2 cell=abs(dot(a,a)<dot(b,b)?a:b);
+      float edge=max(cell.x,dot(cell,vec2(.5,.866025)));
+      diffuseColor.rgb*=1.-.23*smoothstep(.45,.49,edge)*(1.-smoothstep(.14,.5,max(fwidth(p.x),fwidth(p.y))));`);
+  };
   finish('zhongshanPavers','concrete_pavement_02.jpg',0xc8c6be);
   materials.get('zhongshanPavers').onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
@@ -65,15 +76,17 @@ export function streetGround(parent,points){
     let prev=null,traveled=0;
     for(let i=0;i<line.length;i++){
       const p=line[i],a=normal(line[Math.max(0,i-1)],line[i||1]),b=normal(line[i===line.length-1?i-1:i],line[Math.min(line.length-1,i+1)]);
-      const nx=a[0]+b[0],nz=a[1]+b[1],k=width*.5/Math.max(.75,nx*b[0]+nz*b[1]);
+      const widthHere=Array.isArray(width)?width[i]:width;
+      const nx=a[0]+b[0],nz=a[1]+b[1],k=widthHere*.5/Math.max(.75,nx*b[0]+nz*b[1]);
       const sides=[[p[0]-nx*k,p[1]-nz*k],[p[0]+nx*k,p[1]+nz*k]];
       if(prev){quad(...prev,...sides,h,type);
         const start=line[i-1],dx=p[0]-start[0],dz=p[1]-start[1],len=Math.hypot(dx,dz);
         if(lanes>=2&&len>.1){
           const point=(d,s)=>[start[0]+dx*d/len+a[0]*s,start[1]+dz*d/len+a[1]*s];
           for(let lane=1;lane<lanes;lane++){
-            const offset=width*(lane/lanes-.5);
-            for(let t=-(traveled%9);t<len;t+=9){const from=Math.max(0,t),to=Math.min(len,t+3);if(to>from)quad(point(from,offset-.06),point(from,offset+.06),point(to,offset-.06),point(to,offset+.06),.061,'line');}
+            const startWidth=Array.isArray(width)?width[i-1]:widthHere;
+            const offset=t=>(startWidth+(widthHere-startWidth)*t/len)*(lane/lanes-.5);
+            for(let t=-(traveled%9);t<len;t+=9){const from=Math.max(0,t),to=Math.min(len,t+3);if(to>from)quad(point(from,offset(from)-.06),point(from,offset(from)+.06),point(to,offset(to)-.06),point(to,offset(to)+.06),.061,'line');}
           }
         }
         traveled+=len;
@@ -82,6 +95,9 @@ export function streetGround(parent,points){
     }
   }
   for(const [kind,w,n,s,p] of streets.roads){
+    if(isWhaleWalk(p)){
+      strip(trackside.before,w,'path',.069);strip(trackside.middle,w,'quayHex',.069);strip(trackside.after,w,'path',.069);continue;
+    }
     // The simplified basemap uses its six-metre tertiary-road default here.
     // Carry the cross-section of OSM bridge area 432381353 along its mapped
     // approaches. Only paint the stretches visible in the June 2026 sequence.
@@ -139,7 +155,18 @@ export function streetGround(parent,points){
       continue;
     }
     const start=p[0],westLanding=kind==='path'&&((start[0]===1342&&start[1]===-4721.3)||(start[0]===1344.2&&start[1]===-4727.6));
-    strip(p,w,westLanding?'westLanding':surfaceType[s]||(kind==='road'?'road':'path'),kind==='road'?.050:.069,n);
+    const paired=kind==='road'&&dividedStreets[p[0].join()+':'+p.at(-1).join()+':'+p.length];
+    const widths=paired?paired.widths.map(width=>width??w):w;
+    strip(p,widths,westLanding?'westLanding':surfaceType[s]||(kind==='road'?'road':'path'),kind==='road'?.050:.069,n);
+    if(paired?.id==='296976208'){
+      // Only the photographed Zhongshan block has counted lane separators.
+      const i=p.findIndex(v=>v[0]===1128.5&&v[1]===-1426.7);
+      if(i>=0&&p[i+1]){
+        const a=p[i],b=p[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+        const at=(d,offset)=>[a[0]+((b[0]-a[0])*d-(b[1]-a[1])*offset)/len,a[1]+((b[1]-a[1])*d+(b[0]-a[0])*offset)/len];
+        for(let d=14;d<66;d+=9)for(const offset of [-2.1,2.1])strip([at(d,offset),at(d+3,offset)],.12,'line',.063);
+      }
+    }
   }
   // The middle of the mapped block at 43 Shizhong 1st Rd, clear of both junctions.
   const shizhong=streets.roads.find(r=>r[4][0][0]===198.9&&r[4][0][1]===-1554.5);

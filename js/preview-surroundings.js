@@ -8,6 +8,8 @@ import {streetGround,uncoveredRoadRuns} from './street-ground.js';
 import {addRouteArchitecture} from './route-architecture.js';
 import {aozihdiArcade,isAozihdiArcade} from './aozihdi-arcade.js';
 import {undergroundBuildings} from './mapped-building.js';
+import {lakeShore,lakeIsland} from '../data/central-park-lake.js';
+import {lovePierPlatforms} from './love-pier-viaduct.js';
 import survey from '../data/preview-landmarks.js';
 import river from '../data/preview-river.js';
 import context from '../data/preview-context.js';
@@ -51,6 +53,7 @@ export function mappedSurroundings(project,scene,points,city){
  // Keep only the skyline geometry at every viewing distance.
  for(const key of [...guoyanTowers,'349,-993'])covered.add(key);
  for(const ring of whaleHalls)covered.add(ring[0].map(Math.round).join());
+ for(const ring of lovePierPlatforms)covered.add(ring[0].map(Math.round).join());
  for(const {line} of Object.values(survey.features))covered.add(line[0].map(Math.round).join());
  const extra=[...(city?[]:blocks.buildings),...streets.buildings,...context.buildings,...survey.buildings].filter(([,ring])=>{
    const key=ring[0].map(Math.round).join();if(covered.has(key))return false;covered.add(key);return true;
@@ -60,6 +63,8 @@ export function mappedSurroundings(project,scene,points,city){
  const updateArchitecture=addRouteArchitecture(architecture,extra.filter(([,ring])=>!isAozihdiArcade(ring)),[{path:points.map(p=>[p.x,p.z])}],new Map(),false,true);
  const arcadeFinish=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
  for(const ring of [...(city?[]:blocks.water),...context.water,...river.outer])sites.push({height:0,ring,style:3});
+ // The scenic lake is an OSM multipolygon. Its island is dry land.
+ sites.push({height:0,ring:lakeShore,holes:[lakeIsland],style:3});
  // Join the more detailed quay outline to the coarser harbour polygon on its wet side.
  sites.push({height:0,style:3,ring:marinaWater});
  for(const ring of [...context.green,...survey.green])sites.push({height:0,ring,style:5});
@@ -76,6 +81,7 @@ export function mappedSurroundings(project,scene,points,city){
     object.name='博愛二路東側騎樓';group.add(object);return object;
   }
   const shape=new THREE.Shape(site.ring.map(([x,z])=>new THREE.Vector2(x*east,-z*south)));
+  for(const hole of site.holes||[])shape.holes.push(new THREE.Path(hole.map(([x,z])=>new THREE.Vector2(x*east,-z*south))));
   const geometry=site.height?new THREE.ExtrudeGeometry(shape,{depth:site.height,bevelEnabled:false}):new THREE.ShapeGeometry(shape);
   geometry.rotateX(-Math.PI/2);const object=new THREE.Mesh(geometry,site.height?[materials[site.style],walls]:materials[site.style]);object.position.copy(origin);
   // Use the mapped water above the legacy harbour fill (.012), below
@@ -101,7 +107,8 @@ export function mappedSurroundings(project,scene,points,city){
     const p=new THREE.Vector2(to.x,to.z);
     // Deck footprints and the mapped boardwalk are traversable above water.
     if(['visionDeck','boaiDeck','cityBridge','swingDeck'].some(k=>inRing(to.x,to.z,survey.features[k].line)))return false;
-    return wet.some(s=>s.bounds.containsPoint(p)&&inRing(to.x,to.z,s.ring)&&!inRing(from.x,from.z,s.ring));
+    const inWater=(x,z,s)=>inRing(x,z,s.ring)&&!s.holes?.some(hole=>inRing(x,z,hole));
+    return wet.some(s=>s.bounds.containsPoint(p)&&inWater(to.x,to.z,s)&&!inWater(from.x,from.z,s));
   },
   buildings:group,
   dispose(){skyline.dispose();parking.dispose();grass.dispose();roads.dispose();frontages.dispose();group.children.forEach(o=>o.geometry.dispose());architecture.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});scene.remove(architecture);arcadeFinish.dispose();windows.dispose();walls.dispose();materials.forEach(m=>m.dispose());scene.remove(group);}

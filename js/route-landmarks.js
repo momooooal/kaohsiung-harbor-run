@@ -10,6 +10,8 @@ import streets from '../data/route-streets.js';
 import survey from '../data/preview-landmarks.js';
 import {heartBridgeLevel} from './heart-bridge.js';
 import {buildRouteDecks} from './route-decks.js';
+import {whaleWalkEdge} from './whale-trackside.js';
+import {lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
 // pier spacing and architectural profiles are visual interpretations in metres.
@@ -18,6 +20,7 @@ export const restoredFootprints=new Set(Object.values(survey.features).map(({lin
 restoredFootprints.add("758,263");
 for(const id of guoyanTowers)restoredFootprints.add(id);
 for(const ring of whaleHalls)restoredFootprints.add(ring[0].map(Math.round).join());
+for(const ring of lovePierPlatforms)restoredFootprints.add(ring[0].map(Math.round).join());
 export function routeLandmarks(parent,points,precinctOnly=false) {
   const box=new THREE.BoxGeometry(),round=new THREE.CylinderGeometry(1,1,1,10);
   const material=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});
@@ -60,7 +63,12 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     const height=(6.6+Math.abs(Math.round(x+z))%3)*scale;
     const tree=new THREE.Sprite(leaves);tree.position.set(x,height/2,z);tree.scale.set(height*.87*width,height,1);group(x,z).add(tree);
   }
-  if(!precinctOnly){populateRoute();buildRouteDecks({nearby,key,group,beam,panel,P});}
+  if(!precinctOnly){
+    populateRoute();
+    buildRouteDecks({nearby,key,group,beam,panel,P});
+    whaleWalkEdge({key,nearby,beam,panel,P});
+    lovePierViaduct({nearby,key,group,beam,panel,P,slab});
+  }
   function populateRoute(){
     const f=Object.fromEntries(Object.entries(survey.features).map(([k,v])=>[k,v.line]));
     function rail(a,b,h=1.06,base=.12){

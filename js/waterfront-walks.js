@@ -4,6 +4,7 @@ import {clipStationGround} from './station-entrance.js';
 import {stationPrecincts,hasStationPrecinct} from './station-precincts.js';
 import streets from '../data/route-streets.js';
 import {surfaceTexture} from './daylight.js';
+import {parkLakeside} from './central-park-lakeside.js';
 
 // Select the surveyed polylines by their first map vertex. Cross sections
 // interpret the dated ground-level references listed in DATA-SOURCES.md.
@@ -47,7 +48,8 @@ export function waterfrontWalks({nearby,key,group,panel,beam,P,tree}){
     return [{site,line:site.reverse?path.reverse():path}];
   });
   const precinct=hasStationPrecinct(nearby,key);
-  if(!paths.length&&!precinct)return ()=>{};
+  const lake=nearby.has(key(915,-1730));
+  if(!paths.length&&!precinct&&!lake)return ()=>{};
   const textures=[],materials=new Map(),meshes=[];
   function surface(name,file,tint){
     const map=surfaceTexture(file);map.wrapS=map.wrapT=THREE.RepeatWrapping;map.anisotropy=4;textures.push(map);
@@ -136,6 +138,7 @@ export function waterfrontWalks({nearby,key,group,panel,beam,P,tree}){
     for(const p of [a,c,b,b,c,d])batch.pos.push(p[0],height,p[1]);
     batch.uv.push(u0,v0,u0,v1,u1,v0,u1,v0,u0,v1,u1,v1);
   }
+  if(lake)parkLakeside({beam,P,crown,group});
   if(precinct)stationPrecincts({nearby,key,quad,crown,group,panel,beam,P,materials});
   for(const {site,line} of paths){
     const {at,cumulative,length}=alignment(line);
