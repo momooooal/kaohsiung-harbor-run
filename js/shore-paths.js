@@ -46,17 +46,6 @@ export function shorePath(kind,{length,at,band,panel,beam,P,planting,bench,cumul
     }
     return;
   }
-  if(kind==='riverLawn'){
-    band('grass',-6,-1.35,.056,2.6,2.6);
-    band('stone',-1.35,1.35,.083,2.6,3.2);
-    // Concrete edging against a dark narrow asphalt path.
-    band('asphalt',-1.03,1.05,.097,2,2);
-    for(let d=4;d<length-2;d+=9){
-      const p=at(d,-1.67);beam(P(p,.1),P(p,.68),.082,0xd8d7c7);
-      if(d%18<5)planting(d,-4.7,1,1.0);
-    }
-    return;
-  }
   const apron=kind==='coralApron';
   // Intersect each walking cross-section with the surveyed harbour edge.
   // Its offset changes along the path, particularly north of Whale Hall 02.

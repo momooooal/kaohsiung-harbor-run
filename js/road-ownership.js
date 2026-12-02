@@ -1,4 +1,7 @@
 import streets from '../data/route-streets.js';
+import {minshengSideRoad} from '../data/minsheng-side-road.js';
+
+export const groundRoads=[...streets.roads,minshengSideRoad];
 
 // In recommendation scenes both street datasets are present. The older
 // survey rounds metres. An edge with both rounded endpoints in common
@@ -33,7 +36,7 @@ function visitCells(a,b,pad,visit){
     for(let z=Math.floor((Math.min(a[1],b[1])-pad)/cellSize);z<=Math.floor((Math.max(a[1],b[1])+pad)/cellSize);z++)visit(x+','+z);
 }
 function prepare(){
-  for(const [,,,,line] of streets.roads)for(let i=1;i<line.length;i++){
+  for(const [,,,,line] of groundRoads)for(let i=1;i<line.length;i++){
     const a=line[i-1],b=line[i],dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
     if(length<.01)continue;
     const edge={a,dx:dx/length,dz:dz/length,length};

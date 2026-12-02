@@ -3,6 +3,8 @@ import {surfaceTexture} from './daylight.js';
 import {trackside,isWhaleWalk} from './whale-trackside.js';
 import dividedStreets from '../data/divided-streets.js';
 import {shizhongWidths,shizhongPaint} from './shizhong-junction.js';
+import {minshengSidewalk} from './minsheng-arcades.js';
+import {groundRoads} from './road-ownership.js';
 import {bridgeCrossingType,drawBridgeCycleStrip} from './kaohsiung-bridge-crossings.js';
 import {linhaiRoad} from './linhai-street.js';
 import {libraryCarriageway,isLibrarySidewalk,librarySidewalkSurface,libraryCrossing} from './library-boulevard.js';
@@ -10,6 +12,7 @@ import {xinguangPavers,xinguangSidewalk} from './xinguang-frontage.js';
 import {penglaiSurface,penglaiCarriageway} from './penglai-walk.js';
 import pedestrianAreas from '../data/pedestrian-areas.js';
 import {raisedTerraceWay,terraceHeight} from './west-lake-terrace.js';
+import {westShoreSurface} from './west-lake-shore.js';
 export {uncoveredRoadRuns} from './road-ownership.js';
 
 // Road edges meet at their bisectors. Vertices carry world-metre UVs so pavement
@@ -30,8 +33,22 @@ export function streetGround(parent,points){
   finish('yellow',null,0xd7a64b);
   finish('wood','wood_planks_grey.jpg',0xb4aaa0);
   finish('grass','aerial_grass_rock.jpg',0xbdc99d);
+  finish('islandSoil','aerial_grass_rock.jpg',0xc2a998);
+  materials.get('islandSoil').onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      float earth=dot(diffuseColor.rgb,vec3(.26,.54,.20));
+      diffuseColor.rgb=vec3(1.16,.89,.70)*(.035+earth*.84);`);
+  };
   finish('gravel','aerial_grass_rock.jpg',0xaca99d);
   finish('slabs','concrete_pavement_02.jpg',0xc3c0b9);
+  finish('westShoreTiles','concrete_pavement_02.jpg',0xbebfbb);
+  materials.get('westShoreTiles').onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      vec2 grid=vUv*10.;
+      vec2 edge=abs(fract(grid)-.5);
+      float nearTile=1.-smoothstep(.18,.48,max(fwidth(grid.x),fwidth(grid.y)));
+      diffuseColor.rgb*=1.-.23*nearTile*smoothstep(.44,.49,max(edge.x,edge.y));`);
+  };
   finish('xinguangPavers','concrete_pavement_02.jpg',0xd4c5b8);
   xinguangPavers(materials.get('xinguangPavers'));
   finish('xinguangGranite','concrete_pavement_02.jpg',0xd0cfca);
@@ -44,6 +61,8 @@ export function streetGround(parent,points){
       vec2 a=mod(p,tile)-.5*tile,b=mod(p-.5*tile,tile)-.5*tile;
       vec2 cell=abs(dot(a,a)<dot(b,b)?a:b);
       float edge=max(cell.x,dot(cell,vec2(.5,.866025)));
+      float grain=dot(diffuseColor.rgb,vec3(.21,.72,.07));
+      diffuseColor.rgb=vec3(.42,.43,.42)*(.76+.65*grain);
       diffuseColor.rgb*=1.-.23*smoothstep(.45,.49,edge)*(1.-smoothstep(.14,.5,max(fwidth(p.x),fwidth(p.y))));`);
   };
   finish('zhongshanPavers','concrete_pavement_02.jpg',0xc8c6be);
@@ -107,7 +126,7 @@ export function streetGround(parent,points){
       prev=sides;
     }
   }
-  for(const [kind,w,n,s,p] of streets.roads){
+  for(const [kind,w,n,s,p] of groundRoads){
     if(kind==='road'&&linhaiRoad(p,strip))continue;
     if(kind==='road'){
       const street=libraryCarriageway(p);
@@ -115,11 +134,13 @@ export function streetGround(parent,points){
     }
     if(kind==='path'&&isLibrarySidewalk(p)){strip(p,w,librarySidewalkSurface,.069);continue;}
     if(kind==='path'&&xinguangSidewalk(p,w,strip,quad))continue;
+    if(kind==='path'&&westShoreSurface(p,w,surfaceType[s]||'path',strip,quad))continue;
     if(kind==='path'&&raisedTerraceWay(p)){strip(p,Math.max(3.3,w),'westLanding',.131+terraceHeight);continue;}
     if(kind==='path'&&penglaiSurface(p,strip,w,surfaceType[s]||'path'))continue;
     if(kind==='road'&&penglaiCarriageway(p,strip,w,n))continue;
     if(isWhaleWalk(p)){
-      strip(trackside.before,w,'path',.069);strip(trackside.middle,w,'quayHex',.069);strip(trackside.after,w,'path',.069);continue;
+      strip(trackside.approach,trackside.apronWidth.map(extra=>w+extra),trackside.approachSurface,.069);
+      strip(trackside.middle,w,'quayHex',.069);strip(trackside.after,w,'path',.069);continue;
     }
     // The simplified basemap uses its six-metre tertiary-road default here.
     // Carry the cross-section of OSM bridge area 432381353 along its mapped
@@ -192,6 +213,7 @@ export function streetGround(parent,points){
     }
   }
   shizhongPaint(strip);
+  minshengSidewalk(quad,strip);
   for(const line of streets.crossings){
     if(libraryCrossing(line,strip,quad))continue;
     const kind=bridgeCrossingType(line);
@@ -207,7 +229,7 @@ export function streetGround(parent,points){
   const objects=[];
   // Independently surveyed ground polygons. Street strips, paint and the
   // fine promenade surface keep their own shapes above the plaza background.
-  for(const {ring,use,surface} of pedestrianAreas){
+  for(const {id,ring,use,surface} of pedestrianAreas){
     if(!ring.some(([x,z])=>near.has(key(x,z))))continue;
     const island=use==='traffic_island',h=island?.062:.045;
     const contour=ring.map(([x,z])=>new THREE.Vector2(x,z));
@@ -217,7 +239,7 @@ export function streetGround(parent,points){
     geo.setAttribute('uv',new THREE.Float32BufferAttribute(ring.flatMap(([x,z])=>[x*.2,z*.2]),2));
     geo.setIndex(triangles.flatMap(([a,b,c])=>[c,b,a]));
     geo.computeVertexNormals();geo.computeBoundingBox();
-    const type=surface==='grass'?'grass':surface==='paving_stones'?'slabs':'path';
+    const type=id==='909621616'?'islandSoil':surface==='grass'?'grass':surface==='paving_stones'?'slabs':'path';
     const mesh=new THREE.Mesh(geo,materials.get(type));mesh.receiveShadow=true;
     parent.add(mesh);objects.push([mesh,geo.boundingBox]);
   }

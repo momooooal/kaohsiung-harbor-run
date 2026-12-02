@@ -19,6 +19,7 @@ import {whaleWalkEdge} from './whale-trackside.js';
 import {penglaiMargins,penglaiShelters} from './penglai-walk.js';
 import {lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js';
 import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js';
+import {westLakeShore} from './west-lake-shore.js';
 import {panhuaBridges} from './panhua-bridges.js';
 import {chenggongFrontage,steelTowerKey} from './chenggong-frontage.js';
 import {linhaiFootprints,linhaiStreet} from './linhai-street.js';
@@ -31,6 +32,9 @@ restoredFootprints.add("758,263");
 restoredFootprints.add(steelTowerKey);
 for(const id of guoyanTowers)restoredFootprints.add(id);
 for(const ring of whaleHalls)restoredFootprints.add(ring[0].map(Math.round).join());
+// The rounded walking-blocks extract rounds Whale Hall 02's 188.50 m
+// corner down. Its full nine-corner footprint matches the native wedge.
+restoredFootprints.add('188,-593');
 for(const ring of lovePierPlatforms)restoredFootprints.add(ring[0].map(Math.round).join());
 for(const ring of penglaiShelters)restoredFootprints.add(ring[0].map(Math.round).join());
 restoredFootprints.add(parkShowcase[0].map(Math.round).join());
@@ -82,10 +86,11 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     westLakeTerrace({key,nearby,panel,slab,group});
     chenggongFrontage({key,nearby,group,slab,panel,beam,P});
     buildRouteDecks({nearby,key,group,beam,panel,P});
-    whaleWalkEdge({key,nearby,beam,panel,P});
+    whaleWalkEdge({key,nearby,beam,panel,P,tree});
     penglaiMargins({key,nearby,panel,tree,group,beam,P,slab});
     lovePierViaduct({nearby,key,group,beam,panel,P,slab});
     heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree});
+    westLakeShore({nearby,key,group,panel,beam,P,tree});
     panhuaBridges({nearby,key,beam,panel,P,slab,tree,points});
     linhaiStreet({nearby,key,group,panel,beam,P,slab,tree});
   }
@@ -185,7 +190,6 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
       const level=t=>heartBridgeLevel(i,t);
       slab(ring,.132,westApproach?0x555755:0x927b68,p=>(p===left||p===right)?level(0):level(1));
       const deckPoint=(t,s,h)=>P(lateral(mix(a,b,t),s),h+level(t));
-      for(const s of [-1,1])beam(deckPoint(0,s*2.18,-.04),deckPoint(1,s*2.18,-.04),.145,0xada99d);
       if(westApproach){
         for(const sign of [-1,1])for(let j=0;j<6;j++){
           const stripe=t=>lateral(mix(a,b,t),sign*.51*Math.sin((i+t)*1.6));

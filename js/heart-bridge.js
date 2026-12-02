@@ -9,7 +9,12 @@ const lengths=[0];
 for(let i=1;i<line.length;i++){
   lengths.push(lengths[i-1]+Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));
 }
-const rise=d=>terraceHeight*d/lengths.at(-1)+2.8*Math.sin(Math.PI*d/lengths.at(-1));
+const rise=d=>{
+  const t=d/lengths.at(-1),arch=Math.sin(Math.PI*t);
+  // The November 2025 lower-road view shows an open bay beneath the
+  // concrete girder. Preserve both landing levels and the west approach.
+  return terraceHeight*t+2.8*arch+1.8*arch*arch;
+};
 export const heartBridgeLevel=(i,t)=>rise(lengths[i-1]+t*(lengths[i]-lengths[i-1]));
 
 export function lookoutHeight(x,z){
