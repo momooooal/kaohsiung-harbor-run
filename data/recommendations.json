@@ -1388,13 +1388,13 @@
       "poiId": "vision",
       "name": "願景橋",
       "coordinates": [
-        22.6503434,
-        120.2879938
+        22.650341,
+        120.28814574
       ],
-      "address": "折返側入口待核對",
-      "precision": "地點參考位置，非已核對入口",
-      "locationSource": "qr-5",
-      "checkedAt": "2026-11-25",
+      "address": "願景橋東側人行及自行車通道",
+      "precision": "橋側折返位置，導航從同盟三路河岸入口抵達",
+      "locationSource": "qr-5 / OSM way 779579540",
+      "checkedAt": "2026-12-02",
       "entranceVerified": false,
       "mapPlaces": [
         {
@@ -1405,6 +1405,7 @@
             120.2879795
           ],
           "matchedName": "高雄市願景橋",
+          "arrival": {"coordinates": [22.6499915,120.2882011]},
           "address": null,
           "checkedAt": "2026-11-27"
         }

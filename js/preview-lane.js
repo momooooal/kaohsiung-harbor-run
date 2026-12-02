@@ -19,10 +19,10 @@ export function assemblePreviewLane(course, routeId, project, clearance) {
   }
   const fullLengths = stationsAlong(full);
   const at = tag => laneIndices[rawIndices[course[tag]]];
-  const harbor = course.fork !== undefined;
-  const forkIndex = harbor ? at('fork') : undefined, joinIndex = harbor ? at('join') : undefined;
-  const main = harbor ? [...full.slice(0,forkIndex+1), ...full.slice(joinIndex+1)] : full;
-  const mainLengths = harbor ? stationsAlong(main) : fullLengths;
-  const origin = harbor ? fullLengths[at('start')] : 0;
+  const hasSpur = course.fork !== undefined;
+  const forkIndex = hasSpur ? at('fork') : undefined, joinIndex = hasSpur ? at('join') : undefined;
+  const main = hasSpur ? [...full.slice(0,forkIndex+1), ...full.slice(joinIndex+1)] : full;
+  const mainLengths = hasSpur ? stationsAlong(main) : fullLengths;
+  const origin = hasSpur ? fullLengths[at('start')] : 0;
   return {full, fullLengths, main, mainLengths, origin, rawIndices, laneIndices, forkIndex, joinIndex};
 }

@@ -34,6 +34,13 @@ export function routeActor(mode) {
   if(mode!=='wheelchair'){
     for(const part of person.children.slice(0,3)){person.remove(part);retired.push(part);}
   }else{
+    // The front and rear tyres have different radii but rest on the same
+    // plane. Use the rear axle as the frame reference for the small casters.
+    const rear=root.userData.wheels[0];
+    const tyreBase=rear.position.y-rear.geometry.parameters.radius-rear.geometry.parameters.tube;
+    for(const caster of root.children.filter(p=>p.geometry?.type==='TorusGeometry'&&!root.userData.wheels.includes(p))){
+      caster.position.y=tyreBase+caster.geometry.parameters.radius+caster.geometry.parameters.tube;
+    }
     for(const part of root.children.slice()){
       const seatedBody=(part.geometry?.type==='SphereGeometry'||part.geometry?.type==='BoxGeometry'&&part.position.y===1.14);
       if(seatedBody){root.remove(part);retired.push(part);}

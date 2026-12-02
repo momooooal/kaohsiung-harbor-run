@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {mapsUrl} from '../js/recommendations.js';
 import {loadAudit,edgeKey,mainLegs,advice} from '../js/mobility.js';
 import {chenggong} from '../data/harbor-course.js';
+import {visionEastDeck,visionNorthLanding} from '../data/vision-bridge.js';
+import {visionTurn} from '../js/vision-course.js';
+import {previewCourse} from '../js/preview-course.js';
 const d=JSON.parse(fs.readFileSync(new URL('../data/recommendations.json',import.meta.url)));
 const findings=JSON.parse(fs.readFileSync(new URL('../data/mobility-findings.json',import.meta.url)));
 const savedFetch=globalThis.fetch;
@@ -17,6 +20,24 @@ try{
     }
     const recommended=d.routes.find(v=>v.variantId===r.routeId);
     assert(mainLegs(recommended).every(g=>r.geometry.some(v=>v.segmentId===g.segmentId)));
+    if(r.routeId==='heart-5'){
+      const [out,back]=mainLegs(recommended),course=previewCourse(recommended);
+      assert.deepEqual(out.coordinates.at(-1),visionTurn);
+      assert.deepEqual(back.coordinates[0],visionTurn);
+      assert.deepEqual(d.pois.find(p=>p.poiId==='vision').coordinates,visionTurn);
+      assert.deepEqual(course.coordinates[course.north],visionNorthLanding.at(-1));
+      assert.deepEqual(course.coordinates[course.join],course.coordinates[course.fork]);
+      assert.deepEqual([...course.coordinates.slice(0,course.fork+1),...course.coordinates.slice(course.join+1)],
+        [...out.coordinates,...back.coordinates]);
+      assert(!out.coordinates.some(p=>p[0]===visionEastDeck.at(-1)[0]&&p[1]===visionEastDeck.at(-1)[1]));
+      for(const leg of [out,back])for(let i=1;i<leg.coordinates.length;i++){
+        assert(audit.edges.has(edgeKey(leg.coordinates[i-1],leg.coordinates[i],leg.segmentId)));
+      }
+      const bridge=audit.edges.get(edgeKey(visionEastDeck[0],visionTurn,out.segmentId));
+      assert.equal(bridge.modes.walk.status,'supported');
+      assert.equal(bridge.modes.wheelchair.status,'unverified');
+      assert.match(bridge.modes.cane.action,/落腳/);
+    }
     if(r.routeId==='harbor-108'){
       const link=audit.edges.get(edgeKey(chenggong[8],chenggong[9],r.geometry[0].segmentId));
       assert.equal(link.id,'adopted-link');assert.match(advice(link,'bike'),/自行車/);

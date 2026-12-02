@@ -1,5 +1,6 @@
 import {deckWays} from '../data/route-decks.js';
 import {kaohsiungTrafficDeck} from './kaohsiung-bridge-deck.js';
+import {visionDeckEdge} from './vision-bridge.js';
 import {terraceHeight} from './west-lake-terrace.js';
 import {hasLowerGallery,westLakeGallery,woodRailEnd} from './west-lake-long-bridge.js';
 
@@ -47,7 +48,8 @@ export function bindRouteDecks(raw,project,rawIndices,laneIndices){
   const result=[];let previous=project(raw[0]);
   for(let i=1;i<raw.length;i++){
     const current=project(raw[i]);
-    const edge=edges.find(e=>near(previous,e.a)&&near(current,e.b)||near(previous,e.b)&&near(current,e.a))||kaohsiungTrafficDeck(previous,current);
+    const edge=edges.find(e=>near(previous,e.a)&&near(current,e.b)||near(previous,e.b)&&near(current,e.a))
+      ||visionDeckEdge(previous,current)||kaohsiungTrafficDeck(previous,current);
     if(edge)for(let j=laneIndices[rawIndices[i-1]];j<laneIndices[rawIndices[i]];j++)result[j]=edge;
     previous=current;
   }

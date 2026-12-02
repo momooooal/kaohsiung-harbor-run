@@ -3,6 +3,7 @@ import {innerMarinaWater} from '../data/expo-west-marina.js';
 import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {citySkyline} from './city-skyline.js';
 import {longxinRiverChannel} from './longxin-river-channel.js';
+import {visionRiverChannel} from './vision-river-channel.js';
 import {shihjiaTowerKey} from './shihjia-alignment.js';
 import {steelTowerKey} from './chenggong-frontage.js';
 import {c6RoofKeys} from './chenggong-c6.js';
@@ -54,6 +55,7 @@ export function mappedSurroundings(project,scene,points,city){
  const parking=surfaceTexture('asphalt_02.jpg');parking.wrapS=parking.wrapT=THREE.RepeatWrapping;parking.repeat.set(.18,.18);materials[6].map=parking;
  const skyline=citySkyline(scene,points);
  const riverChannel=longxinRiverChannel(scene,points,materials[3],materials[5]);
+ const visionWater=visionRiverChannel(scene,points,materials[3],materials[5]);
  const facade=document.createElement('canvas');facade.width=128;facade.height=96;
  const ink=facade.getContext('2d');ink.fillStyle='#d9d2bf';ink.fillRect(0,0,128,96);ink.fillStyle='#a8a598';ink.fillRect(0,84,128,10);
  for(const x of [12,70]){ink.fillStyle='#736f66';ink.fillRect(x,23,40,47);ink.fillStyle='#718b92';ink.fillRect(x+3,26,34,39);ink.fillStyle='#b6c3c2';ink.fillRect(x+18,26,3,39);ink.fillRect(x-2,69,44,3);}
@@ -145,7 +147,7 @@ export function mappedSurroundings(project,scene,points,city){
     return wet.some(s=>s.bounds.containsPoint(p)&&inWater(to.x,to.z,s)&&!inWater(from.x,from.z,s));
   },
   buildings:group,
-  riverChannel,
-  dispose(){riverChannel?.dispose();skyline.dispose();parking.dispose();grass.dispose();roads.dispose();frontages.dispose();group.children.forEach(o=>o.geometry.dispose());architecture.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});scene.remove(architecture);arcadeFinish.dispose();windows.dispose();walls.dispose();materials.forEach(m=>m.dispose());scene.remove(group);}
+  riverChannel:visionWater?{cutTerrain(material){riverChannel?.cutTerrain(material);visionWater.cutTerrain(material);}}:riverChannel,
+  dispose(){visionWater?.dispose();riverChannel?.dispose();skyline.dispose();parking.dispose();grass.dispose();roads.dispose();frontages.dispose();group.children.forEach(o=>o.geometry.dispose());architecture.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});scene.remove(architecture);arcadeFinish.dispose();windows.dispose();walls.dispose();materials.forEach(m=>m.dispose());scene.remove(group);}
  };
 }

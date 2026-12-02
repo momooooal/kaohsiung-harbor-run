@@ -31,6 +31,7 @@ import {linhaiFootprints,linhaiStreet} from './linhai-street.js';
 import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {guyuanCorner,guyuanRearKey} from './guyuan-corner.js';
 import {gymShopfront} from './gym-shopfront.js';
+import {drawVisionBridge} from './vision-bridge.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
 // pier spacing and architectural profiles are visual interpretations in metres.
@@ -119,78 +120,8 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
       const n=Math.max(1,Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/3.8));
       for(let i=0;i<n;i++){const p=mix(a,b,i/n);beam(P(p,base),P(p,base+h),.053,0x727f7f);}
     }
-    for(const k of ['visionDeck','swingDeck'])slab(f[k],.13,k==='swingDeck'?0xaeaaa0:0x727778);
-    // The June 2026 view along the road shows two carriageways between
-    // the arched pedestrian decks, a yellow divider and white crash rails.
-    const bridgeAxis=[mix(f.visionWest[0],f.visionEast[1],.5),mix(f.visionWest[1],f.visionEast[0],.5)];
-    const roadLength=Math.hypot(bridgeAxis[1][0]-bridgeAxis[0][0],bridgeAxis[1][1]-bridgeAxis[0][1]);
-    function carriagewayPoint(m,side){
-      const p=mix(...bridgeAxis,m/roadLength);
-      return [p[0]+side*(bridgeAxis[1][1]-bridgeAxis[0][1])/roadLength,p[1]-side*(bridgeAxis[1][0]-bridgeAxis[0][0])/roadLength];
-    }
-    panel(carriagewayPoint(3,0),carriagewayPoint(roadLength-3,0),.148,.018,26,0x62625f);
-    for(let m=4;m<roadLength-5;m+=2.2){
-      panel(carriagewayPoint(m,0),carriagewayPoint(m+2.18,0),.20,.09,.45,0xdbac45);
-      panel(carriagewayPoint(m+.26,0),carriagewayPoint(m+1.25,0),.251,.013,.35,0x5c5750);
-    }
-    for(const side of [-8,-4,4,8])for(let m=4;m<roadLength-6;m+=8.6){
-      panel(carriagewayPoint(m,side),carriagewayPoint(m+3,side),.166,.008,.13,0xe3dfce);
-    }
-    // Southern approach, viewed north in June 2026. Arrows stay on the roadway.
-    for(const side of [-10,-6,6,10]){
-      const southbound=side<0?1:-1,tip=roadLength-15;
-      const head=carriagewayPoint(tip,side),base=tip-2*southbound;
-      panel(carriagewayPoint(tip-4.6*southbound,side),head,.173,.01,.25,0xf1eee3);
-      for(const wing of [-.64,.64])panel(carriagewayPoint(base,side+wing),head,.173,.01,.25,0xf1eee3);
-    }
-    // The June 2026 southwest street view shows short banded bollards at the
-    // curb of the paved landing. Keep the mapped path to the arch clear.
-    const corner=[-225.3,-4428.8],sidewalk=[-266.4,-4421.4];
-    const curbLength=Math.hypot(sidewalk[0]-corner[0],sidewalk[1]-corner[1]);
-    const ux=(sidewalk[0]-corner[0])/curbLength,uz=(sidewalk[1]-corner[1])/curbLength;
-    for(const d of [1.4,3.6,5.8,8,10.2]){
-      const p=[corner[0]+d*ux+uz*1.25,corner[1]+d*uz-ux*1.25];
-      beam(P(p,.13),P(p,.67),.155,0x99938a);
-      beam(P(p,.47),P(p,.56),.158,0xefc651);
-      beam(P(p,.509),P(p,.536),.16,0x453f38);
-    }
-    for(const [line,interior] of [[f.visionEast,-1],[f.visionWest,1]]){
-      const [a,b]=line;
-      function lane(t,side){const p=mix(a,b,t);return [p[0]+side*interior,p[1]];}
-      panel(lane(.025,0),lane(.975,0),.151,.036,3.6,0xc8bfaf);
-      panel(lane(.025,.98),lane(.975,.98),.177,.018,1.23,0xad7168);
-      panel(lane(.038,2.55),lane(.960,2.55),.169,.016,.13,0x995653);
-      for(const y of [.46,.64,.81])panel(lane(.038,2.27),lane(.960,2.27),y,.15,.16,0xedece5);
-      for(let bay=1;bay<20;bay++){
-        const p=lane(.01+bay*.049,2.22);
-        beam(P(p,.17),P(p,.85),.074,0xd5d8d3);
-      }
-      for(const side of [-1.98,1.98]){
-        let last=P(lane(.025,side),.23);
-        for(let i=1;i<=30;i++){
-          const t=i/30,y=.23+13.9*Math.sin(t*Math.PI),p=lane(.025+.95*t,side);
-          // Broad white steel ribs taper toward the crown above each side deck.
-          const top=P(p,y),direction=top.clone().sub(last),mid=last.clone().lerp(top,.5);
-          const depth=1.04+.50*Math.abs(2*t-1);
-          const q=new THREE.Quaternion().setFromUnitVectors(axis,direction.clone().normalize());
-          put(box,mid.x,mid.y,mid.z,.55,direction.length()+.05,depth,0xe4e2da,q);
-          if(i%3===0&&i<30)beam(P(p,.27),P(p,y),.054,0xa1afad);
-          if(i%4===0&&i>=4&&i<=24)beam(P(lane(t+.091,side),1.23),P(p,y-.24),.047,0xb0b8b6);
-          if(side>0&&i%5===0&&i<30)beam(P(p,y-.33),P(lane(.025+.95*t,-side),y-.33),.17,0xd9dfd8);
-          last=P(p,y);
-        }
-        for(let i=1;i<25;i++){
-          const t=.025+i*.038,p=lane(t,side);
-          beam(P(p,.24),P(p,1.29),.067,0xe6e4db);
-          if(i>1)for(const h of [.44,.72,1.25])beam(P(lane(t-.038,side),h),P(p,h),h>1?.065:.036,0xe0e3dc);
-        }
-      }
-    }
-    for(const line of [f.visionDeck]){
-      for(let j=1;j<line.length;j++){
-        const a=line[j-1],b=line[j];if(Math.hypot(a[0]-b[0],a[1]-b[1])>Math.min(45,Math.max(...line.map((v,i)=>Math.hypot(v[0]-line[(i+1)%line.length][0],v[1]-line[(i+1)%line.length][1])))*.85))rail(a,b);
-      }
-    }
+    slab(f.swingDeck,.13,0xaeaaa0);
+    drawVisionBridge({nearby,key,group,panel,beam,P});
     // Trees flanking the paved landing are off the surveyed walking lines.
     for(const [x,z,scale,h] of [[1336,-4718,.95,terraceHeight],[1349,-4722,.88,0],[1332,-4723,.98,0]])tree(x,z,scale,1.12,h);
     for(let i=1;i<f.heartWalk.length;i++){

@@ -1,7 +1,9 @@
 import {approach, chenggong, gymSpur} from '../data/harbor-course.js';
+import {visionCourse} from './vision-course.js';
 
 // Indices here refer to the assembled geographic path, before clearance offsets.
 export function previewCourse(route) {
+  if (route.variantId === 'heart-5') return visionCourse(route.geometry);
   const original = route.geometry.flatMap(leg => leg.coordinates);
   if (route.variantId !== 'harbor-108') return {coordinates: original};
   const omission = route.mapOmissions?.find(part => part.segmentId === 'harbor-108-out');
