@@ -18,6 +18,7 @@ export function previewPage(data,route){
 }
 
 const waterfrontStarts={
+  'tongmeng-river-bend':{route:'heart-5',name:'龍骨橋往龍心橋・南岸河灣',coordinates:[22.651725,120.298071],travelBearing:122,bearing:122},
   'wanying-bank':{route:'heart-5',name:'萬應公祠旁的河岸林帶',coordinates:[22.6501396,120.2937664],travelBearing:224,bearing:166},
   'harbor-108-street':{route:'harbor-108',name:'獅甲站外',coordinates:[22.605124,120.308518],bearing:145},
   'harbor-5-street':{route:'harbor-5',name:'總館街口',coordinates:[22.610493,120.302016],bearing:342},
@@ -25,7 +26,8 @@ const waterfrontStarts={
   'pier-22-street':{route:'pier-22',name:'駁二倉庫街口',coordinates:[22.618199,120.285096],bearing:295},
   'central-52-street':{route:'central-52',name:'中央公園街廓',coordinates:[22.625607,120.297029],bearing:68},
   'heart-5-street':{route:'heart-5',name:'凹子底站外',coordinates:[22.656255,120.30341],bearing:169},
-  'exhibition-park':{route:'harbor-108',name:'從公園接近高雄展覽館',coordinates:[22.60653,120.297457],bearing:8},
+  'exhibition-park':{route:'harbor-108',name:'中油海洋天堂遊戲場旁',coordinates:[22.606242,120.297342],travelBearing:237,bearing:215},
+  'exhibition-marina':{route:'harbor-108',name:'展覽館海側・22號碼頭旁',coordinates:[22.606437,120.296987],travelBearing:356,bearing:250},
   'chenggong-frontage':{route:'harbor-108',name:'成功二路・中鋼總部沿街',coordinates:[22.6044059,120.3016116],bearing:340},
   'dreammall-track':{route:'harbor-108',name:'成功二路・夢時代輕軌與時代大道',coordinates:[22.5952948,120.3047524],travelBearing:340,bearing:161},
   'chenggong-logistics':{route:'harbor-108',name:'成功二路・台糖物流園區前',coordinates:[22.5975986,120.3041066],travelBearing:340,bearing:74},
@@ -44,6 +46,7 @@ const waterfrontStarts={
   'kaohsiung-bridge':{route:'central-52',name:'查看高雄橋東端車道折返（停止導行）',coordinates:[22.620622,120.290590],travelBearing:270,bearing:250},
   'minsheng-arcades':{route:'central-52',name:'民生二路側車道與騎樓',coordinates:[22.6252082,120.29585],bearing:86},
   'central-park-lake':{route:'central-52',name:'中央公園景觀湖畔',coordinates:[22.625439,120.298766],bearing:205},
+  'urban-spotlight':{route:'central-52',name:'城市光廊・五福路候車區',coordinates:[22.62313,120.30017],travelBearing:46,bearing:114},
   'library-boulevard':{route:'central-52',name:'新光路總館前庭與公車站',coordinates:[22.610480,120.300945],bearing:250},
   'xinguang-shops':{route:'central-52',name:'新光路回程街角',coordinates:[22.6116431,120.3044630],bearing:240},
   'west-lake-landing':{route:'heart-5',name:'西湖景觀橋入口',coordinates:[22.6527180,120.3030910],bearing:208},
@@ -126,6 +129,7 @@ export function mountPreview(data,route,sectionId){
   const chunks=new Map();
   const grass=surfaceTexture('aerial_grass_rock.jpg');grass.wrapS=grass.wrapT=THREE.RepeatWrapping;grass.repeat.set(90,90);
   const land=new THREE.MeshLambertMaterial({map:grass,color:0xadba99});
+  mapped.riverChannel?.cutTerrain(land);
   const guides=el('preview-guides');guides.checked=false;
   guides.onchange=()=>{for(const mesh of chunks.values())mesh.visible=guides.checked;dirty=true;};
   const guide=new THREE.MeshBasicMaterial({color:0xecc87b});

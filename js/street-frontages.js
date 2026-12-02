@@ -39,6 +39,10 @@ export function streetFrontages(parent, routePoints) {
     tri(batch,A,B,C,tint,[0,bt,rep,bt,rep,t]);tri(batch,A,C,D,tint,[0,bt,rep,t,0,t]);
   }
   for (const ring of footprints) {
+    // This inferred four-storey shell falls within Pier 22's open paved
+    // northern apron in the NLSC orthophoto. The occupied circular terrace
+    // farther south and the two waterfront lots have their own surveyed model.
+    if(ring[0][0]===672&&ring[0][1]===372&&ring[2]?.[0]===685&&ring[2][1]===360)continue;
     const cx=ring.reduce((a,p)=>a+p[0],0)/ring.length,cz=ring.reduce((a,p)=>a+p[1],0)/ring.length;
     const key=cellKey(cx,cz);if(!nearby.has(key)&&!ring.some(p=>nearby.has(cellKey(...p))))continue;
     if(!cells.has(key))cells.set(key,{bounds:new THREE.Box2(),wall:{pos:[],rgb:[],uv:[]},roof:{pos:[],rgb:[]},objects:[]});

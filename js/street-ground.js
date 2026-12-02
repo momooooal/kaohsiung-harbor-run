@@ -4,6 +4,7 @@ import {trackside,isWhaleWalk} from './whale-trackside.js';
 import {dayiParkSurface} from './love-pier-viaduct.js';
 import dividedStreets from '../data/divided-streets.js';
 import {shizhongWidths,shizhongPaint} from './shizhong-junction.js';
+import {siweiSidewalk,siweiJunctionAsphalt} from './siwei-junction.js';
 import {minshengSidewalk} from './minsheng-arcades.js';
 import {binhaiBrickApron} from './binhai-harbor-stop.js';
 import {groundRoads} from './road-ownership.js';
@@ -106,12 +107,14 @@ export function streetGround(parent,points){
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.14,.075),mix(.26,hole,visibility)*.8);`);
   };
   const surfaceType={asphalt:'road',wood:'wood',grass:'grass',grass_paver:'grassBlock',fine_gravel:'gravel',paving_stones:'brick','concrete:plates':'slabs',concrete:'slabs',stepping_stones:'slabs'};
+  const siwei=near.has(key(1372,-770))?siweiJunctionAsphalt():null;
   function quad(a,b,c,d,h,type){
     if(Math.hypot(c[0]-a[0],c[1]-a[1])>90){
       const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],left=mid(a,c),right=mid(b,d);
       quad(a,b,left,right,h,type);quad(left,right,c,d,h,type);return;
     }
     const x=(a[0]+d[0])/2,z=(a[1]+d[1])/2,cell=key(x,z);if(!near.has(cell))return;
+    if(siwei&&type==='road'&&h===.050)siwei.covered(a,b,c,d);
     const id=cell+type;if(!batches.has(id))batches.set(id,{x,z,type,pos:[],uv:[]});
     const batch=batches.get(id);
     for(const p of [a,c,b,b,c,d]){batch.pos.push(p[0],h,p[1]);batch.uv.push(p[0]*.20,p[1]*.20);}
@@ -143,12 +146,19 @@ export function streetGround(parent,points){
   for(const [kind,w,n,s,p] of groundRoads){
     if(kind==='road'&&dreamMallBoulevard(p,strip))continue;
     if(dayiParkSurface(p,w,surfaceType[s]||'path',strip,quad))continue;
+    // Pier 22's public promenade and the strip into the exhibition hall.
+    // Aerial and side views show neutral pavers. Retain the separate
+    // grass-block connector through the play park in its original state.
+    if(kind==='path'&&((p[0][0]===718.2&&p[0][1]===472)||(p[0][0]===694.8&&p[0][1]===296.8))){
+      strip(p,w,'westShoreTiles',.069);continue;
+    }
     if(kind==='road'&&linhaiRoad(p,strip))continue;
     if(kind==='road'){
       const street=libraryCarriageway(p);
       if(street){strip(street.alignment,street.widths,'road',.050,n);continue;}
     }
     if(kind==='path'&&isLibrarySidewalk(p)){strip(p,w,librarySidewalkSurface,.069);continue;}
+    if(kind==='path'&&siweiSidewalk(p,w,surfaceType[s]||'path',strip))continue;
     if(kind==='path'&&xinguangSidewalk(p,w,strip,quad))continue;
     if(kind==='path'&&westShoreSurface(p,w,surfaceType[s]||'path',strip,quad))continue;
     if(kind==='path'&&raisedTerraceWay(p)){strip(p,Math.max(3.3,w),'westLanding',.131+terraceHeight);continue;}
@@ -228,6 +238,7 @@ export function streetGround(parent,points){
       }
     }
   }
+  siwei?.finish(quad);
   shizhongPaint(strip);
   minshengSidewalk(quad,strip);
   binhaiBrickApron(quad,strip);

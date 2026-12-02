@@ -1,6 +1,7 @@
 import {guoyanTowers} from '../data/exhibition-quay.js';
 import {steelTowerKey,chenggongApartmentHeight} from './chenggong-frontage.js';
 import buildings from '../data/distant-buildings.js';
+import {siweiProfile} from './siwei-junction.js';
 
 // World coordinates are shared with street geometry. The mapped upper parts
 // of the 85 Sky Tower remain visible close up; its base is in the street layer.
@@ -8,6 +9,7 @@ export function citySkyline(scene,route){
   const tiles=new Map(),size=240;
   const extent=new THREE.Box3().setFromPoints(route).expandByScalar(1300);
   for(const [mappedHeight,ring,base=0,pointed=false] of buildings){
+    if(siweiProfile(ring))continue; // These corner buildings have continuous near and distant shells.
     const height=chenggongApartmentHeight(ring[0])??mappedHeight;
     const steel=ring[0].join()===steelTowerKey;
     const paired=guoyanTowers.has(ring[0].join());

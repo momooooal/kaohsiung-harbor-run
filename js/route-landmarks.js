@@ -6,6 +6,7 @@ import {drawKaohsiungTrafficDeck} from './kaohsiung-bridge-deck.js';
 import {isLibraryFrontageRow,libraryTreePosition} from './library-boulevard.js';
 import {xinguangTreeRow,xinguangTreePosition} from './xinguang-frontage.js';
 import {waterfrontBuildings} from './exhibition-quay-buildings.js';
+import {expoWestMarina} from './expo-west-marina.js';
 import {guoyanTowers,whaleHalls} from '../data/exhibition-quay.js';
 import {coralFrontage,terminalEnvelope} from './harbor-frontages.js';
 import {waterfrontWalks} from './waterfront-walks.js';
@@ -92,6 +93,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     westLakeTerrace({key,nearby,panel,slab,group});
     chenggongFrontage({key,nearby,group,slab,panel,beam,P});
     chenggongSouth({key,nearby,group,slab,panel,beam,P,tree});
+    expoWestMarina({key,nearby,group,slab,panel,beam,P,tree});
     buildRouteDecks({nearby,key,group,beam,panel,P});
     whaleWalkEdge({key,nearby,beam,panel,P,tree});
     penglaiMargins({key,nearby,panel,tree,group,beam,P,slab});
@@ -334,7 +336,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
       }
     }
   }
-  if(!precinctOnly)corridorDetails({nearby,key,points,beam,panel,slab,P});
+  if(!precinctOnly)corridorDetails({nearby,key,group,points,beam,panel,slab,P});
   cityStreetDetails({nearby,key,panel,beam,tree,P});
   drawBridgeSignalCorners({nearby,key,panel,beam,P});
   const releaseWalks=waterfrontWalks({nearby,key,group,panel,beam,P,tree});

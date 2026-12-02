@@ -4,6 +4,7 @@ import survey from '../data/preview-landmarks.js';
 import streets from '../data/route-streets.js';
 import {panhuaRibbonSeating} from './panhua-ribbon-seating.js';
 import {panhuaWestGrove} from './panhua-west-grove.js';
+import {longxinRiverBend} from './longxin-river-bend.js';
 
 const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 const span=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -21,6 +22,7 @@ export const parkShowcase=[[510.6,-4564.1],[513.8,-4560.2],[517.7,-4563.4],[514.
 export function heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree}){
   panhuaRibbonSeating({nearby,key,group,panel,beam,P,tree});
   panhuaWestGrove({nearby,key,group,panel,beam,P,slab,tree});
+  longxinRiverBend({nearby,key,group,panel,beam,P,tree});
   const active=p=>nearby.has(key(...p));
   if(active(parkShowcase[0])){
     const [a,b,c,d]=parkShowcase;

@@ -1,6 +1,8 @@
 import {whaleHalls,marinaWater,guoyanTowers} from '../data/exhibition-quay.js';
+import {innerMarinaWater} from '../data/expo-west-marina.js';
 import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {citySkyline} from './city-skyline.js';
+import {longxinRiverChannel} from './longxin-river-channel.js';
 import {shihjiaTowerKey} from './shihjia-alignment.js';
 import {steelTowerKey} from './chenggong-frontage.js';
 import {chenggongSouthFootprints} from './chenggong-south.js';
@@ -10,6 +12,7 @@ import streets from '../data/route-streets.js';
 import {streetGround,uncoveredRoadRuns} from './street-ground.js';
 import {addRouteArchitecture} from './route-architecture.js';
 import {aozihdiArcade,isAozihdiArcade} from './aozihdi-arcade.js';
+import {siweiProfile,siweiCorner,siweiNortheast} from './siwei-junction.js';
 import {undergroundBuildings} from './mapped-building.js';
 import {footprintIndex} from './footprint-index.js';
 import {penglaiShelters} from './penglai-walk.js';
@@ -48,6 +51,7 @@ export function mappedSurroundings(project,scene,points,city){
  };
  const parking=surfaceTexture('asphalt_02.jpg');parking.wrapS=parking.wrapT=THREE.RepeatWrapping;parking.repeat.set(.18,.18);materials[6].map=parking;
  const skyline=citySkyline(scene,points);
+ const riverChannel=longxinRiverChannel(scene,points,materials[3],materials[5]);
  const facade=document.createElement('canvas');facade.width=128;facade.height=96;
  const ink=facade.getContext('2d');ink.fillStyle='#d9d2bf';ink.fillRect(0,0,128,96);ink.fillStyle='#a8a598';ink.fillRect(0,84,128,10);
  for(const x of [12,70]){ink.fillStyle='#736f66';ink.fillRect(x,23,40,47);ink.fillStyle='#718b92';ink.fillRect(x+3,26,34,39);ink.fillStyle='#b6c3c2';ink.fillRect(x+18,26,3,39);ink.fillRect(x-2,69,44,3);}
@@ -72,15 +76,17 @@ export function mappedSurroundings(project,scene,points,city){
  const extra=[...(city?[]:blocks.buildings),...streets.buildings,...context.buildings,...survey.buildings].filter(([,ring])=>{
    return !covered.has(ring[0].map(Math.round).join())&&occupied.add(ring);
  });
- const sites=extra.map(([height,ring],i)=>({height,ring,style:i%3}));
+ const sites=extra.map(([height,ring],i)=>({height,ring,style:i%3,corner:siweiProfile(ring)}));
+ sites.push({height:siweiProfile(siweiNortheast).height,ring:siweiNortheast,corner:siweiProfile(siweiNortheast)});
  const architecture=new THREE.Group();scene.add(architecture);
- const updateArchitecture=addRouteArchitecture(architecture,extra.filter(([,ring])=>!isAozihdiArcade(ring)),[{path:points.map(p=>[p.x,p.z])}],new Map(),false,true);
+ const updateArchitecture=addRouteArchitecture(architecture,extra.filter(([,ring])=>!isAozihdiArcade(ring)&&!siweiProfile(ring)),[{path:points.map(p=>[p.x,p.z])}],new Map(),false,true);
  const arcadeFinish=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
  for(const ring of [...(city?[]:blocks.water),...context.water,...river.outer])sites.push({height:0,ring,style:3});
  // The scenic lake is an OSM multipolygon. Its island is dry land.
  sites.push({height:0,ring:lakeShore,holes:[lakeIsland],style:3});
  // Join the more detailed quay outline to the coarser harbour polygon on its wet side.
  sites.push({height:0,style:3,ring:marinaWater});
+ sites.push({height:0,style:3,ring:innerMarinaWater});
  for(const ring of [...context.green,...survey.green])sites.push({height:0,ring,style:5});
  const roads=streetGround(scene,points);
  const frontages=streetFrontages(group,points);
@@ -90,6 +96,10 @@ export function mappedSurroundings(project,scene,points,city){
   sites.push({height:0,style:4,ring:left.concat(right.reverse())});
  }
  function mesh(site){
+  if(site.corner){
+    const object=new THREE.Mesh(siweiCorner(site.ring,site.corner),arcadeFinish);
+    object.name=site.corner.name;group.add(object);return object;
+  }
   if(site.height&&isAozihdiArcade(site.ring)){
     const object=new THREE.Mesh(aozihdiArcade(site.ring,site.height),arcadeFinish);
     object.name='博愛二路東側騎樓';group.add(object);return object;
@@ -116,7 +126,7 @@ export function mappedSurroundings(project,scene,points,city){
  let last=new THREE.Vector2(Infinity,Infinity);
  return {
   update(position){skyline.update(position);roads.update(position);frontages.update(position);updateArchitecture(position.x,position.z);const point=new THREE.Vector2(position.x,position.z);if(last.distanceTo(point)<18)return;last=point;
-   for(const site of sites){const d=site.bounds.distanceToPoint(point);if(d<305&&!site.object)site.object=mesh(site);if(d>350&&site.object){group.remove(site.object);site.object.geometry.dispose();site.object=null;}} },
+   for(const site of sites){const d=site.bounds.distanceToPoint(point),range=site.corner?1100:305;if(d<range&&!site.object)site.object=mesh(site);if(d>range+45&&site.object){group.remove(site.object);site.object.geometry.dispose();site.object=null;}} },
   leavesBank(from,to){
     const p=new THREE.Vector2(to.x,to.z);
     // Deck footprints and the mapped boardwalk are traversable above water.
@@ -125,6 +135,7 @@ export function mappedSurroundings(project,scene,points,city){
     return wet.some(s=>s.bounds.containsPoint(p)&&inWater(to.x,to.z,s)&&!inWater(from.x,from.z,s));
   },
   buildings:group,
-  dispose(){skyline.dispose();parking.dispose();grass.dispose();roads.dispose();frontages.dispose();group.children.forEach(o=>o.geometry.dispose());architecture.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});scene.remove(architecture);arcadeFinish.dispose();windows.dispose();walls.dispose();materials.forEach(m=>m.dispose());scene.remove(group);}
+  riverChannel,
+  dispose(){riverChannel?.dispose();skyline.dispose();parking.dispose();grass.dispose();roads.dispose();frontages.dispose();group.children.forEach(o=>o.geometry.dispose());architecture.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});scene.remove(architecture);arcadeFinish.dispose();windows.dispose();walls.dispose();materials.forEach(m=>m.dispose());scene.remove(group);}
  };
 }

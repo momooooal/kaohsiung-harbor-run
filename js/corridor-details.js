@@ -3,13 +3,15 @@ import {penglaiGrassTrack} from './penglai-walk.js';
 import {libraryBoulevard} from './library-boulevard.js';
 import {xinguangStreetShops} from './xinguang-frontage.js';
 import {binhaiHarborStop} from './binhai-harbor-stop.js';
+import {urbanSpotlight} from './urban-spotlight.js';
 
 // Source geometry stays in the same east/south metre grid as the route.
 // Physical fixtures retain their mapped position when a guide overlaps them.
-export function corridorDetails({nearby,key,points,beam,panel,slab,P}){
+export function corridorDetails({nearby,key,group,points,beam,panel,slab,P}){
   libraryBoulevard({nearby,key,beam,panel,P});
   xinguangStreetShops({nearby,key,beam,panel,P});
   binhaiHarborStop({nearby,key,beam,panel,slab,P});
+  urbanSpotlight({nearby,key,group,panel,beam,P});
   // Chenggong Bridge (OSM area 432381353). The pair of light-rail tracks
   // crosses a separate deck to its west. The photographed pavement and
   // railing follow the traffic bridge, including the eastern running line.
@@ -62,6 +64,7 @@ export function corridorDetails({nearby,key,points,beam,panel,slab,P}){
     const [x,z]=line[0];
     if(kind==='bus'||kind==='bollard'){
       const bus=kind==='bus';
+      if(bus&&id==='n1305101359')continue; // The park-side platform is built by urbanSpotlight.
       if(bus&&id==='n3470829696')continue; // The blue shelter is on the curbside waiting island.
       beam(P(line[0],.08),P(line[0],bus?2.65:.78),bus?.05:.095,0x818888);
       if(bus){

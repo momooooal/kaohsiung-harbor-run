@@ -1,10 +1,12 @@
 import {shizhongStreetCorner} from './shizhong-junction.js';
 import {minshengArcades} from './minsheng-arcades.js';
+import {siweiIslands} from './siwei-junction.js';
 // Local metre coordinates, clockwise bearings from north. Reference images and
 // observation dates are listed in DATA-SOURCES.md. Furniture is illustrative.
 export function cityStreetDetails({nearby,key,panel,beam,tree,P}){
   shizhongStreetCorner({nearby,key,panel,beam,tree,P});
   minshengArcades({nearby,key,panel,beam,tree,P});
+  siweiIslands({nearby,key,panel,tree,beam,P});
   function frontage(x,z,bearing,draw){
     if(!nearby.has(key(x,z)))return;
     const h=bearing*Math.PI/180,c=Math.cos(h),s=Math.sin(h);

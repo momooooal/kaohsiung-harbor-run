@@ -2,17 +2,17 @@ import {berths} from '../data/exhibition-quay.js';
 
 // Public views show leisure craft moored alongside floating fingers.
 // Hull forms and berth occupancy are illustrative, not a real-time inventory.
-export function marinaBerths({nearby,key,group,panel,beam,P}){
-  if(!nearby.has(key(...berths[0][0])))return;
+export function marinaBerths({nearby,key,group,panel,beam,P},lines=berths,includePier=true){
+  if(!nearby.has(key(...lines[0][0])))return;
   const pos=[],col=[],tint=new THREE.Color();
   function face(a,b,c,ink){
     pos.push(...a,...b,...c);tint.setHex(ink).convertSRGBToLinear();
     for(let k=0;k<3;k++)col.push(tint.r,tint.g,tint.b);
   }
   function strip(a,b,c,d,ink){face(a,b,c,ink);face(a,c,d,ink);}
-  for(const [i,line] of berths.entries()){
+  for(const [i,line] of lines.entries()){
     const a=line[0],b=line.at(-1),len=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/len,dz=(b[1]-a[1])/len;
-    panel(a,b,.21,.29,1.24,0x8b8276);
+    if(includePier)panel(a,b,.21,.29,1.24,0x8b8276);
     beam(P(a,.02),P(a,1.96),.13,0x465055);beam(P(a,1.94),P(a,2.12),.135,0xe1ded0);
     if(len<12||i%4===0)continue;
     const L=Math.min(len-1.8,9.8+2.6*(i%3)),w=1.53+.17*(i%3);
@@ -40,5 +40,5 @@ export function marinaBerths({nearby,key,group,panel,beam,P}){
     }
   }
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
-  group(...berths[0][0]).add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})));
+  group(...lines[0][0]).add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})));
 }
