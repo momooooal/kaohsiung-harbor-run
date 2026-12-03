@@ -1,4 +1,4 @@
-import {aboutPage} from './project-history.js';
+import {aboutPage,mountAbout} from './about.js';
 import {communityPage} from './civic.js?v=public-20261203';
 import {previewPage,mountPreview} from './route-preview.js';
 let catalog;
@@ -156,9 +156,9 @@ function render() {
   if(isGame)document.querySelector('.game-shell').after(notesSection('explore'));
   if (path === '/community') renderResults();
   window.scrollTo(0, 0);
-  if(path==='/about/contact') document.querySelector('.journey a')?.focus();
+  if(path==='/about'||path==='/about/contact') dispose=mountAbout();
   if(path==='/explore/walk'||entrance)document.querySelector('#game-stage')?.scrollIntoView({block:'center'});
-  document.title = `${path === '/' ? '跑出你的高雄' : preview ? chosen.name+' · 3D 探索' : document.querySelector('main h1')?.textContent || '跑出你的高雄'}｜友善跑步地圖`;
+  document.title = `${path === '/' ? '跑出你的高雄' : path.startsWith('/about') ? '計畫介紹' : preview ? chosen.name+' · 3D 探索' : document.querySelector('main h1')?.textContent || '跑出你的高雄'}｜友善跑步地圖`;
 }
 
 try {
