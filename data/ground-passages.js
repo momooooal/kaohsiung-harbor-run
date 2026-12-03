@@ -18,8 +18,14 @@ export const southBridgeTurn = [22.6205637,120.290282];
 const bridgeCorner=bankApproach[0];
 const bridgeWalk=[southBridgeEntry,southBridgeTurn,southBridgeEntry,bridgeCorner,
   ...hedongSections.flatMap(s=>s.line.slice(1))];
+// OSM node 5834591591 ends on the literature museum wall. Turn outside on
+// the same park footway, 1.15 m before that node; this is not a door location.
+const museumFootway = [22.625430,120.298074];
+const museumWall = [22.625463,120.298061];
+export const museumOutdoorTurn = [22.625453248,120.298064842];
 const longxinBase = [22.65227,120.301413];
 const same = (a,b) => a[0]===b[0] && a[1]===b[1];
+const outsideMuseum = p => same(p,museumWall) ? museumOutdoorTurn : p;
 
 export function replacePassage(line, replacement) {
   const start=line.findIndex(p=>same(p,replacement[0]));
@@ -32,7 +38,7 @@ export function centralGroundLegs(geometry) {
   const [out,...rest]=geometry;
   let line=out.coordinates;
   for(const passage of [terminalGround,bridgeWalk,...centralSidewalks.map(s=>s.coordinates)])line=replacePassage(line,passage);
-  return [{...out,coordinates:line},...rest];
+  return [{...out,coordinates:line.map(outsideMuseum)},...rest];
 }
 
 // The original coordinate trace visits the middle of Longxin's vehicle deck
@@ -54,6 +60,11 @@ const bridgeModes={
 const span={id:'central-south-bridge-walk',name:'高雄橋南側',suggestedHoldModes:[],modes:bridgeModes};
 export function bindCentralGround(edges, harbor, key) {
   const leg='central-52-out';
+  for(const [a,b] of [[museumFootway,museumWall],[museumWall,museumWall],[museumWall,museumFootway]]){
+    const original=edges.get(key(a,b,leg));
+    if(!original)throw Error('文學館小徑缺少原路段通行資料。');
+    edges.set(key(outsideMuseum(a),outsideMuseum(b),leg),original);
+  }
   for(let i=1;i<terminalGround.length;i++){
     const a=terminalGround[i-1],b=terminalGround[i];
     const segment=harbor.segments.find(s=>{

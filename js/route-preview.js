@@ -1,5 +1,6 @@
 import {loadAudit,edgeKey,advice,transitLinks} from './mobility.js';
 import {visionContactAdjustment} from './vision-bridge.js';
+import {showcaseContact} from './panhua-showcase.js';
 import {previewCourse, nearestDistance, clearanceGeometry} from './preview-course.js';
 import {harborServices, endpointActions} from './harbor-services.js';
 import {assemblePreviewLane} from './preview-lane.js';
@@ -7,7 +8,7 @@ import {bindRouteDecks,deckHeight} from './route-decks.js';
 import {terraceEdge} from './west-lake-terrace.js';
 import {visionTurn} from './vision-course.js';
 
-import {routeActor} from './route-actor.js';
+import {routeActor,restingContactY} from './route-actor.js';
 import {corridorCollisions} from './route-collision.js';
 import {daylightSky,surfaceTexture} from './daylight.js';
 import {MODES} from './explore.js';
@@ -435,7 +436,8 @@ export function mountPreview(data,route,sectionId){
     const angle=heading-lastHeading;
     lastHeading+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-dt*13));
     const facing=new THREE.Vector3(Math.sin(lastHeading),0,Math.cos(lastHeading));
-    avatar.root.position.copy(p);avatar.root.position.y+=.14+visionContactAdjustment(p.x,p.z,mode);avatar.root.rotation.y=lastHeading+Math.PI;avatar.root.visible=third;
+    const showcaseOffset=showcaseContact(p.x,p.z,restingContactY(mode));
+    avatar.root.position.copy(p);avatar.root.position.y+=.14+visionContactAdjustment(p.x,p.z,mode)+showcaseOffset;avatar.root.rotation.y=lastHeading+Math.PI;avatar.root.visible=third;
     const step=free?Math.sign(move)*Math.hypot(walked,offset-previousOffset):walked;
     const walkingBike=mode==='bike'&&segments[toFull(index)]?.modes.bike.status==='dismount';
     phase+=Math.abs(step);if(!paused)inStride=Math.abs(step)>.0001;avatar.pose(phase,inStride,walkingBike);
@@ -451,7 +453,7 @@ export function mountPreview(data,route,sectionId){
       if(Number.isFinite(hit))camera.position.lerpVectors(target,camera.position,clamp((hit-.16)/target.distanceTo(camera.position),.04,1));
       camera.lookAt(target);
     }else{
-      camera.position.copy(p);camera.position.y+=MODES[walkingBike?'walk':mode].eye+.14;
+      camera.position.copy(p);camera.position.y+=MODES[walkingBike?'walk':mode].eye+.14+showcaseOffset;
       const aim=camera.position.clone().add(forward);aim.y+=Math.tan(pitch-.055);
       camera.lookAt(aim);
     }

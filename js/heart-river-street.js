@@ -6,6 +6,8 @@ import {panhuaRibbonSeating} from './panhua-ribbon-seating.js';
 import {panhuaWestGrove} from './panhua-west-grove.js';
 import {longxinRiverBend} from './longxin-river-bend.js';
 import {tongmengGarden} from './tongmeng-frontage.js';
+import {parkShowcase} from './panhua-showcase.js';
+export {parkShowcase};
 
 const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 const span=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -16,10 +18,6 @@ const palms=new Map([
   ['100.5,-4349.1',[-Infinity,Infinity]],['727.3,-4537.6',[835,Infinity]]
 ]);
 export function heartPalmRow(line){return palms.get(line[0].join());}
-// Former ticket booth in Panhua Park, OSM 1274634217. Its glass enclosure
-// is set back beneath the deep, square red-tiled fascia (city photo, Dec 2025).
-export const parkShowcase=[[510.6,-4564.1],[513.8,-4560.2],[517.7,-4563.4],[514.5,-4567.3]];
-
 export function heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree}){
   tongmengGarden({nearby,key,panel,slab,tree});
   panhuaRibbonSeating({nearby,key,group,panel,beam,P,tree});

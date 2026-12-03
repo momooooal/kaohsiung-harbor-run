@@ -1,3 +1,5 @@
+import {mallStreetCorner,mallStreetFacade,mallStreetGarden,mallNorthName} from './dream-mall-west.js';
+
 // OSM way 205030322 (outline) and node 6141419166 (wheel). The north wing,
 // light court and roof axis also follow the NLSC orthophoto. Northeast and
 // east facades: July / June 2026, panos wSEXX5ZqJ99Tyg9mAYtQjg and
@@ -10,10 +12,9 @@ const northGlass=[[1651.5,1625.1],[1651.5,1601.9],[1676.7,1597.7],[1694.3,1594.7
 const southStone=[[1653.4,1645.2],[1674.4,1648.6],[1702,1639],[1730,1631],
   [1766,1617],[1782.6,1609.9],[1794,1614.1],[1797.8,1597.3],[1820,1589],
   [1820.4,1579.1],[1872.4,1575.3],[1889.9,1635],[1871.7,1641.2],[1882.6,1669.7],
-  [1708.7,1732.4],[1683.1,1741.6],[1673.9,1716.8],[1603.3,1741.3],[1590.7,1713.2],
-  [1592.7,1702.6],[1576.2,1676.4],[1602.6,1663.1],[1636.6,1645.6],[1638.5,1649.4]];
+  [1708.7,1732.4],[1683.1,1741.6],[1673.9,1716.8],mallStreetCorner.south,mallStreetCorner.north,[1651,1658.1]];
 const hub=[1745.12,77.5,1666.93];
-const nearBounds=[1576,1559,1890,1742];
+const nearBounds=[1572,1559,1890,1751];
 
 export function isDreamMallFootprint(ring){
   return ring?.length>=24&&ring.some(([x,z])=>Math.abs(x-1651.49)<1&&Math.abs(z-1625.07)<1);
@@ -110,6 +111,10 @@ function buildMall(){
 
   for(let i=0;i<southStone.length;i++){
     const a=southStone[i],b=southStone[(i+1)%southStone.length],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    if(a===mallStreetCorner.south||a===mallStreetCorner.north){
+      mallStreetFacade(a,b,a===mallStreetCorner.north?'north':'west',quad);
+      continue;
+    }
     const bays=Math.max(1,Math.round(length/12));
     let bottom=.03;
     for(let floor=0;floor<9;floor++){
@@ -154,6 +159,7 @@ function buildMall(){
     for(let i=0;i<sides;i++)quad(vertex(a,i),vertex(a,i+1),vertex(b,i+1),vertex(b,i),colour);
   }
   const rim=(angle,r,across)=>wheelPoint(Math.cos(angle)*r,hub[1]+Math.sin(angle)*r,across);
+  mallStreetGarden({plainWalls,triangle,rod});
   const cabins=36,step=Math.PI*2/cabins,outerRim=24.80; // Outside of the 0.23 m tube reaches y=102.5 m.
   for(let i=0;i<cabins;i++){
     const angle=i*step,next=angle+step;
@@ -181,6 +187,7 @@ function buildMall(){
   geo.setAttribute('color',new THREE.Float32BufferAttribute(colours,3));
   geo.computeVertexNormals();geo.computeBoundingSphere();
   const mesh=new THREE.Mesh(geo,mallMaterial());mesh.name='夢時代北館、南館與屋頂摩天輪';
+  mesh.add(mallNorthName(southStone[southStone.length-1]));
   return mesh;
 }
 
@@ -193,6 +200,8 @@ export function dreamMall(scene,route){
     if(mesh)mesh.visible=range<(mesh.visible?1570:1490);
   },dispose(){
     if(!mesh)return;
-    scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();mesh=null;
+    scene.remove(mesh);
+    for(const part of mesh.children){part.geometry.dispose();part.material.map?.dispose();part.material.dispose();}
+    mesh.geometry.dispose();mesh.material.dispose();mesh=null;
   }};
 }

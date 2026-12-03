@@ -23,6 +23,7 @@ import {hedongFrontApron} from '../data/hedong-bank.js';
 import {raisedTerraceWay,terraceHeight} from './west-lake-terrace.js';
 import {westShoreSurface} from './west-lake-shore.js';
 import {cutBankMaterial,southBankWalk} from './panhua-south-bank.js';
+import {showcasePaving} from './panhua-showcase.js';
 import {chenggongSouthGround,dreamMallBoulevard} from './chenggong-south.js';
 import {c6Ground} from './chenggong-c6.js';
 import {forecourtGround,retailPaving,retailPath} from './decathlon-forecourt.js';
@@ -78,6 +79,16 @@ export function streetGround(parent,points){
   };
   finish('gravel','aerial_grass_rock.jpg',0xaca99d);
   finish('slabs','concrete_pavement_02.jpg',0xc3c0b9);
+  finish('showcasePavers','concrete_pavement_02.jpg',0xbcbdbc);
+  materials.get('showcasePavers').onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      vec2 grid=vec2(dot(vUv,vec2(.773,-.634)),dot(vUv,vec2(.634,.773)))*vec2(19.,34.);
+      grid.x+=.5*mod(floor(grid.y),2.);
+      vec2 edge=.5-abs(fract(grid)-.5),pixel=max(fwidth(grid),vec2(.001));
+      vec2 joint=(1.-smoothstep(vec2(.008),vec2(.008)+pixel,edge))*(1.-smoothstep(vec2(.16),vec2(.5),pixel));
+      float grain=dot(diffuseColor.rgb,vec3(.25,.62,.13));
+      diffuseColor.rgb=vec3(.32,.335,.34)*(.68+.56*grain)*(1.-.24*max(joint.x,joint.y));`);
+  };
   finish('retailConcrete','concrete_pavement_02.jpg',0xe2e2de);
   finish('dreamAvenue','concrete_pavement_02.jpg',0xe5cfaa);
   dreamPavementMaterial(materials.get('dreamAvenue'));
@@ -196,6 +207,7 @@ export function streetGround(parent,points){
   if(near.has(key(2010,696))||near.has(key(2372,1190)))shihjiaStreetGround(quad,strip);
   for(const [kind,w,n,s,p] of groundRoads){
     if(kind==='path'){
+      if(showcasePaving(p,w,quad))continue;
       const retail=retailPath(p);
       if(retail==='track')continue;
       if(retail==='door'){strip(p,w,'retailConcrete',.069);continue;}

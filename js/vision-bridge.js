@@ -1,4 +1,5 @@
 import {visionEastDeck, visionWestDeck, visionSouthApproach, visionNorthLanding} from '../data/vision-bridge.js';
+import {restingContactY} from './route-actor.js';
 
 // Street View: June 2026, both directions along the road. On either side
 // the vehicle crash barrier and the river railing are different structures.
@@ -43,8 +44,7 @@ export function visionContactAdjustment(x,z,mode){
   }
   // Resting shoe sole (.13-.069), bicycle tyre (.42-.38-.075),
   // and wheelchair rear tyre (.55-.43-.075), in actor-local metres.
-  const localBottom=mode==='bike'?-.035:mode==='wheelchair'?.045:.061;
-  return -blend*localBottom;
+  return -blend*restingContactY(mode);
 }
 
 // Both endpoints must be on the mapped eastern way. A transverse road or

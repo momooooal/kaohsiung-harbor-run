@@ -1,5 +1,8 @@
 import {makeActor} from './explore.js';
 
+// Actor-local resting contact is the bottom of the tyre or standing shoe.
+export const restingContactY=mode=>mode==='bike'?-.035:mode==='wheelchair'?.045:.061;
+
 // Actor-local metres. The existing models face -Z and the axle runs along X.
 export function routeActor(mode) {
   const root = makeActor(mode), person = root.userData.person || root;
