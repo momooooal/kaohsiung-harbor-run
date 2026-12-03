@@ -4,6 +4,7 @@ import {c6Access} from '../data/chenggong-c6-access.js';
 import {chenggong} from '../data/harbor-course.js';
 import {previewCourse} from './preview-course.js';
 import {bindVisionAccess,visionLegs} from './vision-course.js';
+import {centralGroundLegs,bindCentralGround} from '../data/ground-passages.js';
 
 const ids = ['harbor-108', 'central-52', 'heart-5'];
 let pending;
@@ -24,6 +25,7 @@ export async function loadAudit(id) {
     }
   }
   if(id==='heart-5')bindVisionAccess(edges,route.geometry,edgeKey);
+  if(id==='central-52')bindCentralGround(edges,report.routes.find(r=>r.routeId==='harbor-108'),edgeKey);
   if(id==='harbor-108'){
     const leg=route.geometry[0].segmentId;
     for(let i=1;i<chenggong.length;i++){
@@ -43,6 +45,7 @@ export function advice(segment, mode) {
   return [segment.name+' · '+labels[m.status]+'。'+m.reason,m.action.replace(/^建議處理（未套用網站）：/, ''),...notes].join(' ');
 }
 export function mainLegs(route) {
+  if (route.variantId === 'central-52') return centralGroundLegs(route.geometry);
   if (route.variantId === 'heart-5') return visionLegs(route.geometry);
   if (route.variantId !== 'harbor-108') return route.geometry;
   const p = previewCourse(route);

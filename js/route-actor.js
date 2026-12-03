@@ -102,8 +102,13 @@ export function routeActor(mode) {
     const perpendicular=v(0,-edge.z,edge.y).normalize();
     return mid.addScaledVector(perpendicular,bend*Math.sqrt(Math.max(.0001,length*length-d*d/4)));
   }
-  function pose(travel,active){
-    const run=mode==='run',bike=mode==='bike',chair=mode==='wheelchair',assist=mode==='cane';
+  function pose(travel,active,pushing=false){
+    const run=mode==='run',bike=mode==='bike'&&!pushing,chair=mode==='wheelchair',assist=mode==='cane';
+    if(mode==='bike'){
+      person.scale.setScalar(pushing?1:.86);
+      person.position.set(pushing?-.52:0,pushing?0:.31,pushing?-.34:.08);
+      person.rotation.x=pushing?0:-.27;
+    }
     const rate=bike?3.3:chair?3:run?3.15:assist?4.5:4;
     for(const l of limbs){
       const s=l.side,phase=travel*rate+(s===1?Math.PI:0),wave=active?Math.sin(phase):0;
@@ -120,6 +125,11 @@ export function routeActor(mode) {
         const stride=run?.45:assist?.17:.32;
         foot=v(s*.15,.13+Math.max(0,wave)*(run?.31:.12),-wave*stride);
         hand=v(s*.32,run?1.14:assist&&s===1?.95:.89,run?-.40+wave*.26:assist&&s===1?-.24+wave*.10:wave*.25-.06);
+      }
+      if(pushing){
+        for(const p of [hip,shoulder,foot,hand])p.add(person.position);
+        if(s===1)hand.set(-.26,1.10,-.8);
+        l.pedal.position.set(s*.17,.47,-.18+s*.16);
       }
       const knee=joint(hip,foot,chair?.42:.47,1);
       const elbow=joint(shoulder,hand,bike?.38:.36,-1);

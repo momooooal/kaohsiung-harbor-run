@@ -6,6 +6,7 @@ import dividedStreets from '../data/divided-streets.js';
 import {shizhongWidths,shizhongPaint} from './shizhong-junction.js';
 import {siweiSidewalk,siweiJunctionAsphalt} from './siwei-junction.js';
 import {minshengSidewalk} from './minsheng-arcades.js';
+import {xintianCornerPaving} from './xintian-corner.js';
 import {binhaiBrickApron} from './binhai-harbor-stop.js';
 import {groundRoads} from './road-ownership.js';
 import {bridgeCrossingType,drawBridgeCycleStrip} from './kaohsiung-bridge-crossings.js';
@@ -217,6 +218,7 @@ export function streetGround(parent,points){
     // The November 2025 walking panorama follows the west sidewalk, while
     // the adopted S43 line still lies in the road. Split this mapped edge at
     // the limits of the observed paving; keep the driveway crossing clear.
+    if(kind==='path'&&xintianCornerPaving(p,quad,strip,w))continue;
     const sidewalk=p.findIndex((v,i)=>v[0]===1169.5&&v[1]===-1286.7&&p[i+1]?.[0]===1118.8);
     if(kind==='path'&&sidewalk>=0){
       const a=p[sidewalk],b=p[sidewalk+1],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);

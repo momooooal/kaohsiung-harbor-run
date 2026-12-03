@@ -1,6 +1,6 @@
 import {loadAudit,edgeKey,advice,transitLinks} from './mobility.js';
 import {visionContactAdjustment} from './vision-bridge.js';
-import {previewCourse, nearestDistance} from './preview-course.js';
+import {previewCourse, nearestDistance, clearanceGeometry} from './preview-course.js';
 import {harborServices, endpointActions} from './harbor-services.js';
 import {assemblePreviewLane} from './preview-lane.js';
 import {bindRouteDecks,deckHeight} from './route-decks.js';
@@ -50,7 +50,10 @@ const waterfrontStarts={
   'linhai-school':{route:'harbor-108',name:'臨海二路鼓山國小前',coordinates:[22.623420,120.271190],bearing:122},
   'linhai-station':{route:'harbor-108',name:'臨海二路哈瑪星站前',coordinates:[22.622095,120.273520],bearing:122},
   'shizhong':{route:'central-52',name:'市中一路街口',coordinates:[22.6222491,120.2922974],bearing:25},
-  'kaohsiung-bridge':{route:'central-52',name:'查看高雄橋東端車道折返（停止導行）',coordinates:[22.620622,120.290590],travelBearing:270,bearing:250},
+  'kaohsiung-bridge':{route:'central-52',name:'高雄橋東端・南側人行道',coordinates:[22.620573,120.290590],travelBearing:270,bearing:250},
+  'kaohsiung-bridge-approach':{route:'central-52',name:'高雄橋東南岸・沿河步道往橋頭',coordinates:[22.620483,120.290818],travelBearing:325,bearing:325},
+  'terminal-ground-central':{route:'central-52',name:'旅運中心・沿輕軌旁地面步道',coordinates:[22.610644,120.295390],travelBearing:297,bearing:297},
+  'terminal-ground-north':{route:'central-52',name:'旅運中心・地面步道北段',coordinates:[22.61185,120.29278],travelBearing:295,bearing:295},
   'minsheng-arcades':{route:'central-52',name:'民生二路側車道與騎樓',coordinates:[22.6252082,120.29585],bearing:86},
   'central-park-lake':{route:'central-52',name:'中央公園景觀湖畔',coordinates:[22.625439,120.298766],bearing:205},
   'urban-spotlight':{route:'central-52',name:'城市光廊・五福路候車區',coordinates:[22.62313,120.30017],travelBearing:46,bearing:114},
@@ -67,8 +70,9 @@ const waterfrontStarts={
   'lake-crossing':{route:'heart-5',name:'西湖跨湖長橋',coordinates:[22.652375,120.302516],bearing:254},
   'dolphin-deck':{route:'harbor-108',name:'海豚步道橋面',coordinates:[22.619605,120.291184],bearing:271},
   'dayi-park-bend':{route:'harbor-108',name:'大義公園・高架旁彎道',coordinates:[22.618161,120.287937],bearing:228},
-  'zhongshan-park-side':{route:'central-52',name:'中山二路停車場街廓',coordinates:[22.62251,120.301117],bearing:161},
-  'siwei-junction':{route:'central-52',name:'中山二路與四維路口',coordinates:[22.616758,120.303275],bearing:342,travelBearing:162},
+  'zhongshan-park-side':{route:'central-52',name:'中山二路停車場旁・西側人行道',coordinates:[22.62251,120.301018],bearing:161},
+  'xintian-sidewalk':{route:'central-52',name:'中山二路・新田路西南角',coordinates:[22.6213915,120.3014313],travelBearing:159,bearing:159},
+  'siwei-junction':{route:'central-52',name:'中山二路與四維路口',coordinates:[22.6167955,120.303169],bearing:342,travelBearing:162},
   'vision-bridge':{route:'heart-5',name:'願景橋東側橋面',coordinates:visionTurn,bearing:357},
   'vision-south-bank':{route:'heart-5',name:'願景橋南岸・從同盟三路河岸往橋頭',coordinates:[22.649980,120.28839],travelBearing:274,bearing:274},
   'tongmeng-bridgefront':{route:'heart-5',name:'願景橋東側・同盟三路街廓',coordinates:[22.649965,120.288704],travelBearing:100,bearing:156},
@@ -93,7 +97,7 @@ export function mountPreview(data,route,sectionId){
     audit=await loadAudit(route.variantId);
     if(route.variantId==='heart-5')({lookoutHeight}=await import('./heart-bridge.js'));
     const entry=(await import('../data/preview-clearance.js')).default[route.variantId];
-    if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(hasSpur?[course.coordinates]:route.geometry.map(g=>g.coordinates)));
+    if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js'));({mappedSurroundings}=await import('./preview-surroundings.js'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
@@ -282,9 +286,19 @@ export function mountPreview(data,route,sectionId){
   el('preview-pause').onclick=()=>pause(!paused);
   el('preview-travel').onchange=()=>{yaw=look=0;keys.clear();dirty=true;};
   const aliases={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
+  // A new press at a shared start/finish can depart along either connected
+  // leg. Holding the button through a completed lap still stops at the end.
+  const closed=origin===0&&main[0].distanceToSquared(main.at(-1))<.0025;
+  function press(key){
+    if(closed&&!keys.has(key)&&Math.abs(offset)<.01){
+      if(key==='s'&&distance===0)distance=total;
+      else if(key==='w'&&distance===total)distance=0;
+    }
+    keys.add(key);
+  }
   stage.addEventListener('keydown',e=>{
     const k=aliases[e.key]||e.key.toLowerCase();
-    if(!paused&&['w','a','s','d'].includes(k)){e.preventDefault();keys.add(k);}
+    if(!paused&&['w','a','s','d'].includes(k)){e.preventDefault();press(k);}
   },opt);
   // Menus release keyboard movement. Pointer controls retain individual captures.
   stage.addEventListener('blur',()=>keys.clear(),opt);
@@ -303,7 +317,7 @@ export function mountPreview(data,route,sectionId){
   stage.addEventListener('lostpointercapture',()=>{drag=null;},opt);
   el('preview-controls').addEventListener('pointercancel',()=>{keys.clear();drag=null;},opt);
   document.querySelectorAll('[data-move]').forEach(b=>{
-    b.addEventListener('pointerdown',e=>{e.preventDefault();if(paused)return;stage.focus({preventScroll:true});b.setPointerCapture(e.pointerId);keys.add(b.dataset.move);},opt);
+    b.addEventListener('pointerdown',e=>{e.preventDefault();if(paused)return;stage.focus({preventScroll:true});b.setPointerCapture(e.pointerId);press(b.dataset.move);},opt);
     b.addEventListener('lostpointercapture',()=>keys.delete(b.dataset.move),opt);
     b.addEventListener('pointerup',()=>keys.delete(b.dataset.move),opt);
   });
@@ -326,7 +340,12 @@ export function mountPreview(data,route,sectionId){
     frame=requestAnimationFrame(tick);
     const dt=paused?0:Math.min(.06,(now-last)/1000);last=now;
     if(paused&&!dirty)return;dirty=false;
-    const move=(Number(keys.has('w'))-Number(keys.has('s')))*MODES[mode].speed*dt;
+    const input=Number(keys.has('w'))-Number(keys.has('s'));
+    // Sample just inside the next directed edge so reversing at its first
+    // vertex also selects the correct walking speed and posture.
+    const speedSegment=segments[toFull(sample(distance+input*Math.cos(yaw)*.01).index)];
+    const pushing=mode==='bike'&&speedSegment?.modes.bike.status==='dismount';
+    const move=input*MODES[pushing?'walk':mode].speed*dt;
     const turn=Number(keys.has('d'))-Number(keys.has('a')),free=el('preview-travel').selectedIndex===1;
     if(free)yaw+=turn*dt*MODES[mode].turn;
     const next=clamp(distance+move*Math.cos(yaw),0,total);
@@ -403,7 +422,8 @@ export function mountPreview(data,route,sectionId){
     const facing=new THREE.Vector3(Math.sin(lastHeading),0,Math.cos(lastHeading));
     avatar.root.position.copy(p);avatar.root.position.y+=.14+visionContactAdjustment(p.x,p.z,mode);avatar.root.rotation.y=lastHeading+Math.PI;avatar.root.visible=third;
     const step=free?Math.sign(move)*Math.hypot(walked,offset-previousOffset):walked;
-    phase+=Math.abs(step);if(!paused)inStride=Math.abs(step)>.0001;avatar.pose(phase,inStride);
+    const walkingBike=mode==='bike'&&segments[toFull(index)]?.modes.bike.status==='dismount';
+    phase+=Math.abs(step);if(!paused)inStride=Math.abs(step)>.0001;avatar.pose(phase,inStride,walkingBike);
     if(!drag&&inStride&&!free)look*=Math.exp(-dt*2.2);
     const gaze=lastHeading+look,forward=new THREE.Vector3(Math.sin(gaze),0,Math.cos(gaze));
     if(third){
@@ -416,7 +436,7 @@ export function mountPreview(data,route,sectionId){
       if(Number.isFinite(hit))camera.position.lerpVectors(target,camera.position,clamp((hit-.16)/target.distanceTo(camera.position),.04,1));
       camera.lookAt(target);
     }else{
-      camera.position.copy(p);camera.position.y+=MODES[mode].eye+.14;
+      camera.position.copy(p);camera.position.y+=MODES[walkingBike?'walk':mode].eye+.14;
       const aim=camera.position.clone().add(forward);aim.y+=Math.tan(pitch-.055);
       camera.lookAt(aim);
     }

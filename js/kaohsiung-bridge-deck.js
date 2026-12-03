@@ -1,12 +1,12 @@
 import survey from '../data/preview-landmarks.js';
-import {bridgeTrafficLine} from '../data/kaohsiung-bridge-review.js';
+import {southBridgeEntry,southBridgeTurn} from '../data/ground-passages.js';
 import {surfaceTexture} from './daylight.js';
 
 // Deck boundary: OSM 1016085105. Both one-way roads and the two foot/cycle
 // ways are on layer 1. Coordinates below stay in the route's east/south grid.
 const [nw,ne,se,sw]=survey.features.cityBridge.line;
 const west=(nw[0]+sw[0])/2,east=(ne[0]+se[0])/2,length=east-west;
-const trafficXZ=bridgeTrafficLine.map(([lat,lon])=>[(lon-120.29)*102820,(22.61-lat)*110750]);
+const southeast=[southBridgeEntry,southBridgeTurn].map(([lat,lon])=>[(lon-120.29)*102820,(22.61-lat)*110750]);
 const mix=(a,b,t)=>a+(b-a)*t;
 function section(d,side){
   const t=d/length,n=nw.map((v,i)=>mix(v,ne[i],t)),s=sw.map((v,i)=>mix(v,se[i],t));
@@ -18,14 +18,20 @@ function height(x){
   // Low visual crown above the river datum. Not a surveyed grade or clearance.
   return 1.85*4*t*(1-t);
 }
-export function kaohsiungTrafficDeck(a,b){
-  // Only the adopted east roadway stub (and its short junction tie), in
-  // either direction. A camera below the bridge is not a walkable deck.
+function sidewalkHeight(x){
+  return height(x)+.11*Math.max(0,Math.min(1,(east-x)/4,(x-west)/4));
+}
+function innerLimit(sign,d){
+  if(sign<0)return -12.8;
+  const centre=section(d,0),normal=section(d,1),[a,b]=southeast;
+  const z=a[1]+(centre[0]-a[0])*(b[1]-a[1])/(b[0]-a[0]);
+  return (z-centre[1])/(normal[1]-centre[1])-1.65;
+}
+export function kaohsiungSideDeck(a,b){
   const same=(v,p)=>Math.hypot(v.x-p[0],v.z-p[1])<.06;
-  const endpoint=v=>same(v,trafficXZ[0])||same(v,trafficXZ[2]);
-  if(!(same(a,trafficXZ[1])&&endpoint(b)||same(b,trafficXZ[1])&&endpoint(a)))return null;
+  if(!(same(a,southeast[0])&&same(b,southeast[1])||same(b,southeast[0])&&same(a,southeast[1])))return null;
   const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len<.05)return null;
-  return {span:{id:'1016085105',width:27},a:[a.x,a.z],dx:dx/len,dz:dz/len,len,height:t=>height(mix(a.x,b.x,t))};
+  return {span:{id:'683896241',width:3.3},a:[a.x,a.z],dx:dx/len,dz:dz/len,len,height:t=>sidewalkHeight(mix(a.x,b.x,t))};
 }
 
 export function drawKaohsiungTrafficDeck({nearby,key,group,beam,panel,P}){
@@ -37,11 +43,12 @@ export function drawKaohsiungTrafficDeck({nearby,key,group,beam,panel,P}){
     for(let k=0;k<n;k++){
       const u=mix(from,to,k/n),w=mix(from,to,(k+1)/n);
       for(const [d,s] of [[u,l],[u,r],[w,l],[w,l],[u,r],[w,r]]){
-        const p=section(d,s);v.push(p[0],height(p[0])+.14+offset,p[1]);uv.push(d/4.5,s/4.5);
+        const side=typeof s==='function'?s(d):s;
+        const p=section(d,side);v.push(p[0],height(p[0])+.14+offset,p[1]);uv.push(d/4.5,side/4.5);
       }
     }
   };
-  add('road',-12.8,12.8,0,length);
+  add('road',-12.8,d=>innerLimit(1,d),0,length);
   for(const sign of [-1,1]){
     const edge=d=>{
       const t=d/length,b=nw.map((v,i)=>mix(v,ne[i],t)),a=sw.map((v,i)=>mix(v,se[i],t));
@@ -52,9 +59,9 @@ export function drawKaohsiungTrafficDeck({nearby,key,group,beam,panel,P}){
       const u=length*j/chunks,v=length*(j+1)/chunks,e0=edge(u),e1=edge(v);
       // Sidewalk width changes with the mapped bridge footprint.
       const finish='stone';if(!tops.has(finish))tops.set(finish,{v:[],uv:[]});
-      const batch=tops.get(finish),h=.11;
-      for(const [d,s] of [[u,12.8*sign],[u,e0],[v,12.8*sign],[v,12.8*sign],[u,e0],[v,e1]]){
-        const p=at(d,s,h);batch.v.push(p.x,p.y,p.z);batch.uv.push(d/4.5,s/4.5);
+      const batch=tops.get(finish),c0=innerLimit(sign,u),c1=innerLimit(sign,v);
+      for(const [d,s] of [[u,c0],[u,e0],[v,c1],[v,c1],[u,e0],[v,e1]]){
+        const p=section(d,s);batch.v.push(p[0],sidewalkHeight(p[0])+.14,p[1]);batch.uv.push(d/4.5,s/4.5);
       }
       const edgeAt=(d,inset)=>section(d,edge(d)-sign*inset);
       const outside=[edgeAt(u,.14),edgeAt(v,.14)],midY=height((outside[0][0]+outside[1][0])/2)+.14;
@@ -71,8 +78,9 @@ export function drawKaohsiungTrafficDeck({nearby,key,group,beam,panel,P}){
         const d=mix(u,v,k/8),s=edge(d)-sign*.19;
         beam(at(d,s,.30),at(d,s,1.03),.041,0xd5d5c8);
       }
-      const curb=sign*12.79,ps=section(u,curb),pe=section(v,curb);
-      panel(ps,pe,height((ps[0]+pe[0])/2)+.195,.10,.11,0xa34d47);
+      const ps=section(u,c0),pe=section(v,c1);
+      const kerb=sidewalkHeight((ps[0]+pe[0])/2)-height((ps[0]+pe[0])/2);
+      if(kerb>.008)panel(ps,pe,height((ps[0]+pe[0])/2)+.14+kerb/2,kerb,.11,0xa34d47);
     }
     add('yellow',sign*.14-.07,sign*.14+.07,0,length,.012);
     add('white',sign*8.05-.07,sign*8.05+.07,0,length,.012);

@@ -5,6 +5,7 @@ import {loadAudit,edgeKey,mainLegs,advice} from '../js/mobility.js';
 import {chenggong} from '../data/harbor-course.js';
 import {visionEastDeck,visionNorthLanding} from '../data/vision-bridge.js';
 import {visionTurn} from '../js/vision-course.js';
+import {southBridgeEntry,southBridgeTurn,terminalGround,controlledCrossing} from '../data/ground-passages.js';
 import {previewCourse} from '../js/preview-course.js';
 const d=JSON.parse(fs.readFileSync(new URL('../data/recommendations.json',import.meta.url)));
 const findings=JSON.parse(fs.readFileSync(new URL('../data/mobility-findings.json',import.meta.url)));
@@ -37,6 +38,22 @@ try{
       assert.equal(bridge.modes.walk.status,'supported');
       assert.equal(bridge.modes.wheelchair.status,'unverified');
       assert.match(bridge.modes.cane.action,/落腳/);
+      assert(!course.coordinates.some(p=>p[0]===22.652497&&p[1]===120.301332),'龍心橋車道定位支段應留在原始紀錄');
+    }
+    if(r.routeId==='central-52'){
+      const legs=mainLegs(recommended),leg=legs[0].segmentId,c=previewCourse(recommended);
+      assert.deepEqual(c.coordinates,legs.flatMap(g=>g.coordinates));
+      assert(c.legIds.length===c.coordinates.length);
+      assert(!c.coordinates.some(p=>p[0]===22.610346&&p[1]===120.294898),'不應走旅運中心服務車道');
+      assert(!c.coordinates.some(p=>p[0]===22.620621&&p[1]===120.290282),'不應在高雄橋汽車道折返');
+      assert.equal(audit.edges.get(edgeKey(terminalGround[0],terminalGround[1],leg)).modes.wheelchair.status,'blocked');
+      for(const [a,b] of [[southBridgeEntry,southBridgeTurn],[southBridgeTurn,southBridgeEntry]]){
+        assert.equal(audit.edges.get(edgeKey(a,b,leg)).modes.walk.status,'supported');
+      }
+      assert.equal(audit.edges.get(edgeKey(controlledCrossing[0],controlledCrossing[1],leg)).modes.bike.status,'dismount');
+      for(const g of legs)for(let i=1;i<g.coordinates.length;i++){
+        assert(audit.edges.has(edgeKey(g.coordinates[i-1],g.coordinates[i],g.segmentId)));
+      }
     }
     if(r.routeId==='harbor-108'){
       const link=audit.edges.get(edgeKey(chenggong[8],chenggong[9],r.geometry[0].segmentId));

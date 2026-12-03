@@ -1,4 +1,5 @@
 import {visionEastDeck, visionSouthApproach, visionNorthLanding} from '../data/vision-bridge.js';
+import {stayOnLongxinBank} from '../data/ground-passages.js';
 
 // Keep the card's turning station, shifting it laterally from the traffic lanes.
 const turningLatitude = 22.650341;
@@ -19,7 +20,7 @@ function station(line, point) {
 // The adopted bank path already exists on the return leg. Travel in either
 // direction on the connected river side of Tongmeng, staying on the south bank.
 export function visionLegs(geometry) {
-  const [out, back] = geometry;
+  const [out, back] = geometry.map(stayOnLongxinBank);
   const corner = station(back.coordinates, shoreCorner);
   const junction = station(back.coordinates, commonJunction);
   const bank = back.coordinates.slice(corner + 1, junction + 1).reverse();
@@ -56,6 +57,18 @@ function mobility(name,bridge) {
 }
 const crossing = mobility('願景橋東側人行及自行車通道',true);
 const landing = mobility('願景橋東側橋頭銜接',false);
+// OSM 753276559: the Tongmeng south-bank path crosses the Zhiping bridgehead.
+// Street View: p_KbxSEFi00fAweIRV5EEg (2026-01), HZ4MKayFYbiyvdfCBUAVsw (2026-06).
+const zhipingCrossing={
+  id:'heart-zhiping-crossing',name:'治平橋南端行人穿越道',suggestedHoldModes:[],
+  modes:{
+    walk:{status:'conditional',reason:'沿岸步道在橋頭需過街。',action:'依行人號誌通過，留意轉向車。'},
+    run:{status:'conditional',reason:'橋頭路口有車流。',action:'過街時請改用步行。'},
+    bike:{status:'dismount',reason:'路線經行人穿越道。',action:'請牽行至對側再銜接河岸步道。'},
+    wheelchair:{status:'unverified',reason:'橋頭兩端緣石坡道的高差和中央等候空間未量測。',action:'請先確認兩端均可進出。'},
+    cane:{status:'conditional',reason:'過街需經過路緣與分隔島。',action:'請留意號誌時間與腳下高差。'}
+  }
+};
 
 export function bindVisionAccess(edges, geometry, key) {
   const [out,back] = visionLegs(geometry);
@@ -81,4 +94,7 @@ export function bindVisionAccess(edges, geometry, key) {
   }
   const deck=[...visionEastDeck.slice(0,northIndex),visionTurn,...visionEastDeck.slice(northIndex)];
   for(let i=1;i<deck.length;i++)mark(deck[i-1],deck[i],crossing);
+  const bank=back.coordinates;
+  const west=station(bank,[22.649338,120.291681]),east=station(bank,[22.649337,120.2922]);
+  for(let i=west;i<east;i++)mark(bank[i],bank[i+1],zhipingCrossing);
 }

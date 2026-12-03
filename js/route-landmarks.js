@@ -32,6 +32,7 @@ import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {guyuanCorner,guyuanRearKey} from './guyuan-corner.js';
 import {gymShopfront} from './gym-shopfront.js';
 import {drawVisionBridge} from './vision-bridge.js';
+import {xintianCornerScreen} from './xintian-corner.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
 // pier spacing and architectural profiles are visual interpretations in metres.
@@ -112,6 +113,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     panhuaBridges({nearby,key,beam,panel,P,slab,tree,points});
     linhaiStreet({nearby,key,group,panel,beam,P,slab,tree});
     guyuanCorner({nearby,key,group,panel,beam,P,slab,tree});
+    xintianCornerScreen({nearby,key,panel,beam,P});
   }
   function populateRoute(){
     const f=Object.fromEntries(Object.entries(survey.features).map(([k,v])=>[k,v.line]));

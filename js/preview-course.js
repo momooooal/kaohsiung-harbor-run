@@ -1,9 +1,14 @@
 import {approach, chenggong, gymSpur} from '../data/harbor-course.js';
 import {visionCourse} from './vision-course.js';
+import {centralGroundLegs} from '../data/ground-passages.js';
 
 // Indices here refer to the assembled geographic path, before clearance offsets.
 export function previewCourse(route) {
   if (route.variantId === 'heart-5') return visionCourse(route.geometry);
+  if (route.variantId === 'central-52') {
+    const legs=centralGroundLegs(route.geometry);
+    return {coordinates:legs.flatMap(g=>g.coordinates),legIds:legs.flatMap(g=>g.coordinates.map(()=>g.segmentId)),clearanceGeometry:legs.map(g=>g.coordinates)};
+  }
   const original = route.geometry.flatMap(leg => leg.coordinates);
   if (route.variantId !== 'harbor-108') return {coordinates: original};
   const omission = route.mapOmissions?.find(part => part.segmentId === 'harbor-108-out');
@@ -20,6 +25,10 @@ export function previewCourse(route) {
     gym: before.length + there.length - 1,
     join: before.length + there.length + back.length - 1
   };
+}
+
+export function clearanceGeometry(route,course) {
+  return course.clearanceGeometry ?? (course.fork===undefined?route.geometry.map(g=>g.coordinates):[course.coordinates]);
 }
 
 export function stationsAlong(points) {
