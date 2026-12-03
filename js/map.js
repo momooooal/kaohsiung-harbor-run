@@ -58,14 +58,14 @@ export function mountMap(data, { compact = false } = {}) {
       if (selected !== 'all' && !item.routeIds?.includes(selected)) continue;
       if (!active.has(item.category)) continue;
       L.circleMarker([item.lat, item.lng], { radius: 8, color: '#0b3451', fillColor: '#26a7a4', fillOpacity: .9, weight: 2 })
-        .bindPopup(popup(item.name, `${item.category}・查核日期：${item.verifiedAt}`)).addTo(facilityLayer);
+        .bindPopup(popup(item.name, item.category)).addTo(facilityLayer);
       visible++;
     }
     if (active.has('友善合作店家')) {
       for (const item of stores) {
         if (selected !== 'all' && !item.routeIds?.includes(selected)) continue;
         L.circleMarker([item.lat, item.lng], { radius: 9, color: '#8c4d23', fillColor: '#f3a45d', fillOpacity: .95, weight: 2 })
-          .bindPopup(popup(item.name, `合作店家・查核日期：${item.verifiedAt}`)).addTo(facilityLayer);
+          .bindPopup(popup(item.name, '合作店家')).addTo(facilityLayer);
         visible++;
       }
     }
@@ -76,7 +76,7 @@ export function mountMap(data, { compact = false } = {}) {
         const total = category === '友善合作店家'
           ? stores.filter(item => selected === 'all' || item.routeIds?.includes(selected)).length
           : facilities.filter(item => item.category === category && (selected === 'all' || item.routeIds?.includes(selected))).length;
-        button.querySelector('.filter-state').textContent = total ? `已查核 ${total} 筆` : '資料待更新';
+        button.querySelector('.filter-state').textContent = total ? `${total} 處` : '資料待更新';
       }
     }
   }
@@ -91,7 +91,7 @@ export function mountMap(data, { compact = false } = {}) {
       const address = document.createElement('p'); address.textContent = item.address || '地址待更新';
       const services = document.createElement('p'); services.textContent = `服務：${Array.isArray(item.services) ? item.services.join('、') : '待更新'}`;
       const offer = document.createElement('p'); offer.textContent = item.offer ? `優惠：${item.offer}${item.limitations ? `；限制：${item.limitations}` : ''}` : '優惠資訊未提供';
-      const date = document.createElement('p'); date.className = 'small muted'; date.textContent = `資料更新：${item.updatedAt} · 查核：${item.verifiedAt}`;
+      const date = document.createElement('p'); date.className = 'small muted'; date.textContent = `資料更新：${item.updatedAt}`;
       const link = document.createElement('a'); link.href = `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}`; link.target='_blank'; link.rel='noopener'; link.className='link-arrow'; link.textContent='開啟外部導航';
       card.append(heading,address,services,offer,date,link); storeList.append(card);
     }
@@ -109,11 +109,11 @@ export function mountMap(data, { compact = false } = {}) {
         map.fitBounds(line.getBounds(), { padding: [35,35] });
       }
       L.circleMarker(route.center, { radius: 10, color: '#fff', fillColor: '#e9964d', fillOpacity: 1, weight: 3 })
-        .bindPopup(popup(route.name, route.status === 'demo' ? '示意焦點，非正式路線起點。' : '已查核路線資訊，請參考來源與更新日期。')).addTo(demoLayer);
+        .bindPopup(popup(route.name, route.status === 'demo' ? '示意焦點，非正式路線起點。' : '點選路線查看交通與沿途服務。')).addTo(demoLayer);
       title.textContent = route.name;
       summary.textContent = route.summary || '路線資訊已公開。';
-      status.textContent = route.status === 'demo' ? '示範場域；正式路徑待確認' : '已查核路線';
-      if (pathState) pathState.textContent = route.status === 'verified' && Array.isArray(route.path) ? '已查核' : '待確認';
+      status.textContent = route.status === 'demo' ? '示範場域；正式路徑待確認' : '跑步路線';
+      if (pathState) pathState.textContent = route.status === 'verified' && Array.isArray(route.path) ? '可查看' : '尚無路徑';
       length.textContent = route.activityDistanceLabel ? route.activityDistanceLabel : route.status === 'verified' && Number.isFinite(route.distanceKm) ? `${route.distanceKm} 公里` : '待確認';
       if (storeState) { const count = stores.filter(item => item.routeIds?.includes(route.id)).length; storeState.textContent = count ? `${count} 筆已確認` : '資料待更新'; }
       nav.hidden = false;
@@ -125,7 +125,7 @@ export function mountMap(data, { compact = false } = {}) {
     } else {
       map.setView([22.625, 120.303], 12);
       title.textContent = '全市總覽';
-      summary.textContent = `目前可查詢：${routes.map(item => item.name).join('、')}。其他路線將於查核後加入。`;
+      summary.textContent = `目前可查詢：${routes.map(item => item.name).join('、')}。`;
       status.textContent = '資料彙整中';
       if (pathState) pathState.textContent = '—';
       length.textContent = '—';

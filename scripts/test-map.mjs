@@ -36,12 +36,12 @@ assert.equal(elements['map-visible-count'].textContent,'目前可公開設施與
 elements['map-selection'].value='checked';elements['map-selection'].dispatch('change');
 assert.equal(elements['map-info-title'].textContent,'測試路線');
 assert.equal(elements['map-info-length'].textContent,'2.1 公里');
-assert.equal(elements['map-info-path'].textContent,'已查核');
+assert.equal(elements['map-info-path'].textContent,'可查看');
 assert.equal(elements['map-detail-link'].href,'#/routes/checked');
 assert.equal(elements['map-visible-count'].textContent,'目前可公開設施與店家：2 筆');
 assert.equal(elements['store-list'].children.length,1);
 const water=elements['facility-filters'].children.find(button=>button.dataset.category==='飲水站');
-assert.equal(water.querySelector('.filter-state').textContent,'已查核 1 筆');
+assert.equal(water.querySelector('.filter-state').textContent,'1 處');
 water.dispatch('click');
 assert.equal(elements['map-visible-count'].textContent,'目前可公開設施與店家：1 筆');
 elements['map-selection'].value='all';elements['map-selection'].dispatch('change');
