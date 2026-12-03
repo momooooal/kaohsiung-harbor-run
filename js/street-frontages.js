@@ -1,6 +1,7 @@
 import {mappedBuilding,mappedHeight,mappedColour} from './mapped-building.js';
 import footprints from '../data/route-infill.js';
 import {behindMinshengParking} from './minsheng-corner-front.js';
+import {formerPlantFootprints} from '../data/shihjia-zhongshan-aprons.js';
 
 // Additional measured footprints. Storeys and storefront finishes are interpreted.
 // A cell shares two draw calls. No Google imagery is used for the facade atlas.
@@ -40,6 +41,7 @@ export function streetFrontages(parent, routePoints) {
     tri(batch,A,B,C,tint,[0,bt,rep,bt,rep,t]);tri(batch,A,C,D,tint,[0,bt,rep,t,0,t]);
   }
   for (const footprint of footprints) {
+    if(formerPlantFootprints.has(footprint[0].join()))continue;
     const ring=behindMinshengParking(footprint);
     // This inferred four-storey shell falls within Pier 22's open paved
     // northern apron in the NLSC orthophoto. The occupied circular terrace

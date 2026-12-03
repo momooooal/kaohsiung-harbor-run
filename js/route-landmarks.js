@@ -32,8 +32,11 @@ import {linhaiFootprints,linhaiStreet} from './linhai-street.js';
 import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {guyuanCorner,guyuanRearKey} from './guyuan-corner.js';
 import {gymShopfront} from './gym-shopfront.js';
+import {decathlonForecourt,retailBuildingKeys} from './decathlon-forecourt.js';
 import {drawVisionBridge} from './vision-bridge.js';
 import {xintianCornerScreen} from './xintian-corner.js';
+import {kaixuanLinkStructures,kaixuanRoofKeys} from './kaixuan-link-scene.js';
+import {shihjiaStreetDetails} from './shihjia-zhongshan-scene.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
 // pier spacing and architectural profiles are visual interpretations in metres.
@@ -41,7 +44,9 @@ export const restoredFootprints=new Set(Object.values(survey.features).map(({lin
 // First vertex used by the legacy rounded ring assembled for the ten-stop walk.
 restoredFootprints.add("758,263");
 restoredFootprints.add(steelTowerKey);
+for(const key of retailBuildingKeys)restoredFootprints.add(key);
 for(const key of c6RoofKeys)restoredFootprints.add(key);
+for(const key of kaixuanRoofKeys)restoredFootprints.add(key);
 for(const id of chenggongSouthFootprints)restoredFootprints.add(id);
 restoredFootprints.add(binhaiStopFootprint);
 restoredFootprints.add(guyuanRearKey);
@@ -98,6 +103,9 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
   }
   if(!precinctOnly){
     gymShopfront({nearby,key,group,panel});
+    decathlonForecourt({nearby,key,group,panel,slab,beam,P,tree});
+    kaixuanLinkStructures({nearby,key,group,panel,beam,P,tree,slab});
+    shihjiaStreetDetails({nearby,key,group,panel,tree});
     populateRoute();
     drawKaohsiungTrafficDeck({nearby,key,group,beam,panel,P});
     westLakeTerrace({key,nearby,panel,slab,group});

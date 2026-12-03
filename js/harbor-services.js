@@ -64,18 +64,23 @@ export function harborServices(data, route, project, scene, stage, focusStage) {
       };
       b.onclick = respond; menu.append(b);
     }
-    const target = p.mapPlaces?.find(v=>v.name.includes(name)) || (p.mapPlaces?.length===1?p.mapPlaces[0]:null);
+    const target = p.mapPlaces?.find(v=>v.name.includes(name)) || p.mapPlaces?.find(v=>v.infoUrl && v.infoUrl===p.venueSource) || (p.mapPlaces?.length===1?p.mapPlaces[0]:null);
     const link=dialog.querySelector('a'),url=target?.infoUrl||p.publicGuide?.url;
     link.hidden=!url;
     if(url){link.href=url;link.textContent=(target?.infoUrl?'查看地點資訊':p.publicGuide.label)+' ↗';}
     menu.firstChild?.click();
     if (!dialog.open) dialog.showModal();
   }
-  function update(position,mode,closest) {
+  function update(position,mode,closest,camera) {
     const available=[];
     for (const place of places) {
       const distance=place.point.distanceTo(position);
       place.marker.visible=distance < 60;
+      if(place.marker.visible){
+        // A world-sized sprite used to cover the door as the camera reached it.
+        const size=Math.min(1.7,place.marker.position.distanceTo(camera.position)*.063);
+        place.marker.scale.set(size,size,1);
+      }
       if (distance < 52) available.push({place,distance});
     }
     available.sort((a,b)=>a.distance-b.distance);

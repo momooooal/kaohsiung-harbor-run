@@ -493,17 +493,17 @@
       "poiId": "shihjia",
       "name": "捷運獅甲站／台塑王氏昆仲公園",
       "coordinates": [
-        22.605399,
-        120.3082605
+        22.6053793,
+        120.3082315
       ],
-      "address": "捷運獅甲站；圖卡未指定集合出口",
-      "precision": "地點參考位置，非已核對入口",
-      "locationSource": "既有專案 Google Maps 地點紀錄",
-      "checkedAt": "2026-11-25",
+      "address": "捷運獅甲站 1 號出口外，中山三路人行道",
+      "precision": "路線起點設在人行道上，與樓梯口分別定位",
+      "locationSource": "高雄市人行道圖資、高捷 R7 出口說明",
+      "checkedAt": "2026-12-03",
       "entranceVerified": false,
       "arrival": {
         "label": "捷運 R7 獅甲站 1 號出口",
-        "description": "網站建議集合出口；官方列為台灣塑膠公司／獅甲國中方向。原圖的站與公園為合併標籤，公園公廁須另外步行前往。",
+        "description": "建議從 1 號出口到中山三路人行道出發。台塑王氏昆仲公園另有入口。",
         "source": "https://www.krtc.com.tw/Guide/station_info?id=e21de89ebb0149b59f63a0f0bf627e66",
         "checkedAt": "2026-11-25",
         "precision": "OSM 出口節點，官方核對出口名稱",
@@ -545,13 +545,13 @@
       "poiId": "kaixuan",
       "name": "捷運凱旋站／輕軌前鎮之星",
       "coordinates": [
-        22.5967915,
-        120.3154363
+        22.5969111,
+        120.3156103
       ],
-      "address": "入口待確認",
-      "precision": "地點參考位置，非已核對入口",
-      "locationSource": "既有專案 Google Maps 地點紀錄",
-      "checkedAt": "2026-11-25",
+      "address": "中山三路東側地面人行道，近凱旋站",
+      "precision": "路線折回點。捷運出入口與輕軌月台各自定位",
+      "locationSource": "高雄市人行道 7367、高捷 R6 與 C3 轉乘說明",
+      "checkedAt": "2026-12-03",
       "entranceVerified": false,
       "placeNames": [
         "捷運凱旋站",
@@ -591,13 +591,13 @@
       "poiId": "decathlon",
       "name": "夢時代／迪卡儂亞灣店",
       "coordinates": [
-        22.5974723,
-        120.3089344
+        22.59744,
+        120.308951
       ],
       "address": "前鎮區時代大道33號（迪卡儂亞灣店）",
-      "precision": "地點參考位置，非已核對入口",
-      "locationSource": "既有專案 Google Maps 地點紀錄",
-      "checkedAt": "2026-11-25",
+      "precision": "店前廣場行人步道，門檻高差未量測",
+      "locationSource": "OSM footway 1019508082、迪卡儂南面店門及西側步道街景比對",
+      "checkedAt": "2026-12-03",
       "entranceVerified": false,
       "venueHours": "每日 10:00–22:00",
       "venueSource": "https://www.google.com/maps/place/%E8%BF%AA%E5%8D%A1%E5%84%82+%E9%AB%98%E9%9B%84+%E4%BA%9E%E7%81%A3%E5%BA%97/@22.5974723,120.3089344,17z/data=!3m1!4b1!4m6!3m5!1s0x346e03ef2a880b03:0xca62ea27cf3e33e!8m2!3d22.5974723!4d120.3089344!16s%2Fg%2F11rc4n5j2_",
@@ -1628,7 +1628,7 @@
         "label": "12 公里",
         "source": "card-0"
       },
-      "calculatedDistanceKm": 10.9,
+      "calculatedDistanceKm": 10.83,
       "cardId": "card-0",
       "stopIds": [
         "shihjia",
@@ -3440,7 +3440,7 @@
         "url": "https://valhalla1.openstreetmap.de/",
         "checkedAt": "2026-11-25",
         "method": "QR 地點及圖卡順序約束的步行路網示意，未完成現地通行核對",
-        "exteriorApproach": "迪卡儂亞灣店沿原步行路網第三、四段的室外通道銜接。店前折回街角，避開穿過建物的室內捷徑。"
+        "exteriorApproach": "獅甲站至時代大道依人行道及過街線走。從中華五路東側轉入迪卡儂南面廣場，店前折回街角。里程依採用的正式地理線計算，不含起點外與泓荒之力延伸。"
       },
       "status": "依圖卡整理，部分路段待核對",
       "updatedAt": "2026-11-25",
@@ -10724,7 +10724,7 @@
         }
       ],
       "display": {
-        "entrance": "飲水和寄物都在捷運凱旋站內。",
+        "entrance": "路線在中山三路東側步道折回。飲水和寄物在捷運凱旋站內。要轉輕軌，從捷運 1 號出口經凱旋路前往前鎮之星站。",
         "condition": "飲水及寄物在捷運站內，不是旁邊的公園或輕軌站。部分置物櫃最低以 2 小時計費，依櫃體公告。",
         "hours": "依車站開站時間",
         "fee": "飲水免費；寄物每小時 10 元起。"
@@ -10775,7 +10775,7 @@
       ],
       "verificationNote": "廁所位置與免費使用條件由網站維護者於 2026-11-27 提供。",
       "display": {
-        "entrance": "迪卡儂亞灣店，前鎮區時代大道 33 號。",
+        "entrance": "從中華五路東側人行道轉入店前廣場，走向迪卡儂南面入口。",
         "condition": "不用進賣場，也不需事先詢問。",
         "hours": "每日 10:00–22:00",
         "fee": "廁所免費，不需消費。"

@@ -5,8 +5,11 @@ import {stationsAlong} from './preview-course.js';
 // optional gym detour are kept available without including them in the formal run.
 export function assemblePreviewLane(course, routeId, project, clearance) {
   const centerline = [], rawIndices = [], laneIndices = [], full = [];
-  for (const pair of course.coordinates) {
-    const point = stationWalkingPoint(routeId, project(pair));
+  for (const [index,pair] of course.coordinates.entries()) {
+    // Only the optional approach still uses the older station centreline.
+    // The official walking coordinates already follow the school-side pavement.
+    const projected=project(pair);
+    const point = index<course.start ? stationWalkingPoint(routeId,projected) : projected;
     // At the park turnaround the mapped footway ends on the museum wall
     // (OSM node 5834591591). Leave room for the avatar and front wheel on
     // the same approach, on both visits to this shared out-and-back point.

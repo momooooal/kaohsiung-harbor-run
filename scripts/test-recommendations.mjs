@@ -9,6 +9,7 @@ import {visionTurn} from '../js/vision-course.js';
 import {southBridgeEntry,southBridgeTurn,terminalGround} from '../data/ground-passages.js';
 import {bankApproach,bankExit,minshengFront} from '../data/hedong-bank.js';
 import {previewCourse} from '../js/preview-course.js';
+import {stationArm,mallCross,firstCross,secondCross} from '../data/kaixuan-link.js';
 const d=JSON.parse(fs.readFileSync(new URL('../data/recommendations.json',import.meta.url)));
 const findings=JSON.parse(fs.readFileSync(new URL('../data/mobility-findings.json',import.meta.url)));
 const savedFetch=globalThis.fetch;
@@ -63,6 +64,24 @@ try{
     if(r.routeId==='harbor-108'){
       const formal=mainLegs(recommended)[0];
       const harborCourse=previewCourse(recommended);
+      const pointOf=id=>d.pois.find(p=>p.poiId===id).coordinates;
+      assert.deepEqual(formal.coordinates[0],pointOf('shihjia'));
+      assert.deepEqual(formal.coordinates[0],harborCourse.coordinates[harborCourse.start]);
+      const turn=formal.coordinates.findIndex(p=>p===stationArm.at(-1));
+      assert(turn>0);
+      assert.deepEqual(formal.coordinates[turn],pointOf('kaixuan'));
+      assert.deepEqual(formal.coordinates[turn-1],formal.coordinates[turn+1]);
+      let last=turn;
+      for(const p of [firstCross[1],secondCross[1],mallCross.at(-1),pointOf('decathlon')]){
+        const next=formal.coordinates.findIndex(v=>v[0]===p[0]&&v[1]===p[1]);
+        assert(next>last,'折回後依序通過時代南一路、南二路、中華五路與店前廣場');
+        last=next;
+      }
+      for(let i=1;i<formal.coordinates.indexOf(mallCross.at(-1))+1;i++){
+        const edge=audit.edges.get(edgeKey(formal.coordinates[i-1],formal.coordinates[i],formal.segmentId));
+        assert(edge,'獅甲至中華五路每條採用路段須對應通行資訊');
+        assert.deepEqual(Object.keys(edge.modes).sort(),['bike','cane','run','walk','wheelchair']);
+      }
       const ferryAreas=['market-approach','market','gate','east-front','gubo','east-walk','gunan','quay'];
       const namedEdges=points=>points.slice(1).flatMap((end,i)=>{
         const segment=audit.edges.get(edgeKey(points[i],end,formal.segmentId));

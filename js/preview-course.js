@@ -2,6 +2,7 @@ import {approach, chenggong, gymSpur} from '../data/harbor-course.js';
 import {visionCourse} from './vision-course.js';
 import {centralGroundLegs} from '../data/ground-passages.js';
 import {ferryWalk} from '../data/binhai-ferry-walk.js';
+import {kaixuanToMall} from './kaixuan-link-course.js';
 
 // Indices here refer to the assembled geographic path, before clearance offsets.
 export function previewCourse(route) {
@@ -15,7 +16,7 @@ export function previewCourse(route) {
   const omission = route.mapOmissions?.find(part => part.segmentId === 'harbor-108-out');
   if (!omission) throw Error('The revised harbor segment must be reconciled with the new map.');
   const junction = chenggong.findIndex(p => p[0] === gymSpur[0][0] && p[1] === gymSpur[0][1]);
-  const before = [...approach, ...original.slice(0, omission.from), ...chenggong.slice(0, junction + 1)];
+  const before = [...approach, ...kaixuanToMall(original.slice(0, omission.from)), ...chenggong.slice(0, junction + 1)];
   const there = gymSpur.slice(1);
   const back = gymSpur.slice(0, -1).reverse();
   const after = [...chenggong.slice(junction + 1), ...ferryWalk(original.slice(omission.to + 1))];

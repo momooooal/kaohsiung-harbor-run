@@ -17,7 +17,9 @@ const corridor=axis(railStart,railEnd);
 export function dreamMallBoulevard(line,strip){
   const a=line[0],b=line.at(-1);
   if(a[0]===2483.3&&b[0]===1507.5){
-    const widths=line.map(([x])=>x>1900?6:x>1886?11:19);
+    // PHOTO2 and the July 2026 ground views give approximately twenty
+    // metres between the two kerbs along the three eastern street blocks.
+    const widths=line.map(([x])=>x>1886?20.1:19);
     strip(line,widths,'road',.050);
     return true;
   }

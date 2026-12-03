@@ -26,6 +26,8 @@ const waterfrontStarts={
   'panhua-bank-steps':{route:'heart-5',name:'盤花公園・南岸高低步道',coordinates:[22.651818,120.297911],travelBearing:122,bearing:285},
   'wanying-bank':{route:'heart-5',name:'萬應公祠旁的河岸林帶',coordinates:[22.6501396,120.2937664],travelBearing:224,bearing:166},
   'harbor-108-street':{route:'harbor-108',name:'獅甲站外',coordinates:[22.605124,120.308518],bearing:145},
+  'shihjia-park-gate':{route:'harbor-108',name:'中山三路・台塑王氏昆仲公園前',coordinates:[22.6038841,120.3094756],travelBearing:144,bearing:148},
+  'shihjia-guanghua':{route:'harbor-108',name:'中山三路・光華四路口前',coordinates:[22.6016535,120.3112485],travelBearing:144,bearing:144},
   'harbor-5-street':{route:'harbor-5',name:'總館街口',coordinates:[22.610493,120.302016],bearing:342},
   'love-21-street':{route:'love-21',name:'河東路北段',coordinates:[22.62637,120.289294],bearing:336},
   'pier-22-street':{route:'pier-22',name:'駁二倉庫街口',coordinates:[22.618199,120.285096],bearing:295},
@@ -39,6 +41,10 @@ const waterfrontStarts={
   'c6-south-crossing':{route:'harbor-108',name:'經貿園區站・南端道口',coordinates:[22.600573,120.302676],travelBearing:340,bearing:340},
   'chenggong-ballpark-side':{route:'harbor-108',name:'經貿園區站北側・棒球場側街口',coordinates:[22.6016736,120.3026745],travelBearing:340,bearing:340},
   'dreammall-track':{route:'harbor-108',name:'成功二路・夢時代輕軌與時代大道',coordinates:[22.5952948,120.3047524],travelBearing:340,bearing:161},
+  'kaixuan-times-junction':{route:'harbor-108',name:'中山三路與時代大道・北側過街',coordinates:[22.5985266,120.3136682],travelBearing:56,bearing:56},
+  'kaixuan-ground':{route:'harbor-108',name:'凱旋站・陸橋旁地面人行道',coordinates:[22.59738,120.31521],travelBearing:143,bearing:143},
+  'times-avenue':{route:'harbor-108',name:'時代大道・南側往中華五路',coordinates:[22.5976756,120.3120182],travelBearing:250,bearing:250},
+  'retail-forecourt':{route:'harbor-108',name:'迪卡儂亞灣店・從中華五路轉入廣場',coordinates:[22.597245,120.308519],travelBearing:68,bearing:68},
   'chenggong-logistics':{route:'harbor-108',name:'成功二路・台糖物流園區對側',coordinates:[22.5975986,120.30385],travelBearing:340,bearing:74},
   'exhibition-south':{route:'harbor-108',name:'展覽館南側外牆',coordinates:[22.607179,120.298509],bearing:250},
   'terminal-walk':{route:'harbor-108',name:'旅運中心地面步道',coordinates:[22.6113023,120.2939722],bearing:297},
@@ -454,7 +460,7 @@ export function mountPreview(data,route,sectionId){
     mini.save();mini.translate(...flat(p));mini.rotate(Math.atan2(facing.z,facing.x));mini.beginPath();mini.moveTo(7,0);mini.lineTo(-4,-4);mini.lineTo(-4,4);mini.closePath();mini.fillStyle='#bd491c';mini.fill();mini.restore();
     const closest=nearest(p);
     if(spur)spur.disabled=spurEnabled&&distance>fullLengths[forkIndex]+.01&&distance<fullLengths[joinIndex]-.01;
-    services?.update(p,mode,closest);
+    services?.update(p,mode,closest,camera);
     const pct=Math.floor(Math.max(0,distance-origin)/(total-origin)*100);
     el('preview-position').textContent=(distance<origin?'獅甲站外延伸段':spur?.disabled?(harbor?'展覽館・泓荒之力支線':'願景橋東側・過橋延伸'):closest.name+'附近')+' · '+pct+'%';
     renderer.render(scene,camera);

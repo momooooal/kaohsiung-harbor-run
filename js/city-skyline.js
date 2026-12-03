@@ -3,14 +3,16 @@ import {steelTowerKey,chenggongApartmentHeight} from './chenggong-frontage.js';
 import buildings from '../data/distant-buildings.js';
 import {siweiProfile} from './siwei-junction.js';
 import {tongmengProfile} from './tongmeng-frontage.js';
+import {dreamMall,isDreamMallFootprint} from './dream-mall.js';
 
 // World coordinates are shared with street geometry. The mapped upper parts
 // of the 85 Sky Tower remain visible close up; its base is in the street layer.
 export function citySkyline(scene,route){
   const tiles=new Map(),size=240;
+  const mall=dreamMall(scene,route);
   const extent=new THREE.Box3().setFromPoints(route).expandByScalar(1300);
   for(const [mappedHeight,ring,base=0,pointed=false] of buildings){
-    if(siweiProfile(ring)||tongmengProfile(ring))continue; // These sites have continuous near and distant shells.
+    if(siweiProfile(ring)||tongmengProfile(ring)||isDreamMallFootprint(ring))continue;
     const height=chenggongApartmentHeight(ring[0])??mappedHeight;
     const steel=ring[0].join()===steelTowerKey;
     const paired=guoyanTowers.has(ring[0].join());
@@ -78,6 +80,6 @@ export function citySkyline(scene,route){
     const mesh=new THREE.Mesh(geo,material);scene.add(mesh);meshes.push(mesh);
   }
   tiles.clear();
-  return {update(p){for(const mesh of meshes)mesh.visible=mesh.geometry.boundingBox.distanceToPoint(p)<(mesh.visible?1580:1520);},
-    dispose(){for(const mesh of meshes){scene.remove(mesh);mesh.geometry.dispose();}material.dispose();}};
+  return {update(p){mall?.update(p);for(const mesh of meshes)mesh.visible=mesh.geometry.boundingBox.distanceToPoint(p)<(mesh.visible?1580:1520);},
+    dispose(){mall?.dispose();for(const mesh of meshes){scene.remove(mesh);mesh.geometry.dispose();}material.dispose();}};
 }

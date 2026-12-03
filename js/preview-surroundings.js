@@ -3,9 +3,11 @@ import {innerMarinaWater} from '../data/expo-west-marina.js';
 import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {binhaiStreetShell} from './binhai-east-frontage.js';
 import {citySkyline} from './city-skyline.js';
+import {retailBuildingKeys} from './decathlon-forecourt.js';
 import {longxinRiverChannel} from './longxin-river-channel.js';
 import {visionRiverChannel} from './vision-river-channel.js';
 import {shihjiaTowerKey} from './shihjia-alignment.js';
+import {kaixuanRoofKeys} from './kaixuan-link-scene.js';
 import {steelTowerKey} from './chenggong-frontage.js';
 import {c6RoofKeys} from './chenggong-c6.js';
 import {chenggongSouthFootprints} from './chenggong-south.js';
@@ -69,7 +71,9 @@ export function mappedSurroundings(project,scene,points,city){
  const covered=new Set();
  for(const key of undergroundBuildings)covered.add(key);
  covered.add(shihjiaTowerKey);
+ for(const key of kaixuanRoofKeys)covered.add(key);
  covered.add(steelTowerKey);
+ for(const key of retailBuildingKeys)covered.add(key);
  for(const key of c6RoofKeys)covered.add(key);
  for(const id of chenggongSouthFootprints)covered.add(id);
  // The same two 173 m towers occur in rounded and sub-metre street layers.

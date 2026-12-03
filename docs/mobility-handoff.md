@@ -2,6 +2,15 @@
 
 ## 2026-12-03 採用動線
 
+- 中山／時代大道從西北角走北、東兩側行穿線，沿東側地面步道往返凱旋站，再沿南側行穿線接時代大道。2026-07 [凱旋站一側](https://www.google.com/maps/@?api=1&map_action=pano&pano=selOwo7VgHCkXBMa1DgptA) 和[時代南二路口](https://www.google.com/maps/@?api=1&map_action=pano&pano=O4bgJMJebJWKxJLtVFyvqQ) 用於定位。南二路 [側向取景](https://www.google.com/maps/@?api=1&map_action=pano&pano=kTSBZxwFWVUQsvoRkMRK4A) 與大道的 [另一個相機位置](https://www.google.com/maps/@?api=1&map_action=pano&pano=zsb5u-AYBgoYj58fzZCv5w) 為 2024-04。轉乘 C3 要從 R6 一號出口經凱旋路，分見[高捷轉乘說明](https://www.krtc.com.tw/Service/faq_more?id=dadec737e1d14ac6931194ab8a2d755d)。路線折回點在東側室外人行道。
+
+- 迪卡儂店門旁 [投稿全景](https://www.google.com/maps/@?api=1&map_action=pano&pano=CAoSFkNJSE0wb2dLRUlDQWdJRDZ5cTdhVUE.&heading=10) 的介面標示拍攝於 2021-08，可看清南面 V 形柱、短窗、玻璃門與跑道白線。2026-07 對街影像用於確認整體門廊仍在；未用舊圖判定今日門檻。
+
+- 中山三路獅甲站 1 號出口至時代大道西北角（約 0–945 公尺）。沿中山三路以街景箭頭接續查正勤、園區南側及光華四路口，並從三處入口反向補看。[校園街側，2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=mttaqSWdjulYdcs93wpksA&heading=230)、[園區人行道，2025-11](https://www.google.com/maps/@?api=1&map_action=pano&pano=0Zj2kG51g2WL0yY6FUnnCA&heading=230)、[南側路口，2026-07](https://www.google.com/maps/@?api=1&map_action=pano&pano=Z0rOTGJLETZVi4htt0ZTUg&heading=230)、[光華路口，2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=TIcPmR6Q-9xmh_jgwyMdGA&heading=295)、[草地旁鋪面，2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=9DyeRgixjD-d5Azg8N3cQg&heading=245)、[時代大道前，2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=fsXAlSLpjpaY0EkMzs9o0A&heading=199)。依國土署 2026-06 人行道與國土測繪中心正射影像對準步道與三處過街位置；園區門石以步道上的視角建模，兩端道路取景僅核對看得見的街側空間。各轉角緣石高度、最窄淨寬及橫坡仍缺現地量測。
+
+- 接續點：鼓南街口至濱海二路地面候車亭與願景橋東側已在 `a085880` 正式站走測。其餘近岸缺口從西湖階梯旁能否接回低岸、盤花公廁／藝術櫥窗的最後一段，以及文學館南面門檻續查。
+- 中華五路東側轉入迪卡儂南廣場。2024-10 [慢車道看店門](https://www.google.com/maps/@?api=1&map_action=pano&pano=mNFdbgh3b2FZj3rNmvVKzA&heading=54) 與 2026-07 [路口對向](https://www.google.com/maps/@?api=1&map_action=pano&pano=8_Q2DWtwdKA-lk0phz8V6w&heading=59) 可辨藍色街角、退縮入口、鋪面、短柱及紅色跑道。2026-06 [時代大道口](https://www.google.com/maps/@?api=1&map_action=pano&pano=yl_S9pMPiF_JTq5rrW2Clg&heading=21) 可辨轉角與草地。依 PHOTO2、OSM 店前步道 1019508082 與市府人行道 6761 建模；人物折回位置在店外。短柱淨距及門檻高差待量測。2026-07 [從中華五路回看夢時代](https://www.google.com/maps/@?api=1&map_action=pano&pano=wSEXX5ZqJ99Tyg9mAYtQjg&heading=220) 可辨商場玻璃館、石材館及屋頂輪廓。
+
 - 願景橋走東側人行與自行車通道。南橋頭取景於 2024-04，橋面 2026-06，北岸 2026-01。正式折返點以北為選用延伸。兩端緣石、短柱淨寬及坡度仍待量測。座標見 `data/vision-bridge.js`。
 - 成功二路走西側跨河步道，從 C6 南端過街到球場側。中央公園線走高雄橋南側與河東路東岸，繞過民生路口短柱後走民生二路南側。河岸開口以 2024-10 三個方向辨認，民生沿街攝於 2026-06。採用線分見 `data/harbor-course.js`、`data/ground-passages.js`。下方 12 月 2 日及更早的里程、車道與停導記錄供舊版比對。
 - 福泉冰店外沿濱海一路南側標線到輪渡站，站前斜過街後沿濱海二路東側走，至鼓南街口再過街接水岸。依 2026-06 [輪渡站前](https://www.google.com/maps/@?api=1&map_action=pano&pano=hf3_fIv1UyqPJtQGKSZVLQ&heading=255)、[景觀橋階梯](https://www.google.com/maps/@?api=1&map_action=pano&pano=CBzUD5FwTTb0eghQUESE9g&heading=294) 與 2025-11 的側向取景，分開地面步道與高處橋面。人行道邊界見 `data/ferry-market-paving.js`、`js/binhai-east-frontage.js`，主線及各方式提示見 `data/binhai-ferry-walk.js`。

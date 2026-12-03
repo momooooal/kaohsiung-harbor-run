@@ -6,6 +6,7 @@ import {gymFrontEdge} from './gym-shopfront.js';
 import {coffeeWindow} from './coffee-window.js';
 import {ferryStreet,detailedFerryBuildings} from './ferry-street.js';
 import {binhaiStreetShell} from './binhai-east-frontage.js';
+import {formerPlantFootprints} from '../data/shihjia-zhongshan-aprons.js';
 import {walkingScenery} from './walking-scenery.js';
 import {addRouteArchitecture} from './route-architecture.js';
 import {walkingCorridors,streetShells} from './walking-corridors.js';
@@ -57,7 +58,8 @@ export function walkingCity(start=0, contextOnly=false, replaced=new Set(), rout
     if(shelters.has(key))return [2.7,record[1],'shelter'];
     return record;
   });
-  const buildings=surfaceBuildings.concat(environment.mappedBuildings,precincts.buildings,infill.map(points=>{
+  const currentInfill=contextOnly?infill.filter(ring=>!formerPlantFootprints.has(ring[0].join())):infill;
+  const buildings=surfaceBuildings.concat(environment.mappedBuildings,precincts.buildings,currentInfill.map(points=>{
     const [x,z]=points[0];
     // These footprints have no measured height. Use a stable low-rise profile.
     return [5.9+Math.abs(x*13+z*7)%4*2.85,points];

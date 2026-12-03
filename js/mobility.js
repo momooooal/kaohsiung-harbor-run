@@ -2,12 +2,24 @@ import {accessNotes,chenggongReview} from '../data/access-followup.js';
 import {bridgeTrafficReview} from '../data/kaohsiung-bridge-review.js';
 import {c6Access} from '../data/chenggong-c6-access.js';
 import {bindFerryWalk} from '../data/binhai-ferry-walk.js';
+import {bindKaixuanToMall} from './kaixuan-link-course.js';
 import {chenggong} from '../data/harbor-course.js';
 import {previewCourse} from './preview-course.js';
 import {bindVisionAccess,visionLegs} from './vision-course.js';
 import {centralGroundLegs,bindCentralGround} from '../data/ground-passages.js';
 
 const ids = ['harbor-108', 'central-52', 'heart-5'];
+// Outbound and return share the store's outdoor approach. Keep the audit ID
+// and the geographic leg for each direction, including the Chenggong return.
+function retailApproach(segment){
+  const foot={status:'supported',reason:'從中華五路東側人行道進出南面廣場，步道會越過紅色跑道。',action:'從短柱之間通過。'};
+  return {...segment,name:'迪卡儂南面店前廣場',modes:{
+    walk:foot,run:{...foot,status:'conditional',action:'穿過短柱與跑道時放慢。'},
+    bike:{status:'conditional',reason:'廣場有行人、短柱與運動場地。',action:'進入廣場建議下車牽行，依現場標誌。'},
+    wheelchair:{status:'unverified',reason:'步道可到店外；短柱間淨距與入口門檻高差尚未量測。',action:'請先確認可通過的柱間與門口。'},
+    cane:{status:'conditional',reason:'步道有短柱，紅色跑道與廣場的鋪面不同。',action:'通過鋪面交界時放慢，留意杖尖落點。'}
+  }};
+}
 let pending;
 export async function loadAudit(id) {
   if (!ids.includes(id)) return null;
@@ -22,17 +34,21 @@ export async function loadAudit(id) {
     const leg = route.geometry.find(g => g.segmentId === segment.geometryId);
     for (let i = segment.from; i < segment.to; i++) {
       const a=leg.coordinates[i],b=leg.coordinates[i+1];
-      edges.set(edgeKey(a,b,leg.segmentId),bridgeTrafficReview(segment,a,b));
+      const record=id==='harbor-108'&&segment.id==='h04'?retailApproach(segment):bridgeTrafficReview(segment,a,b);
+      edges.set(edgeKey(a,b,leg.segmentId),record);
     }
   }
   if(id==='heart-5')bindVisionAccess(edges,route.geometry,edgeKey);
   if(id==='central-52')bindCentralGround(edges,report.routes.find(r=>r.routeId==='harbor-108'),edgeKey);
   if(id==='harbor-108'){
+    bindKaixuanToMall(edges,edgeKey);
     bindFerryWalk(edges,edgeKey);
     const leg=route.geometry[0].segmentId;
+    const corner=chenggong.findIndex(([lat,lon])=>lat===22.5968786&&lon===120.3086507);
     for(let i=1;i<chenggong.length;i++){
       const key=edgeKey(chenggong[i-1],chenggong[i],leg);
-      edges.set(key,c6Access(chenggong[i-1],chenggong[i],edges.get(key)||chenggongReview));
+      const adopted=c6Access(chenggong[i-1],chenggong[i],edges.get(key)||chenggongReview);
+      edges.set(key,i<=corner?retailApproach(adopted):adopted);
     }
   }
   return {edges, route, modes:report.modeNames};
