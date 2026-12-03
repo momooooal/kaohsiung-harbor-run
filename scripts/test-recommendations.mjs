@@ -6,7 +6,8 @@ import {chenggong} from '../data/harbor-course.js';
 import {c6BallparkCrossing,c6StationPass,c6ShopWalk,c6WestPath} from '../data/chenggong-c6-access.js';
 import {visionEastDeck,visionNorthLanding} from '../data/vision-bridge.js';
 import {visionTurn} from '../js/vision-course.js';
-import {southBridgeEntry,southBridgeTurn,terminalGround,controlledCrossing} from '../data/ground-passages.js';
+import {southBridgeEntry,southBridgeTurn,terminalGround} from '../data/ground-passages.js';
+import {bankApproach,bankExit,minshengFront} from '../data/hedong-bank.js';
 import {previewCourse} from '../js/preview-course.js';
 const d=JSON.parse(fs.readFileSync(new URL('../data/recommendations.json',import.meta.url)));
 const findings=JSON.parse(fs.readFileSync(new URL('../data/mobility-findings.json',import.meta.url)));
@@ -51,7 +52,10 @@ try{
       for(const [a,b] of [[southBridgeEntry,southBridgeTurn],[southBridgeTurn,southBridgeEntry]]){
         assert.equal(audit.edges.get(edgeKey(a,b,leg)).modes.walk.status,'supported');
       }
-      assert.equal(audit.edges.get(edgeKey(controlledCrossing[0],controlledCrossing[1],leg)).modes.bike.status,'dismount');
+      assert.equal(audit.edges.get(edgeKey(bankApproach[0],bankApproach[1],leg)).modes.bike.status,'dismount');
+      assert.match(audit.edges.get(edgeKey(bankExit[0],bankExit[1],leg)).modes.wheelchair.reason,/短柱/);
+      assert(c.coordinates.includes(minshengFront[4]));
+      assert(!c.coordinates.some(p=>p[0]===22.621737&&p[1]===120.292036),'正式線不應再沿市中一路車道');
       for(const g of legs)for(let i=1;i<g.coordinates.length;i++){
         assert(audit.edges.has(edgeKey(g.coordinates[i-1],g.coordinates[i],g.segmentId)));
       }

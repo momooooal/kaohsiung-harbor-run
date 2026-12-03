@@ -5,6 +5,7 @@ import {stationPrecincts,hasStationPrecinct} from './station-precincts.js';
 import streets from '../data/route-streets.js';
 import {surfaceTexture} from './daylight.js';
 import {parkLakeside} from './central-park-lakeside.js';
+import {landingPlanting} from './hedong-landing.js';
 
 // Select the surveyed polylines by their first map vertex. Cross sections
 // interpret the dated ground-level references listed in DATA-SOURCES.md.
@@ -231,6 +232,7 @@ export function waterfrontWalks({nearby,key,group,panel,beam,P,tree}){
         for(let d=along-7;d<=along+7;d+=2.8)panel(at(d,2.4),at(d+2.72,2.4),.157,.09,.23,0xa8a69b);
       }
       for(let d=5;d<length-4;d+=9.4){
+        if(landingPlanting(at(d,4.4)))continue;
         planting(d,4.3,1.25,1.5);panel(at(d-1.3,4.4),at(d+1.3,4.4),.29,.39,1.65,0xaba99a);
         for(let j=-1;j<=1;j++)crown(at(d+j*.74,4.4),.72,1.4,.83,d+j,0xacc095);
         if(Math.sin(d)>.15)bench(d+3.5,3.2);

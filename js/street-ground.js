@@ -5,7 +5,7 @@ import {dayiParkSurface} from './love-pier-viaduct.js';
 import dividedStreets from '../data/divided-streets.js';
 import {shizhongWidths,shizhongPaint} from './shizhong-junction.js';
 import {siweiSidewalk,siweiJunctionAsphalt} from './siwei-junction.js';
-import {minshengSidewalk} from './minsheng-arcades.js';
+import {minshengSidewalk,minshengCrosswalkPaint} from './minsheng-arcades.js';
 import {xintianCornerPaving} from './xintian-corner.js';
 import {binhaiBrickApron} from './binhai-harbor-stop.js';
 import {groundRoads} from './road-ownership.js';
@@ -15,6 +15,8 @@ import {libraryCarriageway,isLibrarySidewalk,librarySidewalk,libraryCrossing,tri
 import {xinguangPavers,xinguangSidewalk} from './xinguang-frontage.js';
 import {penglaiSurface,penglaiCarriageway} from './penglai-walk.js';
 import pedestrianAreas from '../data/pedestrian-areas.js';
+import {minshengSouthAprons} from '../data/minsheng-south-aprons.js';
+import {hedongFrontApron} from '../data/hedong-bank.js';
 import {raisedTerraceWay,terraceHeight} from './west-lake-terrace.js';
 import {westShoreSurface} from './west-lake-shore.js';
 import {cutBankMaterial,southBankWalk} from './panhua-south-bank.js';
@@ -215,8 +217,8 @@ export function streetGround(parent,points){
       }
       continue;
     }
-    // The November 2025 walking panorama follows the west sidewalk, while
-    // the adopted S43 line still lies in the road. Split this mapped edge at
+    // The November 2025 walking panorama follows the west sidewalk.
+    // Split this mapped edge at
     // the limits of the observed paving; keep the driveway crossing clear.
     if(kind==='path'&&xintianCornerPaving(p,quad,strip,w))continue;
     const sidewalk=p.findIndex((v,i)=>v[0]===1169.5&&v[1]===-1286.7&&p[i+1]?.[0]===1118.8);
@@ -242,7 +244,11 @@ export function streetGround(parent,points){
     const start=p[0],westLanding=kind==='path'&&((start[0]===1342&&start[1]===-4721.3)||(start[0]===1344.2&&start[1]===-4727.6));
     const paired=kind==='road'&&dividedStreets[p[0].join()+':'+p.at(-1).join()+':'+p.length];
     const widths=paired?paired.widths.map(width=>width??w):(kind==='road'&&shizhongWidths(p,w))||w;
-    strip(kind==='path'?trimLibraryApproach(p):p,widths,westLanding?'westLanding':surfaceType[s]||(kind==='road'?'road':'path'),kind==='road'?.050:.069,n);
+    // The municipal polygon stops just short of the mapped corner walkway.
+    // The June 2026 east view shows one continuous corner apron here.
+    const eastCorner=kind==='path'&&p[0][0]===729.3&&p[0][1]===-1724.2;
+    const surfaceLine=eastCorner?[[726.29,-1723.12],...p]:kind==='path'?trimLibraryApproach(p):p;
+    strip(surfaceLine,widths,westLanding?'westLanding':surfaceType[s]||(kind==='road'?'road':'path'),kind==='road'?.050:.069,n);
     if(paired?.id==='296976208'){
       // Only the photographed Zhongshan block has counted lane separators.
       const i=p.findIndex(v=>v[0]===1128.5&&v[1]===-1426.7);
@@ -257,7 +263,8 @@ export function streetGround(parent,points){
   shizhongPaint(strip);
   minshengSidewalk(quad,strip);
   binhaiBrickApron(quad,strip);
-  for(const line of streets.crossings){
+  for(const crossing of streets.crossings){
+    const line=minshengCrosswalkPaint(crossing);
     if(libraryCrossing(line,strip,quad))continue;
     const kind=bridgeCrossingType(line);
     // Crossing permission in OSM is not evidence of full-width zebra bars.
@@ -272,9 +279,9 @@ export function streetGround(parent,points){
   const objects=[];
   // Independently surveyed ground polygons. Street strips, paint and the
   // fine promenade surface keep their own shapes above the plaza background.
-  for(const {id,ring,use,surface} of pedestrianAreas){
+  for(const {id,ring,use,surface} of [...pedestrianAreas,...minshengSouthAprons,hedongFrontApron]){
     if(!ring.some(([x,z])=>near.has(key(x,z))))continue;
-    const island=use==='traffic_island',h=island?.062:.045;
+    const island=use==='traffic_island',h=island?.062:use==='sidewalk'?.067:.045;
     const contour=ring.map(([x,z])=>new THREE.Vector2(x,z));
     const triangles=THREE.ShapeUtils.triangulateShape(contour,[]);
     const geo=new THREE.BufferGeometry();

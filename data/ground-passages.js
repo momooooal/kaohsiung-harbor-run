@@ -1,4 +1,5 @@
 import {centralSidewalks,bindCentralSidewalks} from './central-sidewalks.js';
+import {hedongSections,bindHedong,bankApproach} from './hedong-bank.js';
 
 // OSM 597010992 follows the ground-level walking/cycling corridor next to the
 // tram. The cruise terminal's elevated, one-way vehicle ramp is a different way.
@@ -9,17 +10,14 @@ export const terminalGround = [
 ];
 
 // South sidewalk of Kaohsiung Bridge, OSM 683896241. Retain the former turning
-// longitude, then use the real diagonal crossing (1019760731) on return.
+// longitude, then return to the east bank via the signalled Wufu crossing.
 // South approach: Nov 2025, pano Ch0jU549CalpMfac77bwmQ; Jun 2026,
 // gyN_NsdpM24EiHooASGUiw. Side deck: Jul 2022, CIHM0ogKEICAgICumYv5bQ.
 export const southBridgeEntry = [22.620579,120.290768];
 export const southBridgeTurn = [22.6205637,120.290282];
-const bridgeCorner = [22.620525,120.290795];
-export const controlledCrossing = [
-  bridgeCorner, [22.620622,120.290899], [22.62064,120.290919],
-  [22.620665,120.290945], [22.620729,120.291015], [22.620809,120.291101]
-];
-const bridgeWalk = [southBridgeEntry,southBridgeTurn,southBridgeEntry,...controlledCrossing];
+const bridgeCorner=bankApproach[0];
+const bridgeWalk=[southBridgeEntry,southBridgeTurn,southBridgeEntry,bridgeCorner,
+  ...hedongSections.flatMap(s=>s.line.slice(1))];
 const longxinBase = [22.65227,120.301413];
 const same = (a,b) => a[0]===b[0] && a[1]===b[1];
 
@@ -54,26 +52,6 @@ const bridgeModes={
   cane:{status:'conditional',reason:'進出橋面會遇鋪面接縫。',action:'請留意路緣並放慢步伐。'}
 };
 const span={id:'central-south-bridge-walk',name:'高雄橋南側',suggestedHoldModes:[],modes:bridgeModes};
-const cross={id:'central-south-bridge-crossing',name:'五福路東岸路口',suggestedHoldModes:[],
-  modes:{
-    run:{status:'conditional',reason:'行穿線跨過多個車道。',action:'等候行人號誌，步行通過。'},
-    walk:{status:'conditional',reason:'路口有行人號誌和行穿線。',action:'依號誌過街，留意轉向車輛。'},
-    bike:{status:'dismount',reason:'此段路線採用行人穿越線。',action:'請下車牽行。'},
-    wheelchair:{status:'unverified',reason:'兩端緣石與等候處的高低差未量測。',action:'請先辨認下緣石的位置。'},
-    cane:{status:'conditional',reason:'斜向穿越距離較長。',action:'留意號誌秒數與落腳位置。'}
-  }};
-// The northeast landing is already surveyed as sidewalk 1019760726 and the
-// first half of crossing 1019760724. Its old warning referred to the removed
-// mid-traffic-lane turn on the far side of the junction.
-const northeastWalk=[[22.620809,120.291101],[22.620793,120.291113],[22.620786,120.291387],
-  [22.620783,120.291393],[22.620794,120.291425],[22.6208,120.291444],[22.620815,120.291464]];
-const northeastAccess={...cross,id:'central-northeast-landing',name:'五福路北側人行道',modes:{
-  ...cross.modes,
-  walk:{status:'supported',reason:'行穿線接上五福路北側人行道。',action:'沿路側前行，留意巷口。'},
-  run:{status:'conditional',reason:'轉角與出入口有人車進出。',action:'轉角放慢。'},
-  bike:{status:'dismount',reason:'此段採用路側人行道。',action:'請下車牽行。'},
-  cane:{status:'conditional',reason:'需經過路緣與轉角。',action:'轉彎前確認落腳處。'}
-}};
 export function bindCentralGround(edges, harbor, key) {
   const leg='central-52-out';
   for(let i=1;i<terminalGround.length;i++){
@@ -90,8 +68,6 @@ export function bindCentralGround(edges, harbor, key) {
   edges.set(key(southBridgeTurn,southBridgeEntry,leg),span);
   const approach=edges.get(key(bridgeCorner,southBridgeEntry,leg));
   edges.set(key(southBridgeEntry,bridgeCorner,leg),approach);
-  for(let i=1;i<controlledCrossing.length;i++)edges.set(key(controlledCrossing[i-1],controlledCrossing[i],leg),cross);
-  for(let i=1;i<northeastWalk.length;i++)edges.set(key(northeastWalk[i-1],northeastWalk[i],leg),northeastAccess);
-  edges.set(key(northeastWalk.at(-1),[22.620813,120.291553],leg),cross);
+  bindHedong(edges,key);
   bindCentralSidewalks(edges,key);
 }

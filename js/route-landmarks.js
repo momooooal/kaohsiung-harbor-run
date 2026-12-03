@@ -25,6 +25,7 @@ import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.j
 import {westLakeShore} from './west-lake-shore.js';
 import {panhuaBridges} from './panhua-bridges.js';
 import {chenggongFrontage,steelTowerKey} from './chenggong-frontage.js';
+import {hedongLanding} from './hedong-landing.js';
 import {c6RoofKeys} from './chenggong-c6.js';
 import {chenggongSouth,chenggongSouthFootprints} from './chenggong-south.js';
 import {linhaiFootprints,linhaiStreet} from './linhai-street.js';
@@ -101,6 +102,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     drawKaohsiungTrafficDeck({nearby,key,group,beam,panel,P});
     westLakeTerrace({key,nearby,panel,slab,group});
     chenggongFrontage({key,nearby,group,slab,panel,beam,P,tree});
+    hedongLanding({key,nearby,slab,panel,beam,P,tree});
     chenggongSouth({key,nearby,group,slab,panel,beam,P,tree});
     expoWestMarina({key,nearby,group,slab,panel,beam,P,tree});
     buildRouteDecks({nearby,key,group,beam,panel,P});

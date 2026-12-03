@@ -1,4 +1,4 @@
-// The 48 adopted edges were re-matched to adjacent OSM node IDs on 19 ways.
+// The 48 Zhongshan edges were re-matched to adjacent OSM node IDs on 19 ways.
 // First/last coordinates are the existing route anchors. Interior coordinates
 // retain the actual node positions. from/to are local to each new line.
 // The separate Minsheng proposal (ways 1337646429 through 909621588) is
@@ -10,6 +10,30 @@
 // April 2024 cross-street views. The views do not measure kerbs or gradients.
 // © OpenStreetMap contributors, www.openstreetmap.org/copyright
 export const centralSidewalks = [
+  {
+    id:'minsheng-south',name:'民生二路南側人行道',
+    // NLMA SIDEWALK_高雄市_202606_WGS84, polygons between 自強二路、
+    // 文武二街、光復三街4巷、中華三路. Follow the paved side of the
+    // planted strip inside these polygons. Way 1386163105 marks the Wenwu crossing.
+    // April 2024 Qg95GbVCOuEJ5cEDXdB3lw and June 2026 0GpU7RFIEwQ1eEsRKnbSHQ
+    // show its bars and short bollards. H3oBJwVu_BKLhWGMlHq3XA and
+    // 5FwicbOFfmfTKv1w7f_StQ (June 2026) show an unmarked alley opening.
+    coordinates:[
+      [22.625053,120.295591], [22.6250832,120.2956650], [22.6251524,120.2958750],
+      [22.6252255,120.2961000], [22.6252969,120.2963200], [22.625341,120.296422],
+      [22.6253290,120.2964606], [22.6253572,120.2965359], [22.6253863,120.2966138],
+      [22.62541,120.296635], [22.6254236,120.2966540], [22.6254490,120.2967300],
+      [22.6254880,120.2968550], [22.6255024,120.2968892], [22.6255416,120.2970100],
+      [22.6255558,120.2970540], [22.625569,120.297093]
+    ],
+    ways:[
+      {id:'nlma-ziqiang-wenwu',from:0,to:6,kind:'sidewalk'},
+      {id:'1386163105',from:6,to:8,kind:'crossing'},
+      {id:'nlma-wenwu-guangfu',from:8,to:12,kind:'sidewalk'},
+      {id:'310490018',from:12,to:13,kind:'alley'},
+      {id:'nlma-guangfu-zhonghua',from:13,to:16,kind:'sidewalk'}
+    ]
+  },
   {
     id:'zhongshan', name:'中山二路西側人行道',
     coordinates:[
@@ -56,6 +80,16 @@ export const centralSidewalks = [
 ];
 
 function passageAdvice(street,way){
+  if(way.kind==='alley'){
+    const wait='在兩側人行道之間，先看巷內進出車輛再通過。';
+    return {id:'central-'+street.id+'-'+way.id,name:'光復三街4巷口',suggestedHoldModes:[],modes:{
+      run:{status:'conditional',reason:'人行道在巷口相隔一段車道。',action:'放慢、步行過巷口。'},
+      walk:{status:'conditional',reason:'這裡要穿過巷口。',action:wait},
+      bike:{status:'dismount',reason:'兩側接的是行人鋪面。',action:'下車牽行，留意轉入巷內的車。'},
+      wheelchair:{status:'unverified',reason:'兩端坡口與高差未量測。',action:'請先看清另一側的接點再通過。'},
+      cane:{status:'conditional',reason:'鋪面在巷口轉為柏油。',action:'留意路緣高差及出入車輛。'}
+    }};
+  }
   const crossing=way.kind!=='sidewalk';
   const location=crossing?(way.kind==='cycle-crossing'?'行人與自行車過街處':'行人穿越道'):'沿街人行道';
   const crossHint=way.signal?'依行人號誌過街，注意轉向車。':'確認來車停讓後再過街。';

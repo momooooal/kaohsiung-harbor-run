@@ -114,6 +114,14 @@ export function minshengArcades({nearby,key,panel,beam,tree,P}){
   for(const m of [4.7,80.9]){
     const p=at(m,-3.77);beam(P(p,.18),P(p,3.72),.055,0x93948a);
   }
+  // Short posts stand on the curved edge of both Wenwu corners, beside
+  // the crossing. Leave the opening leading into its stripes clear.
+  // Both corners are visible from the car camera on either side.
+  for(const p of [[659.7,-1702.8],[662.3,-1703.15],[665.1,-1702.1],
+    [677.2,-1706.8],[678.7,-1708.8],[681.0,-1710.0]]){
+    beam(P(p,.08),P(p,.68),.13,0x777b78);
+    beam(P(p,.68),P(p,.74),.132,0x9b9993);
+  }
 }
 
 export function minshengSidewalk(quad,strip){
@@ -130,11 +138,47 @@ export function minshengSidewalk(quad,strip){
     [[-10.3,-1.28],[-6.8,-1.28],[-5.0,-.78],[-3.55,.36],[-3.15,2.15],[-3.15,4.0]],
     [[3.0,3.55],[3.0,1.55],[3.35,.24],[4.3,-.70],[6.1,-1.25]]
   ])strip(chain.map(p=>corner(...p)),.12,'parkCurbRed',.082);
-  // Clip the paved strip at the two junctions, leaving the parallel service
-  // carriageway and the separate planted island as independent surfaces.
-  quad(at(0,5.8),at(0,13.4),at(84.5,5.8),at(84.5,13.4),.067,'slabs');
+  // Ground under the shop arcade meets the municipal sidewalk's inland
+  // boundary. The public side has its own three polygons, with the two
+  // open streets in between. Do not run an apron over either roadway.
+  const boundary=m=>{
+    const p=at(m,0),a=[572.63,-1665.92],b=[667.29,-1700.02];
+    const rx=b[0]-a[0],rz=b[1]-a[1],s=((a[0]-p[0])*rz-(a[1]-p[1])*rx)/(-dz*rz-dx*rx);
+    return at(m,s);
+  };
+  quad(boundary(-2.1),at(-2.1,13.4),boundary(84.5),at(84.5,13.4),.067,'slabs');
+  // Shop-side landings of the zebra crossing (way 1386163105) slightly
+  // exceed the inventoried sidewalk at both ends. Preserve the vehicle
+  // surface between these little paved corners.
+  quad([659.5,-1697.21],[660.1,-1695.50],[666.3,-1699.66],[666.9,-1697.95],.067,'slabs');
+  quad([676.89,-1703.37],[677.4,-1701.96],[682.4,-1705.36],[682.91,-1703.95],.067,'slabs');
+  // The parking court west of Lane 4 has rows flanking an open aisle.
+  // Parking and the running surface retain separate boundaries.
+  const bay=(back,side)=>[686.8+.369*back+.930*side,-1707.3+.930*back-.369*side];
+  for(let row=2;row<=7;row++){
+    const back=row*2.56;
+    for(const [a,b] of [[.45,4.58],[12.25,16.48]])strip([bay(back,a),bay(back,b)],.10,'line',.058);
+  }
   strip([at(.4,.85),at(83.3,.85)],.12,'line',.081);
   // The east crosswalk ends on the island; the south arcade sidewalk does
   // not become a certified accessible route simply because it is visible.
   strip([at(84.6,6.2),at(90.0,6.2)],.1,'line',.080);
+}
+
+// OSM connects sidewalks to the middle of their waiting areas; crosswalk
+// paint stops at the carriageway. These three corners were compared with
+// NLSC orthophotos and the June 2026 road views from both approaches.
+export function minshengCrosswalkPaint(line){
+  const a=line[0],b=line.at(-1);
+  const toward=(p,q,metres)=>{
+    const t=metres/Math.hypot(q[0]-p[0],q[1]-p[1]);
+    return [p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])];
+  };
+  // Southern Wenwu stripes span the carriageway, clear of both corner aprons.
+  if(a[0]===664.3&&b[0]===680)return [toward(line[1],a,4.0),toward(line[1],b,4.7)];
+  if(a[0]===574.9&&b[0]===548.5)return [toward(a,line[1],7.8),...line.slice(1)];
+  if(a[0]===771.4&&b[0]===735.5)return [...line.slice(0,-1),toward(b,line.at(-2),2.5)];
+  if((a[0]===555.1&&b[0]===574.9)||(a[0]===646.6&&b[0]===664.3)||(a[0]===710.6&&b[0]===729.3))
+    return line.slice(0,-1);
+  return line;
 }
