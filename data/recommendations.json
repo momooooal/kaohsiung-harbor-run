@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02",
+  "updatedAt": "2026-12-03",
   "cards": [
     {
       "id": "card-0",
@@ -1532,6 +1532,11 @@
       ],
       "address": "前金區民生二路39號",
       "addressVerified": true,
+      "phone": "07-2611706",
+      "venueHours": "週二至六 09:00–21:00，週日 09:00–17:00。週一及國定假日休館。",
+      "venueSource": "https://www.ksml.edu.tw/lib/content/index.aspx?Parser=1,83,1391,1384",
+      "venueSourceType": "official",
+      "venueCheckedAt": "2026-12-03",
       "precision": "館內廁所參考點",
       "locationSource": "https://data.gov.tw/dataset/34868",
       "checkedAt": "2026-11-27",
@@ -11982,8 +11987,8 @@
         "central"
       ],
       "display": {
-        "entrance": "前金區民生二路39號。館內 1、2 樓設有廁所。",
-        "hours": "週二至六 09:00–21:00，週日 09:00–17:00，週一休館。",
+        "entrance": "前金區民生二路39號。從民生二路到館門的無階動線尚待確認。",
+        "hours": "週二至六 09:00–21:00，週日 09:00–17:00。週一及國定假日休館。",
         "fee": "公廁免費。",
         "condition": "請在開館時入內。"
       },
@@ -11993,11 +11998,18 @@
           "status": "partial",
           "existenceVerified": true,
           "fee": "免費",
-          "hours": "週二至六 09:00–21:00，週日 09:00–17:00，週一休館。",
+          "hours": "週二至六 09:00–21:00，週日 09:00–17:00。週一及國定假日休館。",
           "purchaseRequired": false,
           "restrictions": "請於所在場館開放時使用；不包含付費展演或其他收費設施。",
-          "lastCheckedAt": "2026-11-27",
+          "lastCheckedAt": "2026-12-03",
           "evidence": [
+            {
+              "kind": "official",
+              "url": "https://www.ksml.edu.tw/lib/content/index.aspx?Parser=1,83,1395,1384",
+              "sourceDate": "2026-06-17",
+              "checkedAt": "2026-12-03",
+              "note": "一樓平面圖在電梯同側標示無障礙廁所，兩層皆標有洗手間。圖例未說明從公園到館門的通行條件。"
+            },
             {
               "kind": "official",
               "url": "https://khh.travel/zh-tw/attractions/detail/193/"
@@ -12014,7 +12026,28 @@
           ],
           "runnerAccessConfirmed": true,
           "accessEvidenceType": "project-owner-correction",
-          "publicNote": "免費"
+          "publicNote": "1、2 樓都有免費廁所。1 樓電梯旁有無障礙廁所。"
+        },
+        {
+          "type": "water",
+          "status": "partial",
+          "existenceVerified": true,
+          "runnerAccessConfirmed": false,
+          "fee": "借水費用未公布",
+          "hours": "依館舍開放時間",
+          "purchaseRequired": null,
+          "restrictions": "二樓禁止飲食。一般跑者可否到館裝水及費用未公布。",
+          "inquiryNote": "2 樓資訊檢索區旁有飲水機。借水與費用請先問 1 樓服務台。2 樓禁止飲食。",
+          "lastCheckedAt": "2026-12-03",
+          "evidence": [
+            {
+              "kind": "official",
+              "url": "https://www.ksml.edu.tw/lib/content/index.aspx?Parser=1,83,1395,1384",
+              "sourceDate": "2026-06-17",
+              "checkedAt": "2026-12-03",
+              "note": "二樓平面圖標示飲水機與資訊檢索區；樓層說明載明二樓禁止飲食，未載一般跑者自行裝水條件。"
+            }
+          ]
         }
       ]
     },

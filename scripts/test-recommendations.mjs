@@ -175,12 +175,18 @@ assert.equal(openingHours(poi.get('exhibition'),{display:{hours:'過期時段'}}
 assert.match(poi.get('gym').googleHours.text,/週日休息/);
 console.log('Service access / MRT pricing scope / Google hours precedence PASS');
 
-const {groupResources}=await import('../js/recommendations.js');
+const {groupResources,detailServices}=await import('../js/recommendations.js');
 const {stationLockers}=await import('../data/station-lockers.js');
 const visible=id=>groupResources(d,d.routes.find(r=>r.variantId===id));
 assert(!visible('harbor-108').some(r=>r.poiId==='ruh5'));
 assert(visible('central-52').find(r=>r.poiId==='gym').services.some(s=>s.type==='shower'));
 assert(!visible('heart-5').some(r=>r.poiId==='gym'));
+const literature=visible('central-52').find(r=>r.poiId==='literature');
+assert.match(openingHours(poi.get('literature'),literature),/國定假日休館/);
+assert(!literature.services.some(s=>s.type==='water'));
+const literatureWater=detailServices(literature).find(s=>s.type==='water');
+assert(serviceNeedsInquiry(literatureWater));
+assert.match(literatureWater.inquiryNote,/資訊檢索區/);
 for(const r of d.routes)for(const item of visible(r.variantId)){
   assert(item.services.every(s=>s.type==='transit'||s.runnerAccessConfirmed));
 }

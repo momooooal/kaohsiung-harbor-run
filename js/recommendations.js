@@ -1,5 +1,6 @@
 import {stationLockers,lockerSizes} from '../data/station-lockers.js';
 import {createRouteMap} from './leaflet-route-map.js';
+export const recommendationsUrl=new URL('../data/recommendations.json?v=services-20261203',import.meta.url);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const routeLink=id=>'#/run/'+encodeURIComponent(id);
 export function mapsUrl(poi,directions=false){
@@ -19,7 +20,10 @@ function placeActions(p){
 }
 export const serviceKnown=s=>s.existenceVerified===true||s.status==='verified';
 export const serviceNeedsInquiry=s=>s.runnerAccessConfirmed!==true && s.type!=='transit';
-export const openingHours=(p,res)=>p.googleHours?.text||res?.display?.hours||p.venueHours||'未列固定時段，請查看地點資訊';
+export function openingHours(p,resource,fallback='未列固定時段，請查看地點資訊'){
+ if(p.venueSourceType==='official'&&p.venueHours)return p.venueHours;
+ return p.googleHours?.text||resource?.display?.hours||p.venueHours||fallback;
+}
 const external=(url,label)=>url?`<a class="btn outline" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`:'';
 export function groupResources(data,route){
  const groups=new Map();
@@ -36,6 +40,16 @@ export function groupResources(data,route){
    }
  }
  return [...groups.values()];
+}
+// Confirmed services stay in list/filter counts. A venue's detail card can
+// additionally explain how to ask about an identified facility.
+export function detailServices(resource){
+ if(!resource)return [];
+ const items=new Map(resource.services.map(s=>[s.type,s]));
+ for(const record of resource.records)for(const s of record.services){
+   if(s.existenceVerified&&s.inquiryNote&&!items.has(s.type))items.set(s.type,s);
+ }
+ return [...items.values()];
 }
 function renderLockers(rows){
  const lines=rows.map(([location,bins])=>{
@@ -55,7 +69,7 @@ export function mountRecommendations(id,initialResources=false){
  const host=document.getElementById('run-app');let stopped=false,map=null,selected=null,filter=initialResources?'toilet':'all',mapAttempt=0;const abort=new AbortController();
  const dispose=()=>{stopped=true;mapAttempt++;map?.destroy();abort.abort();};
  (async()=>{
- const response=await fetch(new URL('../data/recommendations.json?v=services-20261202',import.meta.url),{signal:abort.signal});if(!response.ok)throw Error();const d=await response.json();if(stopped)return;
+ const response=await fetch(recommendationsUrl,{signal:abort.signal});if(!response.ok)throw Error();const d=await response.json();if(stopped)return;
  const pois=new Map(d.pois.map(p=>[p.poiId,p.stationCoordinates?{...p,coordinates:p.stationCoordinates}:p])),r=d.routes.find(r=>r.variantId===id),label=p=>pois.get(p)?.name||p;
  const featured=['harbor-108','central-52','heart-5'];
  const routeCard=route=>`<article class="run-route-card"><img alt="" loading="lazy" src="${route.variantId==='harbor-108'?'assets/kaohsiung-pier.jpg':'assets/routes/photo-'+route.variantId+'.jpg'}"><div><h2>${esc(route.name)}</h2><p>${esc(route.display.description)}</p><a class="btn dark" href="${routeLink(route.variantId)}" aria-label="看路線：${esc(route.name)}">看路線</a></div></article>`;
@@ -84,9 +98,9 @@ export function mountRecommendations(id,initialResources=false){
    const resource=byResource.get(pid)||resources.find(x=>x.records.some(y=>y.poiId===pid));
    const lockerRows=stationLockers[pid];
    const entrance=resource?.display?.entrance||p.address;
-   const hours=p.googleHours?.text||resource?.display?.hours||p.venueHours;
-   const details=(resource?.services||[]).filter(s=>!(lockerRows&&s.type==='storage')&&s.type!=='transit').map(s=>{
-     const notes=s.publicNote||[s.fee,s.restrictions].filter(Boolean).join('。');
+   const hours=openingHours(p,resource,'');
+   const details=detailServices(resource).filter(s=>!(lockerRows&&s.type==='storage')&&s.type!=='transit').map(s=>{
+     const notes=s.inquiryNote||s.publicNote||[s.fee,s.restrictions].filter(Boolean).join('。');
      return '<li><strong>'+esc(d.serviceTypes[s.type])+'</strong>　'+esc(notes)+'</li>';
    }).join('');
    const locker=lockerRows?renderLockers(lockerRows):'';

@@ -1,4 +1,4 @@
-import {groupResources, mapsUrl} from './recommendations.js';
+import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 
 const names = {shihjia:'捷運獅甲站', kaixuan:'捷運凱旋站', decathlon:'迪卡儂亞灣店', ruh5:'路人咖啡五號店', ice:'福泉冰店'};
@@ -34,7 +34,7 @@ export function harborServices(data, route, project, scene, stage, focusStage) {
   for (const resource of groupResources(data,route)) {
     const p = data.pois.find(p => p.poiId === resource.poiId);
     const coords = p?.coordinates || p?.mapPlaces?.find(x => x.infoUrl)?.coordinates;
-    const services = resource.services.filter(s => actions[s.type]);
+    const services = detailServices(resource).filter(s => actions[s.type]);
     if (!coords || !services.length) continue;
     const point = project(p.poiId==='panhua-restroom' ? panhuaApproach : coords), marker = new THREE.Sprite(mat);
     marker.position.copy(point); marker.position.y = 2.7; marker.scale.set(1.7,1.7,1); scene.add(marker);
@@ -50,14 +50,14 @@ export function harborServices(data, route, project, scene, stage, focusStage) {
     dialog.querySelector('h3').textContent = name;
     const entrance=resource.display?.entrance || p.address || '';
     dialog.querySelector('.visit-entrance').textContent = entrance.replace(/[。.]$/,'')+'。附近設施可能需繞行至入口。';
-    dialog.querySelector('.visit-hours').textContent = p.googleHours?.text || resource.display?.hours || p.venueHours || '開放時段請先詢問。';
+    dialog.querySelector('.visit-hours').textContent = openingHours(p,resource,'開放時段請先詢問。');
     menu.replaceChildren(); reply.textContent = '';
     for (const s of services) {
       const b = document.createElement('button'); b.type='button'; b.className='btn outline'; b.textContent=actions[s.type];
       const respond = () => {
         for (const other of menu.children) other.setAttribute('aria-pressed',String(other===b));
         const condition=resource.display?.condition || '使用前請先詢問。';
-        if(s.visitorAdvice)reply.textContent=s.visitorAdvice;
+        if(s.inquiryNote||s.visitorAdvice)reply.textContent=s.inquiryNote||s.visitorAdvice;
         else if(s.runnerAccessConfirmed&&s.publicNote){
           const note=/[。！？]$/.test(s.publicNote)?s.publicNote:s.publicNote+'。';
           reply.textContent=[note,resource.display?.condition||s.restrictions].filter(Boolean).join(' ');
