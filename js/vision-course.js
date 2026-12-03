@@ -1,5 +1,6 @@
 import {visionEastDeck, visionSouthApproach, visionNorthLanding} from '../data/vision-bridge.js';
 import {stayOnLongxinBank} from '../data/ground-passages.js';
+import {outsidePanhua} from '../data/panhua-approach.js';
 
 // Keep the card's turning station, shifting it laterally from the traffic lanes.
 const turningLatitude = 22.650341;
@@ -20,7 +21,8 @@ function station(line, point) {
 // The adopted bank path already exists on the return leg. Travel in either
 // direction on the connected river side of Tongmeng, staying on the south bank.
 export function visionLegs(geometry) {
-  const [out, back] = geometry.map(stayOnLongxinBank);
+  const [out, back] = geometry.map(stayOnLongxinBank)
+    .map(leg=>({...leg,coordinates:leg.coordinates.map(outsidePanhua)}));
   const corner = station(back.coordinates, shoreCorner);
   const junction = station(back.coordinates, commonJunction);
   const bank = back.coordinates.slice(corner + 1, junction + 1).reverse();
@@ -72,6 +74,14 @@ const zhipingCrossing={
 
 export function bindVisionAccess(edges, geometry, key) {
   const [out,back] = visionLegs(geometry);
+  for(const leg of geometry){
+    for(let i=1;i<leg.coordinates.length;i++){
+      const a=leg.coordinates[i-1],b=leg.coordinates[i],from=outsidePanhua(a),to=outsidePanhua(b);
+      if(a===from && b===to)continue;
+      const segment=edges.get(key(a,b,leg.segmentId));
+      if(segment)edges.set(key(from,to,leg.segmentId),segment);
+    }
+  }
   // Preserve the existing bank-specific crossing and mobility advice in reverse.
   const corner = station(geometry[1].coordinates,shoreCorner);
   const junction = station(geometry[1].coordinates,commonJunction);

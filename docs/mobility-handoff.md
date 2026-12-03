@@ -2,6 +2,14 @@
 
 ## 2026-12-03 採用動線
 
+- 夢時代北側人行道抵達成功二路東側後，直接沿 [行穿線 782693899](https://www.openstreetmap.org/way/782693899) 向南過時代大道。刪除往西向行穿線入口再回來的 19.86 公尺。兩側路緣高差未量測。[東北角車道，2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=S7EK1dY0fW9tKGq4MZ9T5Q)、[成功二路往北看，2026-07](https://www.google.com/maps/@?api=1&map_action=pano&pano=fNyODb8Pk_QGLMbsorPzvQ)
+- 迪卡儂廣場隔著透空欄杆望向夢時代；實景可見矮石座、彎頂柱與橫線。時代大道北側走 [停靠灣後方](https://www.google.com/maps/@?api=1&map_action=pano&pano=MRzpEyQqRJt0SSvpcE_bkg) 接成功路。2026-06 車道街景在中段由 [西側](https://www.google.com/maps/@?api=1&map_action=pano&pano=dq1jKV9HJvKFq78Kwj_0Ow) 沿箭頭接回 [東側](https://www.google.com/maps/@?api=1&map_action=pano&pano=1CCrx8KjjFtCK7VcXomKWA)；行人位置另按市府人行道 7284 對準。停靠灣兩端坡口高差未量測。
+- 中央公園線回總館時沿中山二路西側，走新光路兩組行穿線，中間經安全島。[北口街側，2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=8wUViwgowgstvlFOW8EqpA) 與 [南口往北，2025-11](https://www.google.com/maps/@?api=1&map_action=pano&pano=2qDwBYoVc0VpJK1x_HR8Nw) 配合正射影像辨認行人與自行車穿越空間；座標在 `data/xinguang-junction.js`。
+
+- 西湖花台北階至南階外側。沿湖面看得到白欄杆、鋪面與內彎花台，依國土測繪中心正射影像對準低岸邊線、兩階梯間的鋪面及南階底部的平臺。[北階地面，2025-04](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhAGbyfQgiyI0GfxjEUACT-A)、[南階外沿，2025-04](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhAGbyfQgiyI0GfxjEUACT8v)、[彎道，2025-04](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhAIN0uG5TlP7mfxjEkAC4rB)。沿箭頭曾切至 2011-09 橋面；2026-01 相鄰道路也看不到橋底。正式路線仍經上層階梯與長木橋，低岸橋底淨高、接回正式路線的無階通路及南端高差待量測。
+
+- 盤花公園 05 公廁的河岸岔路在 [建物西側](https://www.openstreetmap.org/way/215797527) 折返。2D、3D 和服務互動共用室外停留點，公廁登記座標保留。[同盟二路，2026-01](https://www.google.com/maps/@?api=1&map_action=pano&pano=OkCSenj7mmYviWK3RpPyGA) 只看得到街廓。從河岸、橋頭及公園南北側補查，入口高差與門寬仍無直接影像。
+
 - 中山／時代大道從西北角走北、東兩側行穿線，沿東側地面步道往返凱旋站，再沿南側行穿線接時代大道。2026-07 [凱旋站一側](https://www.google.com/maps/@?api=1&map_action=pano&pano=selOwo7VgHCkXBMa1DgptA) 和[時代南二路口](https://www.google.com/maps/@?api=1&map_action=pano&pano=O4bgJMJebJWKxJLtVFyvqQ) 用於定位。南二路 [側向取景](https://www.google.com/maps/@?api=1&map_action=pano&pano=kTSBZxwFWVUQsvoRkMRK4A) 與大道的 [另一個相機位置](https://www.google.com/maps/@?api=1&map_action=pano&pano=zsb5u-AYBgoYj58fzZCv5w) 為 2024-04。轉乘 C3 要從 R6 一號出口經凱旋路，分見[高捷轉乘說明](https://www.krtc.com.tw/Service/faq_more?id=dadec737e1d14ac6931194ab8a2d755d)。路線折回點在東側室外人行道。
 
 - 迪卡儂店門旁 [投稿全景](https://www.google.com/maps/@?api=1&map_action=pano&pano=CAoSFkNJSE0wb2dLRUlDQWdJRDZ5cTdhVUE.&heading=10) 的介面標示拍攝於 2021-08，可看清南面 V 形柱、短窗、玻璃門與跑道白線。2026-07 對街影像用於確認整體門廊仍在；未用舊圖判定今日門檻。

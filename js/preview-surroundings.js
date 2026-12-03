@@ -26,6 +26,7 @@ import {undergroundBuildings} from './mapped-building.js';
 import {footprintIndex} from './footprint-index.js';
 import {penglaiShelters} from './penglai-walk.js';
 import {lakeShore,lakeIsland} from '../data/central-park-lake.js';
+import {westLakeWaterline} from './west-lake-lower-bank.js';
 import {lovePierPlatforms} from './love-pier-viaduct.js';
 import {parkShowcase} from './heart-river-street.js';
 import {linhaiFootprints} from './linhai-street.js';
@@ -94,7 +95,7 @@ export function mappedSurroundings(project,scene,points,city){
  const architecture=new THREE.Group();scene.add(architecture);
  const updateArchitecture=addRouteArchitecture(architecture,extra.filter(([,ring])=>!isAozihdiArcade(ring)&&!isMinshengCornerFront(ring)&&!isLiteratureMuseum(ring)&&!siweiProfile(ring)&&!tongmengProfile(ring)&&!hedongFrontage(ring)),[{path:points.map(p=>[p.x,p.z])}],new Map(),false,true);
  const arcadeFinish=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
- for(const ring of [...(city?[]:blocks.water),...context.water,...river.outer])sites.push({height:0,ring,style:3});
+ for(const ring of [...(city?[]:blocks.water),...context.water,...river.outer.map(westLakeWaterline)])sites.push({height:0,ring,style:3});
  // The scenic lake is an OSM multipolygon. Its island is dry land.
  sites.push({height:0,ring:lakeShore,holes:[lakeIsland],style:3});
  // Join the more detailed quay outline to the coarser harbour polygon on its wet side.

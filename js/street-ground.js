@@ -13,7 +13,8 @@ import {groundRoads} from './road-ownership.js';
 import {bridgeCrossingType,drawBridgeCycleStrip} from './kaohsiung-bridge-crossings.js';
 import {linhaiRoad} from './linhai-street.js';
 import {libraryCarriageway,isLibrarySidewalk,librarySidewalk,libraryCrossing,trimLibraryApproach} from './library-boulevard.js';
-import {xinguangPavers,xinguangSidewalk} from './xinguang-frontage.js';
+import {xinguangPavers,xinguangSidewalk,xinguangZebra} from './xinguang-frontage.js';
+import {xinguangLandings} from '../data/xinguang-junction.js';
 import {penglaiSurface,penglaiCarriageway} from './penglai-walk.js';
 import {ferryMarketPaving,ferryMarketKerbs} from '../data/ferry-market-paving.js';
 import pedestrianAreas from '../data/pedestrian-areas.js';
@@ -26,6 +27,8 @@ import {chenggongSouthGround,dreamMallBoulevard} from './chenggong-south.js';
 import {c6Ground} from './chenggong-c6.js';
 import {forecourtGround,retailPaving,retailPath} from './decathlon-forecourt.js';
 import {kaixuanPaving,kaixuanLinkGround,timesMappedApron,timesSideRoad} from './kaixuan-link-scene.js';
+import {dreamAvenuePaving} from '../data/dream-times-walk.js';
+import {dreamTimesGround,dreamTimesFootway,dreamPavementMaterial} from './dream-times-walk.js';
 import {shihjiaPaving} from '../data/shihjia-zhongshan-aprons.js';
 import {lawnPaverMaterial,shihjiaStreetGround,shihjiaCrosswalk} from './shihjia-zhongshan-scene.js';
 export {uncoveredRoadRuns} from './road-ownership.js';
@@ -76,10 +79,17 @@ export function streetGround(parent,points){
   finish('gravel','aerial_grass_rock.jpg',0xaca99d);
   finish('slabs','concrete_pavement_02.jpg',0xc3c0b9);
   finish('retailConcrete','concrete_pavement_02.jpg',0xe2e2de);
+  finish('dreamAvenue','concrete_pavement_02.jpg',0xe5cfaa);
+  dreamPavementMaterial(materials.get('dreamAvenue'));
   materials.get('retailConcrete').onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
       float grain=dot(diffuseColor.rgb,vec3(.21,.72,.07));
-      diffuseColor.rgb=vec3(.40,.405,.40)*(.78+.38*clamp(grain,0.,1.));`);
+      vec2 pavement=vec2(dot(vUv,vec2(.9418,-.3364)),dot(vUv,vec2(.3364,.9418)))*vec2(5.6,11.2);
+      pavement.x+=.5*mod(floor(pavement.y),2.);
+      vec2 edge=.5-abs(fract(pavement)-.5);
+      vec2 pixel=max(fwidth(pavement),vec2(.002));
+      vec2 joint=(1.-smoothstep(vec2(.006),vec2(.006)+pixel,edge))*(1.-smoothstep(vec2(.12),vec2(.45),pixel));
+      diffuseColor.rgb=vec3(.40,.405,.40)*(.78+.38*clamp(grain,0.,1.))*(1.-.16*max(joint.x,joint.y));`);
   };
   finish('westShoreTiles','concrete_pavement_02.jpg',0xbebfbb);
   materials.get('westShoreTiles').onBeforeCompile=shader=>{
@@ -182,6 +192,7 @@ export function streetGround(parent,points){
   if(near.has(key(1488,1551)))chenggongSouthGround(strip,quad);
   if(near.has(key(1299,1008)))c6Ground(strip,quad);
   if(near.has(key(2445,1300))||near.has(key(1936,1481)))kaixuanLinkGround(quad,strip);
+  if(near.has(key(1710,1534)))dreamTimesGround(quad,strip);
   if(near.has(key(2010,696))||near.has(key(2372,1190)))shihjiaStreetGround(quad,strip);
   for(const [kind,w,n,s,p] of groundRoads){
     if(kind==='path'){
@@ -189,7 +200,7 @@ export function streetGround(parent,points){
       if(retail==='track')continue;
       if(retail==='door'){strip(p,w,'retailConcrete',.069);continue;}
     }
-    if(kind==='path'&&timesMappedApron(p))continue; // covered by municipal pavement polygons below
+    if(kind==='path'&&(timesMappedApron(p)||dreamTimesFootway(p)))continue; // covered by municipal pavement polygons below
     if(kind==='road'&&timesSideRoad(p,strip))continue;
     if(kind==='road'&&dreamMallBoulevard(p,strip))continue;
     if(dayiParkSurface(p,w,surfaceType[s]||'path',strip,quad))continue;
@@ -300,6 +311,7 @@ export function streetGround(parent,points){
   binhaiEastGround(quad,strip);
   for(const crossing of streets.crossings){
     const line=shihjiaCrosswalk(minshengCrosswalkPaint(crossing));
+    if(xinguangZebra(line,quad))continue;
     if(libraryCrossing(line,strip,quad))continue;
     const kind=bridgeCrossingType(line);
     // Crossing permission in OSM is not evidence of full-width zebra bars.
@@ -312,13 +324,13 @@ export function streetGround(parent,points){
     }
   }
   const objects=[];
-  const areaFinishes={timesPavers:'westLanding',stationPavers:'zhongshanPavers',shihjiaLawnPavers:'shihjiaLawnPavers',
-    retailConcrete:'retailConcrete',painted_walk:'paintedWalk',grass:'grass',paving_stones:'slabs'};
+  const areaFinishes={junctionPavers:'xinguangPavers',timesPavers:'westLanding',stationPavers:'zhongshanPavers',shihjiaLawnPavers:'shihjiaLawnPavers',
+    retailConcrete:'retailConcrete',dreamAvenue:'dreamAvenue',painted_walk:'paintedWalk',grass:'grass',paving_stones:'slabs'};
   // Independently surveyed ground polygons. Street strips, paint and the
   // fine promenade surface keep their own shapes above the plaza background.
-  for(const {id,ring,use,surface} of [...pedestrianAreas,...minshengSouthAprons,hedongFrontApron,...ferryMarketPaving,...kaixuanPaving,...retailPaving,...shihjiaPaving]){
+  for(const {id,ring,use,surface,grade} of [...pedestrianAreas,...minshengSouthAprons,hedongFrontApron,...ferryMarketPaving,...kaixuanPaving,...retailPaving,...dreamAvenuePaving,...shihjiaPaving,...xinguangLandings]){
     if(!ring.some(([x,z])=>near.has(key(x,z))))continue;
-    const island=use==='traffic_island',h=island?.062:id.startsWith('shihjia-')?.074:use==='sidewalk'?.067:.045;
+    const island=use==='traffic_island',h=grade??(island?.062:id.startsWith('shihjia-')?.074:use==='sidewalk'?.067:.045);
     const contour=ring.map(([x,z])=>new THREE.Vector2(x,z));
     const triangles=THREE.ShapeUtils.triangulateShape(contour,[]);
     const geo=new THREE.BufferGeometry();

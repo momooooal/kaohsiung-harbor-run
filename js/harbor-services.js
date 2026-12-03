@@ -1,4 +1,5 @@
 import {groupResources, mapsUrl} from './recommendations.js';
+import {panhuaApproach} from '../data/panhua-approach.js';
 
 const names = {shihjia:'捷運獅甲站', kaixuan:'捷運凱旋站', decathlon:'迪卡儂亞灣店', ruh5:'路人咖啡五號店', ice:'福泉冰店'};
 const actions = {water:'詢問補水',toilet:'找廁所',storage:'查寄物',shower:'詢問淋浴',changing:'詢問更衣'};
@@ -35,7 +36,7 @@ export function harborServices(data, route, project, scene, stage, focusStage) {
     const coords = p?.coordinates || p?.mapPlaces?.find(x => x.infoUrl)?.coordinates;
     const services = resource.services.filter(s => actions[s.type]);
     if (!coords || !services.length) continue;
-    const point = project(coords), marker = new THREE.Sprite(mat);
+    const point = project(p.poiId==='panhua-restroom' ? panhuaApproach : coords), marker = new THREE.Sprite(mat);
     marker.position.copy(point); marker.position.y = 2.7; marker.scale.set(1.7,1.7,1); scene.add(marker);
     places.push({p,point,marker,resource,services,name:names[p.poiId]||p.name});
   }

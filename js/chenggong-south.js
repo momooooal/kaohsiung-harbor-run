@@ -1,4 +1,5 @@
 import {canopies,groundRails,logisticsFootprint,platforms} from '../data/chenggong-south.js';
+import {dreamWestRoad} from './dream-times-walk.js';
 
 // The light rail runs north on the west of Chenggong 2nd Rd. The signed
 // logistics entrance and the long parking yard are across the road, east.
@@ -17,6 +18,7 @@ const corridor=axis(railStart,railEnd);
 export function dreamMallBoulevard(line,strip){
   const a=line[0],b=line.at(-1);
   if(a[0]===2483.3&&b[0]===1507.5){
+    if(dreamWestRoad(line,strip))return true;
     // PHOTO2 and the July 2026 ground views give approximately twenty
     // metres between the two kerbs along the three eastern street blocks.
     const widths=line.map(([x])=>x>1886?20.1:19);

@@ -10,6 +10,7 @@ import {southBridgeEntry,southBridgeTurn,terminalGround} from '../data/ground-pa
 import {bankApproach,bankExit,minshengFront} from '../data/hedong-bank.js';
 import {previewCourse} from '../js/preview-course.js';
 import {stationArm,mallCross,firstCross,secondCross} from '../data/kaixuan-link.js';
+import {panhuaApproach,panhuaWall} from '../data/panhua-approach.js';
 const d=JSON.parse(fs.readFileSync(new URL('../data/recommendations.json',import.meta.url)));
 const findings=JSON.parse(fs.readFileSync(new URL('../data/mobility-findings.json',import.meta.url)));
 const savedFetch=globalThis.fetch;
@@ -26,6 +27,10 @@ try{
     assert(mainLegs(recommended).every(g=>r.geometry.some(v=>v.segmentId===g.segmentId)));
     if(r.routeId==='heart-5'){
       const [out,back]=mainLegs(recommended),course=previewCourse(recommended);
+      for(const leg of [out,back]){
+        assert(leg.coordinates.some(p=>p===panhuaApproach));
+        assert(!leg.coordinates.some(p=>p[0]===panhuaWall[0]&&p[1]===panhuaWall[1]));
+      }
       assert.deepEqual(out.coordinates.at(-1),visionTurn);
       assert.deepEqual(back.coordinates[0],visionTurn);
       assert.deepEqual(d.pois.find(p=>p.poiId==='vision').coordinates,visionTurn);
@@ -83,6 +88,13 @@ try{
         assert.deepEqual(Object.keys(edge.modes).sort(),['bike','cane','run','walk','wheelchair']);
       }
       const ferryAreas=['market-approach','market','gate','east-front','gubo','east-walk','gunan','quay'];
+      const eastZebra=[[22.5956177,120.3050297],[22.5954856,120.305085],[22.5954206,120.3051116]];
+      for(const path of [formal.coordinates,harborCourse.coordinates]){
+        const approach=path.findIndex(([lat,lon])=>lat===eastZebra[0][0]&&lon===eastZebra[0][1]);
+        assert(approach>=0);
+        assert.deepEqual(path.slice(approach,approach+eastZebra.length),eastZebra,
+          '沿成功二路東側過時代大道，避免先走向西側斑馬線再折返');
+      }
       const namedEdges=points=>points.slice(1).flatMap((end,i)=>{
         const segment=audit.edges.get(edgeKey(points[i],end,formal.segmentId));
         return segment?.id.startsWith('harbor-binhai-')?[[segment.id.slice('harbor-binhai-'.length),points[i],end]]:[];

@@ -111,6 +111,16 @@ const medianTrees=[211,224,238,249,268,276,305,316,334,346,359,371,387,400,
 export function shihjiaStreetDetails({nearby,key,group,panel,tree}){
   for(const [s,r,scale] of trees)tree(...point(s,r),scale,.93);
   for(const s of medianTrees)tree(...point(s,medianSide(s)),.76+.14*Math.abs(Math.sin(s)),1.05);
+  // June 2026, 9DyeRgixjD-d5Azg8N3cQg, looking SW from the slow lane.
+  // One iron cover near the curb of the lawn-side paved walk.
+  if(nearby.has(key(...point(647.5,-3.6)))){
+    panel(point(647.05,-3.54),point(647.91,-3.54),.089,.020,.60,0x706e65);
+    panel(point(647.08,-3.54),point(647.88,-3.54),.101,.008,.51,0x46464a);
+    for(let i=0;i<11;i++){
+      const s=647.11+i*.073;
+      panel(point(s,-3.75),point(s,-3.33),.109,.009,.026,0x646260);
+    }
+  }
   if(!nearby.has(key(...point(230,5))))return;
   function monument(text,a,b,front){
     const A=point(...a),B=point(...b),dx=B[0]-A[0],dz=B[1]-A[1],length=Math.hypot(dx,dz);

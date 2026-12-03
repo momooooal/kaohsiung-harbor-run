@@ -32,7 +32,9 @@ export function kaixuanLinkGround(quad,strip){
   for(const [a,b] of [[2,158],[195,296],[328,541]])band(avenue,a,b,33.3,39.2,.036,'grass');
   // Shared junction bounded by the four surveyed crossings. Keep all
   // paint and corner paving above it, including the north/east connection.
-  quad([2433.6,1270.7],[2476.3,1242.5],[2452.3,1296.2],[2493.7,1266.1],.047,'road');
+  // The OSM vertices follow the middle of the zebra. Continue the road
+  // under the outer halves of the bars as far as the corner apron.
+  quad([2430.85,1270.2],[2476.7,1239.6],[2452.0,1299.0],[2496.6,1266.7],.047,'road');
   for(const [a,b] of roadwayBlocks){
     for(const r of [15.02,15.24])strip([avenue(a,r),avenue(b,r)],.12,'yellow',.061);
     for(const r of [10,20])for(let s=a;s<b;s+=9)
@@ -91,6 +93,14 @@ export function kaixuanLinkStructures({nearby,key,group,panel,beam,P,tree,slab})
     const base=ring[0][0]===2500.3?3.1:3.8,rise=1.55;
     for(let i=1;i<ring.length;i++)panel(ring[i-1],ring[i],base/2,base,.15,0xa6aaa0);
     const sides=len(a,b)>len(b,c)?[[a,b,c,d],[d,c,b,a]]:[[a,d,c,b],[b,c,d,a]];
+    const [v,w,x,y]=sides[0],faces=[];
+    for(const [left,right] of [[v,y],[w,x]]){
+      const apex=mid(left,right);
+      faces.push(left[0],base,left[1],right[0],base,right[1],apex[0],base+rise,apex[1]);
+    }
+    const gable=new THREE.BufferGeometry();
+    gable.setAttribute('position',new THREE.Float32BufferAttribute(faces,3));gable.computeVertexNormals();
+    group(...a).add(new THREE.Mesh(gable,new THREE.MeshLambertMaterial({color:0x9da69d,side:THREE.DoubleSide})));
     for(const [v,w,x,y] of sides){
       const peak1=mid(w,x),peak2=mid(v,y);
       slab([v,w,peak1,peak2,v],base,0x8d9c95,p=>(p===peak1||p===peak2)?rise:0);

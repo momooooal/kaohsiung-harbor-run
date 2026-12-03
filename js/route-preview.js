@@ -45,6 +45,7 @@ const waterfrontStarts={
   'kaixuan-ground':{route:'harbor-108',name:'凱旋站・陸橋旁地面人行道',coordinates:[22.59738,120.31521],travelBearing:143,bearing:143},
   'times-avenue':{route:'harbor-108',name:'時代大道・南側往中華五路',coordinates:[22.5976756,120.3120182],travelBearing:250,bearing:250},
   'retail-forecourt':{route:'harbor-108',name:'迪卡儂亞灣店・從中華五路轉入廣場',coordinates:[22.597245,120.308519],travelBearing:68,bearing:68},
+  'dream-mall-layby':{route:'harbor-108',name:'夢時代廣場・時代大道停靠灣',coordinates:[22.5959506,120.3060245],travelBearing:249,bearing:249},
   'chenggong-logistics':{route:'harbor-108',name:'成功二路・台糖物流園區對側',coordinates:[22.5975986,120.30385],travelBearing:340,bearing:74},
   'exhibition-south':{route:'harbor-108',name:'展覽館南側外牆',coordinates:[22.607179,120.298509],bearing:250},
   'terminal-walk':{route:'harbor-108',name:'旅運中心地面步道',coordinates:[22.6113023,120.2939722],bearing:297},

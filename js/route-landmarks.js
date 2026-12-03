@@ -5,7 +5,7 @@ import {isShizhongJunctionSignal} from './shizhong-junction.js';
 import {bridgeSignalApproach,drawBridgeSignalCorners} from './kaohsiung-bridge-crossings.js';
 import {drawKaohsiungTrafficDeck} from './kaohsiung-bridge-deck.js';
 import {isLibraryFrontageRow,libraryTreePosition} from './library-boulevard.js';
-import {xinguangTreeRow,xinguangTreePosition} from './xinguang-frontage.js';
+import {xinguangTreeRow,xinguangTreePosition,xinguangSignalControl} from './xinguang-frontage.js';
 import {waterfrontBuildings} from './exhibition-quay-buildings.js';
 import {expoWestMarina} from './expo-west-marina.js';
 import {guoyanTowers,whaleHalls} from '../data/exhibition-quay.js';
@@ -36,6 +36,7 @@ import {decathlonForecourt,retailBuildingKeys} from './decathlon-forecourt.js';
 import {drawVisionBridge} from './vision-bridge.js';
 import {xintianCornerScreen} from './xintian-corner.js';
 import {kaixuanLinkStructures,kaixuanRoofKeys} from './kaixuan-link-scene.js';
+import {dreamTimesStructures} from './dream-times-walk.js';
 import {shihjiaStreetDetails} from './shihjia-zhongshan-scene.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
@@ -105,6 +106,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     gymShopfront({nearby,key,group,panel});
     decathlonForecourt({nearby,key,group,panel,slab,beam,P,tree});
     kaixuanLinkStructures({nearby,key,group,panel,beam,P,tree,slab});
+    dreamTimesStructures({nearby,key,group,panel,beam,P,tree});
     shihjiaStreetDetails({nearby,key,group,panel,tree});
     populateRoute();
     drawKaohsiungTrafficDeck({nearby,key,group,beam,panel,P});
@@ -237,7 +239,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     for(const [kind,line] of survey.edges)if(kind==='railing')for(let i=1;i<line.length;i++)if(nearby.has(key(...line[i])))rail(line[i-1],line[i]);
     for(const [kind,p] of streets.fixtures){
       const [x,z]=p;if(!nearby.has(key(x,z)))continue;
-      if(kind==='signal'&&(isShizhongJunctionSignal(p)||bridgeSignalApproach(p)))continue; // Curbside mast assemblies.
+      if(kind==='signal'&&(isShizhongJunctionSignal(p)||bridgeSignalApproach(p)||xinguangSignalControl(p)))continue; // Curbside mast assemblies.
       if(kind==='tree'){tree(x,z);continue;}
       if(kind==='lamp'||kind==='signal'){
         const top=kind==='signal'?3.8:6.3;

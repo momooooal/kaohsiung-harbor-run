@@ -1,3 +1,5 @@
+import {xinguangReturn} from '../data/xinguang-junction.js';
+
 // November 2025 walking sequence, steady-S46. The origin is the actual
 // pedestrian panorama, westbound. Positive side is toward the shopfronts.
 const origin=[1528.4399,-195.4405],end=[1456.1368,-172.8807];
@@ -64,8 +66,47 @@ export function xinguangSidewalk(line,width,strip,quad){
   return true;
 }
 
+// Paint the zebra only between the two kerbs. The mapped cycling crossing
+// also includes its approach and the median and cannot supply this centreline.
+const metre=([lat,lon])=>[(lon-120.29)*102820,(22.61-lat)*110750];
+const armEnds=new Map([['1520.1,-269.9',4],['1537.4,-220.2',8]]);
+// These are directional control nodes on two vehicle lanes, not two poles
+// standing in the pedestrian crossing. The actual mast is on the south apron.
+export const xinguangSignalControl=p=>(p[0]===1536.5 && p[1]===-211.8)||(p[0]===1537.8 && p[1]===-207.3);
+const southCorner=metre(xinguangReturn[9]),median=metre(xinguangReturn[8]);
+const reach=Math.hypot(southCorner[0]-median[0],southCorner[1]-median[1]);
+const southX=(southCorner[0]-median[0])/reach,southZ=(southCorner[1]-median[1])/reach;
+const cornerAt=(d,west)=>[southCorner[0]+southX*d-southZ*west,southCorner[1]+southZ*d+southX*west];
+export function xinguangZebra(line,quad){
+  const i=armEnds.get(line[0].join());
+  if(i===undefined)return false;
+  const a=metre(xinguangReturn[i]),b=metre(xinguangReturn[i+1]);
+  const span=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/span,uz=(b[1]-a[1])/span;
+  const p=(d,s)=>[a[0]+ux*d-uz*s,a[1]+uz*d+ux*s];
+  const count=Math.floor((span-.65)/1.02),step=(span-.65)/count;
+  for(let j=0;j<count;j++){
+    const d=.35+j*step;
+    quad(p(d,-1.60),p(d,1.60),p(d+.47,-1.60),p(d+.47,1.60),.084,'line');
+  }
+  return true;
+}
+
 export function xinguangStreetShops({nearby,key,panel,beam,P}){
   if(!nearby.has(key(...origin)))return;
+  // Street-level south landing, looking north (November 2025). The central
+  // tactile approach is open between the granite posts. The solar mast and
+  // pedestrian head stand on the building side of the red kerb.
+  const signal=cornerAt(2.25,-3.35);
+  beam(P(signal,.08),P(signal,4.15),.094,0xa6ada9);
+  panel(cornerAt(2.25,-3.58),cornerAt(2.25,-3.11),2.72,.64,.24,0x38433f);
+  panel(cornerAt(1.93,-3.35),cornerAt(2.69,-3.35),4.15,.10,.54,0xc1c9be);
+  for(const s of [-6.25,-4.7,-2.55,-1.43,2.55,4.2]){
+    const p=cornerAt(2.0,s);
+    beam(P(p,.08),P(p,.74),.139,0x95958a);
+    beam(P(p,.57),P(p,.70),.145,0xb49655);
+  }
+  panel(cornerAt(5.4,.47),cornerAt(1.10,.47),.082,.012,.43,0xc6ab70);
+  panel(cornerAt(1.10,.47),cornerAt(1.10,-.98),.082,.012,.43,0xc6ab70);
   function wall(a,b,out,y,h,depth,ink){panel(at(a,frontage(a)-out),at(b,frontage(b)-out),y,h,depth,ink);}
   // The opening sides return to the set-back glazing on the mapped wall.
   // Keep the public sidewalk separate from the private entrance behind it.

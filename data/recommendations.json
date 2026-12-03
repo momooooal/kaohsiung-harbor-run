@@ -1628,7 +1628,7 @@
         "label": "12 公里",
         "source": "card-0"
       },
-      "calculatedDistanceKm": 10.83,
+      "calculatedDistanceKm": 10.82,
       "cardId": "card-0",
       "stopIds": [
         "shihjia",
@@ -7754,7 +7754,7 @@
         "label": "5.2 公里",
         "source": "card-3"
       },
-      "calculatedDistanceKm": 6.5,
+      "calculatedDistanceKm": 6.29,
       "cardId": "card-3",
       "stopIds": [
         "library",
@@ -9247,7 +9247,7 @@
         "label": "5 公里",
         "source": "card-4"
       },
-      "calculatedDistanceKm": 5.09,
+      "calculatedDistanceKm": 4.89,
       "cardId": "card-4",
       "stopIds": [
         "aozihdi",
@@ -12023,7 +12023,7 @@
       "poiId": "panhua-restroom",
       "routeIds": ["heart-5"],
       "display": {
-        "entrance": "光之塔北側、龍骨橋南岸，見園區分區圖 05。從河岸步道接到廁所門口的高差尚待確認。",
+        "entrance": "光之塔北側、龍骨橋南岸，園區分區圖 05。沿河岸岔路可到公廁西側，再依標示找門口。入口高差尚待確認。",
         "hours": "園方未列公廁開放時段，請依入口公告。"
       },
       "services": [

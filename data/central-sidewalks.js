@@ -1,4 +1,5 @@
-// The 48 Zhongshan edges were re-matched to adjacent OSM node IDs on 19 ways.
+import {xinguangReturn} from './xinguang-junction.js';
+// Zhongshan edges were re-matched to adjacent OSM node IDs.
 // First/last coordinates are the existing route anchors. Interior coordinates
 // retain the actual node positions. from/to are local to each new line.
 // The separate Minsheng proposal (ways 1337646429 through 909621588) is
@@ -75,6 +76,16 @@ export const centralSidewalks = [
       {id:'1257068130', from:43, to:46, kind:'sidewalk', bicycle:'yes'},
       {id:'1251524287', from:46, to:47, kind:'sidewalk', bicycle:'yes'},
       {id:'1257068146', from:47, to:48, kind:'cycle-crossing', bicycle:'designated'}
+    ]
+  },
+  {
+    id:'xinguang',name:'新光路西側雙重過街處',coordinates:xinguangReturn,
+    ways:[
+      {id:'north-landing',from:0,to:4,kind:'sidewalk'},
+      {id:'north-zebra',from:4,to:5,kind:'crossing',signal:true},
+      {id:'median',from:5,to:8,kind:'sidewalk'},
+      {id:'south-zebra',from:8,to:9,kind:'crossing',signal:true},
+      {id:'south-landing',from:9,to:14,kind:'sidewalk'}
     ]
   }
 ];

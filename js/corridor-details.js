@@ -5,6 +5,7 @@ import {xinguangStreetShops} from './xinguang-frontage.js';
 import {binhaiHarborStop} from './binhai-harbor-stop.js';
 import {binhaiQuayPavilion} from './binhai-east-frontage.js';
 import {urbanSpotlight} from './urban-spotlight.js';
+import {decathlonFence} from './decathlon-forecourt.js';
 
 // Source geometry stays in the same east/south metre grid as the route.
 // Physical fixtures retain their mapped position when a guide overlaps them.
@@ -63,6 +64,10 @@ export function corridorDetails({nearby,key,group,points,beam,panel,slab,P}){
     // Their rails and surface are already built by lovePierViaduct.
     if(kind==='track'&&(id==='w509451210'||id==='w509451211'))continue;
     if(!line.some(p=>nearby.has(key(...p))))continue;
+    if(id==='w1019682091'){
+      decathlonFence({beam,panel,P});
+      continue;
+    }
     const [x,z]=line[0];
     if(kind==='bus'||kind==='bollard'){
       const bus=kind==='bus';

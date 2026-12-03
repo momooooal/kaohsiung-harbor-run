@@ -4,6 +4,7 @@ import {c6Access} from '../data/chenggong-c6-access.js';
 import {bindFerryWalk} from '../data/binhai-ferry-walk.js';
 import {bindKaixuanToMall} from './kaixuan-link-course.js';
 import {chenggong} from '../data/harbor-course.js';
+import {dreamAvenueAccess} from '../data/dream-times-walk.js';
 import {previewCourse} from './preview-course.js';
 import {bindVisionAccess,visionLegs} from './vision-course.js';
 import {centralGroundLegs,bindCentralGround} from '../data/ground-passages.js';
@@ -48,7 +49,7 @@ export async function loadAudit(id) {
     for(let i=1;i<chenggong.length;i++){
       const key=edgeKey(chenggong[i-1],chenggong[i],leg);
       const adopted=c6Access(chenggong[i-1],chenggong[i],edges.get(key)||chenggongReview);
-      edges.set(key,i<=corner?retailApproach(adopted):adopted);
+      edges.set(key,i<=corner?retailApproach(adopted):dreamAvenueAccess(chenggong[i-1],chenggong[i],adopted));
     }
   }
   return {edges, route, modes:report.modeNames};
@@ -59,7 +60,7 @@ const westLakeStairAdvice = {
   run: '花台旁有階梯，請改用步行，上下階時留意踏面與扶手。',
   walk: '花台旁須上下階。扶手狀況仍待確認，需要無階通路時請在階梯前折返。',
   bike: '花台旁有階梯，尚未確認可推車的坡道。請在階梯前折返。',
-  wheelchair: '花台旁有階梯，側邊步道能否無階接回河岸仍待確認。請在階梯前折返。',
+  wheelchair: '花台旁有階梯。下方有沿湖步道，尚未確認能無階接回前方路線。請在階梯前折返。',
   cane: '花台旁須上下階，踏面高差、止滑及扶手狀況仍待確認。需要扶手或無階通路時請先折返。'
 };
 export function advice(segment, mode) {

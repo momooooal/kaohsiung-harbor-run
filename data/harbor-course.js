@@ -1,5 +1,6 @@
 // Geographic coordinates in [latitude, longitude]. © OpenStreetMap contributors, ODbL.
 import {c6WestPath,c6StationPass,c6BallparkCrossing,c6BallparkWalk,c6ZhengqinCrossing,c6ShopWalk,c6ZhongqinCrossing} from './chenggong-c6-access.js';
+import {dreamNorthWalk} from './dream-times-walk.js';
 export const approach = [
   [22.606039,120.307818],
   [22.605758,120.308029],
@@ -20,12 +21,7 @@ export const chenggong = [
   [22.596737,120.3082864],
   [22.5967134,120.3082142],
   [22.5966885,120.3082246],
-  [22.5966671,120.3081655],
-  [22.5963909,120.3073402],
-  [22.5959302,120.3059636],
-  [22.5956177,120.3050297],
-  [22.595679,120.3049592],
-  [22.5956177,120.3050297],
+  ...dreamNorthWalk,
   [22.5954856,120.305085],
   [22.5954206,120.3051116],
   [22.5953512,120.3050689],

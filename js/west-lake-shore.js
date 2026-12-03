@@ -2,6 +2,7 @@ import survey from '../data/preview-landmarks.js';
 import river from '../data/preview-river.js';
 import {heartBridgeLevel} from './heart-bridge.js';
 import {surfaceTexture} from './daylight.js';
+import {westLakeLowerPaving,westLakeLowerRail} from './west-lake-lower-bank.js';
 
 const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 const span=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -27,7 +28,8 @@ export function westShoreSurface(line,width,finish,strip,quad){
   const marks=[0,8,49.8,70.8,...lengths.slice(1)].sort((a,b)=>a-b);
   const shore=marks.map(m=>at(m)),start=east,end=start+marks.length-1;
   const path=[...line.slice(0,east),...shore.reverse(),...line.slice(west+1)];
-  strip(path,width,i=>{
+  const traced=westLakeLowerPaving(line,west,width,finish,quad,strip);
+  strip(traced?path.slice(0,end+1):path,width,i=>{
     if(i<start||i>=end)return finish;
     const m=(marks[end-i]+marks[end-i-1])*.5;
     return m>=70.8?'westShoreTiles':m>8&&m<49.8?'road':finish;
@@ -51,6 +53,7 @@ export function westShoreSurface(line,width,finish,strip,quad){
 }
 
 export function westLakeShore({nearby,key,group,beam,panel,P,tree}){
+  westLakeLowerRail({nearby,key,beam,panel,P});
   if(!nearby.has(key(...bank[2])))return;
   // Shallow convex lawn between the lower path and upper bridge. Keep the
   // bypass around the terrace and the crossing at the road free of fill.
