@@ -105,11 +105,11 @@ export function routeActor(mode) {
     const perpendicular=v(0,-edge.z,edge.y).normalize();
     return mid.addScaledVector(perpendicular,bend*Math.sqrt(Math.max(.0001,length*length-d*d/4)));
   }
-  function pose(travel,active,pushing=false){
+  function pose(travel,active,pushing=false,walkingHeight=0){
     const run=mode==='run',bike=mode==='bike'&&!pushing,chair=mode==='wheelchair',assist=mode==='cane';
     if(mode==='bike'){
       person.scale.setScalar(pushing?1:.86);
-      person.position.set(pushing?-.52:0,pushing?0:.31,pushing?-.34:.08);
+      person.position.set(pushing?-.52:0,pushing?walkingHeight:.31,pushing?-.34:.08);
       person.rotation.x=pushing?0:-.27;
     }
     const rate=bike?3.3:chair?3:run?3.15:assist?4.5:4;

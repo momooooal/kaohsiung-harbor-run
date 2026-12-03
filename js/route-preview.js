@@ -1,6 +1,8 @@
 import {loadAudit,edgeKey,advice,transitLinks} from './mobility.js';
 import {visionContactAdjustment} from './vision-bridge.js';
 import {showcaseContact} from './panhua-showcase.js';
+import {restroomApproachFloor} from './panhua-restroom.js';
+import {harborStartSurface} from './harbor-start-surface.js';
 import {previewCourse, nearestDistance, clearanceGeometry} from './preview-course.js';
 import {harborServices, endpointActions} from './harbor-services.js';
 import {assemblePreviewLane} from './preview-lane.js';
@@ -227,6 +229,7 @@ export function mountPreview(data,route,sectionId){
     destination.add(new Option(stop.name,String(d)));stopDistances.set(stop.id,d);
   }
   const spurStops=new Map();
+  const startSurface=harbor?harborStartSurface(scene,points,lengths,origin,stopDistances.get('decathlon')):null;
   if(route.variantId==='heart-5'){
     spurStops.set('vision-north-bank',fullLengths[at('north')]);
     destination.add(new Option('河西一路北岸（願景橋延伸探索）','vision-north-bank'));
@@ -436,11 +439,15 @@ export function mountPreview(data,route,sectionId){
     const angle=heading-lastHeading;
     lastHeading+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-dt*13));
     const facing=new THREE.Vector3(Math.sin(lastHeading),0,Math.cos(lastHeading));
-    const showcaseOffset=showcaseContact(p.x,p.z,restingContactY(mode));
-    avatar.root.position.copy(p);avatar.root.position.y+=.14+visionContactAdjustment(p.x,p.z,mode)+showcaseOffset;avatar.root.rotation.y=lastHeading+Math.PI;avatar.root.visible=third;
+    const sole=restingContactY(mode);
+    const streetFloor=startSurface?.(p,tangent)??restroomApproachFloor(p.x,p.z);
+    const streetOffset=streetFloor?(streetFloor.level-p.y-.14-sole)*streetFloor.weight:0;
+    const groundOffset=streetOffset+showcaseContact(p.x,p.z,sole);
+    avatar.root.position.copy(p);avatar.root.position.y+=.14+visionContactAdjustment(p.x,p.z,mode)+groundOffset;avatar.root.rotation.y=lastHeading+Math.PI;avatar.root.visible=third;
     const step=free?Math.sign(move)*Math.hypot(walked,offset-previousOffset):walked;
     const walkingBike=mode==='bike'&&segments[toFull(index)]?.modes.bike.status==='dismount';
-    phase+=Math.abs(step);if(!paused)inStride=Math.abs(step)>.0001;avatar.pose(phase,inStride,walkingBike);
+    const walkingHeight=walkingBike&&streetFloor?(sole-restingContactY('walk'))*streetFloor.weight:0;
+    phase+=Math.abs(step);if(!paused)inStride=Math.abs(step)>.0001;avatar.pose(phase,inStride,walkingBike,walkingHeight);
     if(!drag&&inStride&&!free)look*=Math.exp(-dt*2.2);
     const gaze=lastHeading+look,forward=new THREE.Vector3(Math.sin(gaze),0,Math.cos(gaze));
     if(third){
@@ -453,7 +460,7 @@ export function mountPreview(data,route,sectionId){
       if(Number.isFinite(hit))camera.position.lerpVectors(target,camera.position,clamp((hit-.16)/target.distanceTo(camera.position),.04,1));
       camera.lookAt(target);
     }else{
-      camera.position.copy(p);camera.position.y+=MODES[walkingBike?'walk':mode].eye+.14+showcaseOffset;
+      camera.position.copy(p);camera.position.y+=MODES[walkingBike?'walk':mode].eye+.14+groundOffset+walkingHeight;
       const aim=camera.position.clone().add(forward);aim.y+=Math.tan(pitch-.055);
       camera.lookAt(aim);
     }

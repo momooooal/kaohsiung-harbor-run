@@ -85,3 +85,19 @@ export const dreamBusWalk={id:'dream-7332',use:'sidewalk',surface:'dreamAvenue',
   [1603.77,1748.45],[1609.12,1762.01],[1610.68,1767.81],[1615.70,1779.19],
   [1617.82,1780.27],[1615.52,1786.36],[1614.67,1786.48],...dreamBusKerb
 ]};
+
+// West mall plaza. Join the two June 2026 city sidewalk boundaries and the
+// glass and stone buildings' ground corners. PHOTO2 supplies the courtyard
+// and its pointed planting bed. This surface does not add a route or doorway.
+export const mallForecourtPaving=[
+  {id:'dream-west-plaza',use:'plaza',surface:'mallPlaza',grade:.067,ring:[
+    ...dreamBusWalk.ring.slice(0,13).reverse(),
+    [1652.39,1587.39],[1659,1600.65],[1651.5,1601.9],[1651.5,1625.1],
+    [1673.7,1624.3],[1674.4,1648.6],[1653.4,1645.2],[1651,1658.1],[1595.3,1687.2]
+  ]},
+  {id:'dream-west-lawn',use:'planting',surface:'grass',grade:.072,ring:[
+    [1600.7,1639.8],[1602.9,1638.1],[1606.4,1638],[1611.3,1639.2],
+    [1616.1,1641.8],[1619.5,1644.5],[1622.2,1648.2],[1624.4,1653.1],[1625.9,1658],
+    [1622.1,1656.2],[1617.7,1653.5],[1612.9,1649.7],[1605.5,1643.8]
+  ]}
+];

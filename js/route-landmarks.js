@@ -22,6 +22,7 @@ import {whaleWalkEdge} from './whale-trackside.js';
 import {penglaiMargins,penglaiShelters} from './penglai-walk.js';
 import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js';
 import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js';
+import {restroomShellKeys} from './panhua-restroom.js';
 import {westLakeShore} from './west-lake-shore.js';
 import {panhuaBridges} from './panhua-bridges.js';
 import {chenggongFrontage,steelTowerKey} from './chenggong-frontage.js';
@@ -59,6 +60,7 @@ restoredFootprints.add('188,-593');
 for(const ring of lovePierPlatforms)restoredFootprints.add(ring[0].map(Math.round).join());
 for(const ring of penglaiShelters)restoredFootprints.add(ring[0].map(Math.round).join());
 restoredFootprints.add(parkShowcase[0].map(Math.round).join());
+for(const key of restroomShellKeys)restoredFootprints.add(key);
 for(const id of linhaiFootprints)restoredFootprints.add(id);
 export function routeLandmarks(parent,points,precinctOnly=false) {
   const box=new THREE.BoxGeometry(),round=new THREE.CylinderGeometry(1,1,1,10);

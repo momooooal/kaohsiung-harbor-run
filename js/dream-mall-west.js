@@ -8,6 +8,16 @@ export const mallPlanterRing=[[1576.3,1654.0],[1581.2,1655.1],[1595.5,1660.6],[1
   [1580.5,1675.2],[1576.1,1666.6],[1573.6,1659.9]];
 
 export function mallStreetGarden({plainWalls,triangle,rod}){
+  // PHOTO2 resolves individual planted blocks along the plaza's north edge.
+  // July street views from the western corner show their low grey surrounds.
+  const hedgeAxis=[.941,-.339],hedgeNormal=[.339,.941];
+  for(const [x,z,length] of [[1574.2,1622.4,7.1],[1582.8,1619.5,6.0],[1589.8,1617.8,6.0],
+    [1597.7,1614.8,6.7],[1605.4,1612.4,5.9],[1613.6,1609,7.5],[1622,1606.2,6.5]]){
+    const ring=(half,width)=>[[-half,-width],[half,-width],[half,width],[-half,width]].map(([a,b])=>
+      [x+a*hedgeAxis[0]+b*hedgeNormal[0],z+a*hedgeAxis[1]+b*hedgeNormal[1]]);
+    plainWalls(ring(length/2,1.7),.066,.36,0x908d82,0xb6b1a4);
+    plainWalls(ring(length/2-.2,1.48),.36,.80,0x66744a,0x76804f);
+  }
   // The raised planted wedge behind the stop, bounded by the plaza and the
   // sidewalk. PHOTO2 resolves its curved east end separately from the facade.
   plainWalls(mallPlanterRing,.04,2.25,0x817d6e,0x71825a);

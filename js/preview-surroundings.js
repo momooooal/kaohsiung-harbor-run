@@ -29,6 +29,7 @@ import {lakeShore,lakeIsland} from '../data/central-park-lake.js';
 import {westLakeWaterline} from './west-lake-lower-bank.js';
 import {lovePierPlatforms} from './love-pier-viaduct.js';
 import {parkShowcase} from './heart-river-street.js';
+import {restroomShellKeys} from './panhua-restroom.js';
 import {linhaiFootprints} from './linhai-street.js';
 import survey from '../data/preview-landmarks.js';
 import river from '../data/preview-river.js';
@@ -84,6 +85,7 @@ export function mappedSurroundings(project,scene,points,city){
  for(const ring of lovePierPlatforms)covered.add(ring[0].map(Math.round).join());
  for(const ring of penglaiShelters)covered.add(ring[0].map(Math.round).join());
  covered.add(parkShowcase[0].map(Math.round).join());
+ for(const key of restroomShellKeys)covered.add(key);
  covered.add(binhaiStopFootprint);
  for(const id of [...linhaiFootprints,'-1715,-1334'])covered.add(id);
  for(const {line} of Object.values(survey.features))covered.add(line[0].map(Math.round).join());

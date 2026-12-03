@@ -7,6 +7,7 @@ import {panhuaWestGrove} from './panhua-west-grove.js';
 import {longxinRiverBend} from './longxin-river-bend.js';
 import {tongmengGarden} from './tongmeng-frontage.js';
 import {parkShowcase} from './panhua-showcase.js';
+import {panhuaRestroom} from './panhua-restroom.js';
 export {parkShowcase};
 
 const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
@@ -19,6 +20,7 @@ const palms=new Map([
 ]);
 export function heartPalmRow(line){return palms.get(line[0].join());}
 export function heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree}){
+  panhuaRestroom({nearby,key,slab,panel,beam,P});
   tongmengGarden({nearby,key,panel,slab,tree});
   panhuaRibbonSeating({nearby,key,group,panel,beam,P,tree});
   panhuaWestGrove({nearby,key,group,panel,beam,P,slab,tree});

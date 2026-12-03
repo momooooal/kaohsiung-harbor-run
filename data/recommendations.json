@@ -12056,7 +12056,7 @@
       "poiId": "panhua-restroom",
       "routeIds": ["heart-5"],
       "display": {
-        "entrance": "光之塔北側、龍骨橋南岸，園區分區圖 05。沿河岸岔路可到公廁西側，再依標示找門口。入口高差尚待確認。",
+        "entrance": "光之塔北側、龍骨橋南岸，園區圖 05。沿河岸岔路走到淺色鋪面，入口在紅磚花牆旁。門檻高差與淨寬尚待量測。",
         "hours": "園方未列公廁開放時段，請依入口公告。"
       },
       "services": [
@@ -12068,9 +12068,10 @@
           "fee": null,
           "purchaseRequired": null,
           "hours": null,
-          "lastCheckedAt": "2026-12-02",
+          "lastCheckedAt": "2026-12-03",
           "publicNote": "園區圖標示男女廁、無障礙廁所及尿布台。收費資訊未公布。",
           "evidence": [
+            {"kind":"photo","url":"https://www.flickr.com/photos/archiwu945/55045669455/","capturedAt":"2026-01-17","note":"橋頭與公廁西面同框，可見淺色前庭、紅磚花牆及無障礙標示。門檻高差與淨寬未量測。"},
             {"kind": "official", "url": "https://chakcg.kcg.gov.tw/cp.aspx?n=1BFAD4B0E6E6DD7C", "note": "中區導覽圖 05，位於河岸與光之塔之間。圖示列無障礙及尿布台，未量測入口或廁間。"},
             {"kind": "official", "url": "https://data.gov.tw/dataset/34868", "recordId": "E050001733", "note": "三民一號公園 C 區女廁座標與園區 05 公廁建物相符，有尿布台。未以同址館舍資料或遠離建物的男廁名冊座標推定入口。"},
             {"kind": "open-map", "url": "https://www.openstreetmap.org/way/215797527", "note": "建物標有 wheelchair=no，與園方廁間圖示不同。門檻、門淨寬、坡度與起訖銜接仍需實地量測。"}

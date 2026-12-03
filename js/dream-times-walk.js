@@ -35,8 +35,10 @@ export function dreamTimesFootway(p){
 }
 export function dreamMallFootway(p,width,strip){
   if(p[0][0]===1549.4&&p[0][1]===1622.4&&p[1]?.[0]===1632.9){
-    // The mall's separate internal walk starts behind the bus-stop pavement.
-    strip([[1560.92,1624.26],...p.slice(1)],width,'brick',.069);
+    // The first part of OSM footway 443220175 crosses one continuous paved
+    // plaza. Resume its standalone strip where the plaza ends between wings.
+    const [a,b]=p.slice(1,3),x=1674.0;
+    strip([[x,a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])],...p.slice(2)],width,'brick',.069);
     return true;
   }
   if(p[0][0]!==1882.7||p[0][1]!==1502.1||p.at(-1)[0]!==1549.4)return false;
@@ -78,7 +80,8 @@ export function dreamChenggongRoad(axis,quad){
   const bands=[section(0),section(1),...curb.map(curbSection),...axis.slice(4).map((_,i)=>section(i+4))];
   for(let i=1;i<bands.length;i++)quad(...bands[i-1],...bands[i],.050,'road');
 }
-export function dreamPavementMaterial(material){
+export function dreamPavementMaterial(material,plaza=false){
+  material.customProgramCacheKey=()=>plaza?'dream-west-plaza':'dream-avenue';
   material.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
       vec2 pos=vUv*5.-vec2(1867.7767,1476.6187);
@@ -88,7 +91,16 @@ export function dreamPavementMaterial(material){
       vec2 seam=(1.-smoothstep(vec2(.011),vec2(.011)+pix,edge))*(1.-smoothstep(vec2(.20),vec2(.49),pix));
       float stripe=1.-smoothstep(.79,1.04,abs(mod(orient.x+3.7,8.)-4.));
       float grain=dot(diffuseColor.rgb,vec3(.21,.72,.07));
-      diffuseColor.rgb=mix(vec3(.60,.484,.321),vec3(.36,.356,.321),stripe)*(.85+.32*clamp(grain,0.,1.))*(1.-.24*max(seam.x,seam.y));`);
+      vec3 tile=mix(vec3(.60,.484,.321),vec3(.36,.356,.321),stripe);
+      ${plaza?`float radius=length(vUv*5.-vec2(1582.5,1646.8));
+      float band=1.-smoothstep(.09,.20,abs(mod(radius+2.4,4.8)-2.4));
+      tile=mix(vec3(.54,.48,.38),vec3(.41,.40,.36),band*(1.-smoothstep(21.,25.,radius)));`:''}
+      // Successive blue-grey arcs on the rounded Chenggong/Shidai corner,
+      // visible in the June 2026 north and July 2026 west ground views.
+      float arc=length(vUv*5.-vec2(1548.5,1613.0));
+      float rim=1.-smoothstep(.045,.13,abs(mod(arc+1.95,3.9)-1.95));
+      tile=mix(tile,mix(vec3(.27,.355,.405),vec3(.71,.72,.69),rim),1.-smoothstep(13.4,13.54,arc));
+      diffuseColor.rgb=tile*(.85+.32*clamp(grain,0.,1.))*(1.-.24*max(seam.x,seam.y));`);
   };
 }
 

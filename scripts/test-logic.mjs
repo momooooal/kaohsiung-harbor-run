@@ -27,6 +27,24 @@ assert.ok(MODES.run.speed > MODES.walk.speed);
 assert.ok(MODES.bike.turn < MODES.walk.turn);
 assert.ok(MODES.wheelchair.eye < MODES.run.eye);
 
+// The first two harbor legs use the top of their drawn paving. A painted
+// marking should not lift a character by its entire rendering offset.
+const {harborStartSurface}=await import('../js/harbor-start-surface.js');
+const startStreet=new THREE.Scene(), pavement=new THREE.MeshLambertMaterial();
+function floorPatch(x0,x1,y){
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute([x0,y,-2,x1,y,-2,x1,y,2,x0,y,-2,x1,y,2,x0,y,2],3));
+  startStreet.add(new THREE.Mesh(geo,pavement));
+}
+floorPatch(0,50,.05);floorPatch(8,9,.084);floorPatch(32,35,.096);floorPatch(32,35,5);
+const east=new THREE.Vector3(1,0,0), origin=new THREE.Vector3(), end=new THREE.Vector3(50,0,0);
+const surface=harborStartSurface(startStreet,[origin,end],[0,50],0,50);
+const at=x=>surface(new THREE.Vector3(x,0,0),east);
+assert(Math.abs(at(20).level-.05)<.0001&&at(20).weight===1);
+assert(Math.abs(at(8.25).level-.067)<.0001);
+assert(Math.abs(at(33.5).level-.096)<.0001);
+assert.equal(at(70),null);
+
 const runner = { position: {x:0,z:14}, rotation: {y:0} };
 const walker = { position: {x:0,z:14}, rotation: {y:0} };
 stepMovement(runner,'run',{left:false,right:false,forward:true,back:false},1);
