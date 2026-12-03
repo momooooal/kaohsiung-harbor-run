@@ -1,5 +1,12 @@
 # 路線通行交接
 
+## 2026-12-03 採用動線
+
+- 願景橋走東側人行與自行車通道。南橋頭取景於 2024-04，橋面 2026-06，北岸 2026-01。正式折返點以北為選用延伸。兩端緣石、短柱淨寬及坡度仍待量測。座標見 `data/vision-bridge.js`。
+- 成功二路走西側跨河步道，從 C6 南端過街到球場側。中央公園線走高雄橋南側與河東路東岸，繞過民生路口短柱後走民生二路南側。河岸開口以 2024-10 三個方向辨認，民生沿街攝於 2026-06。採用線分見 `data/harbor-course.js`、`data/ground-passages.js`。下方 12 月 2 日及更早的里程、車道與停導記錄供舊版比對。
+- 福泉冰店外沿濱海一路南側標線到輪渡站，站前斜過街後沿濱海二路東側走，至鼓南街口再過街接水岸。依 2026-06 [輪渡站前](https://www.google.com/maps/@?api=1&map_action=pano&pano=hf3_fIv1UyqPJtQGKSZVLQ&heading=255)、[景觀橋階梯](https://www.google.com/maps/@?api=1&map_action=pano&pano=CBzUD5FwTTb0eghQUESE9g&heading=294) 與 2025-11 的側向取景，分開地面步道與高處橋面。人行道邊界見 `data/ferry-market-paving.js`、`js/binhai-east-frontage.js`，主線及各方式提示見 `data/binhai-ferry-walk.js`。
+- 文學館為民生二路 39 號。2026-06 [館前](https://www.google.com/maps/@?api=1&map_action=pano&pano=JvLkDgEQeZg_NXgy4DpMjA) 與館方樓層圖用於定位雙塔和門廊，2015-11 [館後](https://www.google.com/maps/@?api=1&map_action=pano&pano=IQglEqUKHZVHQBD1vXaVKQ) 可辨固定量體。角色在南側步道折返，館後門檻高差與無階通路尚待現勘。
+
 ## 獅甲站邊界與新光路健身房支線
 
 從展覽館分岔沿成功二路轉新光路，總館前廣場與北側分隔園道分處街道兩側。中華四路 38 號白色店招和柱後玻璃門可從 2026 年 6 月兩個角度辨認。從支線終點座標到店家參考點的直線距離約 18.2 公尺，過街路緣與門檻仍需現場確認。獅甲站外延伸、支線的 58 格及 13 組街景操作另存於[路段與接續位置](harbor-optional-paths.md)和[相機明細](harbor-optional-paths.json)。

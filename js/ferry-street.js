@@ -11,8 +11,15 @@ export function ferryStreet(scene){
   group.position.set(-1964,0,-1081);group.rotation.y=Math.atan2(-57,6);scene.add(group);
   const boxes=new THREE.BoxGeometry(),drum=new THREE.CylinderGeometry(1,1,1,16),orb=new THREE.SphereGeometry(1,14,10);
   const batches=new Map(),dummy=new THREE.Object3D(),maps=[];
+  // The terminal frontage follows Binhai 2nd Road, independently of the shop street.
+  let terminalFrame=null;
+  function addPanel(mesh){
+    if(terminalFrame)mesh.applyMatrix4(terminalFrame);
+    group.add(mesh);
+  }
   function solid(g,x,y,z,w,h,d,color,rx=0,ry=0,rz=0){
     dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(rx,ry,rz,'YXZ');dummy.updateMatrix();
+    if(terminalFrame)dummy.matrix.premultiply(terminalFrame);
     if(!batches.has(g))batches.set(g,[]);batches.get(g).push([dummy.matrix.clone(),color]);
   }
   const box=(...args)=>solid(boxes,...args);
@@ -24,7 +31,7 @@ export function ferryStreet(scene){
   }
   function panel(x,y,z,w,h,rotation,map){
     const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map,side:THREE.DoubleSide}));
-    m.position.set(x,y,z);m.rotation.y=rotation;group.add(m);
+    m.position.set(x,y,z);m.rotation.y=rotation;addPanel(m);
   }
   function sign(text,bg,ink,vertical=false,bowls=false){
     return artwork(vertical?144:640,vertical?448:176,(c,w,h)=>{
@@ -187,14 +194,13 @@ export function ferryStreet(scene){
     item(boxes,0,.96,.51,.63,.075,.095,dark);item(orb,0,.9,.63,.13,.076,.035,0xe3d8bc);
     item(boxes,.23,1.08,.49,.027,.24,.03,steel);item(orb,.24,1.2,.49,.09,.054,.04,dark);
   }
-  for(const [side,positions] of [[1,[-1,1,3,10.8,12.3,14,27,29.1,39,41.3,48.2]],[-1,[6,8.1,16,18.3,22,31,34,42.6]]])
-    positions.forEach((z,i)=>scooter(side,z,[0x495767,0x8b504a,0xafa999,0x596962,0x484c50][i%5]));
-  // Green pedestrian edging, parking bays and the crosswalk before the forecourt.
-  for(const side of [-1,1]){
-    box(side*5.1,.061,34,1.25,.018,73,0x70a999);
-    box(side*4.44,.076,34,.085,.018,73,0xe5e4d2);
-    for(let z=4;z<65;z+=4.1)box(side*4,.081,z,.82,.02,.075,white);
-  }
+  // The south-side painted walk is public space. Its measured polygons are
+  // drawn by streetGround; parked vehicles in the June view are transient.
+  for(const [i,z] of [6,8.1,16,18.3,22,31,34,42.6].entries())
+    scooter(-1,z,[0x495767,0x8b504a,0xafa999,0x596962,0x484c50][i%5]);
+  box(-5.1,.061,34,1.25,.018,73,0x70a999);
+  box(-4.44,.076,34,.085,.018,73,0xe5e4d2);
+  for(let z=4;z<65;z+=4.1)box(-4,.081,z,.82,.02,.075,white);
   box(0,.069,61,10.6,.03,4.4,0x7cbaa4);
   for(let x=-4.8;x<=5;x+=1.2)box(x,.094,61,.52,.02,4.35,white);
   for(const s of [-1,1])for(let z=10;z<30;z+=10)box(s*.23,.066,z,.09,.015,3.8,white);
@@ -213,6 +219,13 @@ export function ferryStreet(scene){
     box(direction*(a+b)/2,.083,68+k+(a+b)/2,.09,.014,(b-a)*Math.SQRT2,0xe6b95c,0,direction*Math.PI/4);
   }
   // Ferry terminal facade: a ventilated screen, wave-shaped fascia and open gate lanes.
+  // Front edge of the canopy, from the east face of OSM way 205060865;
+  // the public path is in front of this edge (Kaohsiung SIDEWALK 10785).
+  // The blue fascia faces the Binhai 1st approach in the June 2026 view.
+  const pierYaw=-Math.atan2(2.5,39.7);
+  terminalFrame=new THREE.Matrix4().makeRotationY(pierYaw);
+  terminalFrame.premultiply(new THREE.Matrix4().makeTranslation(0,0,87.83));
+  terminalFrame.multiply(new THREE.Matrix4().makeTranslation(0,0,-82.50));
   box(-1,4.14,88,39,8.25,3.6,0xb5b1a8);
   box(0,1.64,86.03,28,3.24,.22,0x444c4b);
   box(0,3.32,84.4,32,.26,3.8,0xddd6bf);
@@ -240,8 +253,10 @@ export function ferryStreet(scene){
     box(x-.58,.77,83.55,.42,1.22,.90,0xa5b6ad);box(x-.58,1.44,83.48,.34,.17,.42,0x424d4b);
   }
   for(let x=-15;x<16;x+=.53){box(x,3.27,84.19,.036,.10,2.73,0x928f82)}
-  for(const s of [-1,1])for(let z=75;z<83;z+=2.0){
-    box(s*9.9,.38,z,.13,.76,.13,0xb3bab1);box(s*9.9,.73,z+.97,.11,.075,2.0,0xd1cdbb);
+  // Short rail runs follow the apron frontage either side of the gates.
+  for(const side of [-1,1]){
+    for(const x of [9.9,11.9,13.9,15.9])box(side*x,.38,82.68,.13,.76,.13,0xb3bab1);
+    box(side*12.9,.73,82.68,6,.075,.11,0xd1cdbb);
   }
   box(-.8,3.48,83.29,7.6,.49,.2,0x423e38);
   for(let x=-4.1;x<2.5;x+=.34)box(x,3.5,83.16,.15,.07,.025,0xe1a046);
@@ -256,9 +271,9 @@ export function ferryStreet(scene){
   const wg=new THREE.ShapeGeometry(wave),uv=wg.attributes.uv,xyz=wg.attributes.position;
   for(let i=0;i<uv.count;i++)uv.setXY(i,(xyz.getX(i)+14)/28,(xyz.getY(i)+2.85)/5.9);
   const crest=new THREE.Mesh(wg,new THREE.MeshBasicMaterial({map:fascia,side:THREE.DoubleSide}));
-  crest.rotation.y=Math.PI;crest.position.set(.8,5.7,85.2);group.add(crest);
+  crest.rotation.y=Math.PI;crest.position.set(.8,5.7,85.2);addPanel(crest);
   const lettering=artwork(768,160,(c,w,h)=>{c.textAlign='center';c.fillStyle='#12374f';c.font='bold 75px "Microsoft JhengHei",sans-serif';c.fillText('鼓山輪渡站',w/2,83);c.font='bold 40px sans-serif';c.fillText('Gushan Ferry Pier',w/2,137)});
-  const words=new THREE.Mesh(new THREE.PlaneGeometry(9,1.87),new THREE.MeshBasicMaterial({map:lettering,transparent:true,depthWrite:false}));words.rotation.y=Math.PI;words.position.set(.8,6.65,85.15);group.add(words);
+  const words=new THREE.Mesh(new THREE.PlaneGeometry(9,1.87),new THREE.MeshBasicMaterial({map:lettering,transparent:true,depthWrite:false}));words.rotation.y=Math.PI;words.position.set(.8,6.65,85.15);addPanel(words);
   for(const [g,items] of batches){
     const m=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({roughness:.82}),items.length);
     items.forEach(([matrix,hex],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,new THREE.Color(hex).convertSRGBToLinear())});

@@ -62,6 +62,20 @@ try{
     }
     if(r.routeId==='harbor-108'){
       const formal=mainLegs(recommended)[0];
+      const harborCourse=previewCourse(recommended);
+      const ferryAreas=['market-approach','market','gate','east-front','gubo','east-walk','gunan','quay'];
+      const namedEdges=points=>points.slice(1).flatMap((end,i)=>{
+        const segment=audit.edges.get(edgeKey(points[i],end,formal.segmentId));
+        return segment?.id.startsWith('harbor-binhai-')?[[segment.id.slice('harbor-binhai-'.length),points[i],end]]:[];
+      });
+      const marketToQuay=namedEdges(formal.coordinates);
+      assert.deepEqual([...new Set(marketToQuay.map(([id])=>id))],ferryAreas);
+      assert.deepEqual(namedEdges(harborCourse.coordinates),marketToQuay);
+      for(let i=1;i<marketToQuay.length;i++)assert.deepEqual(marketToQuay[i][1],marketToQuay[i-1][2]);
+      const [,from,to]=marketToQuay.find(([id])=>id==='gate');
+      const gate=audit.edges.get(edgeKey(from,to,formal.segmentId));
+      assert.equal(gate.modes.bike.status,'dismount');
+      assert.equal(gate.modes.wheelchair.status,'unverified');
       for(const section of [c6WestPath,c6StationPass,c6BallparkCrossing,c6ShopWalk]){
         assert(formal.coordinates.some(p=>p===section[0]));
         for(let i=1;i<section.length;i++){

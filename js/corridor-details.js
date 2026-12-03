@@ -3,6 +3,7 @@ import {penglaiGrassTrack} from './penglai-walk.js';
 import {libraryBoulevard} from './library-boulevard.js';
 import {xinguangStreetShops} from './xinguang-frontage.js';
 import {binhaiHarborStop} from './binhai-harbor-stop.js';
+import {binhaiQuayPavilion} from './binhai-east-frontage.js';
 import {urbanSpotlight} from './urban-spotlight.js';
 
 // Source geometry stays in the same east/south metre grid as the route.
@@ -11,6 +12,7 @@ export function corridorDetails({nearby,key,group,points,beam,panel,slab,P}){
   libraryBoulevard({nearby,key,beam,panel,P});
   xinguangStreetShops({nearby,key,beam,panel,P});
   binhaiHarborStop({nearby,key,beam,panel,slab,P});
+  binhaiQuayPavilion({nearby,key,beam,panel,slab,P});
   urbanSpotlight({nearby,key,group,panel,beam,P});
   // Chenggong Bridge (OSM area 432381353). The pair of light-rail tracks
   // crosses a separate deck to its west. The photographed pavement and

@@ -7,6 +7,13 @@ export function assemblePreviewLane(course, routeId, project, clearance) {
   const centerline = [], rawIndices = [], laneIndices = [], full = [];
   for (const pair of course.coordinates) {
     const point = stationWalkingPoint(routeId, project(pair));
+    // At the park turnaround the mapped footway ends on the museum wall
+    // (OSM node 5834591591). Leave room for the avatar and front wheel on
+    // the same approach, on both visits to this shared out-and-back point.
+    if (routeId === 'central-52' && pair[0] === 22.625463 && pair[1] === 120.298061) {
+      const approach = project([22.625430,120.298074]).sub(point).normalize();
+      point.addScaledVector(approach,1.15);
+    }
     if (!centerline.length || point.distanceTo(centerline.at(-1)) > .05) centerline.push(point);
     rawIndices.push(centerline.length - 1);
   }

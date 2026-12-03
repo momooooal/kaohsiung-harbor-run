@@ -8,12 +8,14 @@ import {siweiSidewalk,siweiJunctionAsphalt} from './siwei-junction.js';
 import {minshengSidewalk,minshengCrosswalkPaint} from './minsheng-arcades.js';
 import {xintianCornerPaving} from './xintian-corner.js';
 import {binhaiBrickApron} from './binhai-harbor-stop.js';
+import {binhaiEastGround} from './binhai-east-frontage.js';
 import {groundRoads} from './road-ownership.js';
 import {bridgeCrossingType,drawBridgeCycleStrip} from './kaohsiung-bridge-crossings.js';
 import {linhaiRoad} from './linhai-street.js';
 import {libraryCarriageway,isLibrarySidewalk,librarySidewalk,libraryCrossing,trimLibraryApproach} from './library-boulevard.js';
 import {xinguangPavers,xinguangSidewalk} from './xinguang-frontage.js';
 import {penglaiSurface,penglaiCarriageway} from './penglai-walk.js';
+import {ferryMarketPaving,ferryMarketKerbs} from '../data/ferry-market-paving.js';
 import pedestrianAreas from '../data/pedestrian-areas.js';
 import {minshengSouthAprons} from '../data/minsheng-south-aprons.js';
 import {hedongFrontApron} from '../data/hedong-bank.js';
@@ -38,9 +40,18 @@ export function streetGround(parent,points){
     materials.set(name,new THREE.MeshLambertMaterial({map,color:new THREE.Color(color).convertSRGBToLinear(),side:THREE.DoubleSide}));
   }
   finish('road','asphalt_02.jpg',0xc2c4bf);finish('path','concrete_pavement_02.jpg',0xd3c8b8);
+  finish('paintedWalk','asphalt_02.jpg',0x94cdb7);
   finish('brick','herringbone_pavement.jpg',0xd5b39c);finish('line',null,0xe7e1cb);
   finish('yellow',null,0xd7a64b);
   finish('parkCurbRed',null,0xa44442);
+  finish('binhaiPaint','concrete_pavement_02.jpg',0x8ec2a0);
+  // The mint marking is paint over the road. Retain some substrate grain
+  // without letting the black asphalt texture set the colour of the paint.
+  for(const name of ['paintedWalk','binhaiPaint'])materials.get(name).onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      float grain=dot(diffuseColor.rgb,vec3(.21,.72,.07));
+      diffuseColor.rgb=vec3(.39,.67,.54)*(.84+.16*clamp(grain*2.,0.,1.));`);
+  };
   finish('wood','wood_planks_grey.jpg',0xb4aaa0);
   finish('grass','aerial_grass_rock.jpg',0xbdc99d);
   if(near.has(key(798,-4640)))cutBankMaterial(materials.get('grass'));
@@ -263,6 +274,8 @@ export function streetGround(parent,points){
   shizhongPaint(strip);
   minshengSidewalk(quad,strip);
   binhaiBrickApron(quad,strip);
+  for(const kerb of ferryMarketKerbs)strip(kerb,.11,'parkCurbRed',.075);
+  binhaiEastGround(quad,strip);
   for(const crossing of streets.crossings){
     const line=minshengCrosswalkPaint(crossing);
     if(libraryCrossing(line,strip,quad))continue;
@@ -279,7 +292,7 @@ export function streetGround(parent,points){
   const objects=[];
   // Independently surveyed ground polygons. Street strips, paint and the
   // fine promenade surface keep their own shapes above the plaza background.
-  for(const {id,ring,use,surface} of [...pedestrianAreas,...minshengSouthAprons,hedongFrontApron]){
+  for(const {id,ring,use,surface} of [...pedestrianAreas,...minshengSouthAprons,hedongFrontApron,...ferryMarketPaving]){
     if(!ring.some(([x,z])=>near.has(key(x,z))))continue;
     const island=use==='traffic_island',h=island?.062:use==='sidewalk'?.067:.045;
     const contour=ring.map(([x,z])=>new THREE.Vector2(x,z));
@@ -289,7 +302,7 @@ export function streetGround(parent,points){
     geo.setAttribute('uv',new THREE.Float32BufferAttribute(ring.flatMap(([x,z])=>[x*.2,z*.2]),2));
     geo.setIndex(triangles.flatMap(([a,b,c])=>[c,b,a]));
     geo.computeVertexNormals();geo.computeBoundingBox();
-    const type=id==='909621616'?'islandSoil':surface==='grass'?'grass':surface==='paving_stones'?'slabs':'path';
+    const type=id==='909621616'?'islandSoil':surface==='painted_walk'?'paintedWalk':surface==='grass'?'grass':surface==='paving_stones'?'slabs':'path';
     const mesh=new THREE.Mesh(geo,materials.get(type));mesh.receiveShadow=true;
     parent.add(mesh);objects.push([mesh,geo.boundingBox]);
   }

@@ -5,6 +5,7 @@ import {isChenggongShopFace,chenggongApartmentHeight} from './chenggong-frontage
 import {gymFrontEdge} from './gym-shopfront.js';
 import {coffeeWindow} from './coffee-window.js';
 import {ferryStreet,detailedFerryBuildings} from './ferry-street.js';
+import {binhaiStreetShell} from './binhai-east-frontage.js';
 import {walkingScenery} from './walking-scenery.js';
 import {addRouteArchitecture} from './route-architecture.js';
 import {walkingCorridors,streetShells} from './walking-corridors.js';
@@ -60,7 +61,7 @@ export function walkingCity(start=0, contextOnly=false, replaced=new Set(), rout
     const [x,z]=points[0];
     // These footprints have no measured height. Use a stable low-rise profile.
     return [5.9+Math.abs(x*13+z*7)%4*2.85,points];
-  })).filter(([,points])=>!replaced.has(points[0].join())&&points[0].map(Math.round).join()!==shihjiaTowerKey&&!stationFootprints.has(points[0].join())&&!undergroundBuildings.has(points[0].join()));
+  })).filter(([,points])=>!replaced.has(points[0].join())&&points[0].map(Math.round).join()!==shihjiaTowerKey&&!stationFootprints.has(points[0].join())&&!undergroundBuildings.has(points[0].join())).map(record=>contextOnly?binhaiStreetShell(record):record);
   const detailLegs=routePoints?[{path:routePoints.map(p=>[p.x,p.z])}]:legs;
   const centerArchitecture=addRouteArchitecture(scene,buildings,detailLegs,profiles,contextOnly);
   let coffee=null;
