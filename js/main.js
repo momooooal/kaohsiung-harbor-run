@@ -1,5 +1,5 @@
 import {aboutPage} from './project-history.js';
-import {communityPage} from './civic.js?v=20261202-final';
+import {communityPage} from './civic.js?v=public-20261203';
 import {previewPage,mountPreview} from './route-preview.js';
 let catalog;
 import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=services-20261203';
@@ -49,14 +49,14 @@ function home() {
     <a class="feature-card" href="#/community"><div class="art community-art"><span class="bars"></span><span class="dot"></span></div><div class="copy"><div class="num">03 / COMMUNITY</div><h3>公民共創</h3><p>從市民的想法出發，一起打造更友善的運動城市。</p><span class="go" aria-hidden="true">↗</span></div></a>
     <a class="feature-card" href="#/about"><div class="art about-art"></div><div class="copy"><div class="num">04 / THE PROJECT</div><h3>計畫介紹</h3><p>了解這張地圖如何從市民需求一步步誕生。</p><span class="go" aria-hidden="true">↗</span></div></a>
   </div></div></section>
-  <section class="section wrap"><h2>跑者想找到什麼？</h2><p>494 份跑者端問卷中，76.3% 勾選希望途中有廁所。</p><a class="btn dark citizen-button" href="#/community">看市民想法</a></section>`;
+  <section class="section wrap"><h2>跑者想找到什麼？</h2><p>76.3% 的受訪跑者希望途中找得到廁所。</p><a class="btn dark citizen-button" href="#/community">看市民想法</a></section>`;
 }
 
 function mapPriorities(){
   const survey=publicItems(data['survey-results'],'survey-results').find(item=>item.id==='map-info');
   if(!survey)return '';
   const items=survey.items.map(item=>'<li>'+escapeText(item.label)+'：'+Number(item.value)+'%</li>').join('');
-  return '<section class="wrap activity-guide"><h2>跑者希望地圖標出什麼？</h2><p>494 份跑者端問卷中，以下是最常被選到的三項資訊，可複選。</p><ul>'+items+'</ul><a class="link-arrow" href="#/community">看更多公民共創成果 ↗</a></section>';
+  return '<section class="wrap activity-guide"><h2>跑者希望地圖標出什麼？</h2><p>跑者最希望在地圖上找到這三項資訊。</p><ul>'+items+'</ul><a class="link-arrow" href="#/community">看更多公民共創成果 ↗</a></section>';
 }
 function mapPage() {
   if(!data.routes.some(r=>r.kind!=='activity' && r.status==='verified' && r.published) && !publicItems(data.stores,'stores').length && !publicItems(data.facilities,'facilities').length)
@@ -81,12 +81,12 @@ function genericRoutePage(route) {
   const photo = safeImagePath(route.image);
   const photoBlock = photo ? `<img class="route-hero-photo" src="${photo}" alt="${escapeText(route.imageAlt || route.name)}">` : '';
   const length = Number.isFinite(route.distanceKm) ? `${route.distanceKm} 公里` : '待確認';
-  return `${intro('VERIFIED ROUTE', name, summary, name)}<div class="wrap page-body">${photoBlock}<div class="status-note" style="margin:24px 0"><strong>資料來源：</strong>${escapeText(route.source)} · 查核日期：${escapeText(route.verifiedAt)}</div><div class="split"><div><h2>路線地圖</h2><div id="map-canvas" class="map-frame" aria-label="${name}路線地圖"></div><div style="display:none"><select id="map-selection"><option value="${escapeText(route.id)}">${name}</option></select><div id="map-info-title"></div><div id="map-info-summary"></div><div id="map-info-status"></div><div id="map-info-length"></div><a id="map-nav-link"></a><div id="map-visible-count"></div></div><p class="small muted">底圖 © OpenStreetMap contributors。請以最新現地資訊為準。</p></div><div><div class="section-card"><h2>${name}</h2><p>${summary}</p><ul class="info-list"><li><span>路線距離</span><strong>${length}</strong></li><li><span>路線軌跡</span><strong>${Array.isArray(route.path) ? '已查核' : '待確認'}</strong></li></ul><h3>交通資訊</h3><p>${escapeText(route.traffic || '交通資訊待補充。')}</p><a class="btn dark" href="#/map">開啟完整地圖 ↗</a></div><h2 style="margin-top:25px">沿線合作店家</h2><div id="store-list" class="empty-box">合作店家清單待確認。</div></div></div></div>`;
+  return `${intro('VERIFIED ROUTE', name, summary, name)}<div class="wrap page-body">${photoBlock}<div class="split"><div><h2>路線地圖</h2><div id="map-canvas" class="map-frame" aria-label="${name}路線地圖"></div><div style="display:none"><select id="map-selection"><option value="${escapeText(route.id)}">${name}</option></select><div id="map-info-title"></div><div id="map-info-summary"></div><div id="map-info-status"></div><div id="map-info-length"></div><a id="map-nav-link"></a><div id="map-visible-count"></div></div><p class="small muted">底圖 © OpenStreetMap contributors。請以最新現地資訊為準。</p></div><div><div class="section-card"><h2>${name}</h2><p>${summary}</p><ul class="info-list"><li><span>路線距離</span><strong>${length}</strong></li><li><span>路線軌跡</span><strong>${Array.isArray(route.path) ? '已查核' : '待確認'}</strong></li></ul><h3>交通資訊</h3><p>${escapeText(route.traffic || '交通資訊待補充。')}</p><a class="btn dark" href="#/map">開啟完整地圖 ↗</a></div><h2 style="margin-top:25px">沿線合作店家</h2><div id="store-list" class="empty-box">合作店家清單待確認。</div></div></div></div>`;
 }
 
 function filmPage(){
  return intro('ON LOCATION','港灣實景隨行','從哈瑪星出發，跟著實地拍攝的步行鏡頭看沿途街景。','港灣實景隨行')+
- '<section class="wrap page-body"><iframe title="沿著高雄輕軌散步：現地拍攝" style="width:100%;aspect-ratio:16/9;border:0;background:#182823" src="https://www.youtube-nocookie.com/embed/cwMuB5xZztE" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p>影片由原作者透過 YouTube 播放。可在播放器調整速度；05:00 到駁二蓬萊區，27:30 到高雄流行音樂中心。拍攝行程與報告踩線範圍僅部分重疊。</p><p><a class="btn dark" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=cwMuB5xZztE">在 YouTube 觀看原片 ↗</a> <a class="btn outline" href="#/explore">進入可操作的 3D 路線</a></p></section>';
+ '<section class="wrap page-body"><iframe title="沿著高雄輕軌散步：現地拍攝" style="width:100%;aspect-ratio:16/9;border:0;background:#182823" src="https://www.youtube-nocookie.com/embed/cwMuB5xZztE" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p>影片由原作者透過 YouTube 播放。可在播放器調整速度；05:00 到駁二蓬萊區，27:30 到高雄流行音樂中心。影片拍到部分踩線路段。</p><p><a class="btn dark" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=cwMuB5xZztE">在 YouTube 觀看原片 ↗</a> <a class="btn outline" href="#/explore">進入可操作的 3D 路線</a></p></section>';
 }
 function explorePage() {
   return `${intro('IMMERSIVE DEMO', '沉浸式運動探索', '用五種移動方式，在原創的風格化港灣場景中觀察同一段空間。', '3D 探索')}
@@ -113,7 +113,7 @@ function renderResults() {
         const value = document.createElement('strong'); value.textContent = `${item.value}${result.unit || ''}`;
         track.append(bar); row.append(label, track, value); section.append(row);
       }
-      const source=document.createElement("p");source.textContent=result.sourceLocator || result.source;section.append(source);surveyHost.append(section);
+      surveyHost.append(section);
     }
   }
 

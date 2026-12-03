@@ -94,7 +94,7 @@ export function ride(short=false,startWalking=false,midLeg=null,startExit=null){
  let mode='run',actor=makeActor(mode),s=0,offset=0,yaw=0,first=true,paused=false,last=0,frame,low=true;scene.add(actor);
  const keys=new Set(), select=document.querySelector('#mobility-mode'),button=id=>document.getElementById(id);
  const toolbar=document.createElement('div');toolbar.className='game-top';
- toolbar.innerHTML='<label>探索方式 <select id="travel"><option value="guided">路線導覽</option><option value="free">自由探索</option></select></label><label>選擇地點或路線 <select id="destination"><option value="-1">報告踩線全程</option></select></label>';
+ toolbar.innerHTML='<label>探索方式 <select id="travel"><option value="guided">路線導覽</option><option value="free">自由探索</option></select></label><label>選擇地點或路線 <select id="destination"><option value="-1">港灣踩線全程</option></select></label>';
  stage.closest('.game-shell').prepend(toolbar);const help=document.querySelector('.game-help');help.textContent='路線導覽依所選路段前進。自由探索可在已建模步道內自行轉向與移動。拖曳畫面可環顧，WASD、方向鍵或觸控鍵可移動，按 E 或「觀察」看向附近地標：第一人稱留在原地，第三人稱可看全景。再按一次恢復視線，按前進即可繼續。';
  const destination=toolbar.querySelector('#destination'),travel=toolbar.querySelector('#travel');
  let selectedService=null;
