@@ -1,3 +1,5 @@
+import {c6StationPass,c6ShopWalk} from '../data/chenggong-c6-access.js';
+
 // OpenStreetMap C6 platforms 427358210/215 and charging canopies
 // 1056803918/919. Keep the public running line separate from the railway.
 const platforms=[
@@ -16,6 +18,7 @@ const rails=[
   [[1294.2,999],[1296.8,1006.8],[1297.3,1008.3],[1306.6,1036.1],[1334.7,1114.4],[1352.7,1164.9]]
 ];
 const mix=(a,b,t)=>a.map((n,i)=>n+(b[i]-n)*t);
+const project=([lat,lon])=>[(lon-120.29)*102820,(22.61-lat)*110750];
 function offset(a,b,d,n){
   const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
   return [a[0]+(dx*d+dz*n)/len,a[1]+(dz*d-dx*n)/len];
@@ -30,6 +33,12 @@ export function c6Ground(strip,quad){
   for(const [a,b] of [[43,51],[111,119]]){
     quad(rail(a,-4.3),rail(a,4.3),rail(b,-4.3),rail(b,4.3),.076,'slabs');
   }
+  // Public landing turns south behind the curb before the road crossing.
+  // Keep the nominal width at the observed curb. The tracks remain visible.
+  strip(c6StationPass.slice(4).map(project),1.5,'slabs',.079);
+  // Outside the shop pillars, the raised gray paving joins the marked
+  // Zhengqin corner, passes the garage, then meets the mapped tree-side walk.
+  strip(c6ShopWalk.slice(0,-1).map(project),1.65,'slabs',.079);
   // OSM 150461876 is the centre of the carriageway. Keep lane paint on
   // the road; it neither adds nor certifies a parallel pedestrian route.
   const line=[[1289.3,922.7],[1326,1030.1],[1330.9,1043.9],[1344.5,1081.8],[1358.4,1120.8]];

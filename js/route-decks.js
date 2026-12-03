@@ -1,4 +1,5 @@
 import {deckWays} from '../data/route-decks.js';
+import {c6WestPath} from '../data/chenggong-c6-access.js';
 import {kaohsiungSideDeck} from './kaohsiung-bridge-deck.js';
 import {visionDeckEdge} from './vision-bridge.js';
 import {terraceHeight} from './west-lake-terrace.js';
@@ -9,6 +10,9 @@ import {hasLowerGallery,westLakeGallery,woodRailEnd} from './west-lake-long-brid
 const platform=4.4,westJunction=3.35;
 function level(way,d,length){
   switch(way){
+    // The C6 water crossing meets the greenway surface at both ends.
+    // No measured longitudinal grade is available.
+    case '472258210': return 0;
     case '71001367': return terraceHeight*(1-d/length)+1.05*Math.sin(Math.PI*d/length);
     case '1019915767': return platform*(1-d/length);
     case '1019915766': return westJunction;
@@ -22,8 +26,9 @@ function level(way,d,length){
   }
 }
 const spans=new Map(),edges=[];
-for(const [id,line] of Object.entries(deckWays)){
-  const chain=[0],width=id==='71001367'?3.6:id==='1019915763'?3.4:2.5;
+const c6Bridge=c6WestPath.slice(1,3).map(([lat,lon])=>[(lon-120.29)*102820,(22.61-lat)*110750]);
+for(const [id,line] of [...Object.entries(deckWays),['472258210',c6Bridge]]){
+  const chain=[0],width=id==='71001367'?3.6:id==='1019915763'?3.4:id==='472258210'?3:2.5;
   const directions=line.slice(1).map((p,i)=>{
     const dx=p[0]-line[i][0],dz=p[1]-line[i][1],len=Math.hypot(dx,dz);
     chain.push(chain.at(-1)+len);return [dx/len,dz/len];

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {mapsUrl} from '../js/recommendations.js';
 import {loadAudit,edgeKey,mainLegs,advice} from '../js/mobility.js';
 import {chenggong} from '../data/harbor-course.js';
+import {c6BallparkCrossing,c6StationPass,c6ShopWalk,c6WestPath} from '../data/chenggong-c6-access.js';
 import {visionEastDeck,visionNorthLanding} from '../data/vision-bridge.js';
 import {visionTurn} from '../js/vision-course.js';
 import {southBridgeEntry,southBridgeTurn,terminalGround,controlledCrossing} from '../data/ground-passages.js';
@@ -56,6 +57,16 @@ try{
       }
     }
     if(r.routeId==='harbor-108'){
+      const formal=mainLegs(recommended)[0];
+      for(const section of [c6WestPath,c6StationPass,c6BallparkCrossing,c6ShopWalk]){
+        assert(formal.coordinates.some(p=>p===section[0]));
+        for(let i=1;i<section.length;i++){
+          const active=audit.edges.get(edgeKey(section[i-1],section[i],formal.segmentId));
+          assert(active && active.modes.walk.status!=='blocked');
+          assert.notEqual(active.id,'harbor-chenggong-c6-carriageway');
+        }
+      }
+      assert.equal(audit.edges.get(edgeKey(c6StationPass[1],c6StationPass[2],formal.segmentId)).modes.bike.status,'dismount');
       const link=audit.edges.get(edgeKey(chenggong[8],chenggong[9],r.geometry[0].segmentId));
       assert.equal(link.id,'adopted-link');assert.match(advice(link,'bike'),/自行車/);
       assert.match(advice(link,'wheelchair'),/未量測/);
