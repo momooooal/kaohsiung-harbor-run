@@ -2,8 +2,12 @@
 
 ## 2026-12-03 採用動線
 
+三線目前採用的地理折線依序約 10.82、6.29、4.89 公里，圖卡標示分別為 12、5.2、5 公里。獅甲至迪卡儂已原速往返，接續處是時代大道北側停靠灣、西端行穿線及成功二路西側輕軌旁步道。歷史巡覽的里程索引須以座標重新對照。
+
+- 成功二路東側往百貨的斑馬線供行人過時代大道，兩個方向均提示單車牽行。沿百貨的 177 公尺路側可見公車格與路緣，已移除這一段誤畫的縱向斑馬紋，保留兩端的橫向過街處。[2026-07 沿街南望](https://www.google.com/maps/@?api=1&map_action=pano&pano=9PvTOCFJQ4HAQ2aIrl3DYQ) · [公路局自行車通行說明](https://www.thb.gov.tw/News_Toggle.aspx?n=11537&sms=13070)
 - 夢時代北側人行道抵達成功二路東側後，直接沿 [行穿線 782693899](https://www.openstreetmap.org/way/782693899) 向南過時代大道。刪除往西向行穿線入口再回來的 19.86 公尺。兩側路緣高差未量測。[東北角車道，2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=S7EK1dY0fW9tKGq4MZ9T5Q)、[成功二路往北看，2026-07](https://www.google.com/maps/@?api=1&map_action=pano&pano=fNyODb8Pk_QGLMbsorPzvQ)
 - 迪卡儂廣場隔著透空欄杆望向夢時代；實景可見矮石座、彎頂柱與橫線。時代大道北側走 [停靠灣後方](https://www.google.com/maps/@?api=1&map_action=pano&pano=MRzpEyQqRJt0SSvpcE_bkg) 接成功路。2026-06 車道街景在中段由 [西側](https://www.google.com/maps/@?api=1&map_action=pano&pano=dq1jKV9HJvKFq78Kwj_0Ow) 沿箭頭接回 [東側](https://www.google.com/maps/@?api=1&map_action=pano&pano=1CCrx8KjjFtCK7VcXomKWA)；行人位置另按市府人行道 7284 對準。停靠灣兩端坡口高差未量測。
+- 成功二路東側「輕軌夢時代站」公車亭。2026-07 從[車道正面](https://www.google.com/maps/@?api=1&map_action=pano&pano=f2iSDvS_3JrNQdh6UycUdw&heading=90)、[西南側](https://www.google.com/maps/@?api=1&map_action=pano&pano=fxFqVE4CNzP2IAhr15Cxag&heading=51)及[過街處](https://www.google.com/maps/@?api=1&map_action=pano&pano=EdRC2rTarUaZ4zO0XwagNw&heading=135)可見沿路緣的白色雙波棚、南端斜柱、藍色站牌及候車椅。依 PHOTO2 對齊東側棚頂；跑線在其北方轉向軌道。
 - 中央公園線回總館時沿中山二路西側，走新光路兩組行穿線，中間經安全島。[北口街側，2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=8wUViwgowgstvlFOW8EqpA) 與 [南口往北，2025-11](https://www.google.com/maps/@?api=1&map_action=pano&pano=2qDwBYoVc0VpJK1x_HR8Nw) 配合正射影像辨認行人與自行車穿越空間；座標在 `data/xinguang-junction.js`。
 
 - 西湖花台北階至南階外側。沿湖面看得到白欄杆、鋪面與內彎花台，依國土測繪中心正射影像對準低岸邊線、兩階梯間的鋪面及南階底部的平臺。[北階地面，2025-04](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhAGbyfQgiyI0GfxjEUACT-A)、[南階外沿，2025-04](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhAGbyfQgiyI0GfxjEUACT8v)、[彎道，2025-04](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhAIN0uG5TlP7mfxjEkAC4rB)。沿箭頭曾切至 2011-09 橋面；2026-01 相鄰道路也看不到橋底。正式路線仍經上層階梯與長木橋，低岸橋底淨高、接回正式路線的無階通路及南端高差待量測。
@@ -44,7 +48,7 @@
 | 中央公園：中山二路 4.898–5.127 公里向南，可比對車道現況與兩側街廓。民生二路現有 [18 個街角相機](minsheng-corner-panorama.json)另供檢查沿街轉角。 | 從珊瑚礁群外圍向西北，沿岸到高雄橋東南側的 2.039–2.449 公里需補近期連續街景，於坡道或階梯分叉處先確認所處層級。 |
 | 愛河之心：博愛一路 0.151–0.204 公里向南，可從 2025 年 11 月直接街景對照兩側人行帶與龍德路口。願景橋東側街廓已有[同盟三路建物與街角比對](tongmeng-frontage-review.md)。 | 南岸 0.883–1.464 公里與回程 3.600–4.181 公里為同一段實體步道。請從龍心橋南側、盤花公園公廁外兩頭進入，核對鋪面、路緣及最後的公廁入口。2021 年的直接照片及 2026 年北岸的側看各只能用於看清之處。 |
 
-## 三線本輪巡覽與下一個查核位置
+## 先前巡覽的幾何版本（2026-12-02）
 
 正式圖卡為 `assets/routes/harbor-12.jpg`。主線沿成功路到展覽館；圖卡標示 12 公里，採用主動線折線長 10.764 公里。中央公園與愛河之心採用的折線分別長 6.482、5.075 公里。各線地理與人物路徑的 SHA-256 分列於[施工清單](corridor-ledger.json)。採用段共 83 段、1,711 格；原附件的 68 段候選另存，未併入里程。
 

@@ -1,4 +1,4 @@
-import {dreamAvenuePaving} from '../data/dream-times-walk.js';
+import {dreamAvenuePaving,dreamBusKerb} from '../data/dream-times-walk.js';
 
 // East to west along the north pavement, +r towards the open-air plaza.
 // June 2026 ground imagery MRzpEyQqRJt0SSvpcE_bkg; city sidewalk polygons
@@ -33,6 +33,51 @@ export function dreamWestRoad(line,strip){
 export function dreamTimesFootway(p){
   return p[0][0]===1873.9&&p[0][1]===1474.2&&p.at(-1)[0]===1538.1;
 }
+export function dreamMallFootway(p,width,strip){
+  if(p[0][0]===1549.4&&p[0][1]===1622.4&&p[1]?.[0]===1632.9){
+    // The mall's separate internal walk starts behind the bus-stop pavement.
+    strip([[1560.92,1624.26],...p.slice(1)],width,'brick',.069);
+    return true;
+  }
+  if(p[0][0]!==1882.7||p[0][1]!==1502.1||p.at(-1)[0]!==1549.4)return false;
+  // The east tip continues outside city polygon 7333. The corner by the
+  // crossing is part of the paved forecourt, not a separate brown footway.
+  strip([p[0],[1870.68,1506.22]],width,'path',.069);
+  return true;
+}
+
+// July 2026 road views and PHOTO2. Way 818852277 includes 177 m along the
+// bus frontage before the actual Xingfa crossing. Keep its transverse legs.
+export function dreamCrossing(line){
+  const [a,b]=line;
+  if(a[0]===1549.4&&a[1]===1622.4&&b[0]===1614.8&&b[1]===1787.6)return {line:line.slice(1),width:3};
+  // Paint only between curb faces. The walking axis continues onto each apron.
+  if(a[0]===1545.4&&a[1]===1592.8&&b[0]===1551)return {line:[[1545.8,1594.1],[1552.15,1611.65]],width:4.25};
+  if(a[0]===1528&&a[1]===1630&&b[0]===1541.3)return {line:[[1528.1,1628.6],[1549.45,1620.9]],width:4.4};
+  return null;
+}
+
+// On the mall block the original constant-width road falls short of the
+// surveyed eastern kerb. Match that edge while preserving the rail-side edge.
+export function dreamChenggongRoad(axis,quad){
+  const half=19.1/2,normal=(a,b)=>{
+    const x=a[1]-b[1],z=b[0]-a[0],len=Math.hypot(x,z);
+    return [x/len,z/len];
+  };
+  const section=i=>{
+    const p=axis[i],a=normal(axis[Math.max(0,i-1)],axis[i||1]),b=normal(axis[i===axis.length-1?i-1:i],axis[Math.min(axis.length-1,i+1)]);
+    const x=a[0]+b[0],z=a[1]+b[1],factor=half/Math.max(.75,x*b[0]+z*b[1]);
+    return [[p[0]-factor*x,p[1]-factor*z],[p[0]+factor*x,p[1]+factor*z]];
+  };
+  const across=normal(axis[1],axis[2]);
+  const curbSection=east=>{
+    const width=(east[0]-axis[2][0])*across[0]+(east[1]-axis[2][1])*across[1]+half;
+    return [[east[0]-width*across[0],east[1]-width*across[1]],east];
+  };
+  const curb=[...dreamBusKerb,[1550.39,1619.20],[1550.22,1617.45]];
+  const bands=[section(0),section(1),...curb.map(curbSection),...axis.slice(4).map((_,i)=>section(i+4))];
+  for(let i=1;i<bands.length;i++)quad(...bands[i-1],...bands[i],.050,'road');
+}
 export function dreamPavementMaterial(material){
   material.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
@@ -52,6 +97,14 @@ export function dreamPavementMaterial(material){
 const nearBeds=[[7,28],[32,59],[64,91],[243,264],[269,293],[298,335]];
 const rearBeds=[[6,92],[100,143],[150,180],[188,236],[243,335]];
 export function dreamTimesGround(quad,strip){
+  const curb=[1551.87,1623.26],tip=[1568.46,1669.57];
+  const length=Math.hypot(tip[0]-curb[0],tip[1]-curb[1]),u=(tip[0]-curb[0])/length,v=(tip[1]-curb[1])/length;
+  const bay=(south,roadward)=>[curb[0]+u*south-v*roadward,curb[1]+v*south+u*roadward];
+  // The stop line belongs to northbound traffic; the narrow longitudinal box
+  // opposite the shelter is for buses. Neither marking extends onto the walk.
+  strip([bay(4.5,.5),bay(4.5,9.8)],.36,'line',.063);
+  strip([bay(9.4,2.6),bay(35.2,2.6)],.11,'line',.063);
+  for(const s of [9.4,35.2])strip([bay(s,.35),bay(s,2.65)],.11,'line',.063);
   const rect=(a,b,l,r,h,mat)=>quad(at(a,l),at(a,r),at(b,l),at(b,r),h,mat);
   rect(3,338,5,46,.051,'dreamAvenue');
   for(const [a,b] of nearBeds)rect(a,b,9.1,20.5,.070,'grass');

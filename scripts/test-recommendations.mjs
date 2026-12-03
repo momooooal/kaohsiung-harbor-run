@@ -89,6 +89,13 @@ try{
       }
       const ferryAreas=['market-approach','market','gate','east-front','gubo','east-walk','gunan','quay'];
       const eastZebra=[[22.5956177,120.3050297],[22.5954856,120.305085],[22.5954206,120.3051116]];
+      for(const [index,corner] of eastZebra.slice(1).entries()){
+        const crossing=audit.edges.get(edgeKey(eastZebra[index],corner,formal.segmentId));
+        assert.equal(crossing.id,'dream-east-zebra');
+        assert.equal(crossing.modes.bike.status,'dismount');
+        assert.equal(crossing.modes.wheelchair.status,'unverified');
+        assert.equal(crossing.modes.cane.status,'conditional');
+      }
       for(const path of [formal.coordinates,harborCourse.coordinates]){
         const approach=path.findIndex(([lat,lon])=>lat===eastZebra[0][0]&&lon===eastZebra[0][1]);
         assert(approach>=0);

@@ -27,8 +27,8 @@ import {chenggongSouthGround,dreamMallBoulevard} from './chenggong-south.js';
 import {c6Ground} from './chenggong-c6.js';
 import {forecourtGround,retailPaving,retailPath} from './decathlon-forecourt.js';
 import {kaixuanPaving,kaixuanLinkGround,timesMappedApron,timesSideRoad} from './kaixuan-link-scene.js';
-import {dreamAvenuePaving} from '../data/dream-times-walk.js';
-import {dreamTimesGround,dreamTimesFootway,dreamPavementMaterial} from './dream-times-walk.js';
+import {dreamAvenuePaving,dreamBusWalk} from '../data/dream-times-walk.js';
+import {dreamTimesGround,dreamTimesFootway,dreamMallFootway,dreamCrossing,dreamChenggongRoad,dreamPavementMaterial} from './dream-times-walk.js';
 import {shihjiaPaving} from '../data/shihjia-zhongshan-aprons.js';
 import {lawnPaverMaterial,shihjiaStreetGround,shihjiaCrosswalk} from './shihjia-zhongshan-scene.js';
 export {uncoveredRoadRuns} from './road-ownership.js';
@@ -201,6 +201,7 @@ export function streetGround(parent,points){
       if(retail==='door'){strip(p,w,'retailConcrete',.069);continue;}
     }
     if(kind==='path'&&(timesMappedApron(p)||dreamTimesFootway(p)))continue; // covered by municipal pavement polygons below
+    if(kind==='path'&&dreamMallFootway(p,w,strip))continue;
     if(kind==='road'&&timesSideRoad(p,strip))continue;
     if(kind==='road'&&dreamMallBoulevard(p,strip))continue;
     if(dayiParkSurface(p,w,surfaceType[s]||'path',strip,quad))continue;
@@ -237,7 +238,8 @@ export function streetGround(parent,points){
         const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],n=normal(a,b);
         return [center[0]+n[0],center[1]+n[1]];
       });
-      strip(axis,19.1,'road',.050);
+      if(south)dreamChenggongRoad(axis,quad);
+      else strip(axis,19.1,'road',.050);
       const observed=south?axis.slice(-3):axis.slice(2,5);
       for(const offset of [-4.8,4.8,-.15,.15]){
         const paint=observed.map((center,i)=>{
@@ -310,7 +312,8 @@ export function streetGround(parent,points){
   for(const kerb of ferryMarketKerbs)strip(kerb,.11,'parkCurbRed',.075);
   binhaiEastGround(quad,strip);
   for(const crossing of streets.crossings){
-    const line=shihjiaCrosswalk(minshengCrosswalkPaint(crossing));
+    const dream=dreamCrossing(crossing);
+    const line=dream?.line||shihjiaCrosswalk(minshengCrosswalkPaint(crossing));
     if(xinguangZebra(line,quad))continue;
     if(libraryCrossing(line,strip,quad))continue;
     const kind=bridgeCrossingType(line);
@@ -320,7 +323,8 @@ export function streetGround(parent,points){
     for(let i=1;i<line.length;i++){
       const a=line[i-1],b=line[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=normal(a,b);
       const p=(t,s)=>[a[0]+(b[0]-a[0])*t/len+n[0]*s,a[1]+(b[1]-a[1])*t/len+n[1]*s];
-      for(let j=.25;j+.47<len;j+=1.05)quad(p(j,-1.5),p(j,1.5),p(j+.47,-1.5),p(j+.47,1.5),.084,'line');
+      const halfWidth=(dream?.width||3)/2;
+      for(let j=.25;j+.47<len;j+=1.05)quad(p(j,-halfWidth),p(j,halfWidth),p(j+.47,-halfWidth),p(j+.47,halfWidth),.084,'line');
     }
   }
   const objects=[];
@@ -328,7 +332,7 @@ export function streetGround(parent,points){
     retailConcrete:'retailConcrete',dreamAvenue:'dreamAvenue',painted_walk:'paintedWalk',grass:'grass',paving_stones:'slabs'};
   // Independently surveyed ground polygons. Street strips, paint and the
   // fine promenade surface keep their own shapes above the plaza background.
-  for(const {id,ring,use,surface,grade} of [...pedestrianAreas,...minshengSouthAprons,hedongFrontApron,...ferryMarketPaving,...kaixuanPaving,...retailPaving,...dreamAvenuePaving,...shihjiaPaving,...xinguangLandings]){
+  for(const {id,ring,use,surface,grade} of [...pedestrianAreas,...minshengSouthAprons,hedongFrontApron,...ferryMarketPaving,...kaixuanPaving,...retailPaving,...dreamAvenuePaving,dreamBusWalk,...shihjiaPaving,...xinguangLandings]){
     if(!ring.some(([x,z])=>near.has(key(x,z))))continue;
     const island=use==='traffic_island',h=grade??(island?.062:id.startsWith('shihjia-')?.074:use==='sidewalk'?.067:.045);
     const contour=ring.map(([x,z])=>new THREE.Vector2(x,z));

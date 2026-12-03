@@ -12,6 +12,73 @@ function axis(a,b){
   return (s,r=0)=>[a[0]+dx*s-dz*r,a[1]+dz*s+dx*r];
 }
 const corridor=axis(railStart,railEnd);
+
+// Curbside bus shelter on the mall side of Chenggong. Its two waves run
+// north–south along the curb. C5's rail platforms stand across the road.
+function dreamMallBusShelter({group,panel,beam,P,slab,tree}){
+  const length=16.4,at=axis([1558.45,1635.80],[1564.05,1651.30]);
+  const stations=[[0,2.54],[3.45,3.49],[7.49,2.91],[12.21,3.87],[length,2.66]];
+  function roof(s){
+    const i=stations.findIndex(([v])=>v>=s);
+    if(i<=0)return stations[0][1];
+    const [a,ah]=stations[i-1],[b,bh]=stations[i];
+    return ah+(bh-ah)*(.5-.5*Math.cos(Math.PI*(s-a)/(b-a)));
+  }
+  const apron=[at(-.22,-1.52),at(length+.22,-1.52),at(length+.22,1.52),at(-.22,1.52)];
+  slab([...apron,apron[0]],.083,0x969793);
+  // The thickness, slopes and heights approximate the two dated street views.
+  // The front and rear edges are open below the canopy.
+  const vertices=[],colours=[],colour=new THREE.Color(),bucket=group(...at(length/2,0));
+  function face(a,b,c,d,ink){
+    colour.setHex(ink).convertSRGBToLinear();
+    for(const p of [a,b,d,b,c,d]){vertices.push(p.x,p.y,p.z);colours.push(colour.r,colour.g,colour.b);}
+  }
+  const section=s=>[P(at(s,1.49),roof(s)+.31),P(at(s,-1.49),roof(s)+.31),
+    P(at(s,-1.49),roof(s)),P(at(s,1.49),roof(s))];
+  let prev=section(0);
+  face(...prev,0xc7c6bc);
+  for(let j=1;j<=44;j++){
+    const s=length*j/44,next=section(s);
+    for(let k=0;k<4;k++){const n=(k+1)%4;face(prev[k],next[k],next[n],prev[n],[0xe8e6dc,0xc7c6be,0xd6d4c8,0xd8d8d2][k]);}
+    if(j%2===0&&j<44){
+      beam(next[0],next[1],.011,0xb5b6af);
+      beam(next[0],next[3],.009,0xb8b9b2);
+    }
+    prev=next;
+  }
+  face(...prev,0xc7c6bc);
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colours,3));geo.computeVertexNormals();
+  const mesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));
+  mesh.name='輕軌夢時代站公車候車亭';bucket.add(mesh);
+  // North name pillar, two boards and south leaning poles leave open bays.
+  panel(at(.68,-.37),at(1.64,-.37),1.39,2.62,.48,0xe2e3df);
+  for(const s of [1.1,4.47,8.66,10.68,12.34]){
+    beam(P(at(s,-.7),.09),P(at(s,-.7),roof(s)+.04),.09,0xe1e1d9);
+  }
+  for(const r of [-.91,.84])beam(P(at(14.55,r),.09),P(at(15.3,r),roof(15.3)),.103,0xe3e3db);
+  panel(at(4.50,-.72),at(8.62,-.72),1.32,1.91,.14,0x94b4be);
+  panel(at(4.50,-.63),at(8.62,-.63),1.89,.32,.03,0x688da1);
+  panel(at(10.62,-.71),at(12.47,-.71),1.82,3.34,.24,0x235684);
+  panel(at(10.75,-.574),at(11.46,-.574),1.74,1.06,.025,0xc0d0c7);
+  panel(at(11.73,-.574),at(12.31,-.574),1.27,.98,.026,0x344a51);
+  for(const [a,b] of [[4.51,8.62],[11.54,13.35]]){
+    panel(at(a,-.23),at(b,-.23),.51,.10,.46,0xb4a583);
+    for(const s of [a+.2,b-.2])panel(at(s,-.43),at(s,-.05),.30,.38,.085,0xc2c3b9);
+  }
+  // PHOTO2 shows the separate pits outside both ends. The July southward
+  // view picks out the broad street tree between the crossing and the roof.
+  for(const [s,start,end,size] of [[-4.9,-8.4,-.68,1.16],[19.8,17,22.8,.84]]){
+    const verge=[at(start,-1.49),at(end,-1.49),at(end,1.17),at(start,1.17)];
+    slab([...verge,verge[0]],.086,0x84915f);
+    tree(...at(s,-.42),size,1.18);
+  }
+  for(const s of [17.17,17.80,18.43]){
+    panel(at(s,-.78),at(s+.59,-.78),.55,.87,.59,0x858d96);
+    panel(at(s,-.78),at(s+.59,-.78),.14,.15,.61,0x626765);
+  }
+}
 // The street extract uses a 6 m fallback even for the section of Shidai
 // Boulevard between the retail plaza and the light rail. Use the carriageway
 // footprint here; the forecourt remains outside its north and south edges.
@@ -65,6 +132,7 @@ export function chenggongSouth({key,nearby,group,beam,panel,P,slab,tree}){
     for(const r of [-.72,.72])panel(p(0,r),p(length,r),.106,.035,.077,0x808787);
   }
   if(!nearby.has(key(...railStart))&&!nearby.has(key(...railEnd)))return;
+  if(nearby.has(key(1561,1643)))dreamMallBusShelter({group,panel,beam,P,slab,tree});
   for(const [j,ring] of platforms.entries()){
     slab(ring,.31,0xb7b4a7);
     const face=j===0?[ring[2],ring[3]]:[ring[0],ring[5]];

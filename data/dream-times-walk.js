@@ -7,12 +7,26 @@ export const dreamNorthWalk=[
   [22.5957868,120.3054058],[22.5957389,120.3052900],[22.5956821,120.3051777],
   [22.5956453,120.3050679],[22.5956177,120.3050297]
 ];
-const northEdges=new Set(dreamNorthWalk.slice(1).flatMap((b,i)=>[
-  dreamNorthWalk[i]+'|'+b,b+'|'+dreamNorthWalk[i]
-]));
+export const dreamEastZebra=[dreamNorthWalk.at(-1),[22.5954856,120.305085],[22.5954206,120.3051116]];
+function edgePairs(points){
+  return new Set(points.slice(1).flatMap((b,i)=>[points[i]+'|'+b,b+'|'+points[i]]));
+}
+const northEdges=edgePairs(dreamNorthWalk),crossingEdges=edgePairs(dreamEastZebra);
 const source='https://www.google.com/maps/@?api=1&map_action=pano&pano=MRzpEyQqRJt0SSvpcE_bkg';
+const southView='https://www.google.com/maps/@?api=1&map_action=pano&pano=fNyODb8Pk_QGLMbsorPzvQ';
 export function dreamAvenueAccess(a,b,fallback){
-  if(!northEdges.has(a+'|'+b))return fallback;
+  const edge=a+'|'+b;
+  if(crossingEdges.has(edge))return {...fallback,id:'dream-east-zebra',name:'成功二路東側・穿越時代大道',
+    suggestedHoldModes:[],source:southView,sources:[southView,'https://www.openstreetmap.org/way/782693899','https://www.thb.gov.tw/News_Toggle.aspx?n=11537&sms=13070'],
+    captured:'2026-07',checked:'2026-12-03',
+    modes:{
+      run:{status:'conditional',reason:'斑馬線橫過時代大道，會遇到轉彎車。',action:'到路口改走，依行人號誌通過。'},
+      walk:{status:'supported',reason:'東側斑馬線連接廣場人行道和百貨前的街角。',action:'依行人號誌直行過街。'},
+      bike:{status:'dismount',reason:'這段路線採用行人斑馬線。',action:'過街前下車，牽車走到對面人行道。'},
+      wheelchair:{status:'unverified',reason:'兩端路緣的落差、橫坡及等候空間淨寬尚未量測。',action:'進入斑馬線前，先確認對面落腳處可通過。'},
+      cane:{status:'conditional',reason:'步道與斑馬線交界有路緣，兩端高差仍待確認。',action:'過街前留意杖尖落點，預留通過時間。'}
+    }};
+  if(!northEdges.has(edge))return fallback;
   return {...fallback,id:'dream-north-avenue-walk',name:'時代大道北側廣場與停靠灣',
     suggestedHoldModes:[],source,sources:[source,'https://maps.nlsc.gov.tw/'],
     captured:'2026-06',checked:'2026-12-03',
@@ -54,3 +68,20 @@ export const dreamAvenuePaving=[
     [1754.68,1553.57],[1757.15,1551.59],[1770.79,1535.63],[1868.69,1500.69]
   ]},
 ];
+
+// SIDEWALK_202606 7332, Chenggong 2nd Rd from the shared Shidai corner
+// to Xingfa Rd. Keep the planting recesses and the taper at the next curb.
+export const dreamBusKerb=[
+  [1613.58,1786.32],[1612.59,1785.85],[1611.66,1784.72],[1611.16,1783.88],
+  [1607.48,1776.82],[1604.20,1769.27],[1591.79,1734.26],[1579.34,1699.67],
+  [1568.46,1669.57],[1556.26,1635.57],[1554.14,1629.52],[1551.87,1623.26]
+];
+export const dreamBusWalk={id:'dream-7332',use:'sidewalk',surface:'dreamAvenue',ring:[
+  [1561.74,1619.75],[1561.06,1623.30],[1560.31,1626.14],
+  [1564.87,1640.19],[1565.61,1643.62],[1566.90,1643.62],[1569.40,1648.50],
+  [1569.77,1654.24],[1573.42,1658.71],[1573.32,1661.95],[1573.52,1664.64],
+  [1580.73,1682.71],[1582.57,1688.00],[1584.53,1692.99],[1589.92,1709.02],
+  [1590.73,1712.29],[1596.24,1724.56],[1596.27,1727.33],[1603.93,1745.96],
+  [1603.77,1748.45],[1609.12,1762.01],[1610.68,1767.81],[1615.70,1779.19],
+  [1617.82,1780.27],[1615.52,1786.36],[1614.67,1786.48],...dreamBusKerb
+]};
