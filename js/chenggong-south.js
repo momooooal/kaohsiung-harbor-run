@@ -13,6 +13,63 @@ function axis(a,b){
 }
 const corridor=axis(railStart,railEnd);
 
+// July 2026, opposite roads: NJxhvmr8G2MD1ASEW7Wm3A, RKpbWPzIE7bLgHz2nB_N6Q,
+// _Y1v1IRfpe8nP65P1oeLkg and h6SVuad_Xy5uD3rU892jpA. Each cabinet and
+// railing follows its own platform's street edge; the boarding edge stays open.
+function platformStreetEdge(ring,canopy,east,{panel,group}){
+  const north=ring[east?3:5],south=ring[east?2:0],at=axis(north,south);
+  const length=Math.hypot(south[0]-north[0],south[1]-north[1]),out=east?-1:1;
+  const along=p=>((p[0]-north[0])*(south[0]-north[0])+(p[1]-north[1])*(south[1]-north[1]))/length;
+  const side=(s,inset=0)=>at(s,-out*inset);
+  const block=(s,t,inset,y,h,w,color)=>panel(side(s,inset),side(t,inset),y,h,w,color);
+  const cabinetCentre=east?4.7:4.3,start=cabinetCentre-1.94,end=cabinetCentre+1.94;
+  // Four vented doors face the service street. Close that section of the
+  // rear edge with the cabinet itself rather than running a fence through it.
+  block(start-.05,end+.05,.31,.41,.20,.75,0x767d80);
+  block(start,end,.31,1.41,1.82,.68,0xd8dcdb);
+  block(start-.04,end+.04,.31,2.38,.11,.76,0xbfc5c3);
+  for(let i=0;i<4;i++){
+    const s=start+i*(end-start)/4+.035,t=start+(i+1)*(end-start)/4-.035;
+    block(s,t,-.055,1.4,1.74,.039,0xe0e3e0);
+    block(t-.08,t-.046,-.083,1.43,.11,.022,0x737c7a);
+    for(const y of [.73,.80,1.96,2.03,2.10])block(s+.12,t-.12,-.081,y,.019,.014,0xacb4b2);
+  }
+  // Set each glass back directly beneath its mapped canopy. The east roof
+  // sits farther in from the kerb; the two waiting shelters are not mirrored.
+  const roofEdge=east?[canopy[1],canopy[2]]:[canopy[0],canopy[3]];
+  const roofStart=along(roofEdge[0])+.22,roofEnd=along(roofEdge[1])-.22;
+  const rail=(from,to)=>{
+    if(to<=from)return;
+    for(const y of [.39,1.19])block(from,to,.10,y,.055,.055,0xd7dcd6);
+    const count=Math.ceil((to-from)/.23);
+    for(let i=0;i<=count;i++){
+      const s=from+(to-from)*i/count,w=i%8===0?.050:.031;
+      block(s-w/2,s+w/2,.10,.79,.82,w,0xdbdfdb);
+    }
+  };
+  rail(.38,start-.07);rail(end+.07,roofStart-.14);rail(roofEnd+.14,length-.48);
+  const lerp=(t,y)=>{
+    const p=mix(roofEdge[0],roofEdge[1],.02+.96*t);
+    return new THREE.Vector3(p[0],y,p[1]);
+  };
+  const base=.36,top=3.28,vertices=[];
+  for(let i=0;i<8;i++){
+    const a=lerp((i+.055)/8,base),b=lerp((i+.945)/8,base),c=b.clone().setY(top),d=a.clone().setY(top);
+    for(const p of [a,b,d,b,c,d])vertices.push(p.x,p.y,p.z);
+  }
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+  geo.computeVertexNormals();
+  const glass=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x829a9e,side:THREE.DoubleSide,transparent:true,opacity:.31,depthWrite:false}));
+  glass.name=east?'夢時代站東月台候車玻璃':'夢時代站西月台候車玻璃';
+  group(...roofEdge[0]).add(glass);
+  for(let i=0;i<=8;i++){
+    const a=lerp(i/8-.002,0),b=lerp(i/8+.002,0);
+    panel([a.x,a.z],[b.x,b.z],(base+top)/2,top-base,.105,0xc7cec6);
+  }
+  const a=lerp(0,0),b=lerp(1,0);
+  for(const y of [.43,1.10,3.17])panel([a.x,a.z],[b.x,b.z],y,.055,.075,0xc4cdc6);
+}
+
 // Curbside bus shelter on the mall side of Chenggong. Its two waves run
 // north–south along the curb. C5's rail platforms stand across the road.
 function dreamMallBusShelter({group,panel,beam,P,slab,tree}){
@@ -111,6 +168,11 @@ export function chenggongSouthGround(strip,quad){
   for(const [from,to] of [[17,190],[205,391]]){
     quad(corridor(from,-3.48),corridor(from,3.48),corridor(to,-3.48),corridor(to,3.48),.079,'grass');
   }
+  // Street views from both sides show turf between the two boarding faces.
+  // Limit the bed to their surveyed length; the separate crossing to the north
+  // keeps its inset paving and the steel rails remain visible above both.
+  const [west,east]=platforms;
+  quad(west[3],east[5],west[2],east[0],.079,'grass');
   // Paved level-crossing strips set into the track bed. They follow the
   // railway corridor through the junction rather than the running line.
   for(const [from,to] of [[-27,17],[190,205]]){
@@ -138,6 +200,7 @@ export function chenggongSouth({key,nearby,group,beam,panel,P,slab,tree}){
     const face=j===0?[ring[2],ring[3]]:[ring[0],ring[5]];
     panel(...face,.17,.31,.15,0xb8b5a9);
     panel(...face,.324,.023,.19,0xc2a653);
+    platformStreetEdge(ring,canopies[1-j],j===1,{panel,group});
   }
   for(const ring of canopies){
     slab(ring,3.43,0xdadcd8);
