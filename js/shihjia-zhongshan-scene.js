@@ -1,4 +1,5 @@
 import {zhongshanPoint as point} from '../data/shihjia-zhongshan-walk.js';
+import {plantedDivider} from './zhongshan-planting.js';
 
 // R7 to Shidai, SW side. The Nov 2025 pedestrian sequence at the park
 // (0Zj2kG51g2WL0yY6FUnnCA, GiI0knLykq776opt24bSIQ) shows both monuments
@@ -128,19 +129,7 @@ export function shihjiaStreetDetails({nearby,key,group,panel,tree}){
   const hedgeRuns=[[202.7,221.9],[222.5,247.5],[248.3,287.1],
     [303.2,312.4],[313.3,323.8],[332.2,355.9],[356.8,382.1],
     [383,406.6],[407.4,430.7],[431.5,449.3]];
-  for(const [start,end] of hedgeRuns){
-    const mid=(start+end)/2;
-    if(!nearby.has(key(...point(mid,medianSide(mid)))))continue;
-    for(const row of [-1,1]){
-      const p=(s,shift=0)=>point(s,medianSide(s)+row*1.16+shift);
-      for(let s=start;s<end;s+=3.6){
-        const t=Math.min(s+3.59,end),isTip=s===start||end-t<.04;
-        const h=(row===1?.52:.63)+.035*Math.sin(s);
-        panel(p(s),p(t),.10+h/2,h,isTip?.85:1.13,row===1?0x566437:0x687634);
-        panel(p(s+.03),p(t-.03),.085+h,.13,isTip?.69:.96,row===1?0x788343:0x8a9543);
-      }
-    }
-  }
+  plantedDivider(hedgeRuns,medianSide,[[-1.16,.68,.56],[1.16,.59,.56]],{nearby,key,group});
   // June 2026, 9DyeRgixjD-d5Azg8N3cQg, looking SW from the slow lane.
   // One iron cover near the curb of the lawn-side paved walk.
   if(nearby.has(key(...point(647.5,-3.6)))){

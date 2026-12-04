@@ -43,6 +43,7 @@ import {wangParkGallery,parkGalleryKey} from './wang-park-frontage.js';
 import {oppositeFrontage} from './shihjia-opposite-frontage.js';
 import {zhengqinParkingEdge} from './zhengqin-school-corner.js';
 import {shihjiaSchool,shihjiaSchoolFootprints} from './shihjia-school.js';
+import {literatureForecourt} from './literature-forecourt.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
 // pier spacing and architectural profiles are visual interpretations in metres.
@@ -113,6 +114,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
   shihjiaSchool({nearby,key,group,panel,beam,P,slab});
   if(!precinctOnly){
     gymShopfront({nearby,key,group,panel});
+    literatureForecourt({nearby,key,group,beam,P});
     decathlonForecourt({nearby,key,group,panel,slab,beam,P,tree});
     kaixuanLinkStructures({nearby,key,group,panel,beam,P,tree,slab});
     dreamTimesStructures({nearby,key,group,panel,beam,P,tree});

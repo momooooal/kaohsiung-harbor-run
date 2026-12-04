@@ -5,7 +5,8 @@
 // view JvLkDgEQeZg_NXgy4DpMjA from Minsheng Rd confirms the grey base,
 // entrance apron and pale pilasters. Trees obscure parts of the elevation.
 // Heights are illustrative. The south footway is not a verified entrance.
-export const isLiteratureMuseum = ring => Math.round(ring[0][0]) === 809 && Math.round(ring[0][1]) === -1714;
+import {museumCourtLevel} from './literature-forecourt.js';
+export {isLiteratureMuseum} from './literature-forecourt.js';
 
 export function literatureMuseum(ring, height) {
   const west = ring[3], east = ring[4];
@@ -123,10 +124,9 @@ export function literatureMuseum(ring, height) {
     const front=lip+(portalDepth-lip)*row/4,back=lip+(portalDepth-lip)*(row+1)/4;
     for(let col=0;col<6;col++){
       const left=innerLeft+(innerRight-innerLeft)*col/6,right=innerLeft+(innerRight-innerLeft)*(col+1)/6;
-      cap([[left,front],[right,front],[right,back],[left,back]],.105,(row+col)%2?0xa4a098:0xaaa69e);
+      cap([[left,front],[right,front],[right,back],[left,back]],museumCourtLevel,(row+col)%2?0xa4a098:0xaaa69e);
     }
   }
-  wall([innerLeft,lip],[innerRight,lip],.055,.105,0x827f77);
   const geometry=new THREE.BufferGeometry();
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
   geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));

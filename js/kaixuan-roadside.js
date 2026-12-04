@@ -1,4 +1,6 @@
 import {zhongshanPoint} from '../data/shihjia-zhongshan-walk.js';
+import {approachingFlyoverPaint,flyoverDivider} from './kaixuan-road-fork.js';
+import {plantedDivider} from './zhongshan-planting.js';
 
 // The public stop is on the east side of Zhongshan, before the LRT crossing.
 // July 2026: WKP-wRf2jQNa3_BomynJqA, dYUunP0VEAA9_w0JYKN6tQ,
@@ -6,6 +8,7 @@ import {zhongshanPoint} from '../data/shihjia-zhongshan-walk.js';
 const bayEnds=[205.8,224.1,242.4];
 
 export function stationStopGround(axis,quad,strip){
+  approachingFlyoverPaint(axis,quad,strip);
   // The hardstand at the stop replaces the grass setback north of the stop.
   // The existing municipal sidewalk, curb and guideroute retain their levels.
   quad(axis(207,-6.7),axis(207,1.35),axis(253,-6.7),axis(253,1.35),.063,'slabs');
@@ -82,6 +85,7 @@ function stationFrontage(axis,panel){
 }
 
 export function kaixuanRoadside(axis,{nearby,key,panel,group}){
+  flyoverDivider(axis,{nearby,key,group});
   if(!nearby.has(key(...axis(226,0))))return;
   busShelter(axis,panel);
   bayLetters(axis,group);
@@ -91,17 +95,10 @@ export function kaixuanRoadside(axis,{nearby,key,panel,group}){
 // Public road views of the southern lawn in June 2026 show clipped planting
 // in the raised island between the slow and main lanes, not on the footway.
 // 6CUWjjkZoMdn0J7SunpTAg through fwD3woRjCbp1K8Xa59lrMw and farther south.
-export function southernMedianDetails({key,nearby,panel}){
+export function southernMedianDetails({key,nearby,panel,group}){
   const median=s=>-11.04-.0081*(s-210);
-  for(let a=585;a<847;a+=10){
-    const b=Math.min(a+9.94,847);
-    if(!nearby.has(key(...zhongshanPoint((a+b)/2,median(a)))))continue;
-    for(const offset of [-1.32,1.32]){
-      panel(zhongshanPoint(a,median(a)+offset),zhongshanPoint(b,median(b)+offset),
-        .35,.48,1.0,offset>0?0x6f852b:0x657b32);
-    }
-    panel(zhongshanPoint(a,median(a)),zhongshanPoint(b,median(b)),.30,.39,1.73,0x647846);
-  }
+  plantedDivider([[585,639.9],[640,705.9],[706,771.9],[772,847]],median,
+    [[-1.32,.57,.51],[0,.43,.84],[1.32,.52,.51]],{nearby,key,group});
   // At the north end of this lawn four gray cabinets stand in a single short
   // row inside the curb. The walking center at this chainage is -2.7 m.
   const r=-4.17;

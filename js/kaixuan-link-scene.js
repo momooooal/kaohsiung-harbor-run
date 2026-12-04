@@ -57,7 +57,10 @@ export function kaixuanLinkGround(quad,strip){
   // boundary narrows towards the flyover approach at the formal R6 turn.
   for(const [a,b] of [[5,82],[82,150],[150,222],[222,292]]){
     band(station,a,b,1.4,42.8,.048,'road');
-    for(let s=a+2;s+3<b;s+=9)strip([station(s,6.7),station(s+3,6.7)],.12,'line',.061);
+    for(let s=a+2;s+3<b;s+=9){
+      const r=s>=55&&s<140?8.38:6.7;
+      strip([station(s,r),station(s+3,r)],.12,'line',.061);
+    }
   }
   band(station,10,182,-8.5,-1.75,.037,'grass');
   stationStopGround(station,quad,strip);
@@ -73,7 +76,7 @@ const northTrees=[10,19,30,40,50,60,74,85,95,106,117,127,137,147,155,
   334,345,355,367,377,387,397,407,417,430,440,450,461,472,482,493,504,514,525,535];
 
 export function kaixuanLinkStructures({nearby,key,group,panel,beam,P,tree,slab}){
-  southernMedianDetails({key,nearby,panel});
+  southernMedianDetails({key,nearby,panel,group});
   kaixuanRoadside(station,{nearby,key,panel,group});
   if(![[2445,1300],[2200,1390],[1936,1481],[2640,1450]].some(p=>nearby.has(key(...p))))return;
   for(const [stations,r] of [[southTrees,2.9],[northTrees,30.2]])
