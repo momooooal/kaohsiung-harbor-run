@@ -32,6 +32,7 @@ import {chenggongSouth,chenggongSouthFootprints} from './chenggong-south.js';
 import {linhaiFootprints,linhaiStreet} from './linhai-street.js';
 import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {guyuanCorner,guyuanRearKey} from './guyuan-corner.js';
+import {sanduoStationFootprint,sanduoStationShell} from './sanduo-station-shell.js';
 import {gymShopfront} from './gym-shopfront.js';
 import {decathlonForecourt,retailBuildingKeys} from './decathlon-forecourt.js';
 import {drawVisionBridge} from './vision-bridge.js';
@@ -59,6 +60,7 @@ for(const key of kaixuanRoofKeys)restoredFootprints.add(key);
 for(const id of chenggongSouthFootprints)restoredFootprints.add(id);
 restoredFootprints.add(binhaiStopFootprint);
 restoredFootprints.add(guyuanRearKey);
+restoredFootprints.add(sanduoStationFootprint);
 for(const id of guoyanTowers)restoredFootprints.add(id);
 for(const ring of whaleHalls)restoredFootprints.add(ring[0].map(Math.round).join());
 // The rounded walking-blocks extract rounds Whale Hall 02's 188.50 m
@@ -113,6 +115,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
   }
   shihjiaSchool({nearby,key,group,panel,beam,P,slab});
   if(!precinctOnly){
+    sanduoStationShell({nearby,key,panel,beam,P});
     gymShopfront({nearby,key,group,panel});
     literatureForecourt({nearby,key,group});
     decathlonForecourt({nearby,key,group,panel,slab,beam,P,tree});
@@ -124,7 +127,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     if(nearby.has(key(1976,644)))zhengqinParkingEdge({panel,beam,P});
     populateRoute();
     drawKaohsiungTrafficDeck({nearby,key,group,beam,panel,P});
-    westLakeTerrace({key,nearby,panel,slab,group});
+    westLakeTerrace({key,nearby,panel,slab,group,beam,P});
     chenggongFrontage({key,nearby,group,slab,panel,beam,P,tree});
     hedongLanding({key,nearby,slab,panel,beam,P,tree});
     chenggongSouth({key,nearby,group,slab,panel,beam,P,tree});
@@ -151,7 +154,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     slab(f.swingDeck,.13,0xaeaaa0);
     drawVisionBridge({nearby,key,group,panel,beam,P});
     // Trees flanking the paved landing are off the surveyed walking lines.
-    for(const [x,z,scale,h] of [[1336,-4718,.95,terraceHeight],[1349,-4722,.88,0],[1332,-4723,.98,0]])tree(x,z,scale,1.12,h);
+    for(const [x,z,scale,h] of [[1337.7,-4729.3,.95,terraceHeight],[1351,-4724.4,.88,0]])tree(x,z,scale,1.12,h);
     for(let i=1;i<f.heartWalk.length;i++){
       const a=f.heartWalk[i-1],b=f.heartWalk[i],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
       // Only the western approach has a recent close-up of its wearing surface.

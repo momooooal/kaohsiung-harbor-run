@@ -4,6 +4,7 @@ import buildings from '../data/distant-buildings.js';
 import {siweiProfile} from './siwei-junction.js';
 import {tongmengProfile} from './tongmeng-frontage.js';
 import {dreamMall,isDreamMallFootprint} from './dream-mall.js';
+import {sanduoStationFootprint} from './sanduo-station-shell.js';
 
 // World coordinates are shared with street geometry. The mapped upper parts
 // of the 85 Sky Tower remain visible close up; its base is in the street layer.
@@ -12,7 +13,7 @@ export function citySkyline(scene,route){
   const mall=dreamMall(scene,route);
   const extent=new THREE.Box3().setFromPoints(route).expandByScalar(1300);
   for(const [mappedHeight,ring,base=0,pointed=false] of buildings){
-    if(siweiProfile(ring)||tongmengProfile(ring)||isDreamMallFootprint(ring))continue;
+    if(siweiProfile(ring)||tongmengProfile(ring)||isDreamMallFootprint(ring)||ring[0].join()===sanduoStationFootprint)continue;
     const height=chenggongApartmentHeight(ring[0])??mappedHeight;
     const steel=ring[0].join()===steelTowerKey;
     const paired=guoyanTowers.has(ring[0].join());

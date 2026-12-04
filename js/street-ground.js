@@ -21,7 +21,7 @@ import {ferryMarketPaving,ferryMarketKerbs} from '../data/ferry-market-paving.js
 import pedestrianAreas from '../data/pedestrian-areas.js';
 import {minshengSouthAprons} from '../data/minsheng-south-aprons.js';
 import {hedongFrontApron} from '../data/hedong-bank.js';
-import {raisedTerraceWay,terraceHeight} from './west-lake-terrace.js';
+import {raisedTerraceWay,westLakeFanFinish,westLakePlaza} from './west-lake-terrace.js';
 import {westShoreSurface} from './west-lake-shore.js';
 import {cutBankMaterial,southBankWalk} from './panhua-south-bank.js';
 import {showcasePaving} from './panhua-showcase.js';
@@ -160,6 +160,8 @@ export function streetGround(parent,points){
   };
   // Red and grey square pavers at the western bridge landing, November 2025.
   finish('westLanding','concrete_pavement_02.jpg',0xc9c2b5);
+  finish('westLakeFan','concrete_pavement_02.jpg',0xdbd6ca);
+  materials.get('westLakeFan').onBeforeCompile=westLakeFanFinish;
   materials.get('westLanding').onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
       vec2 grid=vUv*15.;
@@ -251,7 +253,7 @@ export function streetGround(parent,points){
     if(kind==='path'&&siweiSidewalk(p,w,surfaceType[s]||'path',strip))continue;
     if(kind==='path'&&xinguangSidewalk(p,w,strip,quad))continue;
     if(kind==='path'&&westShoreSurface(p,w,surfaceType[s]||'path',strip,quad))continue;
-    if(kind==='path'&&raisedTerraceWay(p)){strip(p,Math.max(3.3,w),'westLanding',.131+terraceHeight);continue;}
+    if(kind==='path'&&raisedTerraceWay(p))continue; // The full upper plaza owns the paving.
     if(kind==='path'&&penglaiSurface(p,strip,w,surfaceType[s]||'path'))continue;
     if(kind==='road'&&penglaiCarriageway(p,strip,w,n))continue;
     if(isWhaleWalk(p)){
@@ -362,11 +364,11 @@ export function streetGround(parent,points){
     }
   }
   const objects=[];
-  const areaFinishes={junctionPavers:'xinguangPavers',timesPavers:'westLanding',stationPavers:'zhongshanPavers',shihjiaLawnPavers:'shihjiaLawnPavers',
+  const areaFinishes={junctionPavers:'xinguangPavers',timesPavers:'westLanding',westLakeFan:'westLakeFan',stationPavers:'zhongshanPavers',shihjiaLawnPavers:'shihjiaLawnPavers',
     retailConcrete:'retailConcrete',dreamAvenue:'dreamAvenue',mallPlaza:'mallPlaza',painted_walk:'paintedWalk',grass:'grass',paving_stones:'slabs'};
   // Independently surveyed ground polygons. Street strips, paint and the
   // fine promenade surface keep their own shapes above the plaza background.
-  for(const {id,ring,use,surface,grade} of [...pedestrianAreas,...minshengSouthAprons,hedongFrontApron,...ferryMarketPaving,...kaixuanPaving,...retailPaving,...dreamAvenuePaving,dreamBusWalk,...mallForecourtPaving,...shihjiaPaving,...xinguangLandings]){
+  for(const {id,ring,use,surface,grade} of [...pedestrianAreas,...minshengSouthAprons,hedongFrontApron,westLakePlaza,...ferryMarketPaving,...kaixuanPaving,...retailPaving,...dreamAvenuePaving,dreamBusWalk,...mallForecourtPaving,...shihjiaPaving,...xinguangLandings]){
     if(!ring.some(([x,z])=>near.has(key(x,z))))continue;
     const island=use==='traffic_island',h=grade??(island?.062:id.startsWith('shihjia-')?.074:use==='sidewalk'?.067:.045);
     const contour=ring.map(([x,z])=>new THREE.Vector2(x,z));

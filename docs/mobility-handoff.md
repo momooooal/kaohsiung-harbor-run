@@ -1,5 +1,7 @@
 # 路線通行交接
 
+- 愛河之心線，博愛一路西側至龍德路：2026-01 從[博愛一路向西](https://www.google.com/maps/@?api=1&map_action=pano&pano=cNe8l7ymKjdqsU8K9AiVSg&heading=267)、[路口向西北](https://www.google.com/maps/@?api=1&map_action=pano&pano=wZFXyCd54yDPWyhr3dtKQQ&heading=318)與[龍德路向西](https://www.google.com/maps/@?api=1&map_action=pano&pano=JyaDZS9jX6U14F8SzLHscg&heading=267)可見西北角的圓弧轉折、拱窗、百葉與退縮騎樓。依 PHOTO2 屋頂輪廓補建[御宿汽車旅館博愛館，龍德路2號](https://media.taiwan.net.tw/zh-tw/portal/travel/details/hotel_a15010000h_009210)；比例為近似。過街緣石高差與淨寬未量測。
+
 - 哈瑪星終點：臨海二路沿街 [2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=rKsFg-kCEI6iJnEWkHxU_Q)、廣場步道 [2025-11](https://www.google.com/maps/@?api=1&map_action=pano&pano=ndyrV8JieNfkWx0D6f0jCw)、2 號出口對向 [2024-08](https://www.google.com/maps/@?api=1&map_action=pano&pano=QCfqAQ4y9tAPA8LrYCzxQQ) 可辨車站棚架與開敞街面。2 號出口原被相同輪廓的 9.45 公尺通用建物包住，1 號出口梯井內則被草地遮蓋。站口模型、鋪面與地形現共用梯井位置。跑步終點仍在站外；門檻與轉乘路徑淨寬待量測。
 
 ## 凱旋站西側地面轉乘（2026-12-04）
@@ -11,6 +13,8 @@
 盤花公園另於 12 月 4 日從公廁西轉口、東側及分岔口，以及藝術櫥窗正面、園側與河側重放街景小人，六處均未開啟可辨識的近距離全景。公廁西轉口至門檻、櫥窗園路至門前的高差與淨寬仍需現勘。
 
 中山二路大遠百旁的[南方車道回看](https://www.google.com/maps/@?api=1&map_action=pano&pano=6Ky5Df-D61vQhxAeaBznYg&heading=318)與[北方車道側看](https://www.google.com/maps/@?api=1&map_action=pano&pano=T2VjiVx9bbGznoS2oQo4PA&heading=224)均為 2026-06。西側兩組候車長椅與資訊板面向車道，依中山二路人行道 8513 的路緣線定位，接續原有南段鋪面。街側影像可辨位置與排列，現場淨寬仍待量測。
+
+三多商圈站 2 號口（OSM 建物 611752696、出口 1272253026）：[南端側面](https://www.google.com/maps/@?api=1&map_action=pano&pano=T2VjiVx9bbGznoS2oQo4PA&heading=276)與[北端廣場](https://www.google.com/maps/@?api=1&map_action=pano&pano=6CqEamLP7zAESJRdo9c1IA&heading=226)均攝於 2026-06。六段白框採光罩向南升高，石階在南端，北端為設備間。跑線沿站外鋪面經過；[高捷](https://www.krtc.com.tw/Guide/station_info?id=9e03f422417345a3855817a39eee448d)列 2 號口有電梯，進電梯前的高差及轉向寬度仍待量測。
 
 ## 2026-12-03 採用動線
 

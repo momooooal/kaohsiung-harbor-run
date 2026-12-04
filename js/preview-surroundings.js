@@ -1,6 +1,7 @@
 import {whaleHalls,marinaWater,guoyanTowers} from '../data/exhibition-quay.js';
 import {innerMarinaWater} from '../data/expo-west-marina.js';
 import {stationFootprints} from '../data/station-exits.js';
+import {sanduoStationFootprint} from './sanduo-station-shell.js';
 import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {binhaiStreetShell} from './binhai-east-frontage.js';
 import {citySkyline} from './city-skyline.js';
@@ -76,6 +77,7 @@ export function mappedSurroundings(project,scene,points,city){
  // walkingCity builds each mapped subway canopy above its own footprint.
  // The fallback shop walls otherwise seal the staircase behind the nameplate.
  const covered=new Set(city ? stationFootprints : []);
+ covered.add(sanduoStationFootprint);
  for(const key of undergroundBuildings)covered.add(key);
  covered.add(shihjiaTowerKey);
   covered.add(parkGalleryKey);

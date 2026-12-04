@@ -5,6 +5,37 @@ export const terraceHeight=1.92;
 const base=[1317,-4737.2],head=[1332.4,-4730.7],fork=[1342,-4721.3];
 const lookout=[1344.2,-4727.6],longBridge=[1337.1,-4708.2],eastHead=[1344.7,-4705.9];
 const raised=[[head,fork],[fork,lookout],[fork,longBridge],[fork,eastHead]];
+// Outline traced on NLSC PHOTO2, checked from the top on 2025-11
+// (nkjAACADWkI8LIz7lNJF7A and ubXowjz7atAUge5RXDbx_g). The two
+// flights and the two bridge mouths meet one upper paved fan.
+export const westLakePlaza={
+  id:'west-lake-upper-plaza',use:'terrace',surface:'westLakeFan',grade:terraceHeight+.13,
+  ring:[[1333.01,-4732.16],[1334.1,-4732.7],[1337.1,-4731.7],[1341.8,-4728.3],
+    [1343.5,-4729.2],[1346.3,-4727.8],[1345.8,-4726.4],[1346.5,-4724.8],
+    [1349.5,-4723.9],[1352.1,-4722.4],[1354.8,-4717.0],[1352.4,-4714.8],
+    [1350.7,-4712.7],[1351.87,-4709.44],[1344.93,-4707.96],[1342.7,-4707.4],
+    [1339.4,-4708.5],[1338.6,-4706.7],[1335.3,-4708.8],[1335.9,-4710.6],
+    [1334.1,-4711.7],[1331.8,-4714.5],[1330.1,-4718.2],[1329.2,-4722.0],
+    [1329.7,-4725.5],[1330.4,-4728.5],[1331.79,-4729.24]]
+};
+export function westLakeFanFinish(shader){
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    vec2 p=vUv*5.-vec2(1344.,-4719.4);
+    float radius=length(p),angle=atan(p.y,p.x);
+    float row=floor(radius/.36),count=max(8.,floor(6.283185*(row+.5)));
+    vec2 cell=vec2((angle/6.283185+.5)*count,row);
+    float tileAngle=(floor(cell.x)+.5)/count*6.283185-3.14159;
+    float ray=radius*abs(sin((tileAngle+.23)*4.));
+    float red=max(1.-smoothstep(2.0,2.55,ray),1.-smoothstep(1.6,2.35,radius));
+    float inset=step(.975,fract(sin(dot(floor(cell),vec2(13.51,53.27)))*1845.71));
+    vec2 edge=abs(fract(vec2(cell.x,radius/.36))-.5);
+    float joints=smoothstep(.436,.495,max(edge.x,edge.y));
+    float detail=1.-smoothstep(.06,.24,max(fwidth(p.x),fwidth(p.y)));
+    float grain=dot(diffuseColor.rgb,vec3(.21,.72,.07));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(grain),.88)*
+      mix(vec3(1.09,1.10,1.07),vec3(.85,.38,.28),max(red,inset*detail));
+    diffuseColor.rgb*=1.-.18*joints*detail;`);
+}
 const eastApron=.38,eastStairTop=.94;
 // PHOTO2 shows the southern flight opening east of the planted wall.
 // The mapped spur marks its western margin, not the centre of the flight.
@@ -35,27 +66,56 @@ export function raisedTerraceWay(line){
   return line.length>1&&line.slice(1).every((b,i)=>raised.some(([p,q])=>
     close(p,line[i])&&close(q,b)||close(q,line[i])&&close(p,b)));
 }
-export function westLakeTerrace({key,nearby,panel,slab,group}){
+export function westLakeTerrace({key,nearby,panel,slab,group,beam,P}){
   if(!nearby.has(key(...head)))return;
   // The planted shoulder lies between the mapped paths. Keep the lower
   // lakeside path around the peninsula clear. The three bridge/stair mouths
   // meet the landing at the same height as the character.
-  const edge=[[1330.9,-4729.3],[1332.4,-4732.8],[1345.5,-4731.8],[1348,-4725],[1346.3,-4705.6],[1343.1,-4705.4],[1335.4,-4706.3],[1333.1,-4713.1],[1334,-4722]];
-  slab([...edge,edge[0]],terraceHeight+.049,0x86945e);
-  const middle=[1340,-4719];
-  for(let i=0;i<edge.length;i++){
-    if(i===0||i===4)continue;
-    const a=edge[i],b=edge[(i+1)%edge.length];
-    const outer=p=>{const dx=p[0]-middle[0],dz=p[1]-middle[1],s=1.65/(Math.hypot(dx,dz)||1);return [p[0]+dx*s,p[1]+dz*s];};
-    const c=outer(b),d=outer(a);
-    slab([a,b,c,d,a],.043,0x85905e,p=>p===a||p===b?terraceHeight+.006:0);
+  const {ring,grade}=westLakePlaza;
+  // Vertical garden-facing fascia beneath the paving, with open bridge
+  // and stair mouths. The rail and planters at lake level are independent.
+  for(const [from,to] of [[1,4],[7,12],[15,16],[19,26]]){
+    for(let i=from;i<to;i++)panel(ring[i],ring[i+1],grade/2,grade-.015,.16,0xadab9e);
+  }
+  // The 2025-11 upper views show a second planted rim outside the west arc.
+  // Ground-level planting below it is much lower. Leave both stair mouths open.
+  const leaf=new THREE.IcosahedronGeometry(1,1),shape=leaf.getAttribute('position');
+  const leaves=[],shades=[],colour=new THREE.Color(),arc=ring.slice(19,27);
+  let travelled=0,bush=0,sample=.35;
+  for(let i=1;i<arc.length;i++){
+    const a=arc[i-1],b=arc[i],span=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    while(sample<=travelled+span){
+      const [x,z]=mix(a,b,(sample-travelled)/span),dx=x-1344,dz=z+4719,n=Math.hypot(dx,dz);
+      const rise=.66+.18*Math.sin(bush*2.3),radius=.84+.11*Math.cos(bush*1.7);
+      colour.setHex([0x566c42,0x63774a,0x718050,0x516940][bush%4]).convertSRGBToLinear();
+      for(let j=0;j<shape.count;j++){
+        leaves.push(x+dx/n*.79+radius*shape.getX(j),grade+.23+rise*shape.getY(j),z+dz/n*.79+radius*shape.getZ(j));
+        shades.push(colour.r,colour.g,colour.b);
+      }
+      bush++;sample+=1.18;
+    }
+    travelled+=span;
+  }
+  leaf.dispose();
+  const hedge=new THREE.BufferGeometry();
+  hedge.setAttribute('position',new THREE.Float32BufferAttribute(leaves,3));
+  hedge.setAttribute('color',new THREE.Float32BufferAttribute(shades,3));hedge.computeVertexNormals();
+  group(...head).add(new THREE.Mesh(hedge,new THREE.MeshLambertMaterial({vertexColors:true})));
+  // Slender inverted-lantern lights on the plaza rim, outside the through paths.
+  for(const [x,z] of [[1330.2,-4725.3],[1331.1,-4717.7],[1335.0,-4711.6],[1347.5,-4724.0]]){
+    const foot=[x,z],top=grade+3.2;
+    beam(P(foot,grade),P(foot,grade+.16),.12,0xcccfc8);
+    beam(P(foot,grade+.12),P(foot,top-.53),.055,0xd3d5cf);
+    for(const a of [0,2.0944,4.1888]){
+      const rim=[x+Math.cos(a)*.25,z+Math.sin(a)*.25];
+      beam(P(foot,top-.58),P(rim,top),.029,0xc6c9c5);
+    }
+    beam(P(foot,top-.075),P(foot,top),.265,0xd8d9d1);
   }
   function stair(a,b,secondary){
     const len=Math.hypot(b[0]-a[0],b[1]-a[1]),half=secondary?3.55:1.58;
     const at=(t,side)=>{const p=mix(a,b,t);return [p[0]-(b[1]-a[1])*side/len,p[1]+(b[0]-a[0])*side/len];};
     if(secondary){
-      const landing=[at(1,-half),at(1,half),[1351.4,-4713.2],[1344.5,-4715.3],eastHead];
-      slab([...landing,landing[0]],terraceHeight+.13,0xb9b5a7);
       for(const side of [-1,1]){
         const toe=at(eastApron,side*half),top=at(eastStairTop,side*half);
         const strip=[toe,at(eastApron,side*(half+.24)),at(eastStairTop,side*(half+.24)),top];
