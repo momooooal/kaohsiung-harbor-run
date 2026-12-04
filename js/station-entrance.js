@@ -1,4 +1,4 @@
-import {exitPoint,stationExitById} from '../data/station-exits.js';
+import {exitPoint,stationExits} from '../data/station-exits.js';
 
 const ink={stone:0xaaa69e, trim:0xd5d7cb, steel:0xbac5c2, base:0x524e47, glass:0x46746a, black:0x323a39};
 
@@ -80,16 +80,16 @@ export function clipStationGround(shader,exits,position){
 
 // This movable terrain sits just under the pavement. Its clipping uses world
 // position so it follows the same stairwells after walking to a different stop.
-export function clipKaisyuanTerrain(material){
+export function clipHarborStationTerrain(material){
   const previous=material.onBeforeCompile.bind(material),cacheKey=material.customProgramCacheKey();
   material.onBeforeCompile=(shader,renderer)=>{
     previous(shader,renderer);
     shader.vertexShader='varying vec2 stationGroundSite;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>','#include <begin_vertex>\nstationGroundSite=(modelMatrix*vec4(position,1.)).xz;');
     shader.fragmentShader='varying vec2 stationGroundSite;\n'+shader.fragmentShader;
-    clipStationGround(shader,['R6-1','R6-3'].map(id=>stationExitById.get(id)),'stationGroundSite');
+    clipStationGround(shader,stationExits,'stationGroundSite');
   };
-  material.customProgramCacheKey=()=>cacheKey+'/r6-west-entrances';
+  material.customProgramCacheKey=()=>cacheKey+'/harbor-station-stairs';
 }
 
 export function stationEntrance(parent,exit,placed=true,finishes=stationFinishes()){

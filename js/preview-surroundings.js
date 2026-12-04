@@ -1,5 +1,6 @@
 import {whaleHalls,marinaWater,guoyanTowers} from '../data/exhibition-quay.js';
 import {innerMarinaWater} from '../data/expo-west-marina.js';
+import {stationFootprints} from '../data/station-exits.js';
 import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {binhaiStreetShell} from './binhai-east-frontage.js';
 import {citySkyline} from './city-skyline.js';
@@ -72,9 +73,9 @@ export function mappedSurroundings(project,scene,points,city){
  const windows=new THREE.CanvasTexture(facade);windows.wrapS=windows.wrapT=THREE.RepeatWrapping;windows.repeat.set(1/7,1/3.4);windows.encoding=THREE.sRGBEncoding;
  const walls=new THREE.MeshLambertMaterial({map:windows});
  const occupied=footprintIndex(city?.footprints??[]);
- // walkingCity draws the two R6 canopies above these same footprint rings.
+ // walkingCity builds each mapped subway canopy above its own footprint.
  // The fallback shop walls otherwise seal the staircase behind the nameplate.
- const covered=new Set(city ? ['2496,1374','2592,1530'] : []);
+ const covered=new Set(city ? stationFootprints : []);
  for(const key of undergroundBuildings)covered.add(key);
  covered.add(shihjiaTowerKey);
   covered.add(parkGalleryKey);

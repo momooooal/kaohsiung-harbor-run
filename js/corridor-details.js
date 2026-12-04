@@ -5,6 +5,7 @@ import {xinguangStreetShops} from './xinguang-frontage.js';
 import {binhaiHarborStop} from './binhai-harbor-stop.js';
 import {binhaiQuayPavilion} from './binhai-east-frontage.js';
 import {urbanSpotlight} from './urban-spotlight.js';
+import {sanduoWaitingArea} from './sanduo-bus-stop.js';
 import {decathlonFence} from './decathlon-forecourt.js';
 
 // Source geometry stays in the same east/south metre grid as the route.
@@ -71,6 +72,7 @@ export function corridorDetails({nearby,key,group,points,beam,panel,slab,P}){
     const [x,z]=line[0];
     if(kind==='bus'||kind==='bollard'){
       const bus=kind==='bus';
+      if(bus&&id==='n2478951421'){sanduoWaitingArea({panel});continue;}
       if(bus&&id==='n1305101359')continue; // The park-side platform is built by urbanSpotlight.
       if(bus&&id==='n3470829696')continue; // The blue shelter is on the curbside waiting island.
       if(bus&&id==='n2727042284')continue; // The northeast Zhongshan stop has a shelter at the curb.

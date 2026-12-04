@@ -1,5 +1,7 @@
 # 路線通行交接
 
+- 哈瑪星終點：臨海二路沿街 [2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=rKsFg-kCEI6iJnEWkHxU_Q)、廣場步道 [2025-11](https://www.google.com/maps/@?api=1&map_action=pano&pano=ndyrV8JieNfkWx0D6f0jCw)、2 號出口對向 [2024-08](https://www.google.com/maps/@?api=1&map_action=pano&pano=QCfqAQ4y9tAPA8LrYCzxQQ) 可辨車站棚架與開敞街面。2 號出口原被相同輪廓的 9.45 公尺通用建物包住，1 號出口梯井內則被草地遮蓋。站口模型、鋪面與地形現共用梯井位置。跑步終點仍在站外；門檻與轉乘路徑淨寬待量測。
+
 ## 凱旋站西側地面轉乘（2026-12-04）
 
 - 採用版本 `harbor-r6-west-c3-20261204`。從獅甲來向沿中山三路西側跨時代大道，經 R6 的 3 號與 1 號出口前庭，走凱旋四路行穿線至 C3 北側月台東端外。原側返回時代大道西南角，沿南側人行道向西。全程地理折線約 11.01 公里，活動原圖標示 12 公里。改線與支線在 `scripts/build-harbor-card.mjs` 組合；重建會同步路段、標記、里程與現行圖卡。
@@ -7,6 +9,8 @@
 - R6 寄物與廁所在 B1 穿堂，地面服務參照 1 號口。C3 單列月台外轉乘，站內與月台均不計入跑步里程。[高捷站內平面圖](https://www.krtc.com.tw/Guide/station_plan?id=45ac837cbc884c94b2f52e4dee72a57e) · [高捷寄物櫃](https://www.krtc.com.tw/Service/convenient_service_more?id=6351b132e7144cebbc23ddf0fd2bbc06)
 
 盤花公園另於 12 月 4 日從公廁西轉口、東側及分岔口，以及藝術櫥窗正面、園側與河側重放街景小人，六處均未開啟可辨識的近距離全景。公廁西轉口至門檻、櫥窗園路至門前的高差與淨寬仍需現勘。
+
+中山二路大遠百旁的[南方車道回看](https://www.google.com/maps/@?api=1&map_action=pano&pano=6Ky5Df-D61vQhxAeaBznYg&heading=318)與[北方車道側看](https://www.google.com/maps/@?api=1&map_action=pano&pano=T2VjiVx9bbGznoS2oQo4PA&heading=224)均為 2026-06。西側兩組候車長椅與資訊板面向車道，依中山二路人行道 8513 的路緣線定位，接續原有南段鋪面。街側影像可辨位置與排列，現場淨寬仍待量測。
 
 ## 2026-12-03 採用動線
 

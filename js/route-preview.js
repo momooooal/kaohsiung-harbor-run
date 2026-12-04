@@ -3,7 +3,7 @@ import {visionContactAdjustment} from './vision-bridge.js';
 import {bindVisionLandings} from './vision-landing-surface.js';
 import {showcaseContact} from './panhua-showcase.js';
 import {restroomApproachFloor} from './panhua-restroom.js';
-import {clipKaisyuanTerrain} from './station-entrance.js';
+import {clipHarborStationTerrain} from './station-entrance.js';
 import {harborStartSurface} from './harbor-start-surface.js';
 import {previewCourse, nearestDistance, clearanceGeometry} from './preview-course.js';
 import {harborServices, endpointActions} from './harbor-services.js';
@@ -93,6 +93,7 @@ const waterfrontStarts={
   'dayi-park-bend':{route:'harbor-108',name:'大義公園・高架旁彎道',coordinates:[22.618161,120.287937],bearing:228},
   'zhongshan-park-side':{route:'central-52',name:'中山二路停車場旁・西側人行道',coordinates:[22.62251,120.301018],bearing:161},
   'xintian-sidewalk':{route:'central-52',name:'中山二路・新田路西南角',coordinates:[22.6213915,120.3014313],travelBearing:159,bearing:159},
+  'sanduo-bus-walk':{route:'central-52',name:'中山二路・大遠百旁候車區',coordinates:[22.6131436,120.3046228],travelBearing:162,bearing:162},
   'siwei-junction':{route:'central-52',name:'中山二路與四維路口',coordinates:[22.6167955,120.303169],bearing:342,travelBearing:162},
   'vision-bridge':{route:'heart-5',name:'願景橋東側橋面',coordinates:visionTurn,bearing:357},
   'vision-south-bank':{route:'heart-5',name:'願景橋南岸・從同盟三路河岸往橋頭',coordinates:[22.649980,120.28839],travelBearing:274,bearing:274},
@@ -167,7 +168,7 @@ export function mountPreview(data,route,sectionId){
   const grass=surfaceTexture('aerial_grass_rock.jpg');grass.wrapS=grass.wrapT=THREE.RepeatWrapping;grass.repeat.set(90,90);
   const land=new THREE.MeshLambertMaterial({map:grass,color:0xadba99});
   mapped.riverChannel?.cutTerrain(land);
-  if(harbor)clipKaisyuanTerrain(land);
+  if(harbor)clipHarborStationTerrain(land);
   const guides=el('preview-guides');guides.checked=false;
   guides.onchange=()=>{for(const mesh of chunks.values())mesh.visible=guides.checked;dirty=true;};
   const guide=new THREE.MeshBasicMaterial({color:0xecc87b});
