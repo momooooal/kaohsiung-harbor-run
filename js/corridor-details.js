@@ -73,6 +73,7 @@ export function corridorDetails({nearby,key,group,points,beam,panel,slab,P}){
       const bus=kind==='bus';
       if(bus&&id==='n1305101359')continue; // The park-side platform is built by urbanSpotlight.
       if(bus&&id==='n3470829696')continue; // The blue shelter is on the curbside waiting island.
+      if(bus&&id==='n2727042284')continue; // The northeast Zhongshan stop has a shelter at the curb.
       beam(P(line[0],.08),P(line[0],bus?2.65:.78),bus?.05:.095,0x818888);
       if(bus){
         panel([x-.23,z],[x+.23,z],2.32,.66,.09,0x376267);

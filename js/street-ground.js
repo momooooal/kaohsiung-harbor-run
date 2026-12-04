@@ -33,7 +33,9 @@ import {dreamAvenuePaving,dreamBusWalk,mallForecourtPaving} from '../data/dream-
 import {dreamTimesGround,dreamTimesFootway,dreamMallFootway,dreamCrossing,dreamChenggongRoad,dreamPavementMaterial} from './dream-times-walk.js';
 import {shihjiaPaving} from '../data/shihjia-zhongshan-aprons.js';
 import {lawnPaverMaterial,shihjiaStreetGround,shihjiaCrosswalk} from './shihjia-zhongshan-scene.js';
+import {zhengqinParkingGround} from './zhengqin-school-corner.js';
 import {campusTrackGround,campusTrackMaterial} from './shihjia-school-track.js';
+import {oppositeGround} from './shihjia-opposite-frontage.js';
 export {uncoveredRoadRuns} from './road-ownership.js';
 
 // Road edges meet at their bisectors. Vertices carry world-metre UVs so pavement
@@ -54,6 +56,8 @@ export function streetGround(parent,points){
   finish('brick','herringbone_pavement.jpg',0xd5b39c);finish('line',null,0xe7e1cb);
   finish('yellow',null,0xd7a64b);
   finish('parkCurbRed',null,0xa44442);
+  finish('scooterBay',null,0x76967a);
+  finish('cornerTactile',null,0xd3a35e);
   finish('binhaiPaint','concrete_pavement_02.jpg',0x8ec2a0);
   // The mint marking is paint over the road. Retain some substrate grain
   // without letting the black asphalt texture set the colour of the paint.
@@ -211,10 +215,12 @@ export function streetGround(parent,points){
   }
   if(near.has(key(1488,1551)))chenggongSouthGround(strip,quad);
   if(near.has(key(1881,507)))campusTrackGround(quad);
+  if(near.has(key(2115,755)))oppositeGround(quad,strip);
   if(near.has(key(1299,1008)))c6Ground(strip,quad);
   if(near.has(key(2445,1300))||near.has(key(1936,1481)))kaixuanLinkGround(quad,strip);
   if(near.has(key(1710,1534)))dreamTimesGround(quad,strip);
   if(near.has(key(2010,696))||near.has(key(2372,1190)))shihjiaStreetGround(quad,strip);
+  if(near.has(key(1976,644)))zhengqinParkingGround(quad,strip);
   for(const [kind,w,n,s,p] of groundRoads){
     if(kind==='path'){
       if(showcasePaving(p,w,quad))continue;

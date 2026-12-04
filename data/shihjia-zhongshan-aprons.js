@@ -65,7 +65,14 @@ export const shihjiaPaving=aprons.map(([id,surface,ring])=>({
 // June/July 2026 views from Zhongshan 3rd Road. The heritage buildings and
 // the actual pavilion on the pool between the two cross streets are retained.
 export const formerPlantFootprints=new Set([
+  // Projecting the first-person facade at s307, 48 m inside the parcel,
+  // identifies this former works outline. PHOTO2 and the July 2026
+  // RruwE64Dkb9PoJnAWH4iig street view show an open planted field here.
+  '1983,804',
   '2102,845','2341,1153','2238,1083','2299,1180','2197,1060','2273,1210',
   '2180,1013','2213,1035','2191,1011','2338,1208','2198,1074','2016,871',
-  '1999,901','2204,1078','2201,1117','2204,1098'
+  '1999,901','2204,1078','2201,1117','2204,1098',
+  // East of the boulevard: three historic infill boxes extend from the
+  // public path into today's planted lawn. The block by the shops stays.
+  '2094,699','2121,676','2132,667'
 ]);

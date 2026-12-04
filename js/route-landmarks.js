@@ -40,6 +40,8 @@ import {kaixuanLinkStructures,kaixuanRoofKeys} from './kaixuan-link-scene.js';
 import {dreamTimesStructures} from './dream-times-walk.js';
 import {shihjiaStreetDetails} from './shihjia-zhongshan-scene.js';
 import {wangParkGallery,parkGalleryKey} from './wang-park-frontage.js';
+import {oppositeFrontage} from './shihjia-opposite-frontage.js';
+import {zhengqinParkingEdge} from './zhengqin-school-corner.js';
 import {shihjiaSchool,shihjiaSchoolFootprints} from './shihjia-school.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
@@ -116,6 +118,8 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     dreamTimesStructures({nearby,key,group,panel,beam,P,tree});
     shihjiaStreetDetails({nearby,key,group,panel,tree});
     wangParkGallery({nearby,key,slab,panel,beam,P});
+    oppositeFrontage({nearby,key,group,slab,panel,beam,P,tree});
+    if(nearby.has(key(1976,644)))zhengqinParkingEdge({panel,beam,P});
     populateRoute();
     drawKaohsiungTrafficDeck({nearby,key,group,beam,panel,P});
     westLakeTerrace({key,nearby,panel,slab,group});

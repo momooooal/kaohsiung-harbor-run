@@ -41,7 +41,15 @@ export function shihjiaStreetGround(quad,strip){
   const ribbon=(samples,width,material,h)=>strip(samples.map(p=>point(...p)),width,material,h);
   // Short grass on the park parcels. Leave the minor access road and the
   // existing internal park paths open. These edges follow the PHOTO2 verge.
-  band(297,425,2.7,35,.044,'grass');
+  // The open parcel extends back to the diagonal park walk. End the meadow
+  // against the oblique side street, keeping the surviving gallery separate.
+  const meadow=[[297,2.7],[435,2.7],[405,112],[295,84],[280,78],[284,39]];
+  const centre=point(350,47);
+  for(let i=0;i<meadow.length;i++){
+    const a=point(...meadow[i]),b=point(...meadow[(i+1)%meadow.length]);
+    quad(centre,centre,a,b,.052,'grass');
+  }
+  ribbon([[280,82],[310,91],[345,101],[381,110],[400,116]],2.05,'path',.064);
   band(462,475,2,16,.044,'grass');
   const lawn=[[566,-1.10,45],[582,-1.05,45],[609,-.94,44],[655,-.59,47],
     [704,-.26,46],[707,-.3,46],[721,-1.39,43],[724,-1.31,42],
