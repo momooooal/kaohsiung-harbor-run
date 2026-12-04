@@ -1,4 +1,5 @@
 import {shihjiaPoint,shihjiaTowerKey} from './shihjia-alignment.js';
+import {campusTrackBoundary} from './shihjia-school-track.js';
 import streets from '../data/route-streets.js';
 
 // Positions in local east/south metres. The finish and heights of street
@@ -78,21 +79,23 @@ export function stationPrecincts({nearby,key,quad,crown,group,panel,beam,P,mater
   }
   if(nearby.has(key(...shihjiaPoint(0,0)))){
     const f=shihjiaPoint;
-    // West sidewalk, school driveway (OSM 381691225), then the brick edge of
-    // the school grounds (94058607). Keep the gate and the walkway open.
+    // West sidewalk and school driveway (OSM 381691225). Only the short
+    // gate wing has a brick relief; the running field is visible beyond it.
     band(f,-51,24,2.1,16,.096,'plaza',1.65);
     band(f,24,36,1.6,17,.093,'aggregate',2.5);
     band(f,36,147,1.7,9.5,.098,'plaza',1.65);
-    band(f,-45,23,9.6,32,.101,'grass');
-    band(f,38,143,9.5,36,.101,'grass');
-    for(const [a,b,side] of [[-49,13,9.4],[37,78,9.25],[78,123,9.4],[123,142,9.55]]){
-      const h=a<0?.54:1.0;
-      solid(f(a,side),f(b,side),h*.51,h,.32,a<0?0xa19c93:0x995c49);
-      wall(f(a,side-.18),f(b,side-.18),.13,h+.01,materials.get(a<0?'aggregate':'masonry'),a<0?1.8:1.35);
-      solid(f(a,side),f(b,side),h+.055,.11,.40,a<0?0xbcb7a9:0xab7460);
-    }
+    band(f,-45,16.5,9.6,32,.101,'grass');
+    band(f,16.5,24,9.6,13,.10,'plaza');
+    band(f,38,134,9.5,15,.095,'grass');
+    solid(f(-49,9.4),f(13,9.4),.28,.54,.32,0xa19c93);
+    wall(f(-49,9.22),f(13,9.22),.13,.55,materials.get('aggregate'),1.8);
+    solid(f(-49,9.4),f(13,9.4),.595,.11,.40,0xbcb7a9);
+    campusTrackBoundary({panel,beam,P,group});
     hedge(f,-45,11,10.2,2.6,1.14);
     for(const d of [-39,-23,-9,2,11,46,63,88,112,135])canopy(f,d,11.2+(d>40?2.8:0),7+1.1*Math.sin(d),4.8+.72*Math.cos(d));
+    for(const [s,r,h] of [[56,11.9,6.1],[76,12.5,5.7],[97,12.1,6.8],[121,12.0,6.5],
+      [32,65,7],[50,71,8],[61,72,8],[73,74,7],[97,73,8],[119,54,7],[126,46,7]])
+      canopy(f,s,r,h,r<15?2.25:4.2);
     for(const d of [43,62,84,106,131])canopy(f,d,3.05,5.4+.6*Math.cos(d),2.75);
     for(const [a,b] of [[39,53],[59,74],[81,97],[103,121],[126,141]])hedge(f,a,b,2.34,1.25,.73);
     // Alternating tree/hedge groups on the divided boulevard clear both the
@@ -157,32 +160,10 @@ export function stationPrecincts({nearby,key,quad,crown,group,panel,beam,P,mater
       post(f,36.3,s,.65,.085,0xb7b7ae);beam(P(f(36.3,s),.36),P(f(36.3,s),.48),.089,0xce8244);
     }
     for(const [a,b] of [[-45,25],[36,143]])solid(f(a,1.46),f(b,1.46),.122,.08,.13,0xb46b62);
-    // Guardhouse and school entrance facing the driveway.
-    const guardA=f(16.85,10.1),guardB=f(23.85,11.0);
-    solid(guardA,guardB,1.57,3.05,.34,0xc4c0ab);solid(guardA,guardB,.45,.70,.38,0x965944);
-    solid(f(17.7,9.98),f(22.8,10.61),1.68,1.14,.08,0x63726b);
-    for(const d of [18,19.3,20.65,22.1])post(f,d,10.0+.125*(d-18),2.27,.047,0xc8cbba);
-    solid(f(16.45,9.64),f(24.3,10.65),3.18,.23,1.15,0xd4cfbf);
-    for(const d of [24.8,36.2]){
-      solid(f(d,9.4),f(d,11.0),1.47,2.8,.58,0xb6a392);
-      solid(f(d,9.2),f(d,11.2),2.90,.18,.79,0xa88676);
-    }
-    // Shallow peaked brick panels and a school notice board follow the wall
-    // behind the first bollards. Caps are interrupted at the panels.
-    for(const d of [41,44,47,50]){
-      const side=9.21;
-      solid(f(d-.94,side),f(d+.94,side),.90,.47,.27,0x98654f);
-      for(let k=-3;k<=3;k++){
-        const h=.08*(4-Math.abs(k));
-        solid(f(d+k*.26-.13,side),f(d+k*.26+.13,side),1.08+h*.5,h,.22,0x9a6a53);
-      }
-      beam(P(f(d-1.0,side),1.09),P(f(d,side),1.42),.085,0xb08263);
-      beam(P(f(d,side),1.42),P(f(d+1.0,side),1.09),.085,0xb08263);
-      post(f,d+1.05,side,1.13,.108,0xac785c);
-    }
-    for(const d of [54.5,58.8]){
-      solid(f(d,9.13),f(d+3.8,9.13),.93,.71,.14,0x8b9992);
-      solid(f(d+.08,9.04),f(d+3.70,9.04),.94,.58,.04,0xb5c4b5);
+    for(const d of [47.2,49.5]){
+      solid(f(d,9.5),f(d+1.9,9.5),.79,.94,.14,0x85918a);
+      solid(f(d+.08,9.41),f(d+1.81,9.41),.81,.76,.04,0xb5c4b5);
+      for(const s of [d+.08,d+1.81])post(f,s,9.5,.35,.045,0x85918a);
     }
     // The office block across the intersection has an identifiable horizontally
     // banded plinth below its fine glass fins. Keep the recorded 135 m height.

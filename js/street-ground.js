@@ -33,6 +33,7 @@ import {dreamAvenuePaving,dreamBusWalk,mallForecourtPaving} from '../data/dream-
 import {dreamTimesGround,dreamTimesFootway,dreamMallFootway,dreamCrossing,dreamChenggongRoad,dreamPavementMaterial} from './dream-times-walk.js';
 import {shihjiaPaving} from '../data/shihjia-zhongshan-aprons.js';
 import {lawnPaverMaterial,shihjiaStreetGround,shihjiaCrosswalk} from './shihjia-zhongshan-scene.js';
+import {campusTrackGround,campusTrackMaterial} from './shihjia-school-track.js';
 export {uncoveredRoadRuns} from './road-ownership.js';
 
 // Road edges meet at their bisectors. Vertices carry world-metre UVs so pavement
@@ -63,6 +64,10 @@ export function streetGround(parent,points){
   };
   finish('wood','wood_planks_grey.jpg',0xb4aaa0);
   finish('grass','aerial_grass_rock.jpg',0xbdc99d);
+  if(near.has(key(1881,507))){
+    finish('campusAthletics','aerial_grass_rock.jpg',0xffffff);
+    campusTrackMaterial(materials.get('campusAthletics'));
+  }
   if(near.has(key(798,-4640)))cutBankMaterial(materials.get('grass'));
   // Across the water the Jan 2026 view shows the light hard surface. Its
   // joints are indistinct, so retain only a subdued, unpatterned grain.
@@ -205,6 +210,7 @@ export function streetGround(parent,points){
     }
   }
   if(near.has(key(1488,1551)))chenggongSouthGround(strip,quad);
+  if(near.has(key(1881,507)))campusTrackGround(quad);
   if(near.has(key(1299,1008)))c6Ground(strip,quad);
   if(near.has(key(2445,1300))||near.has(key(1936,1481)))kaixuanLinkGround(quad,strip);
   if(near.has(key(1710,1534)))dreamTimesGround(quad,strip);

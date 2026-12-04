@@ -2,10 +2,13 @@
 // kaixuan-link-course.js). The coordinates are in the same local east/south
 // grid as street-ground. Heights are visual approximations.
 import {kaixuanPaving} from '../data/kaixuan-link-aprons.js';
+import {kaixuanRoadside,stationStopGround,southernMedianDetails} from './kaixuan-roadside.js';
 import streets from '../data/route-streets.js';
 export {kaixuanPaving};
 const shellKeys=new Set(['2500,1237','2486,1218','2503,1215','2533,1202']);
-export const kaixuanRoofKeys=shellKeys;
+// Four schematic walking-infill polygons cut across the long roof rows
+// opposite the bus stop. Their old shop walls and colliders must also go.
+export const kaixuanRoofKeys=new Set([...shellKeys,'2645,1417','2648,1407','2648,1450','2645,1446']);
 const southernWays=new Set(['1930.5,1480.8|2144.8,1406.1','2160.3,1400.3|2274.3,1359.8','2288.2,1354.7|2452.3,1296.2']);
 export const timesMappedApron=line=>southernWays.has(line[0].join()+'|'+line.at(-1).join());
 
@@ -57,6 +60,7 @@ export function kaixuanLinkGround(quad,strip){
     for(let s=a+2;s+3<b;s+=9)strip([station(s,6.7),station(s+3,6.7)],.12,'line',.061);
   }
   band(station,10,182,-8.5,-1.75,.037,'grass');
+  stationStopGround(station,quad,strip);
 }
 
 // PHOTO2 crown centres along the south curb / opposite verge; canopy spans
@@ -69,6 +73,8 @@ const northTrees=[10,19,30,40,50,60,74,85,95,106,117,127,137,147,155,
   334,345,355,367,377,387,397,407,417,430,440,450,461,472,482,493,504,514,525,535];
 
 export function kaixuanLinkStructures({nearby,key,group,panel,beam,P,tree,slab}){
+  southernMedianDetails({key,nearby,panel});
+  kaixuanRoadside(station,{nearby,key,panel,group});
   if(![[2445,1300],[2200,1390],[1936,1481],[2640,1450]].some(p=>nearby.has(key(...p))))return;
   for(const [stations,r] of [[southTrees,2.9],[northTrees,30.2]])
     for(const s of stations)tree(...avenue(s,r),.81+.13*Math.abs(Math.sin(s)),.95);

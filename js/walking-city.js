@@ -1,6 +1,7 @@
 import {mappedBuilding,mappedHeight,mappedColour,undergroundBuildings} from './mapped-building.js';
 import {routeLandmarks} from './route-landmarks.js';
 import {shihjiaTowerKey} from './shihjia-alignment.js';
+import {shihjiaSchoolFootprints} from './shihjia-school.js';
 import {isChenggongShopFace,chenggongApartmentHeight} from './chenggong-frontage.js';
 import {gymFrontEdge} from './gym-shopfront.js';
 import {coffeeWindow} from './coffee-window.js';
@@ -24,7 +25,7 @@ import {uncoveredRoadRuns} from './street-ground.js';
 
 // Local east/south metre coordinates, derived from OSM. Floor counts without
 // recorded heights use an indicative extrusion, not a surveyed facade.
-export function walkingCity(start=0, contextOnly=false, replaced=new Set(), routePoints=null){
+export function walkingCity(start=0, contextOnly=false, replaced=shihjiaSchoolFootprints, routePoints=null){
   const scene=new THREE.Scene();
   scene.background=new THREE.Color(0xc6dfe3);scene.fog=new THREE.Fog(0xc6dfe3,90,430);
   if(!contextOnly)scene.add(new THREE.HemisphereLight(0xfff5e9,0x9caca2,.79));

@@ -29,6 +29,7 @@ const waterfrontStarts={
   'panhua-bank-steps':{route:'heart-5',name:'盤花公園・南岸高低步道',coordinates:[22.651818,120.297911],travelBearing:122,bearing:285},
   'wanying-bank':{route:'heart-5',name:'萬應公祠旁的河岸林帶',coordinates:[22.6501396,120.2937664],travelBearing:224,bearing:166},
   'harbor-108-street':{route:'harbor-108',name:'獅甲站外',coordinates:[22.605124,120.308518],bearing:145},
+  'shihjia-school-track':{route:'harbor-108',name:'獅甲國中操場外人行道',coordinates:[22.6047683,120.3087345],travelBearing:144,bearing:234},
   'shihjia-park-gate':{route:'harbor-108',name:'中山三路・台塑王氏昆仲公園前',coordinates:[22.6038841,120.3094756],travelBearing:144,bearing:148},
   'shihjia-guanghua':{route:'harbor-108',name:'中山三路・光華四路口前',coordinates:[22.6016535,120.3112485],travelBearing:144,bearing:144},
   'harbor-5-street':{route:'harbor-5',name:'總館街口',coordinates:[22.610493,120.302016],bearing:342},

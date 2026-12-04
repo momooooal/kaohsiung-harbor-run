@@ -39,6 +39,8 @@ import {xintianCornerScreen} from './xintian-corner.js';
 import {kaixuanLinkStructures,kaixuanRoofKeys} from './kaixuan-link-scene.js';
 import {dreamTimesStructures} from './dream-times-walk.js';
 import {shihjiaStreetDetails} from './shihjia-zhongshan-scene.js';
+import {wangParkGallery,parkGalleryKey} from './wang-park-frontage.js';
+import {shihjiaSchool,shihjiaSchoolFootprints} from './shihjia-school.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
 // pier spacing and architectural profiles are visual interpretations in metres.
@@ -46,7 +48,9 @@ export const restoredFootprints=new Set(Object.values(survey.features).map(({lin
 // First vertex used by the legacy rounded ring assembled for the ten-stop walk.
 restoredFootprints.add("758,263");
 restoredFootprints.add(steelTowerKey);
+restoredFootprints.add(parkGalleryKey);
 for(const key of retailBuildingKeys)restoredFootprints.add(key);
+for(const key of shihjiaSchoolFootprints)restoredFootprints.add(key);
 for(const key of c6RoofKeys)restoredFootprints.add(key);
 for(const key of kaixuanRoofKeys)restoredFootprints.add(key);
 for(const id of chenggongSouthFootprints)restoredFootprints.add(id);
@@ -104,12 +108,14 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     const height=(6.6+Math.abs(Math.round(x+z))%3)*scale;
     const tree=new THREE.Sprite(leaves);tree.position.set(x,ground+height/2,z);tree.scale.set(height*.87*width,height,1);group(x,z).add(tree);
   }
+  shihjiaSchool({nearby,key,group,panel,beam,P,slab});
   if(!precinctOnly){
     gymShopfront({nearby,key,group,panel});
     decathlonForecourt({nearby,key,group,panel,slab,beam,P,tree});
     kaixuanLinkStructures({nearby,key,group,panel,beam,P,tree,slab});
     dreamTimesStructures({nearby,key,group,panel,beam,P,tree});
     shihjiaStreetDetails({nearby,key,group,panel,tree});
+    wangParkGallery({nearby,key,slab,panel,beam,P});
     populateRoute();
     drawKaohsiungTrafficDeck({nearby,key,group,beam,panel,P});
     westLakeTerrace({key,nearby,panel,slab,group});

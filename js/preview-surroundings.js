@@ -7,6 +7,8 @@ import {retailBuildingKeys} from './decathlon-forecourt.js';
 import {longxinRiverChannel} from './longxin-river-channel.js';
 import {visionRiverChannel} from './vision-river-channel.js';
 import {shihjiaTowerKey} from './shihjia-alignment.js';
+import {parkGalleryKey} from './wang-park-frontage.js';
+import {shihjiaSchoolFootprints} from './shihjia-school.js';
 import {kaixuanRoofKeys} from './kaixuan-link-scene.js';
 import {steelTowerKey} from './chenggong-frontage.js';
 import {c6RoofKeys} from './chenggong-c6.js';
@@ -73,6 +75,8 @@ export function mappedSurroundings(project,scene,points,city){
  const covered=new Set();
  for(const key of undergroundBuildings)covered.add(key);
  covered.add(shihjiaTowerKey);
+  covered.add(parkGalleryKey);
+ for(const key of shihjiaSchoolFootprints)covered.add(key);
  for(const key of kaixuanRoofKeys)covered.add(key);
  covered.add(steelTowerKey);
  for(const key of retailBuildingKeys)covered.add(key);

@@ -73,6 +73,9 @@ export function shihjiaStreetGround(quad,strip){
   band(198,235,3.2,7.1,.068,'slabs');
   band(224.5,235,6.9,23.5,.066,'slabs');
   band(235,263,3.2,7.0,.065,'grass');
+  // Pale pavers follow the stair face, then turn along the lawn-side wall.
+  // The street trees have their own beds outside that hardstand.
+  ribbon([[265.6,4.1],[270,4.4],[275.8,6.2],[282.1,8.1],[278.7,19.8],[275.3,31.4]],1.75,'slabs',.092);
   // Light border alongside the dark wearing course, clear of both junctions.
   ribbon([[568,-1.08],[704,-.27],[707,-.31],[721.6,-1.3],[872,-2.55],[908,-2.86]],.14,'slabs',.077);
   ribbon([[568,-4.64],[704,-3.67],[722,-3.73],[872,-5.04],[908,-5.35]],.14,'slabs',.077);
@@ -90,7 +93,7 @@ export function shihjiaStreetGround(quad,strip){
 const trees=[
   [211,-1.8,1.04],[211.7,12.4,.92],[208,19.8,.94],[207.5,28.3,.96],
   [223.8,15.3,1.02],[225.1,23,.90],[242.4,9.3,.98],[249,9,.97],
-  [256.3,11,.95],[265.6,10.7,.77],[274,6.5,.72],[285.6,7.1,.72],
+  [256.3,11,.95],[265.6,10.7,.77],[272.4,3.3,.72],[285.6,7.1,.72],
   [305,1,.86],[315.9,8.5,.47],[323.2,7.8,.45],[337.4,8.1,.53],
   [343.5,7.7,.48],[351.1,8.5,.53],[359,8.6,.48],[366.9,8.4,.48],
   [373.2,8.5,.51],[379.5,8.2,.49],[386.1,8.2,.46],[396.7,7.7,.55],[407.1,8.1,.50],
@@ -111,6 +114,25 @@ const medianTrees=[211,224,238,249,268,276,305,316,334,346,359,371,387,400,
 export function shihjiaStreetDetails({nearby,key,group,panel,tree}){
   for(const [s,r,scale] of trees)tree(...point(s,r),scale,.93);
   for(const s of medianTrees)tree(...point(s,medianSide(s)),.76+.14*Math.abs(Math.sin(s)),1.05);
+  // July 2026: RruwE64Dkb9PoJnAWH4iig, 1Q1cZ0XFFYrTKc5qZufD0g.
+  // Two clipped rows on the scooter-lane separator, with short access slots
+  // and low, rounded noses. The roadway and public sidewalk stay clear.
+  const hedgeRuns=[[202.7,221.9],[222.5,247.5],[248.3,287.1],
+    [303.2,312.4],[313.3,323.8],[332.2,355.9],[356.8,382.1],
+    [383,406.6],[407.4,430.7],[431.5,449.3]];
+  for(const [start,end] of hedgeRuns){
+    const mid=(start+end)/2;
+    if(!nearby.has(key(...point(mid,medianSide(mid)))))continue;
+    for(const row of [-1,1]){
+      const p=(s,shift=0)=>point(s,medianSide(s)+row*1.16+shift);
+      for(let s=start;s<end;s+=3.6){
+        const t=Math.min(s+3.59,end),isTip=s===start||end-t<.04;
+        const h=(row===1?.52:.63)+.035*Math.sin(s);
+        panel(p(s),p(t),.10+h/2,h,isTip?.85:1.13,row===1?0x566437:0x687634);
+        panel(p(s+.03),p(t-.03),.085+h,.13,isTip?.69:.96,row===1?0x788343:0x8a9543);
+      }
+    }
+  }
   // June 2026, 9DyeRgixjD-d5Azg8N3cQg, looking SW from the slow lane.
   // One iron cover near the curb of the lawn-side paved walk.
   if(nearby.has(key(...point(647.5,-3.6)))){
