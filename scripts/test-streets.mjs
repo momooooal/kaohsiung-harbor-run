@@ -9,6 +9,7 @@ import {footprintIndex} from '../js/footprint-index.js';
 import streets from '../data/route-streets.js';
 import {terraceEdge,terraceHeight} from '../js/west-lake-terrace.js';
 import {lookoutHeight} from '../js/heart-bridge.js';
+import {visionLandingStrips,bindVisionLandings} from '../js/vision-landing-surface.js';
 
 // The same Penglai warehouse is rounded differently in the two extracts.
 const oldWarehouse=blocks.buildings.find(([,ring])=>ring[0].join()==='-1148,-1202')[1];
@@ -31,6 +32,23 @@ assert.equal(terraceEdge(top,fork).height(...top),terraceHeight);
 assert.equal(deckHeight(outward[0],...lake[0]),terraceHeight);
 assert.equal(terraceEdge(foot,[1317.1,-4729.8]),null);
 assert.ok(Math.abs(lookoutHeight(1344.2,-4727.6)-terraceHeight)<.05);
+// Both directions on all three bridgehead panels, including the second north
+// bank panel, must land on the visible triangles. Each edge has two lane spans.
+for(const {from,to,corners:[a,b,c,d]} of visionLandingStrips){
+  for(const line of [[from,to],[to,from]]){
+    const profiles=bindVisionLandings(line,[0,1],[0,2]);
+    for(const profile of profiles){
+      for(const face of [[a,b,c],[a,c,d]]){
+        const mean=i=>face.reduce((sum,v)=>sum+v[i],0)/3;
+        const sample=profile({x:mean(0),z:mean(2)});
+        assert.equal(sample.weight,1);
+        assert.ok(Math.abs(.14+sample.offset-mean(1))<1e-8);
+      }
+    }
+    assert.equal(profiles.length,2);
+  }
+}
+assert.equal(bindVisionLandings([[22.6506,120.2881],[22.6504,120.2881]],[0,1],[0,1]).length,0);
 for(let i=0;i<outward.length;i++){
   const p=outward[i].point(.5);
   assert.equal(deckHeight(outward[i],...p),deckHeight(back[back.length-1-i],...p));

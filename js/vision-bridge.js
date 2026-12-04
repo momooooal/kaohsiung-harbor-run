@@ -1,4 +1,5 @@
-import {visionEastDeck, visionWestDeck, visionSouthApproach, visionNorthLanding} from '../data/vision-bridge.js';
+import {visionEastDeck, visionWestDeck} from '../data/vision-bridge.js';
+import {visionLandingStrips} from './vision-landing-surface.js';
 import {restingContactY} from './route-actor.js';
 
 // Street View: June 2026, both directions along the road. On either side
@@ -28,23 +29,13 @@ function station(x,z){
   return {t:(dx*along[0]+dz*along[1])/eastLength,s:dx*normal[0]+dz*normal[1]};
 }
 
-const approaches=[visionSouthApproach.map(project),visionNorthLanding.slice(0,2).map(project).reverse()];
-// Keep the contact patch on the wearing surface. The correction blends in
-// on each approach, so an avatar does not step up when an edge ID changes.
-export function visionContactAdjustment(x,z,mode){
+export function visionContactAdjustment(x,z,mode,landing){
+  if(landing)return -landing.weight*restingContactY(mode);
   if(x< -198||x> -178||z> -4427||z< -4524)return 0;
   const s=station(x,z);
-  let blend=0;
-  if(s.t>=-.00001&&s.t<=1.00001&&Math.abs(s.s)<=halfWidth(clamp(s.t))+.05)blend=1;
-  else for(const [a,b] of approaches){
-    const dx=b[0]-a[0],dz=b[1]-a[1],len=distance(a,b);
-    const t=((x-a[0])*dx+(z-a[1])*dz)/(len*len);
-    if(t<-.00001||t>1.00001||Math.abs((x-a[0])*dz-(z-a[1])*dx)/len>2.3)continue;
-    blend=clamp(t);break;
-  }
   // Resting shoe sole (.13-.069), bicycle tyre (.42-.38-.075),
   // and wheelchair rear tyre (.55-.43-.075), in actor-local metres.
-  return -blend*restingContactY(mode);
+  return s.t>=-.00001&&s.t<=1.00001&&Math.abs(s.s)<=halfWidth(clamp(s.t))+.05?-restingContactY(mode):0;
 }
 
 // Both endpoints must be on the mapped eastern way. A transverse road or
@@ -151,22 +142,7 @@ export function drawVisionBridge({nearby,key,group,beam,panel,P}){
 
   // Actual shared sidewalk nodes. The deck and approaches meet at the
   // same level, without a transverse threshold, stair or railing.
-  function landing(line,atNorth){
-    const pts=line.map(project),bridgeEnd=atNorth?0:pts.length-1;
-    const borders=pts.map((p,i)=>{
-      if(i===bridgeEnd){const t=atNorth?1:0;return [sidewalk(t,1,-halfWidth(t)),sidewalk(t,1,halfWidth(t))];}
-      // Landing widths blend back to the existing two-dimensional footway.
-      const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],len=distance(a,b);
-      const nx=-(b[1]-a[1])/len,nz=(b[0]-a[0])/len,half=1.3;
-      return [[p[0]-nx*half,p[1]-nz*half],[p[0]+nx*half,p[1]+nz*half]];
-    });
-    for(let i=1;i<borders.length;i++){
-      const [a,b]=borders[i-1],[c,d]=borders[i];
-      const before=i-1===bridgeEnd?.14:.071,after=i===bridgeEnd?.14:.071;
-      quad(0xc6c4bb,vertex(a,before),vertex(b,before),vertex(d,after),vertex(c,after));
-    }
-  }
-  landing(visionSouthApproach,false);landing(visionNorthLanding,true);
+  for(const {corners} of visionLandingStrips)quad(0xc6c4bb,...corners);
   // Bollards follow curb edges rather than blocking the walking line.
   for(const [a,b] of [[[ -225.3,-4428.8],[-235.8,-4427.0]],[[-192.6,-4523.2],[-181.6,-4521.7]]]){
     for(let i=0;i<5;i++){

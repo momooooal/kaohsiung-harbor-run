@@ -1,5 +1,6 @@
 import {loadAudit,edgeKey,advice,transitLinks} from './mobility.js';
 import {visionContactAdjustment} from './vision-bridge.js';
+import {bindVisionLandings} from './vision-landing-surface.js';
 import {showcaseContact} from './panhua-showcase.js';
 import {restroomApproachFloor} from './panhua-restroom.js';
 import {harborStartSurface} from './harbor-start-surface.js';
@@ -133,6 +134,7 @@ export function mountPreview(data,route,sectionId){
   const {full,fullLengths,main,mainLengths,origin,rawIndices,laneIndices,forkIndex,joinIndex}=assemblePreviewLane(course,route.variantId,project,clearance);
   let points=full,lengths=fullLengths,total=fullLengths.at(-1);
   const deckEdges=bindRouteDecks(raw,project,rawIndices,laneIndices);
+  const visionLandings=route.variantId==='heart-5'?bindVisionLandings(raw,rawIndices,laneIndices):[];
   const terraceEdges=[];
   if(route.variantId==='heart-5'){
     const source=raw.map(p=>{const q=project(p);return [q.x,q.z];});
@@ -144,7 +146,7 @@ export function mountPreview(data,route,sectionId){
   const toFull=i=>hasSpur&&!spurEnabled&&i>=forkIndex?i+joinIndex-forkIndex:i;
   function floorAt(index,p){
     const deck=deckEdges[toFull(index)];
-    return deck?deckHeight(deck,p.x,p.z):(terraceEdges[toFull(index)]?.height(p.x,p.z)??lookoutHeight?.(p.x,p.z)??0);
+    return deck?deckHeight(deck,p.x,p.z):(visionLandings[toFull(index)]?.(p)?.offset??terraceEdges[toFull(index)]?.height(p.x,p.z)??lookoutHeight?.(p.x,p.z)??0);
   }
   // Same coordinates may belong to different outward and return legs.
   const geometryLegs=course.legIds??(harbor?null:route.geometry.flatMap(leg=>leg.coordinates.map(()=>leg.segmentId)));
@@ -444,7 +446,7 @@ export function mountPreview(data,route,sectionId){
     const streetFloor=startSurface?.(p,tangent)??restroomApproachFloor(p.x,p.z);
     const streetOffset=streetFloor?(streetFloor.level-p.y-.14-sole)*streetFloor.weight:0;
     const groundOffset=streetOffset+showcaseContact(p.x,p.z,sole);
-    avatar.root.position.copy(p);avatar.root.position.y+=.14+visionContactAdjustment(p.x,p.z,mode)+groundOffset;avatar.root.rotation.y=lastHeading+Math.PI;avatar.root.visible=third;
+    avatar.root.position.copy(p);avatar.root.position.y+=.14+visionContactAdjustment(p.x,p.z,mode,visionLandings[toFull(index)]?.(p))+groundOffset;avatar.root.rotation.y=lastHeading+Math.PI;avatar.root.visible=third;
     const step=free?Math.sign(move)*Math.hypot(walked,offset-previousOffset):walked;
     const walkingBike=mode==='bike'&&segments[toFull(index)]?.modes.bike.status==='dismount';
     const walkingHeight=walkingBike&&streetFloor?(sole-restingContactY('walk'))*streetFloor.weight:0;
