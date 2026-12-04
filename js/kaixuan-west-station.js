@@ -21,6 +21,9 @@ export function westStationGround(quad,strip){
   band(266.2,287.7,79.3,93,'zhongshanPavers',.076);
   band(287.7,314.8,51,94,'zhongshanPavers',.076);
   band(289,311,94,102,'zhongshanPavers',.076);
+  // Field edge behind the planted strip. The western end is oblique by
+  // the gabled frontage; the returning skyway approaches the southeast end.
+  quad(station(75.2,70.1),station(48.8,145),station(239,70.1),station(239,145),.039,'grass');
   // Boundary and white stall divisions around the inset paved scooter bays.
   for(const [a,b] of scooterRows){
     band(a,b,46.7,49,'slabs',.0755);
@@ -123,6 +126,13 @@ export function westStationFrontage({nearby,key,group,panel,beam,P,tree,slab}){
   for(const r of [1.14,-1.14]){
     for(const h of [.51,.90])beam(P(access(0,r),h+.08),P(access(len,r),h+.36),.038,0xb6bcb7);
     for(let n=0;n<=4;n++){const p=access(len*n/4,r),grade=.08+.28*n/4;beam(P(p,grade),P(p,.90+grade),.038,0xa7aea8);}
+  }
+  // Low ventilation buildings behind exit 1 are separate from the stair
+  // canopy and the glass lift on its street-facing flank.
+  for(const [a,b,r,h] of [[278,290,84,2.84],[293,300,84.2,2.45]]){
+    box(a,b,r,h/2,h,4.25,0xa6aa9d);
+    box(a+.15,b-.15,r,h+.06,.15,4.40,0xb0b4a8);
+    for(let y=1.2;y<h-.16;y+=.18)box(a+.7,b-.7,r-2.14,y,.07,.10,0x7b8979);
   }
   // A one-storey pitched frontage sits back from the 3-exit checker paving.
   // It faces the road obliquely. Draw the gabled ends and longitudinal ribs

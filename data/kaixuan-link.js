@@ -1,22 +1,6 @@
-// Municipal SIDEWALK_202606 (Kaohsiung), features 7367, 7373, 7275 and 7271.
-// Crossing alignment uses NLSC PHOTO2 and © OpenStreetMap contributors (ways
-// 1287279554/55, 782693886/890/892, 1352985288). Coordinates are [latitude, longitude].
-// The R6 turn stays abreast of the original station stop on the east pavement.
-export const approachCross=[
-  [22.5985266,120.3136682],[22.5986017,120.3137909],[22.5986528,120.3138745],[22.5987064,120.313962],
-  [22.5987654,120.3140584],[22.5987809,120.3140838]
-];
-export const eastCross=[
-  [22.5987809,120.3140838],[22.5986757,120.3141767],[22.5985675,120.314253]
-];
-export const stationArm=[
-  [22.5985675,120.314253],[22.5985413,120.3142872],[22.5970872,120.315441],[22.5970483,120.3154826],
-  [22.5970417,120.3155061],[22.5969111,120.3156103]
-];
-export const stationCross=[
-  [22.5985675,120.314253],[22.5985527,120.314231],[22.5984902,120.3141383],[22.5984328,120.3140532],
-  [22.5983769,120.3139704],[22.598296,120.3138503]
-];
+// Shidai south-side walk after returning from C3. Kaohsiung SIDEWALK_202606
+// features 7373, 7275 and 7271; NLSC PHOTO2 and © OpenStreetMap contributors
+// (ways 782693890/892, 1352985288). Coordinates are [latitude, longitude].
 export const firstPavers=[
   [22.598296,120.3138503],[22.5982581,120.3137828],[22.5977723,120.3123172],[22.5977681,120.3122549]
 ];

@@ -10,7 +10,9 @@ export {kaixuanPaving};
 const shellKeys=new Set(['2500,1237','2486,1218','2503,1215','2533,1202']);
 // Four schematic walking-infill polygons cut across the long roof rows
 // opposite the bus stop. Their old shop walls and colliders must also go.
-export const kaixuanRoofKeys=new Set([...shellKeys,'2645,1417','2648,1407','2648,1450','2645,1446']);
+export const kaixuanRoofKeys=new Set([...shellKeys,
+  // July 2026: low station utilities and an open lawn at these three old infill polygons.
+  '2605,1561','2599,1554','2563,1480','2645,1417','2648,1407','2648,1450','2645,1446']);
 const southernWays=new Set(['1930.5,1480.8|2144.8,1406.1','2160.3,1400.3|2274.3,1359.8','2288.2,1354.7|2452.3,1296.2']);
 export const timesMappedApron=line=>southernWays.has(line[0].join()+'|'+line.at(-1).join());
 

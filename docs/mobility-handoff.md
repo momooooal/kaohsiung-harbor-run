@@ -6,6 +6,8 @@
 - [中山三路站側（2026-07）](https://www.google.com/maps/@?api=1&map_action=pano&pano=J2aHBU8ZPVYbbq4_mlXgbw&heading=234)與[凱旋四路北側車道（2026-07）](https://www.google.com/maps/@?api=1&map_action=pano&pano=c4LPefMnMro_ESu9xaorRg)可側看出口、樹池、停車格、廣場及行穿線。步行折線另依市府人行道 7376、7365、正射影像及島頭步道定位。入口門檻、短柱間淨寬及行穿線兩端高差未量測。
 - R6 寄物與廁所在 B1 穿堂，地面服務參照 1 號口。C3 單列月台外轉乘，站內與月台均不計入跑步里程。[高捷站內平面圖](https://www.krtc.com.tw/Guide/station_plan?id=45ac837cbc884c94b2f52e4dee72a57e) · [高捷寄物櫃](https://www.krtc.com.tw/Service/convenient_service_more?id=6351b132e7144cebbc23ddf0fd2bbc06)
 
+盤花公園另於 12 月 4 日從公廁西轉口、東側及分岔口，以及藝術櫥窗正面、園側與河側重放街景小人，六處均未開啟可辨識的近距離全景。公廁西轉口至門檻、櫥窗園路至門前的高差與淨寬仍需現勘。
+
 ## 2026-12-03 採用動線
 
 - 獅甲站至迪卡儂店外跑道，人物鞋底與車輪跟隨畫面上既有的人行鋪面、柏油及廣場。過街時按一步或一個輪距取樣，避免踩過每條白線都抖動。這是角色接地修正，街景紀錄及路緣實測條件另存於下列各段。

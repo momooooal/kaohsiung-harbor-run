@@ -343,6 +343,9 @@ export function streetGround(parent,points){
   for(const kerb of ferryMarketKerbs)strip(kerb,.11,'parkCurbRed',.075);
   binhaiEastGround(quad,strip);
   for(const crossing of streets.crossings){
+    // OSM 1289248491 runs lengthwise inside the R6 west plaza. July views
+    // show plain paving throughout; its cycleway=crossing tag is not paint.
+    if(crossing[0][0]===2501.4&&crossing[0][1]===1363.3&&crossing.at(-1)[0]===2585.1)continue;
     const dream=dreamCrossing(crossing);
     const line=dream?.line||shihjiaCrosswalk(minshengCrosswalkPaint(crossing));
     if(xinguangZebra(line,quad))continue;

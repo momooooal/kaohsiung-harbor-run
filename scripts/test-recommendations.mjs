@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {mapsUrl} from '../js/recommendations.js';
 import {loadAudit,edgeKey,mainLegs,advice} from '../js/mobility.js';
@@ -8,7 +9,8 @@ import {visionEastDeck,visionNorthLanding} from '../data/vision-bridge.js';
 import {visionTurn} from '../js/vision-course.js';
 import {southBridgeEntry,southBridgeTurn,terminalGround,museumOutdoorTurn} from '../data/ground-passages.js';
 import {bankApproach,bankExit,minshengFront} from '../data/hedong-bank.js';
-import {previewCourse} from '../js/preview-course.js';
+import {previewCourse,clearanceGeometry} from '../js/preview-course.js';
+import previewClearance from '../data/preview-clearance.js';
 import {mallCross,firstCross,secondCross} from '../data/kaixuan-link.js';
 import {stationWestCross,toExitThree,toExitOne,kaixuanRoadCrossing,toNorthPlatform} from '../data/kaixuan-station-walk.js';
 import {panhuaApproach,panhuaWall} from '../data/panhua-approach.js';
@@ -77,6 +79,8 @@ try{
     if(r.routeId==='harbor-108'){
       const formal=mainLegs(recommended)[0];
       const harborCourse=previewCourse(recommended);
+      const activeKey=createHash('sha256').update(JSON.stringify(clearanceGeometry(recommended,harborCourse))).digest('hex');
+      assert.equal(previewClearance['harbor-108'].geometry,activeKey,'新路線必須載入同版本的人物避障資料');
       const pointOf=id=>d.pois.find(p=>p.poiId===id).coordinates;
       assert.deepEqual(formal.coordinates[0],pointOf('shihjia'));
       assert.deepEqual(formal.coordinates[0],harborCourse.coordinates[harborCourse.start]);

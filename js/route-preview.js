@@ -3,6 +3,7 @@ import {visionContactAdjustment} from './vision-bridge.js';
 import {bindVisionLandings} from './vision-landing-surface.js';
 import {showcaseContact} from './panhua-showcase.js';
 import {restroomApproachFloor} from './panhua-restroom.js';
+import {clipKaisyuanTerrain} from './station-entrance.js';
 import {harborStartSurface} from './harbor-start-surface.js';
 import {previewCourse, nearestDistance, clearanceGeometry} from './preview-course.js';
 import {harborServices, endpointActions} from './harbor-services.js';
@@ -166,6 +167,7 @@ export function mountPreview(data,route,sectionId){
   const grass=surfaceTexture('aerial_grass_rock.jpg');grass.wrapS=grass.wrapT=THREE.RepeatWrapping;grass.repeat.set(90,90);
   const land=new THREE.MeshLambertMaterial({map:grass,color:0xadba99});
   mapped.riverChannel?.cutTerrain(land);
+  if(harbor)clipKaisyuanTerrain(land);
   const guides=el('preview-guides');guides.checked=false;
   guides.onchange=()=>{for(const mesh of chunks.values())mesh.visible=guides.checked;dirty=true;};
   const guide=new THREE.MeshBasicMaterial({color:0xecc87b});
