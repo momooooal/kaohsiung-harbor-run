@@ -2,7 +2,7 @@ import {aboutPage,mountAbout} from './about.js';
 import {communityPage} from './civic.js?v=public-20261203';
 import {previewPage,mountPreview} from './route-preview.js';
 let catalog;
-import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=harbor-station-20261204';
+import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=harbor-card-restore-20261204';
 import { friendlyDirectory } from './friendly-directory.js';
 import {notesSection} from './field-notes.js';
 import {reportMap,ride} from './report.js';

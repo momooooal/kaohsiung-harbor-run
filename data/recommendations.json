@@ -340,196 +340,6 @@
           "label": "3"
         }
       ]
-    },
-    {
-      "id": "harbor-station-walk",
-      "asset": "assets/routes/harbor-station-walk.svg",
-      "width": 900,
-      "height": 1060,
-      "credit": "跑出你的高雄；圖資 © OpenStreetMap contributors",
-      "publishedAt": null,
-      "hotspots": [
-        {
-          "poiId": "shihjia",
-          "x": 61.4,
-          "y": 39.8,
-          "label": "獅甲站・起點",
-          "labelBox": [
-            644,
-            366,
-            180,
-            35
-          ]
-        },
-        {
-          "poiId": "kaixuan",
-          "x": 71.3,
-          "y": 51.7,
-          "label": "凱旋站 R6",
-          "labelBox": [
-            699,
-            468,
-            164,
-            35
-          ]
-        },
-        {
-          "poiId": "c3-star",
-          "x": 71.7,
-          "y": 52.1,
-          "label": "前鎮之星 C3",
-          "labelBox": [
-            698,
-            550,
-            180,
-            35
-          ]
-        },
-        {
-          "poiId": "decathlon",
-          "x": 62.4,
-          "y": 49.9,
-          "label": "夢時代／迪卡儂",
-          "labelBox": [
-            324,
-            523,
-            210,
-            35
-          ]
-        },
-        {
-          "poiId": "exhibition",
-          "x": 47.5,
-          "y": 36.6,
-          "label": "高雄展覽館",
-          "labelBox": [
-            238,
-            380,
-            178,
-            35
-          ]
-        },
-        {
-          "poiId": "music",
-          "x": 38.6,
-          "y": 23.2,
-          "label": "高雄流行音樂中心",
-          "labelBox": [
-            376,
-            191,
-            206,
-            35
-          ]
-        },
-        {
-          "poiId": "ruh5",
-          "x": 29.4,
-          "y": 23.4,
-          "label": "駁二・路人咖啡",
-          "labelBox": [
-            191,
-            281,
-            187,
-            35
-          ]
-        },
-        {
-          "poiId": "ice",
-          "x": 9.3,
-          "y": 21.5,
-          "label": "福泉冰店",
-          "labelBox": [
-            114,
-            204,
-            126,
-            35
-          ]
-        },
-        {
-          "poiId": "ferry",
-          "x": 8.5,
-          "y": 21.5,
-          "label": "鼓山輪渡站",
-          "labelBox": [
-            17,
-            250,
-            156,
-            35
-          ]
-        },
-        {
-          "poiId": "tunnel",
-          "x": 7.8,
-          "y": 16.2,
-          "label": "中山大學隧道口",
-          "labelBox": [
-            22,
-            103,
-            187,
-            35
-          ]
-        },
-        {
-          "poiId": "hamasen",
-          "x": 15.4,
-          "y": 19.2,
-          "label": "哈瑪星・終點",
-          "labelBox": [
-            192,
-            148,
-            160,
-            35
-          ]
-        },
-        {
-          "poiId": "qianjin",
-          "x": 42.7,
-          "y": 14.1,
-          "label": "前金運動中心",
-          "labelBox": [
-            467,
-            102,
-            172,
-            35
-          ]
-        },
-        {
-          "poiId": "gym",
-          "x": 53.7,
-          "y": 30.7,
-          "label": "泓荒之力健身房",
-          "labelBox": [
-            581,
-            268,
-            196,
-            35
-          ]
-        },
-        {
-          "poiId": "kaixuan",
-          "x": 29.1,
-          "y": 88.7,
-          "label": "凱旋站 1 號口",
-          "labelBox": [
-            52,
-            911,
-            174,
-            33
-          ]
-        },
-        {
-          "poiId": "c3-star",
-          "x": 31.3,
-          "y": 91.2,
-          "label": "前鎮之星",
-          "labelBox": [
-            331,
-            957,
-            147,
-            32
-          ]
-        }
-      ]
     }
   ],
   "qr": [
@@ -1865,11 +1675,11 @@
       "name": "「公民參與討論」最推薦的跑步路線",
       "number": "成果圖卡",
       "sourceDistance": {
-        "label": "約 11.01 公里",
-        "source": "harbor-station-walk"
+        "label": "12 公里",
+        "source": "card-0"
       },
       "calculatedDistanceKm": 11.01,
-      "cardId": "harbor-station-walk",
+      "cardId": "card-0",
       "stopIds": [
         "shihjia",
         "kaixuan",
@@ -4152,24 +3962,38 @@
         "finding": "凱旋站西側地面與前鎮之星銜接已採用。路緣高差及無障礙淨寬未量測。",
         "checkedAt": "2026-12-04",
         "sourceIds": [
-          "harbor-station-walk",
           "card-0"
         ],
         "status": "圖卡動線與 QR 涵蓋範圍已比對，未實地丈量"
       },
       "display": {
-        "distance": "約 11.01 公里",
+        "distance": "12 公里",
         "journey": "獅甲出發，哈瑪星結束",
         "description": "沿著港灣，經過高流、駁二與西子灣。",
-        "services": "沿途可找廁所、補水與交通",
-        "paceEstimate": "以每公里 8 分鐘慢跑，約 88 分鐘（不含停等）。"
+        "services": "沿途可找廁所、補水與交通"
       },
       "mapNote": "從中山三路西側過時代大道，經凱旋站 3 號、1 號出口，再走行穿線至前鎮之星月台外。折回後沿時代大道往夢時代。",
-      "historicalCardId": "card-0",
       "geometryVersion": "harbor-r6-west-c3-20261204",
-      "historicalDistance": {
-        "label": "12 公里",
-        "source": "card-0"
+      "cardStopIds": [
+        "shihjia",
+        "kaixuan",
+        "decathlon",
+        "exhibition",
+        "music",
+        "ruh5",
+        "ice",
+        "ferry",
+        "tunnel",
+        "hamasen"
+      ],
+      "cardPlaceGroups": {
+        "kaixuan": {
+          "label": "捷運凱旋站／輕軌前鎮之星",
+          "poiIds": [
+            "kaixuan",
+            "c3-star"
+          ]
+        }
       }
     },
     {

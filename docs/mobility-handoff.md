@@ -4,7 +4,7 @@
 
 ## 凱旋站西側地面轉乘（2026-12-04）
 
-- 採用版本 `harbor-r6-west-c3-20261204`。從獅甲來向沿中山三路西側跨時代大道，經 R6 的 3 號與 1 號出口前庭，走凱旋四路行穿線至 C3 北側月台東端外。原側返回時代大道西南角，沿南側人行道向西。全程地理折線約 11.01 公里，活動原圖標示 12 公里。改線與支線在 `scripts/build-harbor-card.mjs` 組合；重建會同步路段、標記、里程與現行圖卡。
+- 採用版本 `harbor-r6-west-c3-20261204`。從獅甲來向沿中山三路西側跨時代大道，經 R6 的 3 號與 1 號出口前庭，走凱旋四路行穿線至 C3 北側月台東端外。原側返回時代大道西南角，沿南側人行道向西。全程地理折線約 11.01 公里，活動原圖標示 12 公里。步行路徑由 `scripts/build-harbor-geometry.mjs` 重建。2D 圖卡沿用 `8f4d12a` 的 12 公里原圖與圖片座標。
 - [中山三路站側（2026-07）](https://www.google.com/maps/@?api=1&map_action=pano&pano=J2aHBU8ZPVYbbq4_mlXgbw&heading=234)與[凱旋四路北側車道（2026-07）](https://www.google.com/maps/@?api=1&map_action=pano&pano=c4LPefMnMro_ESu9xaorRg)可側看出口、樹池、停車格、廣場及行穿線。步行折線另依市府人行道 7376、7365、正射影像及島頭步道定位。入口門檻、短柱間淨寬及行穿線兩端高差未量測。
 - R6 寄物與廁所在 B1 穿堂，地面服務參照 1 號口。C3 單列月台外轉乘，站內與月台均不計入跑步里程。[高捷站內平面圖](https://www.krtc.com.tw/Guide/station_plan?id=45ac837cbc884c94b2f52e4dee72a57e) · [高捷寄物櫃](https://www.krtc.com.tw/Service/convenient_service_more?id=6351b132e7144cebbc23ddf0fd2bbc06)
 
