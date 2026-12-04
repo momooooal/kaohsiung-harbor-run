@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import '../assets/three.min.js';
+import {corridorCollisions} from '../js/route-collision.js';
 import blocks from '../data/walking-blocks.js';
 import precincts from '../data/station-surroundings.js';
 import {stationExits,stationFootprints,exitPoint} from '../data/station-exits.js';
@@ -96,3 +98,30 @@ for(const code of ['C3','C7','C8','C10','C11','C12','C13','C14']){
   assert(precincts.platforms[code].every(p=>p.length>=4));
 }
 console.log('九個出口接近動線及八個輕軌站月台資料通過');
+
+// Regression: slow lateral movement used to skip a bollard less than
+// 8 mm from the player. Test the same spatial index as the live scene.
+{
+  const point=(x,z)=>new THREE.Vector3(x,.5,z);
+  const collisions=corridorCollisions([point(-2,0),point(5,0)]);
+  const group=new THREE.Group(),material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
+  const post=new THREE.InstancedMesh(new THREE.BoxGeometry(),material,1);
+  post.setMatrixAt(0,new THREE.Matrix4().makeScale(.1,1,.5).setPosition(0,.5,0));
+  const wall=new THREE.Mesh(new THREE.PlaneGeometry(2,1),material);
+  wall.position.set(3,.5,.25);group.add(post,wall);collisions.add(group);
+  const walk=(a,b)=>collisions.distance(a,b,0,true);
+  assert(Number.isFinite(walk(point(.053,0),point(.02,0))),'3 mm approach must stop');
+  assert.equal(walk(point(.0498,0),point(.07,0)),Infinity,'retreat from shallow contact');
+  assert(Number.isFinite(walk(point(.0498,0),point(.02,0))),'cannot move deeper');
+  // Use the transformed mesh boundary, including its Float32 instance scale.
+  const edge=post.instanceMatrix.array[0]/2;
+  assert.equal(walk(point(edge,-.4),point(edge,.4)),Infinity,'graze along a face');
+  assert(Number.isFinite(walk(point(edge,0),point(0,0))),'do not enter from contact');
+  for(const sign of [-1,1]){
+    assert.equal(walk(point(0,0),point(sign*.08,0)),Infinity,'recover from an equidistant centre');
+    assert(Number.isFinite(walk(point(3,.25+sign*.003),point(3,.25-sign*.03))),'both faces of a thin wall');
+    assert.equal(walk(point(3,.25),point(3,.25+sign*.03)),Infinity,'leave a zero-thickness face');
+  }
+  assert.equal(collisions.distance(point(.053,0),point(.02,0)),Infinity,'preserve camera self-hit margin');
+  assert(Number.isFinite(collisions.distance(point(.12,0),point(.02,0))),'camera detects the post');
+}

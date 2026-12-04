@@ -56,7 +56,25 @@ export function corridorCollisions(points) {
     });
   }
   const ray=new THREE.Ray(),local=new THREE.Ray(),hit=new THREE.Vector3(),seen=new Set();
-  function distance(from,to,padding=0){
+  const axes=['x','y','z'];
+  // The origin can lie exactly on a face after a step or start just inside
+  // an existing object. Allow sliding along or retreating toward the nearest
+  // face, while refusing to move deeper. Compare face distances in metres
+  // because instanced poles have different axial and radial scales.
+  function canLeaveBox({box,world},localRay){
+    let nearest=Infinity,outward=-Infinity;
+    for(const [i,axis] of axes.entries()){
+      const o=localRay.origin[axis],low=o-box.min[axis],high=box.max[axis]-o;
+      const e=world.elements,j=4*i,scale=Math.hypot(e[j],e[j+1],e[j+2]);
+      const depth=Math.min(low,high)*scale;
+      const direction=localRay.direction[axis];
+      const speed=Math.abs(low-high)*scale<=1e-7?Math.abs(direction):(low<high?-direction:direction);
+      if(depth<nearest-1e-7){nearest=depth;outward=speed;}
+      else if(Math.abs(depth-nearest)<=1e-7)outward=Math.max(outward,speed);
+    }
+    return outward>=-1e-10;
+  }
+  function distance(from,to,padding=0,moving=false){
     const delta=to.clone().sub(from),length=delta.length();if(length<.00001)return Infinity;
     ray.set(from,delta.divideScalar(length));let nearest=Infinity;seen.clear();
     const end=ray.at(length+padding,new THREE.Vector3());
@@ -67,9 +85,24 @@ export function corridorCollisions(points) {
         let result;
         if(record.box){
           local.copy(ray).applyMatrix4(record.inverse);
+          if(moving){
+            const box=record.box;
+            if(box.containsPoint(local.origin)){
+              if(!canLeaveBox(record,local))nearest=0;
+              continue;
+            }
+            // A segment tangent to a face stays outside the solid volume.
+            if(axes.some(k=>Math.abs(local.direction[k])<1e-10&&
+              Math.min(Math.abs(local.origin[k]-box.min[k]),Math.abs(local.origin[k]-box.max[k]))<1e-7))continue;
+          }
           result=local.intersectBox(record.box,hit);if(result)hit.applyMatrix4(record.world);
         }else result=ray.intersectTriangle(record.a,record.b,record.c,false,hit);
-        if(result){const d=from.distanceTo(hit);if(d>.008&&d<=length+padding)nearest=Math.min(d,nearest);}
+        if(result){const d=from.distanceTo(hit);
+          // A double-sided triangle has no inside. Only ignore a hit at
+          // the origin when walking, so a 3 mm approach cannot cross it.
+          const contact=moving ? Boolean(record.box)||d>1e-7 : d>.008;
+          if(contact&&d<=length+padding)nearest=Math.min(d,nearest);
+        }
       }
     }
     return nearest;

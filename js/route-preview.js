@@ -347,11 +347,11 @@ export function mountPreview(data,route,sectionId){
     b.addEventListener('pointerup',()=>keys.delete(b.dataset.move),opt);
   });
   const ray=new THREE.Raycaster();
-  function obstruction(from,to,pad=0){
+  function obstruction(from,to,pad=0,moving=false){
     const delta=to.clone().sub(from),length=delta.length();if(length<.00001)return Infinity;
     ray.set(from,delta.divideScalar(length));ray.far=length+pad;
     const hit=ray.intersectObjects(mapped.buildings.children,false)[0];
-    return Math.min(hit?.distance??Infinity,collisions.distance(from,to,pad));
+    return Math.min(hit?.distance??Infinity,collisions.distance(from,to,pad,moving));
   }
   function updateLens(){
     // Keep both sides of the sidewalk in view on a portrait screen. The
@@ -424,7 +424,7 @@ export function mountPreview(data,route,sectionId){
         const deck=deckEdges[toFull(pose.index)];
         const width=deck?.span.width??terraceEdges[toFull(pose.index)]?.width;
         const outsideDeck=width!==undefined&&Math.abs(side)>width*.5-.18;
-        blocked=outsideDeck||(!deck&&Math.abs(side)>.05&&mapped.leavesBank(a,b))||[.45,1.05].some(h=>Number.isFinite(obstruction(a.clone().setY(a.y+h),b.clone().setY(b.y+h))));
+        blocked=outsideDeck||(!deck&&Math.abs(side)>.05&&mapped.leavesBank(a,b))||[.45,1.05].some(h=>Number.isFinite(obstruction(a.clone().setY(a.y+h),b.clone().setY(b.y+h),0,true)));
       }
       if(blocked){pose=old;walked=0;}else{distance=next;offset=side;}
     }
