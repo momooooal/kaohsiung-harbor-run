@@ -31,6 +31,7 @@ import {c6Ground} from './chenggong-c6.js';
 import {forecourtGround,retailPaving,retailPath} from './decathlon-forecourt.js';
 import {kaixuanPaving,kaixuanLinkGround,timesMappedApron,timesSideRoad} from './kaixuan-link-scene.js';
 import {shidaiPavementFinish} from './shidai-east-frontage.js';
+import {shidaiCrossingPaint,shidaiSidewalkEnd} from './shidai-crossings.js';
 import {shidaiWestPavement} from './shidai-west-frontage.js';
 import {dreamAvenuePaving,dreamBusWalk,mallForecourtPaving} from '../data/dream-times-walk.js';
 import {dreamTimesGround,dreamTimesFootway,dreamMallFootway,dreamCrossing,dreamChenggongRoad,dreamPavementMaterial} from './dream-times-walk.js';
@@ -242,6 +243,8 @@ export function streetGround(parent,points){
   if(near.has(key(1976,644)))zhengqinParkingGround(quad,strip);
   for(const [kind,w,n,s,p] of groundRoads){
     if(kind==='path'){
+      const approach=shidaiSidewalkEnd(p);
+      if(approach){strip(approach,w,surfaceType[s]||'path',.069);continue;}
       if(showcasePaving(p,w,quad))continue;
       if(restroomSpurPaving(p,w,quad))continue;
       if(retailPath(p,w,strip))continue;
@@ -359,6 +362,7 @@ export function streetGround(parent,points){
   for(const kerb of ferryMarketKerbs)strip(kerb,.11,'parkCurbRed',.075);
   binhaiEastGround(quad,strip);
   for(const crossing of streets.crossings){
+    if(shidaiCrossingPaint(crossing,quad,strip))continue;
     // OSM 1289248491 runs lengthwise inside the R6 west plaza. July views
     // show plain paving throughout; its cycleway=crossing tag is not paint.
     if(crossing[0][0]===2501.4&&crossing[0][1]===1363.3&&crossing.at(-1)[0]===2585.1)continue;

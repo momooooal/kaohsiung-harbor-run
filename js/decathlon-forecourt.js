@@ -35,6 +35,10 @@ export function retailPath(line,width,strip){
   // Its first three vertices are on the light-grey dropped kerb. The
   // coloured squares resume east of its junction with the survey boundary.
   if(x===1917.5&&z===1449.6&&line.at(-1)[0]===1927.9){
+    // The rounded survey boundary and the red-paver strip meet at slightly
+    // different angles. Carry the grey footway beneath that joint only.
+    const joint=line[2],to=(p,t)=>joint.map((c,i)=>c+(p[i]-c)*t);
+    strip([to(line[1],.22),joint,to(line[3],.18)],width,'retailSidewalk',.064);
     strip(line.slice(2),width,'westLanding',.069);
     return true;
   }

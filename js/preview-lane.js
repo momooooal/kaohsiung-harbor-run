@@ -1,10 +1,12 @@
 import {stationWalkingPoint} from './shihjia-alignment.js';
 import {stationsAlong} from './preview-course.js';
+import {shidaiPedestrianLane} from './shidai-crossings.js';
 
 // Distances in this module are horizontal scene metres. The start extension and
 // optional gym detour are kept available without including them in the formal run.
 export function assemblePreviewLane(course, routeId, project, clearance) {
   const centerline = [], rawIndices = [], laneIndices = [], full = [];
+  const crossingLanes=new Map();
   for (const [index,pair] of course.coordinates.entries()) {
     // Only the optional approach still uses the older station centreline.
     // The official walking coordinates already follow the school-side pavement.
@@ -12,9 +14,13 @@ export function assemblePreviewLane(course, routeId, project, clearance) {
     const point = index<course.start ? stationWalkingPoint(routeId,projected) : projected;
     if (!centerline.length || point.distanceTo(centerline.at(-1)) > .05) centerline.push(point);
     rawIndices.push(centerline.length - 1);
+    if(routeId==='harbor-108'){
+      const crossing=shidaiPedestrianLane(pair);
+      if(crossing)crossingLanes.set(centerline.length-1,crossing);
+    }
   }
   for (const [i, point] of centerline.entries()) {
-    const lane = clearance?.[i]?.map(([x,z]) => point.clone().set(x,0,z)) || [point];
+    const lane = (crossingLanes.get(i)??clearance?.[i])?.map(([x,z]) => point.clone().set(x,0,z)) || [point];
     for (const vertex of lane) {
       if (!full.length || vertex.distanceTo(full.at(-1)) >= .006) full.push(vertex);
     }
