@@ -10,6 +10,16 @@ import streets from '../data/route-streets.js';
 import {terraceEdge,terraceHeight} from '../js/west-lake-terrace.js';
 import {lookoutHeight} from '../js/heart-bridge.js';
 import {visionLandingStrips,bindVisionLandings} from '../js/vision-landing-surface.js';
+import {kaixuanStationPoint,stationStreetFurniture} from '../js/kaixuan-road-fork.js';
+
+// The old reference-camera row put lamp shafts in the R6 slow lanes.
+const r6Posts=[],r6Planting=[];
+stationStreetFurniture((x,y,z,w,h)=>{if(h>6)r6Posts.push([x,z]);},r6Planting);
+const r6Origin=kaixuanStationPoint(0,0),r6Across=kaixuanStationPoint(0,1);
+const transverse=([x,z])=>(x-r6Origin[0])*(r6Across[0]-r6Origin[0])+(z-r6Origin[1])*(r6Across[1]-r6Origin[1]);
+assert(r6Posts.some(p=>transverse(p)<1.4)&&r6Posts.some(p=>transverse(p)>11));
+assert(r6Posts.every(p=>transverse(p)>.7&&(transverse(p)<1.4||transverse(p)>11)));
+assert(r6Planting.length>0&&r6Planting.every(([x,,z])=>transverse([x,z])>11));
 
 // The same Penglai warehouse is rounded differently in the two extracts.
 const oldWarehouse=blocks.buildings.find(([,ring])=>ring[0].join()==='-1148,-1202')[1];

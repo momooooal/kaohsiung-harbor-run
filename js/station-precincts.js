@@ -82,7 +82,14 @@ export function stationPrecincts({nearby,key,quad,crown,group,panel,beam,P,mater
     // West sidewalk and school driveway (OSM 381691225). Only the short
     // gate wing has a brick relief; the running field is visible beyond it.
     band(f,-51,24,2.1,16,.096,'plaza',1.65);
-    band(f,24,36,1.6,17,.093,'aggregate',2.5);
+    // June 2026, NOrqVf1F329sBE3Ve2fQgQ: the black driveway stops
+    // at the outside edge of the grey pavers. The schoolyard beyond
+    // the sliding gate has a separate, reddish brick finish.
+    band(f,24,36,1.6,3.6,.093,'aggregate',2.5);
+    band(f,24,36,3.6,9.7,.093,'plaza',.58);
+    band(f,24,36,9.7,17,.093,'brick',1.6);
+    for(const d of [23.8,36.2])
+      solid(f(d,3.65),f(d,9.3),.102,.005,.38,0xc6a254);
     band(f,36,147,1.7,9.5,.098,'plaza',1.65);
     band(f,-45,16.5,9.6,32,.101,'grass');
     band(f,16.5,24,9.6,13,.10,'plaza');

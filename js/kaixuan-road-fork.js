@@ -2,6 +2,45 @@
 // dssq_5GGeRmNY9m9z3BSfw and JNIK322Se2QE0iEC7odcmw. Station distances
 // below use the public sidewalk's axis, with transverse positions from PHOTO2.
 // These markings belong to motor traffic and do not change pedestrian routing.
+const axisLength=Math.hypot(118.63,161.04);
+export function kaixuanStationPoint(s,r){
+  return [2497.21+(118.63*s-161.04*r)/axisLength,1269.05+(161.04*s+118.63*r)/axisLength];
+}
+
+// The northbound roadway views show one lamp row at the outer kerb and
+// another on the flyover island, starting behind the striped nose. Cross-
+// reference PHOTO2 lamp heads and shadows; dimensions are scene estimates.
+export function stationStreetFurniture(box,shrubs){
+  const yaw=Math.atan2(118.63,161.04);
+  function part(s,r,y,w,h,d,color,roll=0){
+    const [x,z]=kaixuanStationPoint(s,r);
+    box(x,y,z,w,h,d,yaw,color,roll);
+  }
+  function lamp(s,r,h){
+    part(s,r,.18,.30,.32,.30,0xa8acab);
+    part(s,r,h/2,.17,h,.17,0xa4afaf);
+    for(const y of [.68,1.01])part(s,r,y,.19,.21,.19,0xbfa751);
+    part(s,r,h-.86,.26,.20,.26,0x818d90);
+    part(s,r+.41,h-.50,1.15,.11,.14,0xa6b0ae,-.17);
+    part(s,r+1.01,h-.34,1.03,.12,.43,0xb9c0b9,-.12);
+    part(s,r+1.47,h-.29,.43,.08,.28,0xc6c9c0);
+  }
+  for(const s of [69.7,105.1,140.5,176.7,211.7,246.9])lamp(s,.94,8.5);
+  // At the north end there is only the marked concrete nose. The lamp
+  // and planted brick edge start where that nose widens into the island.
+  const median=s=>12.42-.008*(s-136);
+  for(const s of [140.6,176.1,211.2])lamp(s,median(s),9.1);
+  for(let a=135.6;a<216;a+=3.6){
+    const b=Math.min(216,a+3.6),s=(a+b)/2;
+    part(s,median(s),.24,1.19,.38,b-a+.02,0xa07360);
+  }
+  for(let s=136;s<=215.6;s+=.91){
+    const h=Math.min(2.72,.63+.031*(s-136));
+    const [x,z]=kaixuanStationPoint(s,median(s)+.04*Math.sin(s));
+    shrubs.push([x,.41+h*.49,z,1.41,h+Math.sin(s)*.085,1.34,yaw,Math.sin(s*1.6)>0?0x6e874d:0x607b43]);
+  }
+}
+
 export function approachingFlyoverPaint(axis,quad,strip){
   const paint=(line,w=.12,color='line')=>strip(line.map(([s,r])=>axis(s,r)),w,color,.069);
   // Three successive sets of transverse reduction bars are confined to the

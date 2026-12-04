@@ -3,6 +3,7 @@
 // grid as street-ground. Heights are visual approximations.
 import {kaixuanPaving} from '../data/kaixuan-link-aprons.js';
 import {kaixuanRoadside,stationStopGround,southernMedianDetails} from './kaixuan-roadside.js';
+import {kaixuanStationPoint as station} from './kaixuan-road-fork.js';
 import streets from '../data/route-streets.js';
 export {kaixuanPaving};
 const shellKeys=new Set(['2500,1237','2486,1218','2503,1215','2533,1202']);
@@ -17,7 +18,6 @@ function frame(start,end){
   return (s,r)=>[start[0]+(dx*s-dz*r)/length,start[1]+(dz*s+dx*r)/length];
 }
 const avenue=frame([2445.35,1300.42],[1936.78,1481.25]); // westward, +r toward road
-const station=frame([2497.21,1269.05],[2615.84,1430.09]); // southward, +r toward road
 const vehicularDeck=frame([2559.43,1387.73],[2847.86,1776.4]);
 const roadwayBlocks=[[3,151],[195,292],[333,532]];
 // The measured kerb-to-kerb opening at each side street continues past the
@@ -85,12 +85,10 @@ export function kaixuanLinkStructures({nearby,key,group,panel,beam,P,tree,slab})
   // The ground-running street has a tree / grass setback in front of the
   // boundary wall. The rider does not enter the wall or the elevated road.
   for(const s of [22,42,67,92,116,142,169])tree(...station(s,-5.5),.9,1.03);
-  // The median has a low planted nose near Shidai. At the viaduct end the
-  // shrubs rise in front of the structure, entirely outside the east walk.
-  for(const [a,b,r,w,h] of [[4,22,17,3.2,.7],[136,179,16.5,1.4,1.15],[179,214,16.5,1.4,1.85]]){
-    panel(station(a,r),station(b,r),.26,.46,w,0x97796b);
-    panel(station(a,r),station(b,r),.4+h/2,h,w-.18,0x697f4e);
-  }
+  // The long planted island at the flyover belongs to stationStreetFurniture.
+  // This short nose at Shidai is separate from it.
+  panel(station(4,17),station(22,17),.26,.46,3.2,0x97796b);
+  panel(station(4,17),station(22,17),.75,.7,3.02,0x697f4e);
   // The boundary already exists as mapped wall 94058377 / 369452958.
   // Keep the low pitched rooflines that can be seen above it from the
   // north crossing. The generic shopfronts on these four footprints falsely

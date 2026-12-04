@@ -7,6 +7,7 @@ import {hasMappedCrossing} from './road-ownership.js';
 import {isLibraryFrontageRow} from './library-boulevard.js';
 import {xinguangTreeRow} from './xinguang-frontage.js';
 import {linhaiPoint} from './linhai-street.js';
+import {stationStreetFurniture} from './kaixuan-road-fork.js';
 
 // Public way geometry is in the same east/south metre grid as walking-legs.
 // Heights, tree spacing, street furnishings and materials are interpretive.
@@ -180,20 +181,7 @@ export function walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings=false}
     warehouse.part(5.55,f,.82,.025,1.54,.026,0x797d75);
     warehouse.part(5.54,f+1,1.1,.025,.062,.062,0x686e65);
   }
-  const kai=viewpoint(22.59710,120.31539,324);
-  kai.part(-4.5,16,.23,1.62,.46,64,0xa3907d);
-  kai.part(-4.5,16,.79,1.35,1.04,64,0x587147);
-  for(let f=-15;f<47;f+=1.16){
-    const offset=.13*Math.sin(f*1.63);
-    kai.shrub(-4.45+offset,f,1.12+offset,.84,.56,1.13,Math.cos(f)>0?0x607c45:0x6b844b);
-  }
-  for(let f=-46;f<132;f+=28){
-    kai.part(-4.75,f,5.4,.19,10.8,.19,0xaeb7b2);
-    kai.part(-3.7,f,10.27,2.4,.14,.19,0xaab3b2,-.12);
-    kai.part(-2.68,f,10.1,.78,.21,.40,0xc4c8bd);
-    kai.part(-5.37,f,10.7,1.69,.22,.47,0xd6d7c9,.22);
-  }
-  for(let f=-22;f<80;f+=13){kai.tree(-5.2,f,5);kai.lane(3.2,f,4,.12,0xe1decc)}
+  stationStreetFurniture(box,shrubs);
   const bay=viewpoint(22.59743,120.30893,343);
   for(let i=0;i<22;i++){
     const x=1.5+1.8*Math.sin(i*.095);
