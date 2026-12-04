@@ -148,6 +148,22 @@ export function westStationFrontage({nearby,key,group,panel,beam,P,tree,slab}){
     group(...p0).add(new THREE.Mesh(shape,new THREE.MeshLambertMaterial({color:0xb2a383,side:THREE.DoubleSide})));
   }
   for(const x of [0,w])panel(local(x,0),local(x,length),2,4,.26,0x989381);
+  // The avenue sees the long flank of this same footprint across the car
+  // park (July 2026 hdI9dc8rf1JB24v8sj2Fiw, north-side June 2026
+  // OoLEcbhNfHFdh7ZleEeMWQ). Keep indistinct calligraphy unlettered.
+  panel(local(-.175,.15),local(-.175,length-.15),1.91,3.72,.075,0xc7b994);
+  panel(local(-.35,-.35),local(-.35,length+.35),3.84,.33,.88,0x57534a);
+  panel(local(-.215,0),local(-.215,length),.28,.42,.12,0x948678);
+  for(let d=1.1;d<length-.4;d+=3.4){
+    panel(local(-.235,d-.06),local(-.235,d+.06),1.98,3.35,.09,0xa79779);
+  }
+  const emblemAt=local(-.29,length*.48),outside=local(-1.29,length*.48);
+  const emblem=new THREE.Mesh(new THREE.RingGeometry(1.03,1.27,40),new THREE.MeshLambertMaterial({color:0x363530}));
+  emblem.position.set(emblemAt[0],2.02,emblemAt[1]);emblem.lookAt(outside[0],2.02,outside[1]);group(...emblemAt).add(emblem);
+  const d0=length*.48;
+  for(const [a,y,b,h] of [[0,2.98,.82,2.04],[.82,2.04,0,1.10],[0,1.10,-.82,2.04],[-.82,2.04,0,2.98]]){
+    beam(P(local(-.31,d0+a),y),P(local(-.31,d0+b),h),.14,0x363530);
+  }
   for(const x of [0,w]){
     const near=local(w/2,-.6),far=local(w/2,length+.65),v=local(x+(x?1:-1),-.6),z=local(x+(x?1:-1),length+.65);
     slab([v,z,far,near,v],eave,0x494b47,p=>p===far||p===near?ridge-eave:0);

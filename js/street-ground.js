@@ -30,6 +30,8 @@ import {restroomSpurPaving} from './panhua-restroom.js';
 import {c6Ground} from './chenggong-c6.js';
 import {forecourtGround,retailPaving,retailPath} from './decathlon-forecourt.js';
 import {kaixuanPaving,kaixuanLinkGround,timesMappedApron,timesSideRoad} from './kaixuan-link-scene.js';
+import {shidaiPavementFinish} from './shidai-east-frontage.js';
+import {shidaiWestPavement} from './shidai-west-frontage.js';
 import {dreamAvenuePaving,dreamBusWalk,mallForecourtPaving} from '../data/dream-times-walk.js';
 import {dreamTimesGround,dreamTimesFootway,dreamMallFootway,dreamCrossing,dreamChenggongRoad,dreamPavementMaterial} from './dream-times-walk.js';
 import {shihjiaPaving} from '../data/shihjia-zhongshan-aprons.js';
@@ -102,6 +104,16 @@ export function streetGround(parent,points){
       diffuseColor.rgb=vec3(.32,.335,.34)*(.68+.56*grain)*(1.-.24*max(joint.x,joint.y));`);
   };
   finish('retailConcrete','concrete_pavement_02.jpg',0xe2e2de);
+  finish('retailSidewalk','concrete_pavement_02.jpg',0xbcbebc);
+  materials.get('retailSidewalk').onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      float aggregate=dot(diffuseColor.rgb,vec3(.21,.72,.07));
+      vec2 blocks=vec2(dot(vUv,vec2(.9418,-.3364)),dot(vUv,vec2(.3364,.9418)))*vec2(10.4,8.0);
+      blocks.x+=.5*mod(floor(blocks.y),2.);
+      vec2 edge=.5-abs(fract(blocks)-.5),pixel=max(fwidth(blocks),vec2(.002));
+      vec2 joint=(1.-smoothstep(vec2(.009),vec2(.009)+pixel,edge))*(1.-smoothstep(vec2(.12),vec2(.45),pixel));
+      diffuseColor.rgb=vec3(.272,.281,.279)*(.72+.49*aggregate)*(1.-.20*max(joint.x,joint.y));`);
+  };
   finish('dreamAvenue','concrete_pavement_02.jpg',0xe5cfaa);
   dreamPavementMaterial(materials.get('dreamAvenue'));
   finish('mallPlaza','concrete_pavement_02.jpg',0xd4c5b1);
@@ -160,6 +172,10 @@ export function streetGround(parent,points){
   };
   // Red and grey square pavers at the western bridge landing, November 2025.
   finish('westLanding','concrete_pavement_02.jpg',0xc9c2b5);
+  finish('shidaiPavers','concrete_pavement_02.jpg',0xd3c9b8);
+  materials.get('shidaiPavers').onBeforeCompile=shidaiPavementFinish;
+  finish('shidaiWestPavers','concrete_pavement_02.jpg',0xd3c9b8);
+  materials.get('shidaiWestPavers').onBeforeCompile=shidaiWestPavement;
   finish('westLakeFan','concrete_pavement_02.jpg',0xdbd6ca);
   materials.get('westLakeFan').onBeforeCompile=westLakeFanFinish;
   materials.get('westLanding').onBeforeCompile=shader=>{
@@ -228,9 +244,7 @@ export function streetGround(parent,points){
     if(kind==='path'){
       if(showcasePaving(p,w,quad))continue;
       if(restroomSpurPaving(p,w,quad))continue;
-      const retail=retailPath(p);
-      if(retail==='track')continue;
-      if(retail==='door'){strip(p,w,'retailConcrete',.069);continue;}
+      if(retailPath(p,w,strip))continue;
     }
     if(kind==='path'&&(timesMappedApron(p)||dreamTimesFootway(p)))continue; // covered by municipal pavement polygons below
     if(kind==='path'&&dreamMallFootway(p,w,strip))continue;
@@ -365,7 +379,7 @@ export function streetGround(parent,points){
   }
   const objects=[];
   const areaFinishes={junctionPavers:'xinguangPavers',timesPavers:'westLanding',westLakeFan:'westLakeFan',stationPavers:'zhongshanPavers',shihjiaLawnPavers:'shihjiaLawnPavers',
-    retailConcrete:'retailConcrete',dreamAvenue:'dreamAvenue',mallPlaza:'mallPlaza',painted_walk:'paintedWalk',grass:'grass',paving_stones:'slabs'};
+    retailSidewalk:'retailSidewalk',shidaiPavers:'shidaiPavers',shidaiWestPavers:'shidaiWestPavers',retailConcrete:'retailConcrete',dreamAvenue:'dreamAvenue',mallPlaza:'mallPlaza',painted_walk:'paintedWalk',grass:'grass',paving_stones:'slabs'};
   // Independently surveyed ground polygons. Street strips, paint and the
   // fine promenade surface keep their own shapes above the plaza background.
   for(const {id,ring,use,surface,grade} of [...pedestrianAreas,...minshengSouthAprons,hedongFrontApron,westLakePlaza,...ferryMarketPaving,...kaixuanPaving,...retailPaving,...dreamAvenuePaving,dreamBusWalk,...mallForecourtPaving,...shihjiaPaving,...xinguangLandings]){

@@ -93,6 +93,37 @@ export function cianjhenCycleBridge(scene,lines){
     if(i%4===0)tube(round(a,.34,11.82),round(a,4.58,13.50),.072,steel);
   }
   tube(round(0,0,10.14),round(0,0,14.15),.24,steel);
+  // July 2026 views GjLt5_CRta_PYk6td43HgA and WXH9bHXksbR7VYkg2xkznA:
+  // the glass tower is on the MRT forecourt, east of the cycle ramp.
+  // The observer is on Kaisyuan Rd. The ground crossing stays east of both.
+  function tower(angle,r,y){
+    return new THREE.Vector3(2598+Math.cos(angle)*r,y,1569+Math.sin(angle)*r);
+  }
+  const slices=24;
+  for(let i=0;i<slices;i++){
+    const a=i*2*Math.PI/slices,b=(i+1)*2*Math.PI/slices;
+    quad(tower(a,1.64,.14),tower(a,1.64,10.45),tower(b,1.64,.14),tower(b,1.64,10.45),i%4===0?0x516167:0x384953);
+    face(tower(0,0,10.45),tower(a,1.64,10.45),tower(b,1.64,10.45),0x697779);
+    if(i%3===0){
+      tube(tower(a,1.74,.16),tower(a,1.74,9.35),.13,steel);
+      tube(tower(a,1.74,9.35),tower(a,2.13,10.3),.13,steel);
+      tube(tower(a,2.13,10.3),tower(a,2.91,10.92),.115,steel);
+      tube(tower(a,2.91,10.92),tower(a,3.34,10.98),.10,steel);
+    }
+  }
+  // Balcony between the tower and the north arm; the outer edge curves
+  // around the glass. Kept above plaza level, separate from the running line.
+  const entryAngle=2.46,bridgeJoint=vertex([2591.5,1573.6],5.69);
+  const inner=tower(entryAngle,1.82,5.69),outer=tower(entryAngle,3.30,5.69);
+  const gap=bridgeJoint.clone().sub(inner);
+  quad(inner,outer,bridgeJoint,outer.clone().add(gap),0x9d9c92);
+  for(let i=0;i<28;i++){
+    const a=entryAngle+i*.15,b=a+.15;
+    quad(tower(a,1.77,5.69),tower(a,3.3,5.69),tower(b,1.77,5.69),tower(b,3.3,5.69),0xa4a397);
+    quad(tower(a,3.3,5.69),tower(a,3.16,5.38),tower(b,3.3,5.69),tower(b,3.16,5.38),soffit);
+    for(const y of [6.07,6.43,6.81])tube(tower(a,3.24,y),tower(b,3.24,y),.032,rail);
+    if(i%3===0)tube(tower(a,3.17,5.7),tower(a,3.24,6.81),.044,rail);
+  }
   const geometry=new THREE.BufferGeometry();
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
   geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geometry.computeVertexNormals();

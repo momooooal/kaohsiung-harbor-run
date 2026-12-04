@@ -5,12 +5,15 @@ import {kaixuanPaving} from '../data/kaixuan-link-aprons.js';
 import {kaixuanRoadside,stationStopGround,southernMedianDetails} from './kaixuan-roadside.js';
 import {kaixuanStationPoint as station} from './kaixuan-road-fork.js';
 import {westStationGround,westStationFrontage} from './kaixuan-west-station.js';
+import {flyoverStreetFace} from './kaixuan-flyover-front.js';
+import {shidaiEastGround,shidaiEastFrontage} from './shidai-east-frontage.js';
+import {shidaiWestGround,shidaiWestFrontage,shidaiDoubleLineStart,shidaiPavilionKeys} from './shidai-west-frontage.js';
 import streets from '../data/route-streets.js';
 export {kaixuanPaving};
 const shellKeys=new Set(['2500,1237','2486,1218','2503,1215','2533,1202']);
 // Four schematic walking-infill polygons cut across the long roof rows
 // opposite the bus stop. Their old shop walls and colliders must also go.
-export const kaixuanRoofKeys=new Set([...shellKeys,
+export const kaixuanRoofKeys=new Set([...shellKeys,...shidaiPavilionKeys,
   // July 2026: low station utilities and an open lawn at these three old infill polygons.
   '2605,1561','2599,1554','2563,1480','2645,1417','2648,1407','2648,1450','2645,1446']);
 const southernWays=new Set(['1930.5,1480.8|2144.8,1406.1','2160.3,1400.3|2274.3,1359.8','2288.2,1354.7|2452.3,1296.2']);
@@ -34,6 +37,8 @@ export function timesSideRoad(line,strip){
 
 export function kaixuanLinkGround(quad,strip){
   westStationGround(quad,strip);
+  shidaiEastGround(avenue,quad,strip);
+  shidaiWestGround(avenue,quad,strip,southTrees);
   const band=(axis,a,b,l,r,h,type)=>quad(axis(a,l),axis(a,r),axis(b,l),axis(b,r),h,type);
   // Grass at the back of the northern avenue walk ends at the intersections.
   for(const [a,b] of [[2,158],[195,296],[328,541]])band(avenue,a,b,33.3,39.2,.036,'grass');
@@ -43,7 +48,7 @@ export function kaixuanLinkGround(quad,strip){
   // under the outer halves of the bars as far as the corner apron.
   quad([2430.85,1270.2],[2476.7,1239.6],[2452.0,1299.0],[2496.6,1266.7],.047,'road');
   for(const [a,b] of roadwayBlocks){
-    for(const r of [15.02,15.24])strip([avenue(a,r),avenue(b,r)],.12,'yellow',.061);
+    for(const r of [15.02,15.24])strip([avenue(shidaiDoubleLineStart(a),r),avenue(b,r)],.12,'yellow',.061);
     for(const r of [10,20])for(let s=a;s<b;s+=9)
       strip([avenue(s,r),avenue(Math.min(b,s+3.15),r)],.12,'line',.061);
   }
@@ -82,6 +87,8 @@ const northTrees=[10,19,30,40,50,60,74,85,95,106,117,127,137,147,155,
 
 export function kaixuanLinkStructures({nearby,key,group,panel,beam,P,tree,slab}){
   westStationFrontage({nearby,key,group,panel,beam,P,tree,slab});
+  shidaiEastFrontage(avenue,{nearby,key,panel,beam,P,tree,group});
+  shidaiWestFrontage(avenue,{nearby,key,panel,beam,P,tree,slab});
   southernMedianDetails({key,nearby,panel,group});
   kaixuanRoadside(station,{nearby,key,panel,group});
   if(![[2445,1300],[2200,1390],[1936,1481],[2640,1450]].some(p=>nearby.has(key(...p))))return;
@@ -127,6 +134,7 @@ export function kaixuanLinkStructures({nearby,key,group,panel,beam,P,tree,slab})
     let t=Math.max(0,Math.min(1,s/132,(length-s)/134));
     return .08+6.75*t*t*(3-2*t);
   }
+  if(nearby.has(key(...station(226,29))))flyoverStreetFace(panel,deckHeight);
   for(let from=0;from<length;from+=80){
     const to=Math.min(length,from+80),center=vehicularDeck((from+to)/2,0);
     if(!nearby.has(key(...center)))continue;

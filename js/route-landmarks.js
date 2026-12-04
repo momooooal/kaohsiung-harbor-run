@@ -34,7 +34,7 @@ import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {guyuanCorner,guyuanRearKey} from './guyuan-corner.js';
 import {sanduoStationFootprint,sanduoStationShell} from './sanduo-station-shell.js';
 import {gymShopfront} from './gym-shopfront.js';
-import {decathlonForecourt,retailBuildingKeys} from './decathlon-forecourt.js';
+import {decathlonForecourt,retailBuildingKeys,retailMedianPalm} from './decathlon-forecourt.js';
 import {drawVisionBridge} from './vision-bridge.js';
 import {xintianCornerScreen} from './xintian-corner.js';
 import {kaixuanLinkStructures,kaixuanRoofKeys} from './kaixuan-link-scene.js';
@@ -279,7 +279,8 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
           let p=mix(a,b,next/len);
           if(libraryRow)p=libraryTreePosition(line[0],p);
           if(xinguangRow)p=xinguangTreePosition(xinguangRow,p);
-          tree(...p);next+=8.5;
+          if(!retailMedianPalm(line[0],p))tree(...p);
+          next+=8.5;
         }next-=len;}
     }
     // Sampled street photographs show these short planted stretches.
