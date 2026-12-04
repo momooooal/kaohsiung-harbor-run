@@ -53,6 +53,8 @@ export function walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings=false}
   // Forecourt paving, planting and street edges are composed from the exit
   // photographs, on the real side of the boulevard. Keep the runner's path open.
   for(const exit of stationExits){
+    // The route scene draws these west-side aprons and planted bays at their surveyed positions.
+    if(sharedCrossings && (exit.id==='R6-1'||exit.id==='R6-3'))continue;
     const half=exit.width/2,len=exit.length/2,a=Math.PI-exit.front*Math.PI/180;
     const p=(r,f)=>exitPoint(exit,r,f);
     const item=(r,f,y,w,h,d,c)=>{const [x,z]=p(r,f);box(x,y,z,w,h,d,a,c)};

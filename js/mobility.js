@@ -5,7 +5,6 @@ import {bindFerryWalk} from '../data/binhai-ferry-walk.js';
 import {bindKaixuanToMall} from './kaixuan-link-course.js';
 import {chenggong} from '../data/harbor-course.js';
 import {dreamAvenueAccess} from '../data/dream-times-walk.js';
-import {previewCourse} from './preview-course.js';
 import {bindVisionAccess,visionLegs} from './vision-course.js';
 import {centralGroundLegs,bindCentralGround} from '../data/ground-passages.js';
 
@@ -76,9 +75,7 @@ export function advice(segment, mode) {
 export function mainLegs(route) {
   if (route.variantId === 'central-52') return centralGroundLegs(route.geometry);
   if (route.variantId === 'heart-5') return visionLegs(route.geometry);
-  if (route.variantId !== 'harbor-108') return route.geometry;
-  const p = previewCourse(route);
-  return [{segmentId:route.geometry[0].segmentId,direction:'out',coordinates:[...p.coordinates.slice(p.start,p.fork+1),...p.coordinates.slice(p.join+1)]}];
+  return route.geometry;
 }
 export function transitLinks(audit) {
   const container=document.createElement('span');

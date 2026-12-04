@@ -4,6 +4,7 @@
 import {kaixuanPaving} from '../data/kaixuan-link-aprons.js';
 import {kaixuanRoadside,stationStopGround,southernMedianDetails} from './kaixuan-roadside.js';
 import {kaixuanStationPoint as station} from './kaixuan-road-fork.js';
+import {westStationGround,westStationFrontage} from './kaixuan-west-station.js';
 import streets from '../data/route-streets.js';
 export {kaixuanPaving};
 const shellKeys=new Set(['2500,1237','2486,1218','2503,1215','2533,1202']);
@@ -30,6 +31,7 @@ export function timesSideRoad(line,strip){
 }
 
 export function kaixuanLinkGround(quad,strip){
+  westStationGround(quad,strip);
   const band=(axis,a,b,l,r,h,type)=>quad(axis(a,l),axis(a,r),axis(b,l),axis(b,r),h,type);
   // Grass at the back of the northern avenue walk ends at the intersections.
   for(const [a,b] of [[2,158],[195,296],[328,541]])band(avenue,a,b,33.3,39.2,.036,'grass');
@@ -45,7 +47,8 @@ export function kaixuanLinkGround(quad,strip){
   }
   // Red curb through the crossings would communicate a false continuous
   // barrier. Only the straight, visible sides of the three blocks are edged.
-  for(const {id,ring} of kaixuanPaving){
+  for(const {id,ring,grade} of kaixuanPaving){
+    if(grade)continue; // West-side painted curbs follow the individual parking bays.
     for(let i=0;i<ring.length;i++){
       const a=ring[i],b=ring[(i+1)%ring.length];
       if(Math.hypot(b[0]-a[0],b[1]-a[1])<26)continue;
@@ -76,6 +79,7 @@ const northTrees=[10,19,30,40,50,60,74,85,95,106,117,127,137,147,155,
   334,345,355,367,377,387,397,407,417,430,440,450,461,472,482,493,504,514,525,535];
 
 export function kaixuanLinkStructures({nearby,key,group,panel,beam,P,tree,slab}){
+  westStationFrontage({nearby,key,group,panel,beam,P,tree,slab});
   southernMedianDetails({key,nearby,panel,group});
   kaixuanRoadside(station,{nearby,key,panel,group});
   if(![[2445,1300],[2200,1390],[1936,1481],[2640,1450]].some(p=>nearby.has(key(...p))))return;

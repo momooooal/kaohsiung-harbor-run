@@ -1,4 +1,5 @@
 import {loadAudit,mainLegs,edgeKey,advice,transitLinks} from './mobility.js';
+import {routeMetres} from './route-distance.js';
 // Create only when the visitor selects the geographic view. No tile prefetch.
 export async function createRouteMap(element,route,pois,onSelect){
  const L=window.L;if(!L)throw Error('map unavailable');element.replaceChildren();
@@ -19,14 +20,30 @@ export async function createRouteMap(element,route,pois,onSelect){
      leg.coordinates.forEach((p,i)=>{bounds.extend(p);if(!i)return;const prev=leg.coordinates[i-1],seg=audit?.edges.get(edgeKey(prev,p,leg.segmentId));if(seg!==last){flush();group=[];}if(!group.length)group.push(prev);group.push(p);last=seg;});flush();
    }
  }
- if(audit){const metres=legs.reduce((sum,leg)=>sum+leg.coordinates.reduce((n,p,i)=>n+(i?L.latLng(p).distanceTo(leg.coordinates[i-1]):0),0),0);picker.title='沿地理折線估算，含待確認路段';picker.textContent='查看通行方式 ';const select=document.createElement('select');for(const [id,name] of Object.entries(audit.modes))select.add(new Option(name,id));picker.append(select, ' · 點路段查看建議 · 地理折線約 '+(metres/1000).toFixed(2)+' 公里（含待確認路段）');element.before(picker);const access=transitLinks(audit);picker.after(access);access.hidden=true;picker.append(access);select.onchange=()=>{paint(select.value);access.hidden=!['wheelchair','cane'].includes(select.value);};}
+ if(audit){const metres=routeMetres(legs);picker.title='沿地理折線估算，含待確認路段';picker.textContent='查看通行方式 ';const select=document.createElement('select');for(const [id,name] of Object.entries(audit.modes))select.add(new Option(name,id));picker.append(select, ' · 點路段查看建議 · 地理折線約 '+(metres/1000).toFixed(2)+' 公里（含待確認路段）');element.before(picker);const access=transitLinks(audit);picker.after(access);access.hidden=true;picker.append(access);select.onchange=()=>{paint(select.value);access.hidden=!['wheelchair','cane'].includes(select.value);};}
  paint('run');
  for(const id of route.stopIds){const p=pois.get(id);if(p?.coordinates)bounds.extend(p.coordinates);}
  const resize=()=>{if(disposed)return;map.stop();map.invalidateSize({pan:false});if(bounds.isValid())map.fitBounds(bounds,{padding:[30,30],animate:false});else map.setView([22.62,120.3],13);};resize();
  const notice=document.createElement('p');notice.className='run-tile-notice';notice.hidden=true;notice.textContent='地圖暫時無法載入 ';const retry=document.createElement('button');retry.className='btn outline';retry.textContent='重試';retry.onclick=()=>tiles.redraw();notice.append(retry); element.after(notice);
  tiles.on('tileerror',()=>notice.hidden=false);tiles.on('tileload',()=>notice.hidden=true);
  return {
-  update(ids){markers.clearLayers();for(const id of new Set(ids)){const p=pois.get(id);if(!p?.coordinates)continue;const n=route.stopIds.indexOf(id),start=id===route.stopIds[0],end=id===route.stopIds.at(-1);const glyph=start&&end?'起迄':start?'起':end?'迄':n>=0?String(n+1):'＋';const marker=L.marker(p.coordinates,{title:p.name,alt:p.name,zIndexOffset:start||end?1000:0,riseOnHover:true,icon:L.divIcon({className:'run-map-pin',html:`<span>${glyph}</span>`,iconSize:[36,36],iconAnchor:[18,18]})}).addTo(markers);marker.on('click',()=>onSelect(id));}},
+  update(ids){
+   markers.clearLayers();
+   for(const id of new Set(ids)){
+    const p=pois.get(id);if(!p?.coordinates)continue;
+    const n=route.stopIds.indexOf(id),start=id===route.stopIds[0],end=id===route.stopIds.at(-1);
+    const glyph=start&&end?'起迄':start?'起':end?'迄':n>=0?String(n+1):'＋';
+    const icon=L.divIcon({className:'run-map-pin',html:`<span>${glyph}</span>`,iconSize:[36,36],iconAnchor:[18,18]});
+    const marker=L.marker(p.coordinates,{title:p.name,alt:p.name,zIndexOffset:start||end?1000:0,riseOnHover:true,icon}).addTo(markers);
+    marker.on('click',()=>onSelect(id));
+    const button=marker.getElement();
+    button.setAttribute('aria-label',p.name);
+    button.addEventListener('keydown',event=>{
+     if(event.repeat || (event.key!=='Enter' && event.key!==' '))return;
+     event.preventDefault();event.stopPropagation();onSelect(id);
+    });
+   }
+  },
   focus(id){const p=pois.get(id);if(!p?.coordinates)return;map.setView(p.coordinates,16,{animate:false});},
   locate(lat,lng){if(position)position.remove();position=L.circleMarker([lat,lng],{radius:9,color:'#fff',fillColor:'#2477c9',fillOpacity:1}).addTo(map).bindTooltip('我的位置');map.setView([lat,lng],15);},
   resize,

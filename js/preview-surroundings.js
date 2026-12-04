@@ -72,7 +72,9 @@ export function mappedSurroundings(project,scene,points,city){
  const windows=new THREE.CanvasTexture(facade);windows.wrapS=windows.wrapT=THREE.RepeatWrapping;windows.repeat.set(1/7,1/3.4);windows.encoding=THREE.sRGBEncoding;
  const walls=new THREE.MeshLambertMaterial({map:windows});
  const occupied=footprintIndex(city?.footprints??[]);
- const covered=new Set();
+ // walkingCity draws the two R6 canopies above these same footprint rings.
+ // The fallback shop walls otherwise seal the staircase behind the nameplate.
+ const covered=new Set(city ? ['2496,1374','2592,1530'] : []);
  for(const key of undergroundBuildings)covered.add(key);
  covered.add(shihjiaTowerKey);
   covered.add(parkGalleryKey);

@@ -1,11 +1,28 @@
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 
-const names = {shihjia:'捷運獅甲站', kaixuan:'捷運凱旋站', decathlon:'迪卡儂亞灣店', ruh5:'路人咖啡五號店', ice:'福泉冰店'};
-const actions = {water:'詢問補水',toilet:'找廁所',storage:'查寄物',shower:'詢問淋浴',changing:'詢問更衣'};
+const names = {shihjia:'捷運獅甲站', decathlon:'迪卡儂亞灣店', ruh5:'路人咖啡五號店', ice:'福泉冰店'};
+const actions = {water:'詢問補水',toilet:'找廁所',storage:'查寄物',shower:'詢問淋浴',changing:'詢問更衣',transit:'查看轉乘'};
+const entranceAdvice = {
+  kaixuan: {
+    run:'跑步路線經過捷運 1 號出口外。要使用站內服務，請改用步行下到 B1。',
+    walk:'由 1 號出口進入 B1，可從穿堂層使用置物櫃與廁所。',
+    bike:'凱旋站全天不開放一般自行車進站，請先在站外合法停放，再步行使用站內服務。',
+    wheelchair:'由 1 號出口的地面電梯到 B1，可使用無障礙廁所。站前鋪面到電梯門的高差與淨寬尚未量測。',
+    cane:'1 號出口有電梯與雙向電扶梯。需避開階梯時，請循電梯標示到 B1。'
+  },
+  'c3-star': {
+    run:'跑步路線在輕軌月台東端外折回，過街請看行人號誌。',
+    walk:'要搭輕軌，請先確認月台行向。要回捷運站，走凱旋四路的行人穿越處。',
+    bike:'月台內請牽行。可攜上輕軌的是非動力折疊車，上車前須先收折。',
+    wheelchair:'在月台東端找坡道，勿走階梯。過街緣石與坡道轉彎空間尚未量測。',
+    cane:'在月台東端依坡道或階梯進出。過街時留意路緣，行走時避開軌槽。'
+  }
+};
 
 export function mobilityTip(mode, place, metres) {
-  const station = {shihjia:[3,4],kaixuan:[1,1],hamasen:[1,2]}[place];
+  if (metres < 15 && entranceAdvice[place]?.[mode]) return entranceAdvice[place][mode];
+  const station = {shihjia:[3,4],hamasen:[1,2]}[place];
   if (station && metres < 170) {
     if (mode === 'wheelchair' || mode === 'cane') return '進出捷運可搭 '+station[0]+' 號出口電梯。廁所在 '+station[1]+' 號出口方向。';
     if (mode === 'bike') return place === 'shihjia' ? '帶一般自行車搭捷運，請用電梯，站內牽行。進台塑公園也請下車牽行。' : '本站全天不開放一般自行車進出捷運。請先安排停車或其他接駁。';
@@ -34,7 +51,7 @@ export function harborServices(data, route, project, scene, stage, focusStage) {
   for (const resource of groupResources(data,route)) {
     const p = data.pois.find(p => p.poiId === resource.poiId);
     const coords = p?.coordinates || p?.mapPlaces?.find(x => x.infoUrl)?.coordinates;
-    const services = detailServices(resource).filter(s => actions[s.type]);
+    const services = detailServices(resource).filter(s => actions[s.type] && (s.type!=='transit' || s.visitorAdvice));
     if (!coords || !services.length) continue;
     const point = project(p.poiId==='panhua-restroom' ? panhuaApproach : coords), marker = new THREE.Sprite(mat);
     marker.position.copy(point); marker.position.y = 2.7; marker.scale.set(1.7,1.7,1); scene.add(marker);
@@ -49,7 +66,7 @@ export function harborServices(data, route, project, scene, stage, focusStage) {
     const {p,resource,services,name} = place;
     dialog.querySelector('h3').textContent = name;
     const entrance=resource.display?.entrance || p.address || '';
-    dialog.querySelector('.visit-entrance').textContent = entrance.replace(/[。.]$/,'')+'。附近設施可能需繞行至入口。';
+    dialog.querySelector('.visit-entrance').textContent = resource.interactionRadius ? entrance : entrance.replace(/[。.]$/,'')+'。附近設施可能需繞行至入口。';
     dialog.querySelector('.visit-hours').textContent = openingHours(p,resource,'開放時段請先詢問。');
     menu.replaceChildren(); reply.textContent = '';
     for (const s of services) {
@@ -76,13 +93,14 @@ export function harborServices(data, route, project, scene, stage, focusStage) {
     const available=[];
     for (const place of places) {
       const distance=place.point.distanceTo(position);
-      place.marker.visible=distance < 60;
+      const radius=place.resource.interactionRadius ?? 52;
+      place.marker.visible=distance < (place.resource.interactionRadius ?? 60);
       if(place.marker.visible){
         // A world-sized sprite used to cover the door as the camera reached it.
         const size=Math.min(1.7,place.marker.position.distanceTo(camera.position)*.063);
         place.marker.scale.set(size,size,1);
       }
-      if (distance < 52) available.push({place,distance});
+      if (distance < radius) available.push({place,distance});
     }
     available.sort((a,b)=>a.distance-b.distance);
     nearby=available.map(a=>a.place);

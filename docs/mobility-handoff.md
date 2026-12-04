@@ -1,5 +1,11 @@
 # 路線通行交接
 
+## 凱旋站西側地面轉乘（2026-12-04）
+
+- 採用版本 `harbor-r6-west-c3-20261204`。從獅甲來向沿中山三路西側跨時代大道，經 R6 的 3 號與 1 號出口前庭，走凱旋四路行穿線至 C3 北側月台東端外。原側返回時代大道西南角，沿南側人行道向西。全程地理折線約 11.01 公里，活動原圖標示 12 公里。改線與支線在 `scripts/build-harbor-card.mjs` 組合；重建會同步路段、標記、里程與現行圖卡。
+- [中山三路站側（2026-07）](https://www.google.com/maps/@?api=1&map_action=pano&pano=J2aHBU8ZPVYbbq4_mlXgbw&heading=234)與[凱旋四路北側車道（2026-07）](https://www.google.com/maps/@?api=1&map_action=pano&pano=c4LPefMnMro_ESu9xaorRg)可側看出口、樹池、停車格、廣場及行穿線。步行折線另依市府人行道 7376、7365、正射影像及島頭步道定位。入口門檻、短柱間淨寬及行穿線兩端高差未量測。
+- R6 寄物與廁所在 B1 穿堂，地面服務參照 1 號口。C3 單列月台外轉乘，站內與月台均不計入跑步里程。[高捷站內平面圖](https://www.krtc.com.tw/Guide/station_plan?id=45ac837cbc884c94b2f52e4dee72a57e) · [高捷寄物櫃](https://www.krtc.com.tw/Service/convenient_service_more?id=6351b132e7144cebbc23ddf0fd2bbc06)
+
 ## 2026-12-03 採用動線
 
 - 獅甲站至迪卡儂店外跑道，人物鞋底與車輪跟隨畫面上既有的人行鋪面、柏油及廣場。過街時按一步或一個輪距取樣，避免踩過每條白線都抖動。這是角色接地修正，街景紀錄及路緣實測條件另存於下列各段。
@@ -9,7 +15,7 @@
 - 同一廣場由[時代大道，2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=8POq8mhgg6Q8-erK__enVQ&heading=142)與[成功二路，2026-07](https://www.google.com/maps/@?api=1&map_action=pano&pano=fNyODb8Pk_QGLMbsorPzvQ&heading=97)可見連續石材鋪面、街角藍灰色弧紋及分段花台。以 PHOTO2 對應廣場邊界與植栽，移除穿過同塊鋪面的紅棕色材質條。廣場內部支路仍保留在資料中。
 - 文學館南側園路在外牆前約 1.15 公尺轉身，地理地圖與角色共用該點。2026-06 館前與 2015-11 館後街景可辨館舍，無法確認南側門檻的高差。
 - 盤花公園藝術櫥窗 S60／S70 共用同一個園側折返點。紅瓦亭外可見灰色鋪磚與植栽帶，依[高市客委會提供的櫥窗照片](https://hakkanews.tw/2025/12/26/250318/)修正地面材質、行進時的腳底與輪胎高度。照片於 2025-12-26 刊出，拍攝年月不明。支線最後數公尺無可定位的近距離街景，鋪面寬度、坡度與高差尚未量測。
-三線目前採用的地理折線依序約 10.82、6.29、4.89 公里，圖卡標示分別為 12、5.2、5 公里。獅甲至迪卡儂已原速往返，接續處是時代大道北側停靠灣、西端行穿線及成功二路西側輕軌旁步道。歷史巡覽的里程索引須以座標重新對照。
+12 月 3 日版本的三線折線依序約 10.82、6.29、4.89 公里；當時使用的原圖分別標示 12、5.2、5 公里。獅甲至迪卡儂已原速往返，接續處是時代大道北側停靠灣、西端行穿線及成功二路西側輕軌旁步道。歷史巡覽的里程索引須以座標重新對照。
 
 - 成功二路東側往百貨的斑馬線供行人過時代大道，兩個方向均提示單車牽行。沿百貨的 177 公尺路側可見公車格與路緣，已移除這一段誤畫的縱向斑馬紋，保留兩端的橫向過街處。[2026-07 沿街南望](https://www.google.com/maps/@?api=1&map_action=pano&pano=9PvTOCFJQ4HAQ2aIrl3DYQ) · [公路局自行車通行說明](https://www.thb.gov.tw/News_Toggle.aspx?n=11537&sms=13070)
 - 夢時代北側人行道抵達成功二路東側後，直接沿 [行穿線 782693899](https://www.openstreetmap.org/way/782693899) 向南過時代大道。刪除往西向行穿線入口再回來的 19.86 公尺。兩側路緣高差未量測。[東北角車道，2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=S7EK1dY0fW9tKGq4MZ9T5Q)、[成功二路往北看，2026-07](https://www.google.com/maps/@?api=1&map_action=pano&pano=fNyODb8Pk_QGLMbsorPzvQ)

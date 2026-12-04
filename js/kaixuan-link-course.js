@@ -1,15 +1,20 @@
 import {shihjiaZhongshan,bindShihjiaWalk} from '../data/shihjia-zhongshan-walk.js';
-import {approachCross,eastCross,stationArm,stationCross,firstPavers,firstCross,
-  secondPavers,secondCross,thirdPavers,mallCross} from '../data/kaixuan-link.js';
+import {firstPavers,firstCross,secondPavers,secondCross,thirdPavers,mallCross} from '../data/kaixuan-link.js';
+import {stationWestCross,toExitThree,toExitOne,toTransferCrossing,kaixuanRoadCrossing,toNorthPlatform} from '../data/kaixuan-station-walk.js';
 
-// The station is visited on an out-and-back arm. Its return uses the southern
-// crossing, not a diagonal across the middle of Zhongshan / Shidai.
+// C3 and the metro are separate outdoor stops. Only the walk south of Shidai
+// is retraced; at its west corner the route turns toward Dream Mall.
+const stationVisit=[
+  ['exit-three','中山三路西側・凱旋站3號出口',toExitThree,'station'],
+  ['exit-one','中山三路西側・凱旋站1號出口',toExitOne,'station'],
+  ['station-plaza','凱旋站1號出口前廣場',toTransferCrossing,'plaza'],
+  ['c3-cross','凱旋四路・北側車道行穿線',kaixuanRoadCrossing,'cross'],
+  ['c3-entry','前鎮之星站・北側月台東端外',toNorthPlatform,'island']
+];
 const sections=[
-  ['north-cross','時代大道口・北側過中山三路',approachCross,'cross'],
-  ['east-cross','時代大道口・東側行穿線',eastCross,'cross'],
-  ['station','凱旋站・中山三路東側人行道',stationArm,'station'],
-  ['station-back','凱旋站・原側返回時代大道',stationArm.slice().reverse(),'station'],
-  ['south-cross','時代大道口・南側過中山三路',stationCross,'cross'],
+  ['west-cross','中山三路西側・跨時代大道',stationWestCross,'cross'],
+  ...stationVisit,
+  ...stationVisit.slice().reverse().map(([id,name,line,type])=>[id+'-back',name,line.slice().reverse(),type]),
   ['shidai-east','時代大道・往時代南一路',firstPavers,'avenue'],
   ['south-one','時代南一路口',firstCross,'cross'],
   ['shidai-middle','時代大道・南一至南二路',secondPavers,'avenue'],
@@ -26,24 +31,28 @@ export function kaixuanToMall(original){
   return [...original.slice(0,start),...shihjiaZhongshan,...sections.flatMap(([, ,line])=>line.slice(1)),...original.slice(end+1)];
 }
 
-// July 2026 street-level sequences: Google Maps selOwo7VgHCkXBMa1DgptA
-// (east station arm), 9PYYWKCJP3UQCP2MdkGYRw and s0nQdXJo9j8R5LGOr4HViQ
-// (Zhongshan crossings), 3k5SWo8R4HOLKBwrXb3Bvg and -FKeSKYK6hZmSv3DczGp-Q
-// (Shidai). Photos are from the carriageway; kerb heights and clear widths
-// cannot be measured there. The motor and bicycle flyovers are not this path.
-// West block: https://www.google.com/maps/@?api=1&map_action=pano&pano=x3UlKykd3icP0KrMqMwcpQ
+// Transfer: KRTC R6 station plan and MRT/light rail interchange FAQ.
+// Ground sidewalk/crossing sources and exterior stop positions are in
+// kaixuan-station-walk.js. No surveyed kerb height or grade is available.
+const walkingNotes={
+  cross:'沿地面行穿線過街，留意轉向車輛。',
+  station:'沿中山三路西側地面人行道，經過捷運出口前方。',
+  plaza:'站外廣場接凱旋四路路口，留意轉角的短柱。',
+  island:'沿安全島走到北側月台東端入口外，到站後原路折返。',
+  avenue:'沿時代大道南側人行道，留意樹穴、出入口和路口。'
+};
 export function bindKaixuanToMall(edges,key){
   bindShihjiaWalk(edges,key);
   for(const [id,name,line,type] of sections){
     const cross=type==='cross';
-    const detail=cross?'沿號誌與地面標線過街，留意轉向車輛。':type==='station'?'沿中山三路東側地面步道往返，靠近陸橋也留在地面。':'沿時代大道南側人行道，留意樹穴、出入口和路口。';
-    const foot={status:cross?'conditional':'supported',reason:detail,action:cross?'等行人號誌再通過。':'遇人流或進出車輛請放慢。'};
-    const record={id:'harbor-kaixuan-'+id,name,suggestedHoldModes:[],checked:'2026-12-03',modes:{
+    const foot={status:cross?'conditional':'supported',reason:walkingNotes[type],action:cross?'等行人號誌再通過。':'遇人流或進出車輛請放慢。'};
+    const narrow=type==='plaza'||type==='island';
+    const record={id:'harbor-kaixuan-'+id,name,suggestedHoldModes:[],checked:'2026-12-04',modes:{
       walk:foot,run:{...foot,status:'conditional'},
-      bike:cross?{status:'conditional',reason:'行人與自行車過街動線相鄰，留意轉向車。',action:'依現場標線與號誌；走行人穿越道時下車牽行。'}:
+      bike:cross?{status:'dismount',reason:'本線採用行人穿越道。',action:'請下車牽行，依行人號誌過街。'}:
         {status:'dismount',reason:'這段路線採用人行道。',action:'建議下車牽行，依現場標誌通過。'},
-      wheelchair:{status:'unverified',reason:cross?'斜坡與路緣銜接的高差未量測。':'人行帶部分位置鄰近樹穴，連續淨寬未量測。',action:'先確認路緣、通行寬度及下一處落點。'},
-      cane:{status:'conditional',reason:cross?'地面有行穿線，轉角與路緣有鋪面交界。':'有樹穴及不同鋪面交界。',action:cross?'慢行辨認落差，預留過街時間。':'注意腳下落差；靠人行道內側走。'}
+      wheelchair:{status:'unverified',reason:cross?'斜坡與路緣銜接的高差未量測。':narrow?'路口短柱與安全島入口的通行淨寬未量測。':'人行帶部分位置鄰近樹穴，連續淨寬未量測。',action:'先確認路緣、通行寬度及下一處落點。'},
+      cane:{status:'conditional',reason:cross?'地面有行穿線，轉角與路緣有鋪面交界。':narrow?'轉角與入口有短柱及鋪面交界。':'有樹穴及不同鋪面交界。',action:cross?'慢行辨認落差，預留過街時間。':'先確認落腳處，再慢步通過。'}
     }};
     for(let i=1;i<line.length;i++)edges.set(key(line[i-1],line[i],'harbor-108-out'),record);
   }

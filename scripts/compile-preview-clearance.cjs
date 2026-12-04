@@ -10,11 +10,15 @@ const data=require('../data/recommendations.json'),base=process.env.TEST_URL||'h
  for(const r of data.routes.filter(route=>!process.env.ROUTE||route.variantId===process.env.ROUTE)){
   const course=previewCourse(r);
   await p.evaluate(id=>location.hash='/explore/run/'+id,r.variantId);await p.locator('#preview-start').click();await p.waitForFunction(()=>document.querySelector('#preview-position')?.textContent.includes('%'));await p.locator('#preview-pause').click();
-  const report=await p.evaluate(async ({raw,id})=>{
+  const report=await p.evaluate(async ({raw,id,start})=>{
     const {stationWalkingPoint}=await import('./js/shihjia-alignment.js');
     const {corridorCollisions}=await import('./js/route-collision.js');
     const V=(x,z)=>new THREE.Vector3(x,0,z),pts=[];
-    for(const [y,x] of raw){const v=stationWalkingPoint(id,V((x-120.29)*102820,(22.61-y)*110750));if(!pts.length||pts.at(-1).distanceTo(v)>.05)pts.push(v);}
+    for(const [index,[y,x]] of raw.entries()){
+      const projected=V((x-120.29)*102820,(22.61-y)*110750);
+      const v=index<start?stationWalkingPoint(id,projected):projected;
+      if(!pts.length||pts.at(-1).distanceTo(v)>.05)pts.push(v);
+    }
     const solids=corridorCollisions(pts);
     for(const o of currentScene.children)if(o.isScene||o.isGroup&&!o.name)solids.add(o);
     const rows=[{p:pts[0],index:0,t:0,s:0}],hot=[];
@@ -72,7 +76,7 @@ const data=require('../data/recommendations.json'),base=process.env.TEST_URL||'h
       edits[index]=compact;
     }
     return {edits,failed,hits:hot.length};
-  },{raw:course.coordinates,id:r.variantId});
+  },{raw:course.coordinates,id:r.variantId,start:course.start});
   if(report.failed.length)throw Error(r.variantId+' 無法接通 '+JSON.stringify(report.failed));
   result[r.variantId]={edges:report.edits,geometry:require('node:crypto').createHash('sha256').update(JSON.stringify(clearanceGeometry(r,course))).digest('hex')};console.log(r.variantId,report.hits,'obstructed samples;',Object.keys(report.edits).length,'adjusted edges;',JSON.stringify(report.failed));
   await p.evaluate(()=>location.hash='/map');await p.locator('#preview-start').waitFor({state:'detached'});

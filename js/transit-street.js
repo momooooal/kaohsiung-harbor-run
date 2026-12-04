@@ -29,7 +29,27 @@ export function lightRailStreet(code,root,length=39,platforms=null,hasMappedShel
     box(x-1.24*s,deck+.036,offset,.23,.055,len-.35,0xcbb06e);
     for(const lane of [-.74,.74])box(s*1.93+lane,elevated?deck-.24:.14,0,.10,.12,length+5,0x737c79);
     const roofHeight=elevated?3.6:3.16;
-    for(let i=0;!hasMappedShelter&&i<5;i++){
+    if(code==='C3' && platforms){
+      // July 2026, from Kaisyuan Fourth Road. The rust-red colonnade is on
+      // the outer edge. Keep the track-facing edge and both end entries open.
+      const side=x+s*1.56,half=len*.5,covered=Math.min(16.5,half-4);
+      box(x,deck+roofHeight+.08,offset,3.63,.13,covered*2,0xb6b9ae);
+      for(let d=-covered;d<=covered;d+=1.42){
+        box(side,deck+1.58,offset+d,.12,3.16,.15,0xa74e36);
+        box(x,deck+roofHeight,offset+d,3.67,.18,.15,0xb5533a);
+      }
+      for(const end of [-1,1]){
+        const a=offset+end*covered,b=offset+end*(half-.25),middle=(a+b)/2,span=Math.abs(a-b);
+        box(side,deck+1.04,middle,.08,.075,span,0xc3c8bc);
+        box(side,deck+.2,middle,.08,.068,span,0xaeb7b0);
+        for(let t=.10;t<span;t+=.24)box(side,deck+.61,a+end*t,.047,.82,.045,0xb9c1ba);
+      }
+      for(const d of [-6.8,4.2]){
+        box(x+s*.59,deck+.44,offset+d,.79,.13,2.45,0x99988a);
+        box(x+s*.59,deck+.20,offset+d,.15,.42,1.52,0x8c9288);
+      }
+    }
+    for(let i=0;!hasMappedShelter&&!(code==='C3'&&platforms)&&i<5;i++){
       const z=offset+(i-2)*len*.17;
       box(x+.52*s,deck+roofHeight/2,z,.18,roofHeight,.19,0x909e95);
       box(x,deck+roofHeight-.23,z,3.5,.17,.22,0x9ea99f);

@@ -9,7 +9,8 @@ import {visionTurn} from '../js/vision-course.js';
 import {southBridgeEntry,southBridgeTurn,terminalGround,museumOutdoorTurn} from '../data/ground-passages.js';
 import {bankApproach,bankExit,minshengFront} from '../data/hedong-bank.js';
 import {previewCourse} from '../js/preview-course.js';
-import {stationArm,mallCross,firstCross,secondCross} from '../data/kaixuan-link.js';
+import {mallCross,firstCross,secondCross} from '../data/kaixuan-link.js';
+import {stationWestCross,toExitThree,toExitOne,kaixuanRoadCrossing,toNorthPlatform} from '../data/kaixuan-station-walk.js';
 import {panhuaApproach,panhuaWall} from '../data/panhua-approach.js';
 const d=JSON.parse(fs.readFileSync(new URL('../data/recommendations.json',import.meta.url)));
 const findings=JSON.parse(fs.readFileSync(new URL('../data/mobility-findings.json',import.meta.url)));
@@ -79,17 +80,28 @@ try{
       const pointOf=id=>d.pois.find(p=>p.poiId===id).coordinates;
       assert.deepEqual(formal.coordinates[0],pointOf('shihjia'));
       assert.deepEqual(formal.coordinates[0],harborCourse.coordinates[harborCourse.start]);
-      const turn=formal.coordinates.findIndex(p=>p===stationArm.at(-1));
-      assert(turn>0);
-      assert.deepEqual(formal.coordinates[turn],pointOf('kaixuan'));
-      assert.deepEqual(formal.coordinates[turn-1],formal.coordinates[turn+1]);
-      let last=turn;
-      for(const p of [firstCross[1],secondCross[1],mallCross.at(-1),pointOf('decathlon')]){
-        const next=formal.coordinates.findIndex(v=>v[0]===p[0]&&v[1]===p[1]);
-        assert(next>last,'折回後依序通過時代南一路、南二路、中華五路與店前廣場');
-        last=next;
+      const match=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+      assert.deepEqual(pointOf('kaixuan'),toExitOne.at(-1));
+      assert.deepEqual(pointOf('c3-star'),toNorthPlatform.at(-1));
+      for(const line of [formal.coordinates,harborCourse.coordinates]){
+        const after=(point,previous=-1)=>line.findIndex((p,i)=>i>previous&&match(p,point));
+        const entrance=after(stationWestCross.at(-1));
+        const turn=after(pointOf('c3-star'),entrance);
+        const returned=after(stationWestCross.at(-1),turn);
+        assert(entrance>=0&&turn>entrance&&returned>turn);
+        assert.deepEqual(line.slice(entrance,turn+1),line.slice(turn,returned+1).reverse(),
+          '兩個方向須使用同一條車站側地面步道，並在月台入口外折返');
+        assert(!line.some(p=>match(p,[22.5969111,120.3156103])),'移除對街舊折返點');
+        let last=entrance;
+        for(const p of [toExitThree.at(-1),pointOf('kaixuan'),kaixuanRoadCrossing.at(-1),pointOf('c3-star'),
+          kaixuanRoadCrossing.at(-1),pointOf('kaixuan'),toExitThree.at(-1),stationWestCross.at(-1),
+          firstCross[1],secondCross[1],mallCross.at(-1),pointOf('decathlon')]){
+          const next=after(p,last);
+          assert(next>last,'依序過兩個捷運出口、到輕軌安全島，折返再往商場');
+          last=next;
+        }
       }
-      for(let i=1;i<formal.coordinates.indexOf(mallCross.at(-1))+1;i++){
+      for(let i=1;i<=formal.coordinates.findIndex(p=>match(p,mallCross.at(-1)));i++){
         const edge=audit.edges.get(edgeKey(formal.coordinates[i-1],formal.coordinates[i],formal.segmentId));
         assert(edge,'獅甲至中華五路每條採用路段須對應通行資訊');
         assert.deepEqual(Object.keys(edge.modes).sort(),['bike','cane','run','walk','wheelchair']);
@@ -122,7 +134,7 @@ try{
       assert.equal(gate.modes.bike.status,'dismount');
       assert.equal(gate.modes.wheelchair.status,'unverified');
       for(const section of [c6WestPath,c6StationPass,c6BallparkCrossing,c6ShopWalk]){
-        assert(formal.coordinates.some(p=>p===section[0]));
+        assert(formal.coordinates.some(([lat,lon])=>lat===section[0][0]&&lon===section[0][1]));
         for(let i=1;i<section.length;i++){
           const active=audit.edges.get(edgeKey(section[i-1],section[i],formal.segmentId));
           assert(active && active.modes.walk.status!=='blocked');
@@ -138,7 +150,7 @@ try{
     }
   }
 }finally{globalThis.fetch=savedFetch;}
-assert.equal(d.cards.length,5);assert.equal(d.routes.length,6);assert.equal(d.qr.length,6);
+assert.equal(d.cards.filter(card=>/^card-/.test(card.id)).length,5);assert.equal(d.cards.filter(card=>card.id==='harbor-station-walk').length,1);assert.equal(d.routes.length,6);assert.equal(d.qr.length,6);
 const poi=new Map(d.pois.map(p=>[p.poiId,p]));
 assert.equal(new Set(d.routes.map(r=>r.variantId)).size,6);
 for(const r of d.routes){assert(r.stopIds.every(id=>poi.has(id)));assert(d.cards.some(c=>c.id===r.cardId));assert(r.segmentIds.every(id=>d.segments.some(s=>s.segmentId===id)));assert(!r.gpx);if(r.type!=='單程')assert.equal(r.stopIds[0],r.stopIds.at(-1));for(const s of r.geometry||[]){assert(s.coordinates.length>10);assert(s.coordinates.every(([lat,lon])=>lat>22&&lat<23&&lon>120&&lon<121));}assert(fs.existsSync(new URL('../assets/routes/share-'+r.variantId+'.svg',import.meta.url)));}
@@ -162,6 +174,16 @@ assert.equal(d.routes.find(r=>r.variantId==='love-21').sourceDistance.label,'圖
 // Service access corrections must not inherit the old blanket water warning.
 const {serviceNeedsInquiry,openingHours}=await import('../js/recommendations.js');
 const resources=new Map(d.resources.map(r=>[r.poiId,r]));
+const metro=poi.get('kaixuan'),tram=poi.get('c3-star');
+assert.deepEqual(d.routes.find(r=>r.variantId==='harbor-108').stopIds.slice(0,4),['shihjia','kaixuan','c3-star','decathlon']);
+assert.notEqual(mapsUrl(metro),mapsUrl(tram),'R6 and C3 must open separate station pages');
+for(const stop of [metro,tram]){
+ assert.equal(stop.mapPlaces.length,1);
+ assert.equal(new URL(mapsUrl(stop.mapPlaces[0],true)).searchParams.get('destination'),stop.coordinates.join(','));
+ assert(resources.get(stop.poiId).interactionRadius<=10,'An entrance interaction must not open from the opposite sidewalk');
+}
+assert.deepEqual(resources.get('c3-star').services.map(s=>s.type),['transit']);
+assert.match(resources.get('kaixuan').services.find(s=>s.type==='storage').visitorAdvice,/B1.*1 號出口.*2 號出口/);
 for(const id of ['shihjia','kaixuan','hamasen']){
  const r=resources.get(id);
  assert(r.serviceLinks.some(l=>l.url.includes('6351b132')));

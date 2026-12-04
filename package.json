@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "validate": "node scripts/validate.mjs",
+    "validate": "node scripts/build-harbor-card.mjs --check && node scripts/validate.mjs",
     "test": "node scripts/test-logic.mjs && node scripts/test-map.mjs && node scripts/test-streets.mjs && node scripts/test-recommendations.mjs",
     "test:browser": "node scripts/browser-routes.cjs"
   },
