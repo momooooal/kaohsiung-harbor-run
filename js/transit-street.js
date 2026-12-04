@@ -1,3 +1,4 @@
+import {cianjhenCycleBridge} from './cianjhen-cycle-bridge.js';
 import {lightRailCar} from './light-rail-car.js';
 import precincts from '../data/station-surroundings.js';
 import {lightRailBoard} from './station-entrance.js';
@@ -64,7 +65,7 @@ export function lightRailStreet(code,root,length=39,platforms=null,hasMappedShel
   matrices.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,new THREE.Color(color).convertSRGBToLinear())});mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;root.add(mesh);
 }
 
-export function mappedTransit(scene,putBox,hasMappedStations=false){
+export function mappedTransit(scene,hasMappedStations=false){
   const roots=[];
   for(const [code,platforms] of Object.entries(precincts.platforms)){
     if(platforms.length!==2||(code==='C11'&&hasMappedStations))continue;
@@ -93,26 +94,9 @@ export function mappedTransit(scene,putBox,hasMappedStations=false){
       lightRailCar(car,material,mesh,solid,beam);
     }
   }
-  // The branching deck follows the surveyed cycleways at Kaisyuan. Roof ribs
-  // and piers interpret the distinctive folded canopy of the Cianjhen Star.
-  for(const line of precincts.bridges){
-    const lens=[0];for(let i=1;i<line.length;i++)lens.push(lens[i-1]+Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));
-    const loop=line[0].join()===line.at(-1).join();
-    for(let i=1;i<line.length;i++){
-      const a=line[i-1],b=line[i],x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;
-      const length=lens[i]-lens[i-1];if(!length)continue;
-      const yaw=Math.atan2(b[0]-a[0],b[1]-a[1]),nx=Math.cos(yaw),nz=-Math.sin(yaw);
-      const y=loop?5.6:5.6*Math.min(1,(lens.at(-1)-lens[i]+length/2)/62)+.12;
-      putBox(x,y,z,4.2,.4,length+.38,yaw,0xacaea4);
-      for(const s of [-1,1]){
-        putBox(x+s*2*nx,y+.74,z+s*2*nz,.12,1.3,length+.2,yaw,0x899992);
-        if(loop||lens[i]<47){
-          putBox(x+s*1.05*nx,y+3.05,z+s*1.05*nz,2.32,.14,length+.25,yaw,0xe0e2d6,s*.21);
-          putBox(x+s*1.74*nx,y+1.76,z+s*1.74*nz,.16,3.4,.17,yaw,0xc1c7bc,s*.13);
-        }
-      }
-      if(i%3===1)putBox(x,y/2,z,.91,y,.92,yaw,0xb7b8ab);
-    }
-  }
-  return (x,z)=>roots.forEach(root=>{root.visible=Math.hypot(x-root.position.x,z-root.position.z)<230});
+  const updateBridge=cianjhenCycleBridge(scene,precincts.bridges);
+  return (x,z)=>{
+    updateBridge(x,z);
+    for(const root of roots)root.visible=Math.hypot(x-root.position.x,z-root.position.z)<230;
+  };
 }

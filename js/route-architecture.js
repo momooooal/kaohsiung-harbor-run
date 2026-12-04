@@ -235,7 +235,7 @@ export function addRouteArchitecture(scene, buildings, legs, profiles, coffeeInt
       }
     }
   }
-  const showTransit=facadesOnly?null:mappedTransit(scene,part,coffeeInterior);
+  const showTransit=facadesOnly?null:mappedTransit(scene,coffeeInterior);
 
   const meshes=[];
   for(const chunk of chunks.values()){
