@@ -38,6 +38,7 @@ import {decathlonForecourt,retailBuildingKeys,retailMedianPalm} from './decathlo
 import {drawVisionBridge} from './vision-bridge.js';
 import {xintianCornerScreen} from './xintian-corner.js';
 import {kaixuanLinkStructures,kaixuanRoofKeys} from './kaixuan-link-scene.js';
+import {shidaiSouthTwoControl} from './shidai-west-frontage.js';
 import {dreamTimesStructures} from './dream-times-walk.js';
 import {shihjiaStreetDetails} from './shihjia-zhongshan-scene.js';
 import {wangParkGallery,parkGalleryKey} from './wang-park-frontage.js';
@@ -256,7 +257,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     for(const [kind,line] of survey.edges)if(kind==='railing')for(let i=1;i<line.length;i++)if(nearby.has(key(...line[i])))rail(line[i-1],line[i]);
     for(const [kind,p] of streets.fixtures){
       const [x,z]=p;if(!nearby.has(key(x,z)))continue;
-      if(kind==='signal'&&(isShizhongJunctionSignal(p)||bridgeSignalApproach(p)||xinguangSignalControl(p)))continue; // Curbside mast assemblies.
+      if(kind==='signal'&&(isShizhongJunctionSignal(p)||bridgeSignalApproach(p)||xinguangSignalControl(p)||shidaiSouthTwoControl(p)))continue; // Curbside mast assemblies.
       if(kind==='tree'){tree(x,z);continue;}
       if(kind==='lamp'||kind==='signal'){
         const top=kind==='signal'?3.8:6.3;

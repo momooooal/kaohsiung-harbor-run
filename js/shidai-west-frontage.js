@@ -6,6 +6,11 @@ const openLot = [325, 535];
 const hatchEnds = new Map([[195, 236], [333, 369]]);
 export const shidaiDoubleLineStart = start => hatchEnds.get(start) ?? start;
 
+// These OSM control nodes are in the carriageways. The July 2026 views
+// from either end of South 2nd show mast bases at the pavement edges.
+export const shidaiSouthTwoControl = ([x,z]) =>
+  (x===2161.1 && z===1386.1) || (x===2131.2 && z===1397.3) || (x===2155.6 && z===1410.6);
+
 // Pale grey and muted rose squares alternate across the western blocks.
 // Align the joints to Shidai rather than to the east/north scene axes.
 export function shidaiWestPavement(shader) {
@@ -102,6 +107,35 @@ const pavilions = [
 export function shidaiWestFrontage(at, {nearby, key, panel, beam, P, tree, slab}) {
   const visible = s => nearby.has(key(...at(s, 0)));
   if (![203, 276, 340, 425, 515].some(visible)) return;
+  if (visible(310)) {
+    // Low grey bollards follow the two rounded corners, not the centre of
+    // the zebra crossing. The pedestrian track passes between adjacent posts.
+    for (const [s,r] of [
+      [296.8,3.52],[299.2,1.8],[300.95,.24],[301.7,-1.28],[302.2,-3.78],
+      [325.3,4.05],[322.65,2.75],[321.1,1.1],[319.75,-1.22],[318.98,-3.8]
+    ]) {
+      const foot=at(s,r);
+      beam(P(foot,.07),P(foot,.87),.15,0xaaa99e);
+      beam(P(foot,.61),P(foot,.70),.155,0xab554c);
+      beam(P(foot,.72),P(foot,.78),.156,0xe0ded2);
+    }
+    // Cross-avenue signal arms and the separate pedestrian signals further
+    // down the side street. Dark lenses avoid displaying a crossing phase.
+    for (const [s,r,south] of [[295.6,4.05,true],[326.6,4.1,true],
+      [297.3,26.95,false],[324.35,26.9,false]]) {
+      const foot=at(s,r), tip=at(s,r+(south?5.1:-5.1));
+      beam(P(foot,.09),P(foot,5.75),.117,0x8d9792);
+      beam(P(foot,5.42),P(tip,5.52),.082,0x87928d);
+      const nearHead=at(s,r+(south?4.25:-4.25)), farHead=at(s,r+(south?5.35:-5.35));
+      panel(nearHead,farHead,5.43,.39,.27,0x374644);
+      panel(at(s-.17,r),at(s+.17,r),2.47,.62,.29,0x404b47);
+    }
+    for (const [s,r] of [[302.05,-5.88],[318.98,-6.25]]) {
+      const foot=at(s,r);
+      beam(P(foot,.07),P(foot,3.1),.085,0x8e9893);
+      panel(at(s,r-.22),at(s,r+.22),2.63,.70,.26,0x414944);
+    }
+  }
   // Regular, separated concrete blocks mark the lawn side of a narrow
   // paved strip. Their gaps and both corners are visible from the road.
   for (let s = 327; s < 506; s += 1.58) {

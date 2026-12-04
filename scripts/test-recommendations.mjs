@@ -12,6 +12,10 @@ import {bankApproach,bankExit,minshengFront} from '../data/hedong-bank.js';
 import {previewCourse,clearanceGeometry} from '../js/preview-course.js';
 import previewClearance from '../data/preview-clearance.js';
 import {mallCross,firstCross,secondCross} from '../data/kaixuan-link.js';
+import '../assets/three.min.js';
+import streets from '../data/route-streets.js';
+import {assemblePreviewLane} from '../js/preview-lane.js';
+import {shidaiCrossingPaint} from '../js/shidai-crossings.js';
 import {stationWestCross,toExitThree,toExitOne,kaixuanRoadCrossing,toNorthPlatform} from '../data/kaixuan-station-walk.js';
 import {panhuaApproach,panhuaWall} from '../data/panhua-approach.js';
 const d=JSON.parse(fs.readFileSync(new URL('../data/recommendations.json',import.meta.url)));
@@ -85,6 +89,37 @@ try{
       assert.deepEqual(formal.coordinates[0],pointOf('shihjia'));
       assert.deepEqual(formal.coordinates[0],harborCourse.coordinates[harborCourse.start]);
       const match=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+      // Exercise the production lane and the rendered stripes. The geographic
+      // card and its access records still refer to the original edge IDs.
+      const scenePoint=([x,z])=>new THREE.Vector3(x,0,z);
+      const project=([lat,lon])=>scenePoint([(lon-120.29)*102820,(22.61-lat)*110750]);
+      const lane=assemblePreviewLane(harborCourse,r.routeId,project,previewClearance[r.routeId].edges);
+      const distanceToLine=(point,vertices)=>Math.min(...vertices.slice(1).map((end,i)=>
+        new THREE.Line3(vertices[i],end).closestPointToPoint(point,true,new THREE.Vector3()).distanceTo(point)));
+      for(const crossing of [firstCross,secondCross]){
+        const original=crossing.map(project);
+        const first=harborCourse.coordinates.findIndex(p=>match(p,crossing[0]));
+        assert(first>=0);
+        assert.deepEqual(harborCourse.coordinates.slice(first,first+crossing.length),crossing);
+        const sceneIndex=i=>lane.laneIndices[lane.rawIndices[i]];
+        const walked=lane.full.slice(sceneIndex(first),sceneIndex(first+crossing.length-1)+1);
+        const mapped=streets.crossings.find(line=>line.some(p=>scenePoint(p).distanceTo(original[0])<.2));
+        assert(mapped);
+        const stripeCentres=[];
+        assert(shidaiCrossingPaint(mapped,(a,b,c,d,height,surface)=>{
+          if(surface==='line')stripeCentres.push(scenePoint(a).lerp(scenePoint(d),.5));
+        },()=>{}));
+        assert(stripeCentres.length>=2);
+        for(const centre of stripeCentres){
+          assert(distanceToLine(centre,walked)<.35,'3D 動線必須沿各道行人條紋的中央通行');
+          assert(distanceToLine(centre,original)>3,'原地理線仍位於相鄰的自行車穿越區');
+        }
+        for(let i=1;i<crossing.length;i++){
+          const {modes}=audit.edges.get(edgeKey(crossing[i-1],crossing[i],formal.segmentId));
+          assert.deepEqual(Object.fromEntries(Object.entries(modes).map(([id,m])=>[id,m.status])),
+            {walk:'conditional',run:'conditional',bike:'dismount',wheelchair:'unverified',cane:'conditional'});
+        }
+      }
       assert.deepEqual(pointOf('kaixuan'),toExitOne.at(-1));
       assert.deepEqual(pointOf('c3-star'),toNorthPlatform.at(-1));
       for(const line of [formal.coordinates,harborCourse.coordinates]){
