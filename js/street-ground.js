@@ -1,6 +1,7 @@
 import streets from '../data/route-streets.js';
 import {surfaceTexture} from './daylight.js';
 import {trackside,isWhaleWalk} from './whale-trackside.js';
+import {whaleParkingGround} from './whale-parking-landing.js';
 import {dayiParkSurface} from './love-pier-viaduct.js';
 import dividedStreets from '../data/divided-streets.js';
 import {shizhongWidths,shizhongPaint} from './shizhong-junction.js';
@@ -254,6 +255,7 @@ export function streetGround(parent,points){
     if(kind==='path'&&penglaiSurface(p,strip,w,surfaceType[s]||'path'))continue;
     if(kind==='road'&&penglaiCarriageway(p,strip,w,n))continue;
     if(isWhaleWalk(p)){
+      whaleParkingGround(trackside.at,quad);
       strip(trackside.approach,trackside.apronWidth.map(extra=>w+extra),trackside.approachSurface,.069);
       strip(trackside.middle,w,'quayHex',.069);strip(trackside.after,w,'path',.069);continue;
     }

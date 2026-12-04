@@ -114,7 +114,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
   shihjiaSchool({nearby,key,group,panel,beam,P,slab});
   if(!precinctOnly){
     gymShopfront({nearby,key,group,panel});
-    literatureForecourt({nearby,key,group,beam,P});
+    literatureForecourt({nearby,key,group});
     decathlonForecourt({nearby,key,group,panel,slab,beam,P,tree});
     kaixuanLinkStructures({nearby,key,group,panel,beam,P,tree,slab});
     dreamTimesStructures({nearby,key,group,panel,beam,P,tree});
@@ -130,7 +130,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     chenggongSouth({key,nearby,group,slab,panel,beam,P,tree});
     expoWestMarina({key,nearby,group,slab,panel,beam,P,tree});
     buildRouteDecks({nearby,key,group,beam,panel,P});
-    whaleWalkEdge({key,nearby,beam,panel,P,tree});
+    whaleWalkEdge({key,nearby,beam,panel,P,tree,group});
     penglaiMargins({key,nearby,panel,tree,group,beam,P,slab});
     lovePierViaduct({nearby,key,group,beam,panel,P,slab});
     dayiParkTrees({nearby,key,tree,beam,P});

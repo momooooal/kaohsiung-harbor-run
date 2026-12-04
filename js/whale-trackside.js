@@ -1,4 +1,5 @@
 import streets from '../data/route-streets.js';
+import {whaleParkingFixtures} from './whale-parking-landing.js';
 
 // Inner promenade, east of Whale Hall 02. The separate quayside path still
 // follows the water. The limits are the camera projections at S11 +459/+527 m.
@@ -31,13 +32,13 @@ function split(line){
     if(d<=448.9)return .95+.09*(d-429);
     return (.95+.09*(448.9-429))*Math.max(0,(457.5-d)/(457.5-448.9));
   }
-  return {before,approach:edges.map(d=>at(d,-apron(d)/2)),apronWidth:edges.map(apron),approachSurface:i=>edges[i]>=319.3?'quayHex':'path',
+  return {before,at,approach:edges.map(d=>at(d,-apron(d)/2)),apronWidth:edges.map(apron),approachSurface:i=>edges[i]>=319.3?'quayHex':'path',
     middle:[a,...line.slice(south,north),b],after:[b,...line.slice(north)]};
 }
 export const trackside=source&&split(source);
 export const isWhaleWalk=line=>line===source&&trackside;
 
-export function whaleWalkEdge({key,nearby,panel,beam,P,tree}){
+export function whaleWalkEdge({key,nearby,panel,beam,P,tree,group}){
   if(!trackside||!trackside.middle.some(p=>nearby.has(key(...p))))return;
   const {at,metres:distances}=chain(trackside.middle);
   const approach=chain(trackside.before).at;
@@ -49,13 +50,7 @@ export function whaleWalkEdge({key,nearby,panel,beam,P,tree}){
   for(const [start,end,side] of [[319.3,378,-2.0],[392,417,-2.4]]){
     panel(approach(start,side),approach(end,side),.092,.075,.14,0xa5a298);
   }
-  for(let d=321;d<=349;d+=4.8){
-    panel(approach(d,-4.7),approach(d+1.9,-8.6),.085,.012,.105,0xe0dfd3);
-  }
-  for(let d=0;d<5;d++){
-    const p=approach(380+d*1.5,-3.0);
-    beam(P(p,.09),P(p,.83),.050,0xd6a845);beam(P(p,.59),P(p,.69),.052,0xdbcfae);
-  }
+  whaleParkingFixtures(approach,{panel,beam,P,group});
   const terrace=(d,offset)=>approach(d,-2.25-(d-429)*.09+offset);
   for(let d=429;d<448.9;d+=2.5){
     const end=Math.min(d+2.5,448.9),p=terrace(d,0),q=terrace(end,0);
