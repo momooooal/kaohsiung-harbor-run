@@ -6,7 +6,7 @@
 
 - 2026-12-02 核對光之塔北側、龍骨橋南岸的獨立公廁。市客委會[分區圖](https://chakcg.kcg.gov.tw/cp.aspx?n=1BFAD4B0E6E6DD7C)標 05 公共便所，含輪椅及尿布台圖示。環境部 E050001733 的位置與同一建物相符。[OSM 215797527](https://www.openstreetmap.org/way/215797527) 仍有 `wheelchair=no`；實際門檻、門寬、入口與河岸的銜接、開放時段及收費尚待確認。園區公廁與同盟二路 215 號客家文物館內的廁所分開。美城里活動中心、先前提及的中油站仍待核對。
 - 民生網球場為前金區民生二路11號。[運動場館名錄](https://iplay.sports.gov.tw/GymInfo/Index/11468)未確認路過跑者單獨借廁時間及費用。
-- 馬拉松世界高雄門市的[走跑活動](https://www.marathonsworld.com/ExploreKaohsiung/3.0/index.php)刊載兌換水壺；常態補水、服務時段及消費限制仍需店家答覆。
+- 2026-12-07 專案方提供馬拉松世界高雄門市店內飲水機使用條件，營業時間須先取得店員同意。費用及消費門檻未提供。[高雄門市官網](https://www.marathonsworld.com/artapp/store.html)與[商家地點](https://maps.app.goo.gl/EB9dJzSxc1naFhiy7)核對博愛一路 540 號及電話，每週時段依商家地點頁。
 - 中央公園線回程經中山二路往新光路，主管所指大遠百路段的兩端與路側待確認。未重畫路線。
 - 前金運動中心沿用同一筆場館資料，單借淋浴、更衣與補水請洽櫃台。
 

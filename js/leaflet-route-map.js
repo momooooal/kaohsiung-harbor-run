@@ -26,14 +26,20 @@ export async function createRouteMap(element,route,pois,onSelect){
  const notice=document.createElement('p');notice.className='run-tile-notice';notice.hidden=true;notice.textContent='地圖暫時無法載入 ';const retry=document.createElement('button');retry.className='btn outline';retry.textContent='重試';retry.onclick=()=>tiles.redraw();notice.append(retry); element.after(notice);
  tiles.on('tileerror',()=>notice.hidden=false);tiles.on('tileload',()=>notice.hidden=true);
  return {
-  update(ids){
+  update(ids,resources,filter){
    markers.clearLayers();
    for(const id of new Set(ids)){
     const p=pois.get(id);if(!p?.coordinates)continue;
     const n=route.stopIds.indexOf(id),start=id===route.stopIds[0],end=id===route.stopIds.at(-1);
-    const glyph=start&&end?'起迄':start?'起':end?'迄':n>=0?String(n+1):'＋';
+    const onRequest=resources?.get(id)?.services.find(s=>s.type==='water'&&s.accessPolicy==='staff-consent');
+    const glyph=start&&end?'起迄':start?'起':end?'迄':n>=0?String(n+1):onRequest?'水':'＋';
     const icon=L.divIcon({className:'run-map-pin',html:`<span>${glyph}</span>`,iconSize:[36,36],iconAnchor:[18,18]});
     const marker=L.marker(p.coordinates,{title:p.name,alt:p.name,zIndexOffset:start||end?1000:0,riseOnHover:true,icon}).addTo(markers);
+    if(onRequest){
+      const label=document.createElement('span');
+      label.append(p.name,document.createElement('br'),onRequest.publicLabel);
+      marker.bindTooltip(label,{direction:'top',offset:[0,-16],permanent:filter==='water'});
+    }
     marker.on('click',()=>onSelect(id));
     const button=marker.getElement();
     button.setAttribute('aria-label',p.name);

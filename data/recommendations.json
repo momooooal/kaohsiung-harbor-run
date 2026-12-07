@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03",
+  "updatedAt": "2026-12-07",
   "cards": [
     {
       "id": "card-0",
@@ -489,6 +489,41 @@
     }
   ],
   "pois": [
+    {
+      "poiId": "marathons-world-kaohsiung",
+      "name": "馬拉松世界門市（高雄店）",
+      "coordinates": [
+        22.6557793,
+        120.3035926
+      ],
+      "address": "高雄市鼓山區博愛一路 540 號",
+      "addressVerified": true,
+      "phone": "07-5566290",
+      "locationSource": "https://maps.app.goo.gl/EB9dJzSxc1naFhiy7",
+      "checkedAt": "2026-12-07",
+      "venueSource": "https://www.marathonsworld.com/artapp/store.html",
+      "venueSourceType": "official",
+      "venueCheckedAt": "2026-12-07",
+      "googleHours": {
+        "text": "週一至週日 13:00–22:00",
+        "url": "https://maps.app.goo.gl/EB9dJzSxc1naFhiy7",
+        "checkedAt": "2026-12-07",
+        "scope": "高雄門市每週營業時段"
+      },
+      "mapPlaces": [
+        {
+          "name": "馬拉松世界門市（高雄店）",
+          "matchedName": "馬拉松世界",
+          "infoUrl": "https://maps.app.goo.gl/EB9dJzSxc1naFhiy7",
+          "coordinates": [
+            22.6557793,
+            120.3035926
+          ],
+          "address": "高雄市鼓山區博愛一路 540 號",
+          "checkedAt": "2026-12-07"
+        }
+      ]
+    },
     {
       "poiId": "shihjia",
       "name": "捷運獅甲站／台塑王氏昆仲公園",
@@ -11005,6 +11040,38 @@
     }
   ],
   "resources": [
+    {
+      "resourceId": "resource-marathons-world-kaohsiung",
+      "poiId": "marathons-world-kaohsiung",
+      "routeIds": [
+        "heart-5"
+      ],
+      "display": {
+        "proximity": "路線附近補水點"
+      },
+      "services": [
+        {
+          "type": "water",
+          "status": "partial",
+          "existenceVerified": true,
+          "runnerAccessConfirmed": false,
+          "accessPolicy": "staff-consent",
+          "publicLabel": "補水｜須先詢問",
+          "inquiryNote": "飲水機位於店內。跑友如需補水，請於營業時間向店員提出需求，取得同意後再取水。",
+          "hours": "門市營業時間內",
+          "fee": null,
+          "purchaseRequired": null,
+          "lastCheckedAt": "2026-12-07",
+          "evidence": [
+            {
+              "kind": "project-contact",
+              "checkedAt": "2026-12-07",
+              "note": "專案方提供高雄店飲水機位置及須取得店員同意的使用條件。"
+            }
+          ]
+        }
+      ]
+    },
     {
       "poiId": "shihjia",
       "resourceId": "resource-shihjia",

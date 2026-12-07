@@ -214,7 +214,11 @@ console.log('6 variants / 5 original cards / 6 source QR / services / URLs / his
 
 // Verification is scoped: official venue hours cannot certify public water access.
 for(const r of d.routes){assert(r.routeAudit.outbound);assert(r.routeAudit.inbound);assert(r.routeAudit.turn);assert(r.routeAudit.checkedAt);}
-for(const r of d.resources)for(const s of r.services)if(s.existenceVerified){assert(s.evidence.some(e=>e.kind==='official'&&e.url));assert(s.lastCheckedAt);assert.notEqual(s.status,'verified');}
+for(const r of d.resources)for(const s of r.services)if(s.existenceVerified){
+  const supported=s.evidence.some(e=>e.kind==='official'&&e.url||
+    (s.accessPolicy==='staff-consent'&&e.kind==='project-contact'&&e.checkedAt&&e.note));
+  assert(supported);assert(s.lastCheckedAt);assert.notEqual(s.status,'verified');
+}
 assert.equal(poi.get('park-g-toilet').coordinates[0],22.6032925);
 assert.equal(poi.get('dreammall').coordinates,null);
 assert.equal(d.resources.find(r=>r.poiId==='ruh5').services[0].status,'pending');
@@ -257,6 +261,23 @@ console.log('Service access / MRT pricing scope / Google hours precedence PASS')
 const {groupResources,detailServices}=await import('../js/recommendations.js');
 const {stationLockers}=await import('../data/station-lockers.js');
 const visible=id=>groupResources(d,d.routes.find(r=>r.variantId===id));
+const shopId='marathons-world-kaohsiung';
+for(const r of d.routes){
+  const rows=groupResources(d,r,{includeOnRequest:true}).filter(x=>x.poiId===shopId);
+  assert.equal(rows.length,r.variantId==='heart-5'?1:0);
+  assert(!r.stopIds.includes(shopId));
+  assert(!visible(r.variantId).some(x=>x.poiId===shopId));
+  if(rows.length){
+    const services=detailServices(rows[0]);
+    assert.deepEqual(services.map(s=>s.type),['water']);
+    assert(serviceNeedsInquiry(services[0]));
+    assert.equal(services[0].publicLabel,'補水｜須先詢問');
+    assert.match(services[0].inquiryNote,/取得同意後再取水/);
+    assert.equal(services[0].fee,null);
+    assert.equal(openingHours(poi.get(shopId),rows[0]),'週一至週日 13:00–22:00');
+    assert.equal(new URL(mapsUrl(poi.get(shopId).mapPlaces[0],true)).searchParams.get('destination'),'22.6557793,120.3035926');
+  }
+}
 assert(!visible('harbor-108').some(r=>r.poiId==='ruh5'));
 assert(visible('central-52').find(r=>r.poiId==='gym').services.some(s=>s.type==='shower'));
 assert(!visible('heart-5').some(r=>r.poiId==='gym'));
