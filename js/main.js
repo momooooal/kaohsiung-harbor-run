@@ -1,7 +1,7 @@
 import {contactPage,mountContact} from './contact.js?v=join-2';
 import {publicRoutes} from './public-routes.js';
 import {aboutPage,mountAbout} from './about.js';
-import {communityPage} from './civic.js?v=public-20261203';
+import {communityPage,mountCivic} from './civic.js?v=participate-20261207';
 import {previewPage,mountPreview} from './route-preview.js';
 let catalog;
 import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=harbor-card-restore-20261204';
@@ -158,7 +158,7 @@ function render() {
 
 
   if(isGame)document.querySelector('.game-shell').after(notesSection('explore'));
-  if (path === '/community') renderResults();
+  if (path === '/community') {renderResults();dispose=mountCivic();}
   window.scrollTo(0, 0);
   if(path==='/about') dispose=mountAbout();
   if(path==='/contact'||path==='/about/contact') dispose=mountContact(undefined,contactSection);
