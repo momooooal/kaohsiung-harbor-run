@@ -1,9 +1,8 @@
 import { ArrowDownRight, Store, TrendingUp, Users } from 'lucide-react';
 
 const JUMP_LINKS = [
-  { label: '519 份跑者與店家心聲', href: '#runner-needs', icon: Users },
   { label: '走跑高雄 1.0–3.0 歷程', href: '#evolution-timeline', icon: TrendingUp },
-  { label: '友善店家與包容設計', href: '#what-we-do', icon: Store },
+  { label: '地圖如何做出來', href: '#what-we-do', icon: Store },
 ];
 
 export function IntroHeaderSection() {
@@ -35,7 +34,7 @@ export function IntroHeaderSection() {
             </h1>
 
             <p className="mt-4 max-w-[58ch] text-base leading-relaxed text-[#485e6b]">
-              從三年「走跑高雄 1.0～3.0」累積的城市運動能量出發，我們蒐集了 519 位跑者與在地店家的真實聲音，把大家跑步時最需要的廁所、補水站、照明與友善店家，整理成這張出發前就能查的友善跑步地圖。
+              從三年「走跑高雄 1.0～3.0」累積的城市運動能量出發，並於115年辦理「高雄市友善跑步地圖公民參與計畫」，我們蒐集了494位跑者與25家在地店家的真實聲音，把大家跑步時最需要的廁所、補水站、照明與友善店家，整理成這張出發前就能查的友善跑步地圖。
             </p>
 
             {/* 3 Functional Smooth-Scroll Anchor Controls */}

@@ -11,25 +11,22 @@ import { LINKS } from '../data/programData';
 
 const GOALS = [
   {
-    title: '女性夜跑與安全動線',
-    description:
-      '超過六成女性跑者在傍晚後運動，特別在意夜間照明、遮陽與休息座位。地圖優先標註明亮路段與超商等安全求助點，讓夜跑更安心。',
+    title: '先聽跑者和店家怎麼說',
+    description: '問卷分別詢問跑者在途中需要什麼，以及店家願意提供哪些服務。',
     icon: Moon,
     iconBg: '#fdf0e2',
     iconColor: '#d47b2c',
   },
   {
-    title: '高齡與無障礙陪跑支持',
-    description:
-      '考量清晨運動的高齡跑者與視障／聽障陪跑團體需求，盤點平坦封閉的操場與公園環線，標示公廁、AED 急救點與大眾運輸接駁。',
+    title: '坐下來談，也一起去走',
+    description: '10 月 26 日，跑友與店家討論路面、照明與補給，再走一趟港灣。',
     icon: Accessibility,
     iconBg: '#e6f5f3',
     iconColor: '#0f7673',
   },
   {
-    title: '在地友善店家串聯',
-    description:
-      '串聯願意提供免費飲水、借用廁所與跑友專屬折扣的運動用品店、咖啡館、超商與早餐店，讓補給與人情味成為跑步的風景。',
+    title: '把沿途資源放上地圖',
+    description: '依路線整理交通、廁所、飲水與寄物資訊，出發前就能查看。',
     icon: CupSoda,
     iconBg: '#edf2f6',
     iconColor: '#0b3451',
@@ -39,7 +36,7 @@ const GOALS = [
 export function WhatWeDoAndFooter() {
   return (
     <>
-      {/* Section: 這張地圖想為高雄多做些什麼？ (Exact Match to Stitch Screenshot 3) */}
+      {/* Section: 這張地圖怎麼做出來？ (Exact Match to Stitch Screenshot 3) */}
       <section
         id="what-we-do"
         className="border-t border-[#e4eeec] bg-white py-14 sm:py-16 lg:py-20"
@@ -47,10 +44,10 @@ export function WhatWeDoAndFooter() {
         <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
           <div>
             <h2 className="text-2xl font-extrabold tracking-tight text-[#0b3451] sm:text-3xl">
-              這張地圖想為高雄多做些什麼？
+              這張地圖怎麼做出來？
             </h2>
             <p className="mt-1.5 text-sm text-[#5a707c] sm:text-base">
-              把跑者的需求、店家的熱情與不同族群的安心運動條件，通通放進地圖裡
+              從問卷到港灣踩線，一步步整理出跑者出門前用得到的資訊。
             </p>
           </div>
 

@@ -3,6 +3,14 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, ArrowUpRight, Pause, Play, X } from 'lucide-react';
 import { LINKS } from '../data/programData';
 
+import {history} from '../../../data/project-history.js';
+
+const decimal = (value: number, scale: number) =>
+  (value / scale).toLocaleString('zh-TW', {maximumFractionDigits: 2});
+const steps = (value: number) => decimal(value, 1e8) + ' 億步';
+const records = (value: number) => decimal(value, 1e4) + ' 萬筆';
+const distance = (value: number) => decimal(value, 1e4) + ' 萬公里';
+
 interface StageItem {
   id: 'v1' | 'v2' | 'hub' | 'v3' | 'map';
   year: string;
@@ -30,7 +38,7 @@ const STAGES: StageItem[] = [
     accentColor: '#138b89',
     accentSoft: '#e6f5f3',
     metrics: [
-      { label: '註冊會員', value: '7,000+ 人' },
+      { label: '註冊會員', value: '超過 7,000 人' },
       { label: '運動紀錄', value: '12 萬筆' },
       { label: '累積步數', value: '8.04 億步' },
       { label: '經典熱點', value: '12 處場域' },
@@ -41,16 +49,16 @@ const STAGES: StageItem[] = [
     year: '2025',
     shortTitle: '走跑高雄 2.0',
     roleLabel: '數據升級期',
-    statusLine: '2025.02 – 2025.12 · 馬拉松世界 APP × GPS 軌跡',
-    title: '走跑高雄 2.0：精準軌跡紀錄大爆發',
+    statusLine: '2025.02 啟動 · 截至 2025.12.31 · 馬拉松世界 APP × GPS 軌跡',
+    title: '走跑高雄 2.0：用 GPS 記錄每次走跑',
     description:
-      '升級串聯手機與運動手錶，完整紀錄配速、心率與 GPS 路線軌跡；運動熱點倍增至 24 處並延伸至馬拉松賽道與山徑，全年度市民合力跑出相當於繞地球 181 圈的驚人里程。',
+      '升級串聯手機與運動手錶，完整紀錄配速、心率與 GPS 路線軌跡；運動熱點倍增至 24 處並延伸至馬拉松賽道與山徑，跑者可以查看每次走跑的距離與配速。',
     accentColor: '#1570a6',
     accentSoft: '#e6f2fa',
     metrics: [
       { label: '參與人數', value: '7,525 人' },
-      { label: '運動紀錄', value: '141.9 萬筆' },
-      { label: '累積里程', value: '728.1 萬 km' },
+      { label: '運動紀錄', value: records(history[1].records) },
+      { label: '累積里程', value: distance(history[1].km) },
       { label: '運動熱點', value: '24 處場域' },
     ],
   },
@@ -67,7 +75,6 @@ const STAGES: StageItem[] = [
     accentSoft: '#e4f5f4',
     metrics: [
       { label: '使用費用', value: '完全免費' },
-      { label: '跑團規律率', value: '71.6% 週跑 3 次+' },
       { label: '核心功能', value: '揪團・找伴・分享' },
       { label: '共創力量', value: '在地跑者共創' },
     ],
@@ -78,7 +85,7 @@ const STAGES: StageItem[] = [
     year: '2026',
     shortTitle: '走跑高雄 3.0',
     roleLabel: '38 區永續期',
-    statusLine: '2026.04 – 2026.12 · 全市 38 區 × 一卡通綠點',
+    statusLine: '2026.04 啟動 · 截至 2026.12.03 · 全市 38 區 × 一卡通綠點',
     title: '走跑高雄 3.0：38 區全覆蓋與低碳綠點回饋',
     description:
       '場域大幅擴張至全高雄 38 個行政區（70 處運動熱點＋8 處登山景點），導入 GPS 打卡與漸進式成就勳章，更首創結合「一卡通綠點」讓運動里程直接折抵低碳生活消費。',
@@ -86,8 +93,8 @@ const STAGES: StageItem[] = [
     accentSoft: '#fdeee7',
     metrics: [
       { label: '參與人數', value: '8,900 人' },
-      { label: '累積步數', value: '157.5 億步' },
-      { label: '累積里程', value: '669.8 萬 km' },
+      { label: '累積步數', value: steps(history[2].steps) },
+      { label: '累積里程', value: distance(history[2].km) },
       { label: '覆蓋範圍', value: '38 區 78 處' },
     ],
     cta: { label: '前往走跑高雄 3.0', href: LINKS.runKaohsiung3 },
@@ -105,9 +112,8 @@ const STAGES: StageItem[] = [
     accentSoft: '#e6f5f3',
     metrics: [
       { label: '蒐集心聲', value: '519 份（跑者＋店家）' },
-      { label: '首要需求', value: '廁所 76.3% / 飲水 71.5%' },
-      { label: '店家合作意願', value: '84.0% 願意加入' },
-      { label: '改路線意願', value: '84.6% 願為友善店繞路' },
+      { label: '座談實到', value: '32 人' },
+      { label: '港灣踩線', value: '105 人次' },
     ],
     cta: { label: '立即查看友善地圖', href: LINKS.map },
   },
@@ -131,65 +137,31 @@ interface CompareMetric {
   tabLabel: string;
   heading: string;
   badge: string;
-  rows: { phase: string; value: number; display: string; muted?: boolean }[];
+  rows: { phase: string; value: number | null; display: string }[];
+}
+
+type Phase = (typeof history)[number];
+
+function rows(value: (phase: Phase) => number | null, format: (n: number, phase: Phase) => string) {
+  return history.map(phase => {
+    const n = value(phase);
+    return {phase: phase.year + ' · 走跑高雄 ' + phase.version, value:n,
+      display:n == null ? '未提供里程' : format(n, phase)};
+  });
 }
 
 const THREE_YEAR_METRICS: CompareMetric[] = [
-  {
-    id: 'steps',
-    tabLabel: '累積步數',
-    heading: '累積運動步數（億步）',
-    badge: '成長近 20 倍',
-    rows: [
-      { phase: '2024 · 走跑高雄 1.0', value: 8.04, display: '8.04 億步' },
-      { phase: '2025 · 走跑高雄 2.0', value: 92.19, display: '92.19 億步' },
-      { phase: '2026 · 走跑高雄 3.0', value: 157.53, display: '157.53 億步' },
-    ],
-  },
-  {
-    id: 'records',
-    tabLabel: '運動紀錄',
-    heading: '運動紀錄筆數（萬筆）',
-    badge: '成長逾 11 倍',
-    rows: [
-      { phase: '2024 · 走跑高雄 1.0', value: 12, display: '12 萬筆' },
-      { phase: '2025 · 走跑高雄 2.0', value: 141.95, display: '141.95 萬筆' },
-      { phase: '2026 · 走跑高雄 3.0', value: 141.77, display: '141.77 萬筆' },
-    ],
-  },
-  {
-    id: 'hotspots',
-    tabLabel: '熱點數量',
-    heading: '智慧運動場域（處）',
-    badge: '成長逾 6.5 倍',
-    rows: [
-      { phase: '2024 · 走跑高雄 1.0', value: 12, display: '12 處經典熱點' },
-      { phase: '2025 · 走跑高雄 2.0', value: 24, display: '24 處運動熱點' },
-      { phase: '2026 · 走跑高雄 3.0', value: 78, display: '78 處（全高雄 38 區）' },
-    ],
-  },
-  {
-    id: 'people',
-    tabLabel: '參與人數',
-    heading: '累計參與人數（人）',
-    badge: '三期累計破 2.3 萬',
-    rows: [
-      { phase: '2024 · 走跑高雄 1.0', value: 7000, display: '7,000+ 人' },
-      { phase: '2025 · 走跑高雄 2.0', value: 7525, display: '7,525 人' },
-      { phase: '2026 · 走跑高雄 3.0', value: 8900, display: '8,900 人' },
-    ],
-  },
-  {
-    id: 'distance',
-    tabLabel: '累積里程',
-    heading: '累積總運動里程（萬公里）',
-    badge: '合計繞地球 348 圈',
-    rows: [
-      { phase: '2024 · 走跑高雄 1.0', value: 0, display: '以步數計算', muted: true },
-      { phase: '2025 · 走跑高雄 2.0', value: 728.15, display: '728.15 萬公里' },
-      { phase: '2026 · 走跑高雄 3.0', value: 669.84, display: '669.84 萬公里' },
-    ],
-  },
+  {id:'steps', tabLabel:'累積步數', heading:'累積運動步數（億步）',
+   badge:'總累計步數　' + steps(history.reduce((total, phase) => total + phase.steps, 0)),
+   rows:rows(p => p.steps, steps)},
+  {id:'records', tabLabel:'運動紀錄', heading:'運動紀錄（萬筆）', badge:'',
+   rows:rows(p => p.records, records)},
+  {id:'hotspots', tabLabel:'場域數量', heading:'運動場域（處）', badge:'3.0 場域數是首期的 6.5 倍',
+   rows:rows(p => p.hotspots + (p.hikes || 0), (_,p) => p.hotspots+' 處運動熱點'+(p.hikes ? '＋'+p.hikes+' 處登山景點' : ''))},
+  {id:'people', tabLabel:'參與人數', heading:'參與人數（人）', badge:'',
+   rows:rows(p => p.participants ?? p.registeredOver, (n,p) => p.registeredOver ? '超過 7,000 名註冊會員' : n.toLocaleString('zh-TW')+' 人')},
+  {id:'distance', tabLabel:'累積里程', heading:'累積運動里程（萬公里）', badge:'',
+   rows:rows(p => p.km, distance)},
 ];
 
 function StageArtwork({ stageId }: { stageId: StageItem['id'] }) {
@@ -287,7 +259,7 @@ export function EvolutionTimelineSection() {
   const metric =
     THREE_YEAR_METRICS.find((m) => m.id === activeMetricId) ??
     THREE_YEAR_METRICS[0];
-  const maxMetricVal = Math.max(...metric.rows.map((r) => r.value), 1);
+  const maxMetricVal = Math.max(...metric.rows.map((r) => r.value ?? 0), 1);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -669,7 +641,7 @@ export function EvolutionTimelineSection() {
                 三年走跑高雄數據一覽
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#5a707c]">
-                切換下方指標，直觀比較 1.0 到 3.0 期間市民參與熱度與場域規模的躍升幅度。
+                年份為各期啟動年。2.0 統計至 2025.12.31，3.0 至 2026.12.03。
               </p>
 
               <div
@@ -712,10 +684,8 @@ export function EvolutionTimelineSection() {
 
               <div className="mt-4 space-y-4">
                 {metric.rows.map((row, idx) => {
-                  const pct = row.muted
-                    ? 8
-                    : Math.max(Math.round((row.value / maxMetricVal) * 100), 8);
-                  const barColor = row.muted
+                  const pct = ((row.value ?? 0) / maxMetricVal) * 100;
+                  const barColor = row.value == null
                     ? '#c6d4d6'
                     : idx === 0
                     ? '#85949c'
