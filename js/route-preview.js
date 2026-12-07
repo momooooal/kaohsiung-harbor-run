@@ -235,7 +235,7 @@ export function mountPreview(data,route,sectionId){
     visits.push({id,label,d,bearing,branch,order:branch?d:fullStation(d)});
   }
   const heart=route.variantId==='heart-5';
-  const stopDistances=new Map();
+  const stopDistances=new Map(),mapStops=[];
   for(const [i,id] of route.stopIds.entries()){
     const stop=stops.find(p=>p.id===id);
     if(!stop)continue;
@@ -244,6 +244,10 @@ export function mountPreview(data,route,sectionId){
     let d;
     if(first)d=origin;
     else if(last)d=mainLengths.at(-1);
+    // The public card locates the Love River district. The walking visit is
+    // on the east-bank approach before turning onto Minsheng Road.
+    else if(route.variantId==='central-52'&&id==='love')
+      d=nearestDistance(main,mainLengths,project(waterfrontStarts['hedong-minsheng'].coordinates));
     else if(heart&&id==='vision')d=forkDistance;
     else if(heart){
       const range=returning?[forkIndex]:[0,forkIndex+1];
@@ -251,6 +255,7 @@ export function mountPreview(data,route,sectionId){
     }else d=nearestDistance(main,mainLengths,stop.point);
     const suffix=first?'起點':last?'終點':heart&&id==='heart'?(returning?'回程':'去程'):['vision','central'].includes(id)?'折返點':'';
     const visitId=returning?id+(last?'-finish':'-return'):id;
+    mapStops.push(sample(d).p);
     add(visitId,stop.name+(suffix?'（'+suffix+'）':''),d);
     if(!returning)stopDistances.set(id,d);
   }
@@ -491,7 +496,7 @@ export function mountPreview(data,route,sectionId){
     }
     skyDome.position.copy(p);ground.position.x=p.x;ground.position.z=p.z;grass.offset.set(p.x*90/620,-p.z*90/620);
     mini.clearRect(0,0,150,110);mini.beginPath();points.forEach((v,i)=>mini[i?'lineTo':'moveTo'](...flat(v)));mini.strokeStyle='#155a59';mini.lineWidth=1.8;mini.stroke();
-    for(const stop of stops){mini.beginPath();mini.arc(...flat(stop.point),2.3,0,Math.PI*2);mini.fillStyle='#fff';mini.fill();mini.stroke();}
+    for(const point of mapStops){mini.beginPath();mini.arc(...flat(point),2.3,0,Math.PI*2);mini.fillStyle='#fff';mini.fill();mini.stroke();}
     mini.save();mini.translate(...flat(p));mini.rotate(Math.atan2(facing.z,facing.x));mini.beginPath();mini.moveTo(7,0);mini.lineTo(-4,-4);mini.lineTo(-4,4);mini.closePath();mini.fillStyle='#bd491c';mini.fill();mini.restore();
     const closest=nearest(p);
     if(spur)spur.disabled=spurEnabled&&distance>fullLengths[forkIndex]+.01&&distance<fullLengths[joinIndex]-.01;
