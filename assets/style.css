@@ -1378,3 +1378,31 @@ body:has(#game-stage) .site-header {
 .contact-form :disabled {cursor:not-allowed}
 .contact-form fieldset:disabled .btn {opacity:.6}
 .contact-availability {font-weight:700}
+
+.contact-page .contact-jumps,.join-steps {display:flex;flex-wrap:wrap;gap:.65rem 1.2rem}
+.contact-jumps a {color:#0a5d61;font-weight:700;padding:.65rem .1rem;text-underline-offset:.28em}
+.contact-page [id] {scroll-margin-top:6.5rem}
+.contact-page #contact-runner {max-width:44rem;margin:1.8rem 0 3rem}
+.contact-page #merchant-invite {border-top:4px solid #14857e;padding-top:1.5rem}
+#merchant-invite>h2 {margin:.25rem 0;font-size:clamp(1.4rem,3vw,2rem)}
+#merchant-invite>p {max-width:47em}
+.merchant-layout {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(1rem,3vw,3rem);align-items:start}
+.merchant-previews {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+.merchant-previews figure {margin:0}
+.merchant-previews figcaption {font-size:.94rem;margin-top:.6rem}
+.merchant-previews figcaption b {display:block;color:#0b3451;font-size:1.04rem}
+.shop-demo {height:10.5rem;position:relative;overflow:hidden;border-radius:.7rem;border:1px solid #bacdc9;color:#163952}
+.demo-tag {position:absolute;z-index:1;top:.45rem;left:.45rem;font-size:.75rem;background:#fff;color:#26485a;padding:.1rem .4rem;border-radius:.3rem}
+.demo-map {background:linear-gradient(145deg,transparent 46%,#168980 46% 48%,transparent 48%),repeating-linear-gradient(35deg,transparent 0 32px,white 33px 40px),repeating-linear-gradient(115deg,#dce7d8 0 30px,#f9faf2 31px 39px)}
+.demo-pin {position:absolute;top:32%;left:45%;color:#b84215;font-size:1.8rem;text-shadow:0 0 3px #fff}
+.demo-place,.demo-interact {position:absolute;bottom:.55rem;inset-inline:.5rem;background:white;padding:.4rem .6rem;border-radius:.4rem;font-size:.85rem}
+.demo-place span {display:block}.demo-street {background:linear-gradient(148deg,transparent 60%,#8f9ea1 60%),linear-gradient(32deg,transparent 38%,#d7c8ae 38% 49%,transparent 49%),linear-gradient(#b1d7de 0 43%,#e4d7b6 43% 70%,#b4a998 70%)}
+.demo-store {position:absolute;left:17%;top:27%;background:#fff5d5;border-bottom:1rem solid #567a77;border-top:.45rem solid #d68146;padding:.1rem .6rem;font-weight:bold}
+.demo-interact {background:#16465b;color:white;text-align:center}
+.join-steps {padding-left:1.35rem;column-gap:2.1rem;font-weight:650;color:#175d61}
+.contact-page #contact-shop {padding:1rem 1.2rem 0;background:#f1f7f5;border-radius:.7rem}
+.contact-form .services {display:flex;gap:.45rem;flex-wrap:wrap}
+.contact-form .services label {display:inline-flex;align-items:center;margin:.2rem 0;padding:.36rem .6rem;border:1px solid #9bbab6;border-radius:1rem;font-size:.92rem}
+.contact-form .services input {width:1rem;height:1rem;accent-color:#0b6d65}
+.contact-form small {display:block;margin-top:-.75rem;color:#38535c}
+@media(max-width:760px){.merchant-layout {grid-template-columns:1fr}.shop-demo {height:9.6rem}.contact-page {padding-block:1.6rem}}

@@ -1,4 +1,4 @@
-import {contactPage,mountContact} from './contact.js?v=live-1';
+import {contactPage,mountContact} from './contact.js?v=join-2';
 import {publicRoutes} from './public-routes.js';
 import {aboutPage,mountAbout} from './about.js';
 import {communityPage} from './civic.js?v=public-20261203';
@@ -129,7 +129,8 @@ function render() {
   const entrance=stationExitById.get(exitId);
   const sectionLink=requested.match(/^\/explore\/run\/([^/]+)\/from\/([^/]+)$/);
   const retiredExperience=midLeg || ['/explore/walk','/explore/activity'].includes(requested);
-  const path = retiredExperience ? '/explore' : sectionLink ? '/explore/run/'+sectionLink[1] : entrance ? '/explore' : requested;
+  const contactSection=requested.match(/^\/contact\/(runner|shop)$/)?.[1];
+  const path = contactSection?'/contact':retiredExperience ? '/explore' : sectionLink ? '/explore/run/'+sectionLink[1] : entrance ? '/explore' : requested;
   const pages = { '/': home, '/map': recommendationsPage, '/map/resources': recommendationsPage, '/routes/bay': routePage, '/explore/film': filmPage, '/explore/activity': explorePage, '/explore/short': explorePage, '/explore/walk': explorePage, '/explore': explorePage, '/community': communityPage, '/about/contact': contactPage, '/contact': contactPage, '/about': aboutPage };
   const previewId=path.startsWith('/explore/run/')?path.slice(13):null;const preview=!entrance&&(path==='/explore'||previewId);const chosen=catalog.routes.find(r=>r.variantId===previewId)||catalog.routes[0];
   const recommendedId=path.startsWith('/run/')?path.slice(5):null;
@@ -160,7 +161,7 @@ function render() {
   if (path === '/community') renderResults();
   window.scrollTo(0, 0);
   if(path==='/about') dispose=mountAbout();
-  if(path==='/contact'||path==='/about/contact') dispose=mountContact();
+  if(path==='/contact'||path==='/about/contact') dispose=mountContact(undefined,contactSection);
   if(path==='/explore/walk'||entrance)document.querySelector('#game-stage')?.scrollIntoView({block:'center'});
   document.title = `${path === '/' ? '跑出你的高雄' : path==='/about' ? '計畫介紹' : preview ? chosen.name+' · 3D 探索' : document.querySelector('main h1')?.textContent || '跑出你的高雄'}｜友善跑步地圖`;
 }
