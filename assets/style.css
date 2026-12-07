@@ -1406,3 +1406,8 @@ body:has(#game-stage) .site-header {
 .contact-form .services input {width:1rem;height:1rem;accent-color:#0b6d65}
 .contact-form small {display:block;margin-top:-.75rem;color:#38535c}
 @media(max-width:760px){.merchant-layout {grid-template-columns:1fr}.shop-demo {height:9.6rem}.contact-page {padding-block:1.6rem}}
+
+.home-needs{list-style:none;padding:0;margin:1rem 0 1.5rem;max-width:38rem}
+.home-needs li{display:grid;grid-template-columns:7em minmax(0,1fr) 4em;align-items:center;gap:.6rem;margin:.5rem 0}
+.home-needs meter{width:100%;accent-color:#087b71}
+.home-needs strong{text-align:right;font-variant-numeric:tabular-nums}

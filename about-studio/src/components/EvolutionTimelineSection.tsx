@@ -151,15 +151,15 @@ function rows(value: (phase: Phase) => number | null, format: (n: number, phase:
 }
 
 const THREE_YEAR_METRICS: CompareMetric[] = [
-  {id:'steps', tabLabel:'累積步數', heading:'累積運動步數（億步）',
-   badge:'總累計步數　' + steps(history.reduce((total, phase) => total + phase.steps, 0)),
-   rows:rows(p => p.steps, steps)},
+  {id:'steps', tabLabel:'累積步數', heading:'運動步數（億步）',
+   badge:'總累計步數　' + steps(history[2].steps),
+   rows:rows(p => p.periodStepsYi, n => n.toFixed(2) + ' 億步')},
   {id:'records', tabLabel:'運動紀錄', heading:'運動紀錄（萬筆）', badge:'',
    rows:rows(p => p.records, records)},
   {id:'hotspots', tabLabel:'場域數量', heading:'運動場域（處）', badge:'3.0 場域數是首期的 6.5 倍',
    rows:rows(p => p.hotspots + (p.hikes || 0), (_,p) => p.hotspots+' 處運動熱點'+(p.hikes ? '＋'+p.hikes+' 處登山景點' : ''))},
-  {id:'people', tabLabel:'參與人數', heading:'參與人數（人）', badge:'',
-   rows:rows(p => p.participants ?? p.registeredOver, (n,p) => p.registeredOver ? '超過 7,000 名註冊會員' : n.toLocaleString('zh-TW')+' 人')},
+  {id:'people', tabLabel:'參與人數', heading:'參與人數（人）', badge:'三期累計破2.3萬人',
+   rows:rows(p => p.participants ?? p.registeredOver, (n,p) => p.registeredOver ? '7000+人' : n.toLocaleString('zh-TW')+' 人')},
   {id:'distance', tabLabel:'累積里程', heading:'累積運動里程（萬公里）', badge:'',
    rows:rows(p => p.km, distance)},
 ];

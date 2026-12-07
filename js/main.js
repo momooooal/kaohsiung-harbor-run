@@ -51,7 +51,7 @@ function home() {
     <a class="feature-card" href="#/community"><div class="art community-art"><span class="bars"></span><span class="dot"></span></div><div class="copy"><div class="num">03 / COMMUNITY</div><h3>公民共創</h3><p>從市民的想法出發，一起打造更友善的運動城市。</p><span class="go" aria-hidden="true">↗</span></div></a>
     <a class="feature-card" href="#/about"><div class="art about-art"></div><div class="copy"><div class="num">04 / THE PROJECT</div><h3>計畫介紹</h3><p>了解這張地圖如何從市民需求一步步誕生。</p><span class="go" aria-hidden="true">↗</span></div></a>
   </div></div></section>
-  <section class="section wrap"><h2>跑者想找到什麼？</h2><p>76.3% 的受訪跑者希望途中找得到廁所。</p><a class="btn dark citizen-button" href="#/community">看市民想法</a></section>`;
+  <section class="section wrap"><h2>跑者想找到什麼？</h2><p>跑友希望沿途找得到廁所與補水，也在意路線資訊、夜間照明和遮陽空間。</p><ul class="home-needs"><li><span>廁所</span><meter min="0" max="100" value="76.3" aria-label="廁所"></meter><strong>76.3%</strong></li><li><span>飲水補給</span><meter min="0" max="100" value="71.5" aria-label="飲水補給"></meter><strong>71.5%</strong></li><li><span>跑步路線資訊</span><meter min="0" max="100" value="37.9" aria-label="跑步路線資訊"></meter><strong>37.9%</strong></li><li><span>夜間照明</span><meter min="0" max="100" value="34.4" aria-label="夜間照明"></meter><strong>34.4%</strong></li><li><span>遮陽空間</span><meter min="0" max="100" value="31.2" aria-label="遮陽空間"></meter><strong>31.2%</strong></li></ul><a class="btn dark citizen-button" href="#/community">看市民想法</a></section>`;
 }
 
 function mapPriorities(){
