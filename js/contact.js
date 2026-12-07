@@ -1,5 +1,5 @@
 // Set to the deployed Google Apps Script /exec URL after owner authorization.
-export const contactEndpoint = '';
+export const contactEndpoint = 'https://script.google.com/macros/s/AKfycbxmOEvG-b3nWlN_yE2oQIUAsWtXFtozeP-9rMnYyj38dAoqNFfNbpfI9Sycx3gZAoPx/exec';
 
 function form(kind) {
   const shop = kind === 'shop';

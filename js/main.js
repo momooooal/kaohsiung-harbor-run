@@ -1,4 +1,4 @@
-import {contactPage,mountContact} from './contact.js';
+import {contactPage,mountContact} from './contact.js?v=live-1';
 import {publicRoutes} from './public-routes.js';
 import {aboutPage,mountAbout} from './about.js';
 import {communityPage} from './civic.js?v=public-20261203';
