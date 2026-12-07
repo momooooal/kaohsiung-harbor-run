@@ -227,26 +227,41 @@ export function mountPreview(data,route,sectionId){
     return {index,p,tangent};
   }
   const destination=el('preview-stop');destination.length=1;
+  const visits=[];
+  const forkDistance=mainLengths[forkIndex]??Infinity;
+  const extraLength=hasSpur?fullLengths[joinIndex]-forkDistance:0;
+  const fullStation=d=>d===mainLengths.at(-1)?fullLengths.at(-1):d>forkDistance?d+extraLength:d;
+  function add(id,label,d,bearing,branch=false){
+    visits.push({id,label,d,bearing,branch,order:branch?d:fullStation(d)});
+  }
+  const heart=route.variantId==='heart-5';
   const stopDistances=new Map();
-  for(const stop of stops){
-    let d=nearestDistance(points,lengths,stop.point);
-    if(harbor&&stop.id===route.stopIds[0])d=origin;
-    if(harbor&&stop.id===route.stopIds.at(-1))d=total;
-    destination.add(new Option(stop.name,String(d)));stopDistances.set(stop.id,d);
+  for(const [i,id] of route.stopIds.entries()){
+    const stop=stops.find(p=>p.id===id);
+    if(!stop)continue;
+    const first=i===0,last=i===route.stopIds.length-1;
+    const returning=route.stopIds.indexOf(id)<i;
+    let d;
+    if(first)d=origin;
+    else if(last)d=mainLengths.at(-1);
+    else if(heart&&id==='vision')d=forkDistance;
+    else if(heart){
+      const range=returning?[forkIndex]:[0,forkIndex+1];
+      d=nearestDistance(main.slice(...range),mainLengths.slice(...range),stop.point);
+    }else d=nearestDistance(main,mainLengths,stop.point);
+    const suffix=first?'起點':last?'終點':heart&&id==='heart'?(returning?'回程':'去程'):['vision','central'].includes(id)?'折返點':'';
+    const visitId=returning?id+(last?'-finish':'-return'):id;
+    add(visitId,stop.name+(suffix?'（'+suffix+'）':''),d);
+    if(!returning)stopDistances.set(id,d);
   }
-  const spurStops=new Map();
   const startSurface=harbor?harborStartSurface(scene,points,lengths,origin,stopDistances.get('decathlon')):null;
-  if(route.variantId==='heart-5'){
-    spurStops.set('vision-north-bank',fullLengths[at('north')]);
-    destination.add(new Option('河西一路北岸（願景橋延伸探索）','vision-north-bank'));
-  }
+  if(heart)add('vision-north-bank','河西一路北岸（願景橋延伸）',fullLengths[at('north')],undefined,true);
   if(harbor){
+    add('shihjia-approach','獅甲站外（起點前延伸）',0);
     const turn=at('gym'),outbound=full.slice(forkIndex,turn+1);
     const forecourt=nearestDistance(outbound,fullLengths.slice(forkIndex,turn+1),project([22.6105965,120.3013309]));
-    spurStops.set('xinguang-gym-forecourt',forecourt);
-    spurStops.set('gym',fullLengths[turn]);
-    destination.add(new Option('新光路總館前廣場（展覽館支線）','xinguang-gym-forecourt'));
-    destination.add(new Option('泓荒之力健身房（展覽館支線）','gym'));
+    add('xinguang-gym-forecourt','新光路總館前廣場（展覽館支線）',forecourt,undefined,true);
+    add('gym','泓荒之力健身房（展覽館支線）',fullLengths[turn],undefined,true);
   }
   for(const [id,start] of Object.entries(waterfrontStarts)){
     if(start.route!==route.variantId)continue;
@@ -263,9 +278,14 @@ export function mountPreview(data,route,sectionId){
       if(gap<best){best=gap;along=lengths[i-1]+a.distanceTo(foot);}
     }
     if(best>10)continue;
-    const option=new Option(start.name,String(along));option.dataset.bearing=String(start.bearing);
+    add(id,start.name,along,start.bearing);
+  }
+  visits.sort((a,b)=>a.order-b.order||Number(a.label.endsWith('（終點）'))-Number(b.label.endsWith('（終點）')));
+  const byId=new Map(visits.map(v=>[v.id,v]));
+  for(const [i,v] of visits.entries()){
+    const option=new Option((i+1)+'. '+v.label,v.id);
+    option.dataset.station=v.order;
     destination.add(option);
-    if(sectionId===id){relocate(along,start.bearing);destination.selectedIndex=destination.length-1;}
   }
   function relocate(d,bearing){
     distance=d;facingSign=harbor&&d>=total-.01?-1:1;offset=yaw=look=pitch=0;lastHeading=null;keys.clear();dirty=true;
@@ -274,17 +294,16 @@ export function mountPreview(data,route,sectionId){
       look=Math.atan2(Math.sin(angle),Math.cos(angle));
     }
   }
-  function depart(value,bearing){
-    if(spurStops.has(value)){useSpur(true);relocate(spurStops.get(value));}
-    else if(value!==''){
-      const mainDistance=Number(value);
-      relocate(spurEnabled&&mainDistance>mainLengths[forkIndex]?mainDistance+fullLengths[joinIndex]-mainLengths[forkIndex]:mainDistance,bearing);
-    }
-    destination.value='';stage.focus({preventScroll:true});
+  function depart(id){
+    const visit=byId.get(id);
+    if(!visit)return;
+    if(visit.branch)useSpur(true);
+    relocate(visit.branch||!spurEnabled?visit.d:fullStation(visit.d),visit.bearing);
+    destination.value=id;
+    stage.focus({preventScroll:true});
   }
-  destination.onchange=()=>depart(destination.value,destination.selectedOptions[0]?.dataset.bearing);
-  if(spurStops.has(sectionId))depart(sectionId);
-  else if(stopDistances.has(sectionId))depart(String(stopDistances.get(sectionId)));
+  destination.onchange=()=>depart(destination.value);
+  if(sectionId)depart(sectionId);
   const quality=el('preview-quality');quality.value='near';
   let shadowX=Infinity,shadowZ=Infinity;
   function sunlight(){
@@ -307,7 +326,7 @@ export function mountPreview(data,route,sectionId){
   el('preview-mode').onchange=e=>{avatar.dispose();mode=e.target.value;access.hidden=!['wheelchair','cane'].includes(mode);avatar=routeActor(mode);scene.add(avatar.root);avatar.root.traverse(o=>{if(o.isMesh)o.castShadow=quality.value==='on';});dirty=true;};
   el('preview-camera').onclick=e=>{third=!third;updateLens();dirty=true;e.currentTarget.textContent=third?'切換至第一人稱':'切換至第三人稱';};
   el('preview-camera').onpointerdown=e=>{if(document.activeElement===stage)e.preventDefault();};
-  el('preview-reset').onclick=()=>{relocate(origin);stage.focus({preventScroll:true});};
+  el('preview-reset').onclick=()=>depart(route.stopIds[0]);
   el('preview-pause').onclick=()=>pause(!paused);
   el('preview-travel').onchange=()=>{yaw=look=0;keys.clear();dirty=true;};
   const aliases={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
@@ -477,8 +496,12 @@ export function mountPreview(data,route,sectionId){
     const closest=nearest(p);
     if(spur)spur.disabled=spurEnabled&&distance>fullLengths[forkIndex]+.01&&distance<fullLengths[joinIndex]-.01;
     services?.update(p,mode,closest,camera);
-    const pct=Math.floor(Math.max(0,distance-origin)/(total-origin)*100);
-    el('preview-position').textContent=(distance<origin?'獅甲站外延伸段':spur?.disabled?(harbor?'展覽館・泓荒之力支線':'願景橋東側・過橋延伸'):closest.name+'附近')+' · '+pct+'%';
+    const pct=distance>=total-.01?100:Math.floor(Math.max(0,distance-origin)/(total-origin)*100);
+    const selected=byId.get(destination.value);
+    const nearby=selected&&Math.abs(distance-(selected.branch||!spurEnabled?selected.d:fullStation(selected.d)))<2&&(!selected.branch||spurEnabled);
+    if(selected&&!nearby)destination.value='';
+    el('preview-position').dataset.distance=distance.toFixed(2);
+    el('preview-position').textContent=(nearby?selected.label:distance<origin?'獅甲站外延伸段':spur?.disabled?(harbor?'展覽館・泓荒之力支線':'願景橋東側・過橋延伸'):closest.name+'附近')+' · '+pct+'%';
     renderer.render(scene,camera);
   }
   cleanup=()=>{if(!active)return;active=false;cancelAnimationFrame(frame);observer.disconnect();controller.abort();keys.clear();services?.dispose();for(const mesh of chunks.values())mesh.dispose?.();chunks.clear();sun.shadow.map?.dispose();avatar.dispose();city?.dispose();skyDome.geometry.dispose();skyDome.material.dispose();mapped.dispose();structures.dispose();grass.dispose();box.dispose();guide.dispose();land.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
