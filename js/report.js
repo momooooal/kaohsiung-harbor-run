@@ -13,7 +13,7 @@ import {stationExits,stationExitById} from '../data/station-exits.js';
 export function reportMap(route){
  if(!route?.published || route.status!=='verified' || route.kind!=='activity')return ()=>{};
  const host=document.createElement('section');host.className='wrap activity-guide';
- host.innerHTML='<header><div class="eyebrow">港灣踩線</div><h2></h2><p class="activity-meta"></p></header><p class="assembly"></p><div class="stop-list" aria-label="聚焦沿途地點"></div><div class="activity-map" aria-label="港灣踩線去回程圖"></div><p class="stop-detail" aria-live="polite"></p><h3>踩線當日的寄物與補給</h3><div class="activity-services"></div><a class="btn dark" href="#/explore">沿路線進入 3D 探索 ↗</a>';
+ host.innerHTML='<header><div class="eyebrow">港灣踩線</div><h2></h2><p class="activity-meta"></p></header><p class="assembly"></p><div class="stop-list" aria-label="聚焦沿途地點"></div><div class="activity-map" aria-label="港灣踩線去回程圖"></div><p class="stop-detail" aria-live="polite"></p><h3>踩線當日的寄物與補給</h3><div class="activity-services"></div>';
  document.querySelector('.page-intro').after(host);
  host.querySelector('h2').textContent=route.name;
  host.querySelector('.activity-meta').textContent=route.activityDate+'　·　'+route.activityDistanceLabel;

@@ -1,3 +1,4 @@
+import {publicRoutes} from './public-routes.js';
 import {aboutPage,mountAbout} from './about.js';
 import {communityPage} from './civic.js?v=public-20261203';
 import {previewPage,mountPreview} from './route-preview.js';
@@ -126,7 +127,8 @@ function render() {
   const exitId=requested.startsWith('/explore/station/')?requested.slice('/explore/station/'.length):null;
   const entrance=stationExitById.get(exitId);
   const sectionLink=requested.match(/^\/explore\/run\/([^/]+)\/from\/([^/]+)$/);
-  const path = sectionLink ? '/explore/run/'+sectionLink[1] : entrance ? '/explore' : midLeg ? '/explore/walk' : requested;
+  const retiredExperience=midLeg || ['/explore/walk','/explore/activity'].includes(requested);
+  const path = retiredExperience ? '/explore' : sectionLink ? '/explore/run/'+sectionLink[1] : entrance ? '/explore' : requested;
   const pages = { '/': home, '/map': recommendationsPage, '/map/resources': recommendationsPage, '/routes/bay': routePage, '/explore/film': filmPage, '/explore/activity': explorePage, '/explore/short': explorePage, '/explore/walk': explorePage, '/explore': explorePage, '/community': communityPage, '/about/contact': aboutPage, '/about': aboutPage };
   const previewId=path.startsWith('/explore/run/')?path.slice(13):null;const preview=!entrance&&(path==='/explore'||previewId);const chosen=catalog.routes.find(r=>r.variantId===previewId)||catalog.routes[0];
   const recommendedId=path.startsWith('/run/')?path.slice(5):null;
@@ -145,7 +147,7 @@ function render() {
   if(preview)dispose=mountPreview(catalog,chosen,sectionLink?.[2]);
   const isGame=[...(entrance?['/explore']:[]),'/explore/activity','/explore/short','/explore/walk'].includes(path);
   if (isGame) {
-    document.querySelector('.status-note').innerHTML = '<a href="#/explore/walk">十站連續步行</a> · <a href="#/explore/short">港灣去程練習</a> · <a href="#/explore/activity">港灣完整往返</a> · <a href="#/explore/station/O1-2">從街口走近捷運出口</a><p>3D 場景依地圖與街景建模。建物細節、尺度及通行空間為示意。</p>';
+    document.querySelector('.status-note').innerHTML = '<a href="#/explore/short">港灣去程練習</a> · <a href="#/explore/station/O1-2">從街口走近捷運出口</a><p>3D 場景依地圖與街景建模。建物細節、尺度及通行空間為示意。</p>';
     document.querySelector('#mission-list').innerHTML='<li>從哈瑪星出發，沿紅線走訪港灣。</li><li>在去程末端觀察折返方向。</li><li>全程模式沿回程路徑返回哈瑪星。</li>';
     document.querySelector('.game-help').textContent='點選畫面後用 WASD 或方向鍵移動及轉向，手機可按住方向鍵。按 E 或「觀察」可觀看鄰近地標全景，再按一次或前進即可返回。';
     document.querySelector('.game-shell').before(friendlyDirectory());
@@ -163,6 +165,7 @@ function render() {
 
 try {
   [data,catalog]=await Promise.all([loadData(),fetch(recommendationsUrl).then(r=>r.json())]);
+  catalog.routes=publicRoutes(catalog.routes);
   if (!data.routes.some(route => route.id === 'bay')) throw new Error('缺少駁二示範場域');
   addEventListener('hashchange', render);
   render();

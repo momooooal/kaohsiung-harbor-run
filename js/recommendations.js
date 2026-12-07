@@ -1,3 +1,4 @@
+import {publicRoutes} from './public-routes.js';
 import {stationLockers,lockerSizes} from '../data/station-lockers.js';
 import {createRouteMap} from './leaflet-route-map.js';
 export const recommendationsUrl=new URL('../data/recommendations.json?v=harbor-card-restore-20261204',import.meta.url);
@@ -70,10 +71,10 @@ export function mountRecommendations(id,initialResources=false){
  const dispose=()=>{stopped=true;mapAttempt++;map?.destroy();abort.abort();};
  (async()=>{
  const response=await fetch(recommendationsUrl,{signal:abort.signal});if(!response.ok)throw Error();const d=await response.json();if(stopped)return;
+ d.routes=publicRoutes(d.routes);
  const pois=new Map(d.pois.map(p=>[p.poiId,p.stationCoordinates?{...p,coordinates:p.stationCoordinates}:p])),r=d.routes.find(r=>r.variantId===id),label=p=>pois.get(p)?.name||p;
- const featured=['harbor-108','central-52','heart-5'];
  const routeCard=route=>`<article class="run-route-card"><img alt="" loading="lazy" src="${route.variantId==='harbor-108'?'assets/kaohsiung-pier.jpg':'assets/routes/photo-'+route.variantId+'.jpg'}"><div><h2>${esc(route.name)}</h2><p>${esc(route.display.description)}</p><a class="btn dark" href="${routeLink(route.variantId)}" aria-label="看路線：${esc(route.name)}">看路線</a></div></article>`;
- if(!r){document.title='友善地圖｜跑出你的高雄';host.innerHTML=`<div class="run-heading"><p class="breadcrumbs"><a href="#/">首頁</a> / 友善地圖</p><h1>友善地圖</h1><p>選一條喜歡的路線，準備出發。</p></div>${id?'<p role="status">找不到這條路線，請重新選擇。</p>':''}<div class="route-picks">${featured.map(id=>routeCard(d.routes.find(r=>r.variantId===id))).join('')}</div>`;host.removeAttribute('aria-busy');return;}
+ if(!r){document.title='友善地圖｜跑出你的高雄';host.innerHTML=`<div class="run-heading"><p class="breadcrumbs"><a href="#/">首頁</a> / 友善地圖</p><h1>友善地圖</h1><p>選一條喜歡的路線，準備出發。</p></div>${id?'<p role="status">找不到這條路線，請重新選擇。</p>':''}<div class="route-picks">${routeCard(d.routes[0])}</div><h2>其他路線</h2><div class="route-others">${d.routes.slice(1).map(routeCard).join('')}</div>`;host.removeAttribute('aria-busy');return;}
  document.title=r.name+'｜跑出你的高雄';const card=d.cards.find(c=>c.id===r.cardId),resources=groupResources(d,r),byResource=new Map(resources.map(x=>[x.poiId,x]));
  const turn=r.turnaroundIds?.[0],turnIndex=turn?r.stopIds.indexOf(turn):-1;
  const groups=r.cardPlaceGroups||{};
