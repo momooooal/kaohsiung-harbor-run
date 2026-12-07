@@ -38,22 +38,84 @@
 .civic-choices button,.photo-close {font:inherit;cursor:pointer;font-weight:650;border:1px solid #94b6b4;border-radius:1.4rem;background:white;color:#155f61;padding:.4rem .9rem;min-height:42px}
 .civic-choices button[aria-pressed=true] {background:#145b5f;color:white;border-color:#145b5f}
 .civic-panel[hidden] {display:none}
-.chapter-story,.poster-spread {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:clamp(1rem,4vw,3rem)}
+.chapter-story {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:clamp(1rem,4vw,3rem)}
 .story-photos {display:grid;gap:.75rem}.story-photos.count-1 {max-width:28rem}
 .story-photos.count-3 {grid-template-columns:repeat(3,minmax(0,1fr))}.story-photos.count-3 img {height:9rem;object-fit:cover}
-.civic-stories .poster-exhibit {background:#eff6ee;padding:clamp(1rem,3vw,2.2rem);border-radius:.8rem}
-.poster-images {display:flex;gap:.65rem;justify-content:flex-start}.poster-images figure {flex:0 1 12rem;min-width:0}
 .civic-pairs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2rem}
 .civic-actions {display:flex;gap:.75rem;flex-wrap:wrap}.civic .btn.dark {color:white}.civic .btn {text-decoration:none}
 .photo-lightbox {max-width:min(58rem,95vw);width:max-content;max-height:92dvh;box-sizing:border-box;background:white;color:#163348;border:0;border-radius:.65rem;padding:1rem}
 .photo-lightbox::backdrop {background:#0b2438cf}
 .photo-lightbox img {display:block;max-width:100%;max-height:67dvh;width:auto;height:auto;margin:.5rem auto;object-fit:contain}
 .photo-lightbox .photo-close {display:block;margin-left:auto}
-@media(max-width:700px){.civic-stories .participation-hero,.chapter-story,.poster-spread,.civic-pairs {grid-template-columns:1fr}.participation-hero dl {margin-bottom:0}.story-photos.count-3{grid-template-columns:repeat(2,minmax(0,1fr))}.story-photos.count-3 figure:first-child{grid-column:1/-1}.story-photos.count-3 figure:first-child img{height:auto}.civic-stories .poster-exhibit{margin-block:.7rem}.civic-choices button{padding:.4rem .7rem}}
+@media(max-width:700px){.civic-stories .participation-hero,.chapter-story,.civic-pairs {grid-template-columns:1fr}.participation-hero dl {margin-bottom:0}.story-photos.count-3{grid-template-columns:repeat(2,minmax(0,1fr))}.story-photos.count-3 figure:first-child{grid-column:1/-1}.story-photos.count-3 figure:first-child img{height:auto}.civic-choices button{padding:.4rem .7rem}}
 @media(prefers-reduced-motion:no-preference){.civic-panel:not([hidden]){animation:civic-reveal .16s ease-out}@keyframes civic-reveal{from{opacity:.75}to{opacity:1}}}
 .time-key {display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.85rem}
 .time-key i {display:inline-block;width:.85em;height:.85em;border-radius:50%;margin-right:.25em}
 .time-row {margin:.6rem 0}.time-bar {display:flex;overflow:hidden;border-radius:.35rem}
 .time-bar span {text-align:center;padding:.28rem 0;color:white;font-size:.85rem;font-weight:700;min-width:0}
 .time-0 {background:#0e7068}.time-1 {background:#8eb6b2}.time-2 {background:#a0471a}.time-3 {background:#254867}
-.poster-field {max-width:14rem;margin-top:1rem}
+/* Use the original poster proportions to balance each table with its field photo. */
+.civic-stories .poster-exhibit {
+  background:#eff6ee;
+  border-radius:.8rem;
+  padding:clamp(1rem,1.8vw,1.5rem);
+}
+.poster-exhibit h2 {margin:0}
+.poster-exhibit .civic-choices {margin:.65rem 0 1rem}
+.poster-exhibit .poster-spread {
+  display:grid;
+  grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+  align-items:start;
+  gap:clamp(1rem,1.8vw,1.5rem);
+}
+.poster-exhibit .poster-spread:where(:has(.poster-images figure + figure)) {
+  grid-template-columns:minmax(0,3fr) minmax(0,2fr);
+}
+.poster-exhibit .poster-spread:where(:has([data-photo="public-poster"])) {
+  grid-template-columns:minmax(0,1.17fr) minmax(0,1fr);
+}
+.poster-exhibit .poster-images {
+  display:grid;
+  grid-auto-columns:minmax(0,1fr);
+  grid-auto-flow:column;
+  align-items:start;
+  gap:clamp(.65rem,1.1vw,1rem);
+}
+.poster-exhibit .poster-spread h3 {margin:0;font-size:clamp(1.15rem,1.5vw,1.4rem)}
+.poster-exhibit .poster-spread ul {margin:.45rem 0 .8rem;padding-left:1.4rem}
+.poster-exhibit .poster-spread li {margin:0}
+.poster-exhibit .poster-spread li + li {margin-top:.2rem}
+.poster-exhibit figure {min-width:0}
+.poster-exhibit .civic-photo {overflow:visible;background:transparent}
+.poster-exhibit .poster-field img {border-radius:.5rem}
+.poster-exhibit figcaption {margin-top:.35rem;padding-right:3.3rem;line-height:1.5}
+.poster-exhibit .civic-photo span {
+  top:calc(100% + .35rem);
+  right:0;
+  bottom:auto;
+  font-size:.84rem;
+  line-height:1.5;
+  font-weight:700;
+  padding:0;
+  color:#145b5f;
+  background:transparent;
+}
+@media(min-width:62rem) {
+  .civic-stories .poster-exhibit {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:1rem;
+    align-items:center;
+  }
+  .poster-exhibit .civic-choices {margin:0}
+  .poster-exhibit .civic-panel {grid-column:1/-1}
+}
+@media(max-width:46rem) {
+  .civic-stories .poster-exhibit {padding:clamp(.75rem,2.4vw,1rem);margin-block:.7rem}
+  .poster-exhibit .civic-panel .poster-spread {grid-template-columns:minmax(0,1fr);gap:1rem}
+  .poster-exhibit .civic-choices {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+  .poster-exhibit .civic-choices button {min-height:44px;padding:.4rem .15rem}
+}
+@media(max-width:37.5rem) {
+  .poster-exhibit .poster-images {grid-auto-flow:row;gap:1rem}
+}
