@@ -6,7 +6,8 @@ import {restroomApproachFloor} from './panhua-restroom.js';
 import {clipHarborStationTerrain} from './station-entrance.js';
 import {harborStartSurface} from './harbor-start-surface.js';
 import {previewCourse, nearestDistance, clearanceGeometry} from './preview-course.js';
-import {harborServices, endpointActions} from './harbor-services.js';
+import {harborServices, endpointActions} from './harbor-services.js?v=heart-shop-3d';
+import {marathonShopFront} from '../data/marathons-world-front.js';
 import {assemblePreviewLane} from './preview-lane.js';
 import {bindRouteDecks,deckHeight} from './route-decks.js';
 import {terraceEdge} from './west-lake-terrace.js';
@@ -25,6 +26,7 @@ export function previewPage(data,route){
 }
 
 const waterfrontStarts={
+  'marathons-world-approach':{route:'heart-5',name:'博愛一路・往馬拉松世界門市（回程）',coordinates:marathonShopFront.approach,bearing:marathonShopFront.travelBearing},
   'whale-roofs':{route:'harbor-108',name:'鯨魚堤岸・草坡外階旁',coordinates:[22.6162342,120.2928517],travelBearing:26,bearing:280},
   'whale-roofs-central':{route:'central-52',name:'鯨魚堤岸・草坡外階旁',coordinates:[22.6162342,120.2928517],travelBearing:26,bearing:280},
   'tongmeng-river-bend':{route:'heart-5',name:'龍骨橋往龍心橋・南岸河灣',coordinates:[22.651725,120.298071],travelBearing:122,bearing:122},

@@ -18,6 +18,11 @@ import {assemblePreviewLane} from '../js/preview-lane.js';
 import {shidaiCrossingPaint} from '../js/shidai-crossings.js';
 import {stationWestCross,toExitThree,toExitOne,kaixuanRoadCrossing,toNorthPlatform} from '../data/kaixuan-station-walk.js';
 import {panhuaApproach,panhuaWall} from '../data/panhua-approach.js';
+import {marathonShopFront} from '../data/marathons-world-front.js';
+const scenePoint=([x,z])=>new THREE.Vector3(x,0,z);
+const project=([lat,lon])=>scenePoint([(lon-120.29)*102820,(22.61-lat)*110750]);
+const distanceToLine=(point,vertices)=>Math.min(...vertices.slice(1).map((end,i)=>
+  new THREE.Line3(vertices[i],end).closestPointToPoint(point,true,new THREE.Vector3()).distanceTo(point)));
 const d=JSON.parse(fs.readFileSync(new URL('../data/recommendations.json',import.meta.url)));
 const findings=JSON.parse(fs.readFileSync(new URL('../data/mobility-findings.json',import.meta.url)));
 const savedFetch=globalThis.fetch;
@@ -34,6 +39,13 @@ try{
     assert(mainLegs(recommended).every(g=>r.geometry.some(v=>v.segmentId===g.segmentId)));
     if(r.routeId==='heart-5'){
       const [out,back]=mainLegs(recommended),course=previewCourse(recommended);
+      const lane=assemblePreviewLane(course,r.routeId,project,previewClearance[r.routeId].edges);
+      const entrance=project(marathonShopFront.entrance), radius=marathonShopFront.radius;
+      const returnLeg=lane.full.slice(lane.joinIndex);
+      assert(distanceToLine(entrance,lane.full.slice(0,lane.forkIndex+1))>radius,'博愛一路對街不能觸發店內補水');
+      assert(distanceToLine(entrance,returnLeg)<radius,'回程經過門市時可以詢問補水');
+      const approach=project(marathonShopFront.approach);
+      assert(distanceToLine(approach,returnLeg)<2 && approach.distanceTo(entrance)>radius,'從回程店前出發需實際走近才會觸發');
       for(const leg of [out,back]){
         assert(leg.coordinates.some(p=>p===panhuaApproach));
         assert(!leg.coordinates.some(p=>p[0]===panhuaWall[0]&&p[1]===panhuaWall[1]));
@@ -91,11 +103,7 @@ try{
       const match=(a,b)=>a[0]===b[0]&&a[1]===b[1];
       // Exercise the production lane and the rendered stripes. The geographic
       // card and its access records still refer to the original edge IDs.
-      const scenePoint=([x,z])=>new THREE.Vector3(x,0,z);
-      const project=([lat,lon])=>scenePoint([(lon-120.29)*102820,(22.61-lat)*110750]);
       const lane=assemblePreviewLane(harborCourse,r.routeId,project,previewClearance[r.routeId].edges);
-      const distanceToLine=(point,vertices)=>Math.min(...vertices.slice(1).map((end,i)=>
-        new THREE.Line3(vertices[i],end).closestPointToPoint(point,true,new THREE.Vector3()).distanceTo(point)));
       for(const crossing of [firstCross,secondCross]){
         const original=crossing.map(project);
         const first=harborCourse.coordinates.findIndex(p=>match(p,crossing[0]));

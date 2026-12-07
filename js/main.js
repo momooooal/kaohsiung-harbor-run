@@ -2,7 +2,7 @@ import {contactPage,mountContact} from './contact.js?v=join-2';
 import {publicRoutes} from './public-routes.js';
 import {aboutPage,mountAbout} from './about.js';
 import {communityPage,mountCivic} from './civic.js?v=participate-20261207';
-import {previewPage,mountPreview} from './route-preview.js?v=along-20261207';
+import {previewPage,mountPreview} from './route-preview.js?v=heart-shop-3d';
 let catalog;
 import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=heart-water-20261207';
 import { friendlyDirectory } from './friendly-directory.js';

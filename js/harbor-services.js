@@ -1,5 +1,6 @@
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
+import {marathonShopFront} from '../data/marathons-world-front.js';
 
 const names = {shihjia:'捷運獅甲站', decathlon:'迪卡儂亞灣店', ruh5:'路人咖啡五號店', ice:'福泉冰店'};
 const actions = {water:'詢問補水',toilet:'找廁所',storage:'查寄物',shower:'詢問淋浴',changing:'詢問更衣',transit:'查看轉乘'};
@@ -40,22 +41,30 @@ export function harborServices(data, route, project, scene, stage, focusStage) {
   const host = document.getElementById('nearby-services'), dialog = document.getElementById('service-visit');
   const menu = dialog.querySelector('.visit-actions'), reply = dialog.querySelector('.visit-reply');
   const tips = document.getElementById('mobility-tip');
-  const texture = document.createElement('canvas'); texture.width = texture.height = 96;
-  const ctx = texture.getContext('2d');
-  ctx.fillStyle = '#105952'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.arc(48,48,40,0,Math.PI*2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 54px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('i',48,66);
-  const map = new THREE.CanvasTexture(texture);
-  const mat = new THREE.SpriteMaterial({map, transparent:true, depthWrite:false});
+  const materials = new Map();
+  function markerMaterial(label) {
+    if (materials.has(label)) return materials.get(label);
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = 96;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#105952'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(48,48,40,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 50px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(label,48,66);
+    const material = new THREE.SpriteMaterial({map:new THREE.CanvasTexture(canvas),transparent:true,depthWrite:false});
+    materials.set(label,material);
+    return material;
+  }
   const places = [];
-  for (const resource of groupResources(data,route)) {
+  for (const resource of groupResources(data,route,{includeOnRequest:true})) {
     const p = data.pois.find(p => p.poiId === resource.poiId);
     const coords = p?.coordinates || p?.mapPlaces?.find(x => x.infoUrl)?.coordinates;
     const services = detailServices(resource).filter(s => actions[s.type] && (s.type!=='transit' || s.visitorAdvice));
     if (!coords || !services.length) continue;
-    const point = project(p.poiId==='panhua-restroom' ? panhuaApproach : coords), marker = new THREE.Sprite(mat);
+    const shop = p.poiId === 'marathons-world-kaohsiung' ? marathonShopFront : null;
+    const point = project(shop?.entrance ?? (p.poiId==='panhua-restroom' ? panhuaApproach : coords));
+    const marker = new THREE.Sprite(markerMaterial(shop ? '水' : 'i'));
+    const interactionRadius = shop?.radius ?? resource.interactionRadius;
     marker.position.copy(point); marker.position.y = 2.7; marker.scale.set(1.7,1.7,1); scene.add(marker);
-    places.push({p,point,marker,resource,services,name:names[p.poiId]||p.name});
+    places.push({p,point,marker,resource,services,interactionRadius,name:names[p.poiId]||p.name});
   }
   const escBoard = () => {dialog.close();};
   dialog.querySelector('.visit-close').onclick = escBoard;
@@ -66,11 +75,11 @@ export function harborServices(data, route, project, scene, stage, focusStage) {
     const {p,resource,services,name} = place;
     dialog.querySelector('h3').textContent = name;
     const entrance=resource.display?.entrance || p.address || '';
-    dialog.querySelector('.visit-entrance').textContent = resource.interactionRadius ? entrance : entrance.replace(/[。.]$/,'')+'。附近設施可能需繞行至入口。';
+    dialog.querySelector('.visit-entrance').textContent = place.interactionRadius ? entrance : entrance.replace(/[。.]$/,'')+'。附近設施可能需繞行至入口。';
     dialog.querySelector('.visit-hours').textContent = openingHours(p,resource,'開放時段請先詢問。');
     menu.replaceChildren(); reply.textContent = '';
     for (const s of services) {
-      const b = document.createElement('button'); b.type='button'; b.className='btn outline'; b.textContent=actions[s.type];
+      const b = document.createElement('button'); b.type='button'; b.className='btn outline'; b.textContent=s.publicLabel || actions[s.type];
       const respond = () => {
         for (const other of menu.children) other.setAttribute('aria-pressed',String(other===b));
         const condition=resource.display?.condition || '使用前請先詢問。';
@@ -93,8 +102,8 @@ export function harborServices(data, route, project, scene, stage, focusStage) {
     const available=[];
     for (const place of places) {
       const distance=place.point.distanceTo(position);
-      const radius=place.resource.interactionRadius ?? 52;
-      place.marker.visible=distance < (place.resource.interactionRadius ?? 60);
+      const radius=place.interactionRadius ?? 52;
+      place.marker.visible=distance < (place.interactionRadius ?? 60);
       if(place.marker.visible){
         // A world-sized sprite used to cover the door as the camera reached it.
         const size=Math.min(1.7,place.marker.position.distanceTo(camera.position)*.063);
@@ -108,7 +117,10 @@ export function harborServices(data, route, project, scene, stage, focusStage) {
     if (signature!==next) {
       signature=next;host.replaceChildren();
       for (const place of nearby) {
-        const b=document.createElement('button');b.type='button';b.className='btn dark';b.textContent=place.name+' · 互動';b.onclick=()=>visit(place);host.append(b);
+        const b=document.createElement('button');b.type='button';b.className='btn dark';
+        const label=document.createElement('span');label.style.whiteSpace='nowrap';
+        label.textContent=place.services.length===1 ? place.services[0].publicLabel || '互動' : '互動';
+        b.append(place.name+' · ',label);b.onclick=()=>visit(place);host.append(b);
       }
     }
     const local=available.find(a=>['coral','whale'].includes(a.place.p.poiId));
@@ -124,7 +136,8 @@ export function harborServices(data, route, project, scene, stage, focusStage) {
   }
   return {update,pick,dispose(){
     dialog.onclose=null;if(dialog.open)dialog.close();host.replaceChildren();
-    for(const p of places)scene.remove(p.marker);mat.dispose();map.dispose();
+    for(const p of places)scene.remove(p.marker);
+    for(const material of materials.values()){material.map.dispose();material.dispose();}
   }};
 }
 
