@@ -26,7 +26,7 @@ let data;
 let dispose = () => {};
 
 const links = [
-  ['/', '首頁'], ['/map', '友善地圖'], ['/explore', '3D 探索'], ['/community', '公民共創'], ['/about', '計畫介紹'], ['/contact', '聯絡我們']
+  ['/', '首頁'], ['/about', '計畫介紹'], ['/community', '公民共創'], ['/map', '友善地圖'], ['/explore', '3D 探索'], ['/contact', '聯絡我們']
 ];
 const href = path => `#${path}`;
 const logo = `<svg aria-hidden="true" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0b3451"/><path d="M9 43c10-14 19 9 29-5 6-8 12-7 17-4" fill="none" stroke="#26a7a4" stroke-width="6" stroke-linecap="round"/><circle cx="21" cy="20" r="7" fill="#f3a45d"/></svg>`;
