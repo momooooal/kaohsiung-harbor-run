@@ -89,7 +89,7 @@ function doPost(e){
      if(age<WINDOW&&person===who){
        if(state==='sent')count++;
        if(body===digest)duplicate=state;
-     }else if(who)props.setProperty(k,[stamp,state,body].join('|'));
+     }else if(age>=WINDOW&&who)props.setProperty(k,[stamp,state,body].join('|'));
    }
    if(duplicate)return reply(duplicate==='sent'?result:pending);
    if(count>=MAX_CONTACT)return reply({error:'此聯絡方式在 10 分鐘內已送出 3 筆，請稍後再試。'});

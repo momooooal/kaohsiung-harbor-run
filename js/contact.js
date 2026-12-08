@@ -39,7 +39,7 @@ function loadChallenge(){
  if(!challengeLoad)challengeLoad=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
    script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-   script.onload=()=>window.turnstile.ready(()=>resolve(window.turnstile));
+   script.onload=()=>resolve(window.turnstile);
    script.onerror=()=>{challengeLoad=null;script.remove();reject(Error())};document.head.append(script);
  });
  return challengeLoad;
