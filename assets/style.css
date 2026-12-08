@@ -1418,3 +1418,17 @@ body:has(#game-stage) .site-header {
 .contact-form select{width:100%;max-width:100%;padding:.6rem;font:inherit}
 .contact-form label:has(input[type=checkbox]){display:flex;align-items:baseline;gap:.45rem}
 .contact-form input[type=checkbox]{width:auto;flex:none}
+
+.contact-simple{max-width:54rem;padding-block:1.6rem 3rem}
+.contact-simple h1{font-size:clamp(1.8rem,3vw,2.5rem);margin:0}
+.contact-switch{display:flex;gap:.35rem;margin:1rem 0}
+.contact-switch button{border:1px solid #24746a;border-radius:2rem;padding:.65rem 1rem;background:white;color:#15534f;font:inherit;cursor:pointer}
+.contact-switch button[aria-pressed=true]{background:#155b56;color:white}
+.contact-simple [hidden]{display:none}
+.contact-simple .contact-form{max-width:none;width:100%}
+.contact-simple .contact-form>fieldset>legend{font-size:.86rem;color:#4c6362}
+.contact-simple details{margin:.8rem 0}.contact-simple summary{cursor:pointer;color:#11645f}
+.contact-simple .merchant-previews{max-width:34rem;margin:.75rem 0}
+.contact-simple .shop-demo{height:6rem;min-height:0}
+.contact-simple .contact-form small{margin:.2rem 0 .8rem}
+.contact-simple .contact-form button[type=submit]{margin-top:.8rem}

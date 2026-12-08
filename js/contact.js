@@ -1,117 +1,106 @@
 // Set to the deployed Google Apps Script /exec URL after owner authorization.
 export const contactEndpoint = 'https://script.google.com/macros/s/AKfycbxmOEvG-b3nWlN_yE2oQIUAsWtXFtozeP-9rMnYyj38dAoqNFfNbpfI9Sycx3gZAoPx/exec';
 
-import {categories,services,states,routes,checkFields} from './contact-fields.js';
-const input=(name,title,required=false,placeholder='')=>`<label>${title}${required?'（必填）':''}<input name="${name}" ${required?'required':''} maxlength="600" placeholder="${placeholder}"></label>`;
-const area=(name,title,required=false,placeholder='')=>`<label>${title}${required?'（必填）':''}<textarea name="${name}" rows="3" maxlength="2000" ${required?'required':''} placeholder="${placeholder}"></textarea></label>`;
-const select=(name,title,options)=>`<label>${title}（必填）<select name="${name}" required><option value="">請選擇</option>${options.map(v=>`<option>${v}</option>`).join('')}</select></label>`;
-const when=(name,html)=>`<div data-when="${name}" hidden>${html}</div>`;
-const contact=input('contact','聯絡電話或 Email',true);
-function form(kind){
- const shop=kind==='shop';
- const runner=input('nickname','怎麼稱呼你？',true,'可填暱稱')+contact+'<small>聯絡資料僅供回覆意見，不會公開。</small>'+select('category','意見類別',categories)+when('place',select('route','相關路線',routes)+input('location','相關位置',true,'地名、店名、位置描述或 Google Maps 連結'))+when('site',input('page','在哪個頁面遇到問題？',true))+area('message','意見或想法',true,'請描述遇到的情況，或希望改善的地方。')+input('time','發生時間（選填）')+input('link','補充連結、照片或截圖網址（選填）',false,'請提供收件人可開啟的分享連結');
- const merchant='<fieldset><legend>店家資料</legend>'+input('shop','店名／分店名稱',true)+'<strong>店家位置（必填）</strong><small>貼上 Google Maps 店家連結，讓跑友找得到你。</small><label><input type="checkbox" name="byAddress">沒有 Google Maps 連結，改填完整地址</label>'+when('maps',input('maps','Google Maps 店家連結',true))+when('address',input('address','完整地址',true,'行政區、門牌及必要樓層'))+input('entrance','入口或地標（選填）')+select('status','目前營業狀態',states)+when('reopen',input('reopen','預計開幕／恢復日期',true,'日期或「尚未確定」'))+input('hours','營業時間與公休日',true,'可填分段時間、預約制或時間不固定')+'</fieldset><fieldset><legend>提供的服務</legend><fieldset class="services"><legend>願意提供哪些服務？（至少一項）</legend>'+services.map(s=>`<label><input type="checkbox" name="services" value="${s}">${s}</label>`).join('')+'</fieldset>'+when('other',input('other','其他服務內容',true))+select('schedule','服務時間',['同營業時間','另訂時段'])+when('serviceHours',input('serviceHours','可提供服務的時段',true))+[['free','是否免費'],['ask','是否需先詢問'],['customers','是否限消費者']].map(([k,t])=>select(k,t,['是','否','依服務而異'])).join('')+area('conditions','費用與使用規則',true,'可一併說明各項服務，不同之處請註明服務名稱。')+'</fieldset><fieldset><legend>聯絡方式</legend>'+input('person','聯絡人怎麼稱呼？',true)+contact+input('backup','備用聯絡方式（選填）')+input('social','官網或社群連結（選填）')+input('publicPhone','希望公開的店面電話（選填）')+'<label><input type="checkbox" name="samePhone">同聯絡電話，並同意公開為店面電話</label><small>店名、位置、營業時間與服務內容將於確認後公開；聯絡人資料僅供合作聯繫。</small><label><input type="checkbox" name="consent" required>同意聯繫確認，並於確認後公開指定店家資訊（必填）</label></fieldset>';
- return `<form data-kind="${kind}" class="contact-form" id="contact-${kind}"><h2>${shop?'留下合作資料':'告訴我們你的想法'}</h2><fieldset>${shop?merchant:runner}<div class="contact-trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off" aria-label="請留白"></div><button class="btn dark" type="submit" disabled>${shop?'送出合作意願':'送出意見'}</button></fieldset><p role="status" aria-live="polite"></p></form>`;
-}
-export function contactPage() {
-  return `<article class="wrap page-body contact-page"><h1>聯絡我們</h1>
-    <p>有跑步建議或想提供沿途服務，歡迎與我們聯絡。</p>
-    <nav class="contact-jumps" aria-label="選擇聯絡方式"><a href="#/contact/runner">提供跑步意見 ↓</a><a href="#/contact/shop">我想加入友善店家 ↓</a></nav>
-    <p class="contact-availability" role="status"></p>
-    ${form('runner')}
-    <section id="merchant-invite"><h2>成為友善店家，讓跑友看見你的店</h2>
-    <p>早餐店、咖啡店，或是你在沿途經營的小店，都歡迎來聊聊。確認位置和服務後，跑友就能在友善地圖和對應的 3D 路線找到你。</p>
-    <div class="merchant-layout"><div><div class="merchant-previews">
+import {services,mapsLink,checkFields} from './contact-fields.js?v=4';
+const previews=`<div class="merchant-previews">
     <figure><div class="shop-demo demo-map"><span class="demo-tag">展示示意</span><div class="demo-pin">●</div><div class="demo-place"><b>你的店名</b><span>補水 · 營業時段可用</span></div></div><figcaption><b>在友善地圖找到你</b>點選地點，就能看到服務、時段與使用條件。</figcaption></figure>
-    <figure><div class="shop-demo demo-street"><span class="demo-tag">展示示意</span><div class="demo-store">你的店名</div><span class="demo-interact">查看沿途服務</span></div><figcaption><b>在 3D 探索遇見你</b>跑友預覽這段路時，可以開啟店家資訊。</figcaption></figure></div>
-    <p>可以先從你方便提供的一項服務開始，時間與使用方式再一起確認。</p>
-    <ol class="join-steps"><li>留下資料</li><li>聯繫確認服務</li><li>更新店家資訊</li></ol>
-    <a class="btn dark" href="#/contact/shop" data-form-jump>我想加入友善店家</a></div>${form('shop')}</div></section></article>`;
+    <figure><div class="shop-demo demo-street"><span class="demo-tag">展示示意</span><div class="demo-store">你的店名</div><span class="demo-interact">查看沿途服務</span></div><figcaption><b>在 3D 探索遇見你</b>跑友預覽這段路時，可以開啟店家資訊。</figcaption></figure></div>`;
+function field(name,label,{required=false,hint='',area=false}={}){
+ const attrs=`name="${name}" ${required?'required':''} maxlength="${area?2000:600}" placeholder="${hint}"`;
+ return `<label>${label}${required?'＊':''}${area?`<textarea ${attrs} rows="4"></textarea>`:`<input ${attrs}>`}</label>`;
 }
-
-export function mountContact(endpoint = contactEndpoint, section) {
-  const page = document.querySelector('.contact-page');
-  const controller = new AbortController();
-  const {signal} = controller;
-  const availability = page.querySelector('.contact-availability');
-  const forms = [...page.querySelectorAll('form')];
-  const jump=(target,focus=false)=>{
-    const el=page.querySelector(target);
-    if(el){el.scrollIntoView({block:'start'});if(focus)el.querySelector('input:not([type=checkbox])')?.focus({preventScroll:true});}
-  };
-  if(section)jump(section==='shop'?'#merchant-invite':'#contact-runner');
-  page.querySelector('[data-form-jump]').addEventListener('click',event=>{event.preventDefault();jump('#contact-shop',true);},{signal});
-  page.querySelector('.contact-jumps').addEventListener('click',event=>{
-    const link=event.target.closest('a');
-    if(link){event.preventDefault();jump(link.hash.endsWith('/shop')?'#merchant-invite':'#contact-runner');}
-  },{signal});
-  const timeout = () => AbortSignal.any([signal, AbortSignal.timeout(25000)]);
-  async function connect() {
-    availability.textContent = '正在確認表單能否收件…';
-    try {
-      const response = await fetch(endpoint,{cache:'no-store',credentials:'omit',signal:timeout()});
-      const status = await response.json();
-      if (!response.ok || status.service !== 'kaohsiung-run-contact' || status.ready !== true || status.version !== 3) throw Error();
-      availability.textContent = '';
-      forms.forEach(f => f.querySelector('[type=submit]').disabled=false);
-    } catch {
-      if (signal.aborted) return;
-      availability.textContent='收件服務暫未就緒，請稍後重新連線。';
-      const retry=document.createElement('button');
-      retry.type='button'; retry.textContent='重新連線'; retry.onclick=connect; availability.append(' ',retry);
-    }
-  }
-  for (const f of forms) {
-    const fields=f.elements;
-    const state=f.querySelector('[role=status]');
-    let pending=null, busy=false;
-    function sync(){
-      const val=k=>fields.namedItem(k)?.value;
-      const visible={place:categories.slice(0,2).includes(val('category')),site:val('category')==='網站操作',
-        maps:!fields.byAddress?.checked,address:fields.byAddress?.checked,reopen:val('status')&&val('status')!==states[0],
-        other:!!f.querySelector('[name=services][value=其他]:checked'),serviceHours:val('schedule')==='另訂時段'};
-      for(const group of f.querySelectorAll('[data-when]')){
-        group.hidden=!visible[group.dataset.when];
-        for(const el of group.querySelectorAll('input,select,textarea'))el.disabled=group.hidden;
-      }
-    }
-    sync();
-    f.addEventListener('change',sync,{signal});
-    f.addEventListener('input',() => {
-      for(const field of f.querySelectorAll('input,select,textarea')) field.setCustomValidity('');
-      state.textContent='';
-    },{signal});
-    f.addEventListener('submit',async event => {
-      event.preventDefault();
-      if (f.querySelector('[type=submit]').disabled || busy || !endpoint || f.querySelector('fieldset').disabled) return;
-      const values = new URLSearchParams(new FormData(f));
-      values.set('services',values.getAll('services').join('、'));
-      for(const key of [...values.keys()])values.set(key,values.get(key).trim());
-      const kind=f.dataset.kind;
-      values.set('kind',kind);
-      values.set('version','3');
-      const issue=checkFields(Object.fromEntries(values));
-      if(issue){
-        const field=f.querySelector('[name="'+issue[0]+'"]');
-        if(field){field.setCustomValidity(issue[1]);field.reportValidity();}
-        return;
-      }
-      const draft=values.toString();
-      if (pending?.draft !== draft) pending={draft,id:crypto.randomUUID()};
-      values.set('id',pending.id);
-      const fieldset=f.querySelector('fieldset');
-      busy=true; fieldset.disabled=true; state.textContent='傳送中…';
-      try {
-        const response=await fetch(endpoint,{method:'POST',body:values,credentials:'omit',signal:timeout()});
-        const result=await response.json();
-        if (!response.ok || result.accepted!==true || result.id!==pending.id) throw Error();
-        f.reset(); sync(); pending=null;
-        state.textContent=kind==='shop' ? '合作意願已送出，謝謝你留下聯絡方式。' : '意見已送出，謝謝你！';
-      } catch {
-        state.textContent='暫時無法確認是否送出。內容已保留，可再按一次送出確認。';
-      } finally { busy=false; fieldset.disabled=false; }
-    },{signal});
-  }
-  if (endpoint) connect();
-  return () => controller.abort();
+const contact=field('contact','聯絡電話或 Email',{required:true});
+const optional=html=>`<details><summary>補充資料（選填）</summary>${html}</details>`;
+function form(kind){
+ const runner=kind==='runner';
+ const fields=runner?
+ field('nickname','怎麼稱呼你？',{required:true,hint:'可填暱稱'})+contact+'<small>聯絡資料僅供回覆，不會公開。</small>'+
+ field('message','你的意見或發現',{required:true,area:true,hint:'例如哪個地點的資訊有誤、哪裡不好走，或使用網站時遇到什麼問題。'})+
+ optional(field('location','相關路線、地點或頁面')+field('link','照片、截圖或其他參考連結')):
+ field('shop','店名／分店名稱',{required:true})+field('place','Google Maps 連結或店家地址',{required:true})+
+ '<small>建議貼上 Google Maps 店家連結；沒有連結也可以填完整地址。</small>'+
+ '<fieldset data-part="mode" class="services" hidden><legend>營業時間＊</legend><label><input type="radio" name="hoursMode" value="maps">營業時間與 Google Maps 相同</label><label><input type="radio" name="hoursMode" value="manual">我要另外填寫</label></fieldset>'+
+ '<div data-part="hours">'+field('hours','營業時間',{required:true,hint:'請填營業時間與公休日，也可註明預約制或時間不固定。'})+'</div>'+
+ '<fieldset class="services"><legend>願意提供的服務＊（可複選）</legend>'+services.map(s=>`<label><input type="checkbox" name="services" value="${s}">${s}</label>`).join('')+'</fieldset>'+
+ '<div data-part="other" hidden>'+field('other','其他服務說明',{required:true})+'</div>'+contact+
+ optional(field('person','聯絡人稱呼')+field('conditions','服務限制或其他說明',{area:true,hint:'例如需先詢問、僅限特定時段、寄物收費，或不同服務有不同使用方式。'})+field('social','官網或社群連結'))+
+ '<label><input type="checkbox" name="consent" required>同意團隊聯繫，並在確認後刊登店家與服務資訊。＊</label><small>聯絡資料不會直接公開。</small>';
+ return `<form id="contact-${kind}" data-kind="${kind}" class="contact-form"><fieldset><legend>＊為必填</legend>${fields}<div class="contact-trap" aria-hidden="true" inert><input name="website" tabindex="-1" autocomplete="off"></div><div class="challenge"></div><button type="submit" class="btn dark" disabled>${runner?'送出意見':'送出合作意願'}</button></fieldset><p role="status"></p></form>`;
+}
+export function contactPage(){
+ return `<article class="wrap page-body contact-page contact-simple"><h1>聯絡我們</h1><p>有路線建議，或想加入友善店家？歡迎告訴我們。</p>
+ <div class="contact-switch"><button type="button" data-show="runner">提供意見</button><button type="button" data-show="shop">加入友善店家</button></div>
+ <p class="contact-availability" role="status"></p><section data-panel="runner">${form('runner')}</section>
+ <section data-panel="shop" hidden><p>你的小店，也能成為跑友沿途的一站。從一項方便提供的服務開始，資料與服務確認後，我們會安排更新友善地圖，並依位置整合至對應的 3D 路線。</p>${previews}${form('shop')}</section></article>`;
+}
+let challengeLoad;
+function loadChallenge(){
+ if(window.turnstile)return Promise.resolve(window.turnstile);
+ if(!challengeLoad)challengeLoad=new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+   script.onload=()=>window.turnstile.ready(()=>resolve(window.turnstile));
+   script.onerror=()=>{challengeLoad=null;script.remove();reject(Error())};document.head.append(script);
+ });
+ return challengeLoad;
+}
+export function mountContact(endpoint=contactEndpoint,section){
+ const page=document.querySelector('.contact-simple'), forms=[...page.querySelectorAll('form')];
+ const controller=new AbortController(),signal=controller.signal;
+ const availability=page.querySelector('.contact-availability');
+ const widgets=new Map();let active,api,siteKey;
+ function show(kind){
+   active=kind==='shop'?'shop':'runner';
+   for(const panel of page.querySelectorAll('[data-panel]'))panel.hidden=panel.dataset.panel!==active;
+   for(const btn of page.querySelectorAll('[data-show]'))btn.setAttribute('aria-pressed',String(btn.dataset.show===active));
+   const f=forms.find(f=>f.dataset.kind===active);
+   if(api&&siteKey&&!widgets.has(f))widgets.set(f,api.render(f.querySelector('.challenge'),{sitekey:siteKey,action:active,'response-field':false,'refresh-expired':'auto'}));
+ }
+ for(const btn of page.querySelectorAll('[data-show]'))btn.onclick=()=>{history.replaceState(null,'','#/contact/'+btn.dataset.show);show(btn.dataset.show)};
+ show(section);
+ const timeout=()=>AbortSignal.any([signal,AbortSignal.timeout(30000)]);
+ async function connect(){
+   availability.textContent='正在連線…';
+   try{
+     const res=await fetch(endpoint,{cache:'no-store',signal:timeout()});const status=await res.json();
+     if(!res.ok||status.service!=='kaohsiung-run-contact'||status.version!==4||!status.ready)throw Error();
+     siteKey=status.siteKey;if(siteKey)api=await loadChallenge();if(signal.aborted)return;
+     show(active);availability.textContent='';for(const f of forms)f.querySelector('[type=submit]').disabled=false;
+   }catch{if(signal.aborted)return;availability.textContent='收件服務暫未就緒。';const b=document.createElement('button');b.textContent='重新連線';b.onclick=connect;availability.append(b)}
+ }
+ for(const f of forms){
+   let pending,busy=false;
+   const kind=f.dataset.kind,fields=f.elements,state=f.querySelector('[role=status]');
+   function sync(){
+     if(kind!=='shop')return;
+     const maps=mapsLink(fields.place.value.trim());
+     const visible={mode:maps,hours:!maps||fields.hoursMode.value==='manual',other:f.querySelector('[value=其他]').checked};
+     for(const part of f.querySelectorAll('[data-part]')){
+       part.hidden=!visible[part.dataset.part];
+       for(const el of part.querySelectorAll('input'))el.disabled=part.hidden;
+     }
+   }
+   sync();f.oninput=()=>{sync();state.textContent='';for(const el of f.querySelectorAll('input,textarea'))el.setCustomValidity('')};
+   f.onsubmit=async event=>{
+     event.preventDefault();if(busy||f.querySelector('[type=submit]').disabled)return;
+     const values=new URLSearchParams(new FormData(f));values.set('services',values.getAll('services').join('、'));
+     for(const key of [...values.keys()])values.set(key,values.get(key).trim());
+     values.set('kind',kind);values.set('version','4');
+     const issue=checkFields(Object.fromEntries(values));
+     if(issue){const el=f.querySelector('[name="'+issue[0]+'"]');if(el){const fold=el.closest('details');if(fold)fold.open=true;el.setCustomValidity(issue[1]);el.reportValidity()}return}
+     const draft=values.toString();
+     if(pending?.draft!==draft)pending={draft,id:crypto.randomUUID()};
+     values.set('id',pending.id);
+     if(siteKey){const token=api.getResponse(widgets.get(f));if(!token){state.textContent='請先完成人機驗證，再按送出。';api.reset(widgets.get(f));return}values.set('token',token)}
+     busy=true;fields[0].disabled=true;state.textContent='傳送中…';
+     try{
+       const response=await fetch(endpoint,{method:'POST',body:values,signal:timeout()});const result=await response.json();
+       if(result.error){state.textContent=result.error;return}
+       if(!response.ok||!result.accepted||result.id!==pending.id)throw Error();
+       f.reset();sync();pending=null;state.textContent=kind==='shop'?'合作意願已送出，我們會再與你確認服務內容，謝謝你的參與。':'意見已送出，謝謝你的提醒與建議。';
+     }catch{state.textContent='暫時無法確認是否送出。內容已保留，請再按一次送出確認。'}
+     finally{busy=false;fields[0].disabled=false;if(siteKey&&!signal.aborted)api.reset(widgets.get(f))}
+   };
+ }
+ connect();return ()=>{controller.abort();for(const id of widgets.values())api.remove(id)};
 }
