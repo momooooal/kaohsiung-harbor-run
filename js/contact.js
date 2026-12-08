@@ -1,7 +1,7 @@
 // Set to the deployed Google Apps Script /exec URL after owner authorization.
 export const contactEndpoint = 'https://script.google.com/macros/s/AKfycbxmOEvG-b3nWlN_yE2oQIUAsWtXFtozeP-9rMnYyj38dAoqNFfNbpfI9Sycx3gZAoPx/exec';
 
-import {services,mapsLink,checkFields} from './contact-fields.js?v=4';
+import {services,mapsLink,checkFields} from './contact-fields.js?v=5';
 const previews=`<div class="merchant-previews">
     <figure><div class="shop-demo demo-map"><span class="demo-tag">展示示意</span><div class="demo-pin">●</div><div class="demo-place"><b>你的店名</b><span>補水 · 營業時段可用</span></div></div><figcaption><b>在友善地圖找到你</b>點選地點，就能看到服務、時段與使用條件。</figcaption></figure>
     <figure><div class="shop-demo demo-street"><span class="demo-tag">展示示意</span><div class="demo-store">你的店名</div><span class="demo-interact">查看沿途服務</span></div><figcaption><b>在 3D 探索遇見你</b>跑友預覽這段路時，可以開啟店家資訊。</figcaption></figure></div>`;
@@ -9,7 +9,7 @@ function field(name,label,{required=false,hint='',area=false}={}){
  const attrs=`name="${name}" ${required?'required':''} maxlength="${area?2000:600}" placeholder="${hint}"`;
  return `<label>${label}${required?'＊':''}${area?`<textarea ${attrs} rows="4"></textarea>`:`<input ${attrs}>`}</label>`;
 }
-const contact=field('contact','聯絡電話或 Email',{required:true});
+const contact=field('contact','聯絡電話或 Email',{required:true,hint:'例如 07-1234567 分機123，或 name@example.com'});
 const optional=html=>`<details><summary>補充資料（選填）</summary>${html}</details>`;
 function form(kind){
  const runner=kind==='runner';
@@ -23,7 +23,7 @@ function form(kind){
  '<div data-part="hours">'+field('hours','營業時間',{required:true,hint:'請填營業時間與公休日，也可註明預約制或時間不固定。'})+'</div>'+
  '<fieldset class="services"><legend>願意提供的服務＊（可複選）</legend>'+services.map(s=>`<label><input type="checkbox" name="services" value="${s}">${s}</label>`).join('')+'</fieldset>'+
  '<div data-part="other" hidden>'+field('other','其他服務說明',{required:true})+'</div>'+contact+
- optional(field('person','聯絡人稱呼')+field('conditions','服務限制或其他說明',{area:true,hint:'例如需先詢問、僅限特定時段、寄物收費，或不同服務有不同使用方式。'})+field('social','官網或社群連結'))+
+ optional(field('person','聯絡人稱呼')+field('conditions','服務限制或其他說明',{area:true,hint:'例如需先詢問、僅限特定時段、寄物收費，或不同服務有不同使用方式。'})+field('social','官網或社群連結（選填）',{hint:'沒有可免填；有的話請貼上網址'}))+
  '<label><input type="checkbox" name="consent" required>同意團隊聯繫，並在確認後刊登店家與服務資訊。＊</label><small>聯絡資料不會直接公開。</small>';
  return `<form id="contact-${kind}" data-kind="${kind}" class="contact-form"><fieldset><legend>＊為必填</legend>${fields}<div class="contact-trap" aria-hidden="true" inert><input name="website" tabindex="-1" autocomplete="off"></div><div class="challenge"></div><button type="submit" class="btn dark" disabled>${runner?'送出意見':'送出合作意願'}</button></fieldset><p role="status"></p></form>`;
 }
