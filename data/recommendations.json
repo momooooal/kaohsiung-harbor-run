@@ -4041,6 +4041,7 @@
         "exhibition",
         "gym",
         "coral",
+        "ice",
         "ferry",
         "hamasen"
       ]
@@ -11725,11 +11726,26 @@
           "operator": null,
           "lastCheckedAt": "2026-11-25",
           "runnerAccessConfirmed": false
+        },
+        {
+          "type": "toilet",
+          "status": "verified",
+          "runnerAccessConfirmed": true,
+          "fee": null,
+          "hours": null,
+          "purchaseRequired": null,
+          "lastCheckedAt": "2026-12-08",
+          "evidence": [
+            {
+              "kind": "project-contact",
+              "checkedAt": "2026-12-08",
+              "note": "專案方確認福泉冰店提供廁所。"
+            }
+          ]
         }
       ],
       "display": {
         "entrance": "鼓山區濱海一路 89、91 號",
-        "condition": "補水使用前請先詢問店員。",
         "hours": "週一、二、四至日 10:30–22:30；週三休息"
       }
     },
