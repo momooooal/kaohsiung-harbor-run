@@ -9,7 +9,7 @@ function field(name,label,{required=false,hint='',area=false}={}){
  const attrs=`name="${name}" ${required?'required':''} maxlength="${area?2000:600}" placeholder="${hint}"`;
  return `<label>${label}${required?'＊':''}${area?`<textarea ${attrs} rows="4"></textarea>`:`<input ${attrs}>`}</label>`;
 }
-const contact=field('contact','聯絡電話或 Email',{required:true,hint:'例如 07-1234567 分機123，或 name@example.com'});
+const contact=field('contact','聯絡電話或 Email',{required:true,hint:'0912345678、07-1234567 分機123 或 name@example.com'});
 const optional=html=>`<details><summary>補充資料（選填）</summary>${html}</details>`;
 function form(kind){
  const runner=kind==='runner';
