@@ -271,13 +271,15 @@ const {stationLockers}=await import('../data/station-lockers.js');
 const visible=id=>groupResources(d,d.routes.find(r=>r.variantId===id));
 const shopId='marathons-world-kaohsiung';
 for(const r of d.routes){
-  const rows=groupResources(d,r,{includeOnRequest:true}).filter(x=>x.poiId===shopId);
+  const all=groupResources(d,r,{includeOnRequest:true});
+  if(r.resourceOrder) assert.deepEqual(all.map(x=>x.poiId),r.resourceOrder);
+  const rows=all.filter(x=>x.poiId===shopId);
   assert.equal(rows.length,r.variantId==='heart-5'?1:0);
   assert(!r.stopIds.includes(shopId));
   assert(!visible(r.variantId).some(x=>x.poiId===shopId));
   if(rows.length){
     const services=detailServices(rows[0]);
-    assert.deepEqual(services.map(s=>s.type),['water']);
+    assert.deepEqual(services.map(s=>s.type),['water','changing']);
     assert(serviceNeedsInquiry(services[0]));
     assert.equal(services[0].publicLabel,'補水｜須先詢問');
     assert.match(services[0].inquiryNote,/取得同意後再取水/);

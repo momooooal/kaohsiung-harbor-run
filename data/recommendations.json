@@ -4029,7 +4029,21 @@
             "c3-star"
           ]
         }
-      }
+      },
+      "resourceOrder": [
+        "shihjia",
+        "park-g-toilet",
+        "park-office-toilet",
+        "kaixuan",
+        "c3-star",
+        "decathlon",
+        "dreammall",
+        "exhibition",
+        "gym",
+        "coral",
+        "ferry",
+        "hamasen"
+      ]
     },
     {
       "routeId": "harbor-5",
@@ -9791,7 +9805,14 @@
         "journey": "總館出發，返回原處",
         "description": "串起港灣、愛河與中央公園，從不同街道回到總館。",
         "services": "沿途可找廁所與休憩空間"
-      }
+      },
+      "resourceOrder": [
+        "library",
+        "gym",
+        "coral",
+        "literature",
+        "r9"
+      ]
     },
     {
       "routeId": "heart-5",
@@ -11036,7 +11057,14 @@
         "journey": "凹子底出發，返回原處",
         "description": "從凹子底出發，沿愛河之心跑向願景橋。",
         "services": "車站廁所與沿河休憩"
-      }
+      },
+      "resourceOrder": [
+        "aozihdi",
+        "marathons-world-kaohsiung",
+        "panhua-restroom",
+        "hakka",
+        "heart"
+      ]
     }
   ],
   "resources": [
@@ -11047,7 +11075,7 @@
         "heart-5"
       ],
       "display": {
-        "proximity": "路線附近補水點"
+        "proximity": "博愛一路沿線門市"
       },
       "services": [
         {
@@ -11067,6 +11095,26 @@
               "kind": "project-contact",
               "checkedAt": "2026-12-07",
               "note": "專案方提供高雄店飲水機位置及須取得店員同意的使用條件。"
+            }
+          ]
+        },
+        {
+          "type": "changing",
+          "status": "partial",
+          "existenceVerified": true,
+          "runnerAccessConfirmed": false,
+          "accessPolicy": "staff-consent",
+          "publicLabel": "更衣｜須先詢問",
+          "inquiryNote": "跑友如需更衣，請於營業時間先向店員詢問，取得同意後依店家安排使用。",
+          "hours": "門市營業時間內",
+          "fee": null,
+          "purchaseRequired": null,
+          "lastCheckedAt": "2026-12-08",
+          "evidence": [
+            {
+              "kind": "project-contact",
+              "checkedAt": "2026-12-08",
+              "note": "專案方確認可先詢問店員更衣。"
             }
           ]
         }

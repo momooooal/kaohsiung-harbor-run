@@ -41,7 +41,8 @@ export function groupResources(data,route,{includeOnRequest=false}={}){
      if(!group.services.some(s=>s.type===service.type))group.services.push(service);
    }
  }
- return [...groups.values()];
+ const order = new Map((route.resourceOrder || []).map((id, index) => [id, index]));
+ return [...groups.values()].sort((a,b) => (order.get(a.poiId) ?? Infinity) - (order.get(b.poiId) ?? Infinity));
 }
 // Confirmed services stay in list/filter counts. A venue's detail card can
 // additionally explain how to ask about an identified facility.
