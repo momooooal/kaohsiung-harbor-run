@@ -1411,3 +1411,10 @@ body:has(#game-stage) .site-header {
 .home-needs li{display:grid;grid-template-columns:7em minmax(0,1fr) 4em;align-items:center;gap:.6rem;margin:.5rem 0}
 .home-needs meter{width:100%;accent-color:#087b71}
 .home-needs strong{text-align:right;font-variant-numeric:tabular-nums}
+
+.contact-form [data-when][hidden]{display:none}
+.contact-form fieldset fieldset:not(.services){margin:0 0 1rem;padding:.8rem;border:1px solid #bcd4ce;border-radius:.6rem;min-width:0}
+.contact-form legend{color:#154b49;font-weight:700}
+.contact-form select{width:100%;max-width:100%;padding:.6rem;font:inherit}
+.contact-form label:has(input[type=checkbox]){display:flex;align-items:baseline;gap:.45rem}
+.contact-form input[type=checkbox]{width:auto;flex:none}

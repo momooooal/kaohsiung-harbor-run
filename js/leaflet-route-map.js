@@ -31,14 +31,14 @@ export async function createRouteMap(element,route,pois,onSelect){
    for(const id of new Set(ids)){
     const p=pois.get(id);if(!p?.coordinates)continue;
     const n=route.stopIds.indexOf(id),start=id===route.stopIds[0],end=id===route.stopIds.at(-1);
-    const onRequest=resources?.get(id)?.services.find(s=>s.type==='water'&&s.accessPolicy==='staff-consent');
-    const glyph=start&&end?'起迄':start?'起':end?'迄':n>=0?String(n+1):onRequest?'水':'＋';
+    const onRequest=resources?.get(id)?.services.filter(s=>s.accessPolicy==='staff-consent'&&(filter==='all'||filter===s.type)) || [];
+    const glyph=start&&end?'起迄':start?'起':end?'迄':n>=0?String(n+1):onRequest.length===1?(onRequest[0].type==='changing'?'衣':'水'):'＋';
     const icon=L.divIcon({className:'run-map-pin',html:`<span>${glyph}</span>`,iconSize:[36,36],iconAnchor:[18,18]});
     const marker=L.marker(p.coordinates,{title:p.name,alt:p.name,zIndexOffset:start||end?1000:0,riseOnHover:true,icon}).addTo(markers);
-    if(onRequest){
+    if(onRequest.length){
       const label=document.createElement('span');
-      label.append(p.name,document.createElement('br'),onRequest.publicLabel);
-      marker.bindTooltip(label,{direction:'top',offset:[0,-16],permanent:filter==='water'});
+      label.append(p.name,document.createElement('br'),onRequest.map(s=>s.publicLabel).join(' · '));
+      marker.bindTooltip(label,{direction:'top',offset:[0,-16],permanent:filter!=='all'});
     }
     marker.on('click',()=>onSelect(id));
     const button=marker.getElement();
