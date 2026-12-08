@@ -23,9 +23,9 @@
 .civic dt{font-weight:700;margin:.9rem 0 .15rem}.civic dd{margin:0}.civic li{margin-bottom:.6rem}
 @media(max-width:600px){.civic .story-list li{grid-template-columns:1fr;gap:.2rem}}
 
-.civic-stories .participation-hero {display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);align-items:center;gap:clamp(1.5rem,4vw,4rem);padding-bottom:2rem}
+.civic-stories .participation-hero {display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:center;gap:clamp(1.5rem,4vw,4rem);padding-bottom:2rem}
 .participation-hero h1 {color:#0b3451;font-size:clamp(2.35rem,5vw,4.4rem);letter-spacing:.025em}
-.participation-hero p {max-width:23em;font-size:1.13rem}
+.participation-hero p {max-width:32em;font-size:1.1rem;line-height:1.75}
 .participation-hero dl {display:flex;flex-wrap:wrap;gap:.8rem 1.5rem}
 .participation-hero dt {font-size:.86rem;color:#456365;margin:0}
 .participation-hero dd {margin:0;color:#106963;font-weight:800;font-size:clamp(1.5rem,3vw,2.2rem);line-height:1.3}
@@ -119,3 +119,11 @@
 @media(max-width:37.5rem) {
   .poster-exhibit .poster-images {grid-auto-flow:row;gap:1rem}
 }
+
+.participation-hero p strong,.cafe-topics dt{color:#126960}
+.cafe-intro{margin-bottom:1.5rem}
+.cafe-intro p{max-width:48em}
+.cafe-topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1rem 0}
+.cafe-topics div{border-left:3px solid #8eb6b2;padding-left:.8rem}
+.cafe-topics dt{margin:0 0 .2rem}
+@media(max-width:700px){.cafe-topics{grid-template-columns:1fr;gap:.75rem}}

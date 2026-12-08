@@ -21,7 +21,7 @@ function pair(title,labels,values){
 const pictures={
   'route-sharing':['跑步路線桌代表拿著麥克風，指向貼滿便利貼的綠色海報','跑步路線桌分享大家推薦的地點。'],
   sharing:['友善店家桌的參與者圍坐在便利貼旁交換想法','跑友和店家聊起沿途用得到的服務。'],
-  workshop:['參與者站在桌邊，一起整理寫滿意見的海報','換到下一桌，接著前一組留下的意見討論。'],
+  workshop:['參與者站在桌邊，一起整理寫滿意見的海報','10 月 26 日，參與者在世界咖啡館座談中圍桌交流，將意見記錄在海報上。'],
   voting:['座談參與者站在共識海報前貼上圓點','每個圓點，都是現場參與者的一票。'],
   gathering:['跑友在哈瑪星站外集合聽說明','10 月 26 日，跑友在哈瑪星集合出發。'],
   refreshment:['跑友在活動補給桌前取用飲品','當天經過路人咖啡五號店時，大家停下來補給。'],
@@ -36,10 +36,10 @@ function photo(id,hero=false){
  return `<figure><button type="button" class="civic-photo" data-photo="${id}" aria-label="放大：${alt}"><img ${hero?'fetchpriority="high"':'loading="lazy"'} src="assets/community/${id}.webp" alt="${alt}"><span aria-hidden="true">放大 ↗</span></button><figcaption>${caption}</figcaption></figure>`;
 }
 const chapters=[
- ['提出需求','跑到一半，最希望遇見什麼？','問卷從 7 月 10 日開放到 11 月 4 日。跑友填下平常的路線、時段與需求，店家也分享願意提供的服務。',['sharing']],
- ['圍桌討論','換一桌，聽聽別人怎麼跑','10 月 26 日，跑友、跑團與店家在南鼓山聯合里活動中心分成三桌。每輪換桌，把新的想法接著寫在海報上。',['workshop']],
- ['選出重點','把圓點貼在最想優先做的事上','各桌分享討論結果後，大家用圓點選出重要方向。下面的三桌海報可以點開細看。',['voting']],
- ['走到現場','沿著港灣，把討論過的路走一趟','同日下午，大家從哈瑪星出發，在站內體驗寄物、途中停下補給，回到終點再交換感想。',['gathering','refreshment','finish']]
+ ['提出需求','跑到一半，最希望遇見什麼？','2026 年 7 月 10 日至 11 月 4 日，我們透過問卷了解跑友常跑的路線、出門的時段和沿途需要的設施，也請店家分享願意提供的服務。',['sharing']],
+ ['圍桌討論','把跑步經驗寫在海報上','10 月 26 日的世界咖啡館座談在南鼓山聯合里活動中心舉行。跑友、跑團與店家圍桌分享經驗，把建議寫在便利貼和海報上。',['workshop']],
+ ['選出重點','把圓點貼在最想優先做的事上','座談現場，各桌先分享討論成果，再由參與者貼點投票。海報上的圓點，代表大家想優先關注的方向。',['voting']],
+ ['走到現場','沿著港灣，把討論過的路走一趟','10 月 26 日下午，大家從哈瑪星出發，在站內體驗寄物、途中停下補給，回到終點再交換感想。',['gathering','refreshment','finish']]
 ];
 const posters=[
  ['跑步路線',['route-votes','route-notes'],['推薦駁二到海音館這一段。','希望出發前就能知道路面平不平、夜間照明如何。']],
@@ -61,9 +61,11 @@ export function communityPage(){
  `<h3>跑者想要的服務，店家願意提供嗎？</h3><p>75.3% 的跑者期待免費飲水，76.0% 的店家願意提供。</p>${table(serviceHeads,services.slice(0,3).map(([name,r,s])=>[name,pct(r/runner*100),pct(s/shop*100)]))}
  ${fold('看全部 12 項服務',table(serviceHeads,services.map(([name,r,s])=>[name,pct(r/runner*100),pct(s/shop*100)])))}`
  ];
- return `<article class="wrap civic civic-stories"><header class="participation-hero"><div><h1>公民共創</h1><p>從問卷、圍桌討論到實際踩線，把跑友的經驗整理成這張地圖。</p><dl><div><dt>問卷回覆</dt><dd>519 <small>份</small></dd></div><div><dt>參與座談</dt><dd>32 <small>人</small></dd></div><div><dt>參與踩線</dt><dd>105 <small>人次</small></dd></div></dl></div>${photo('workshop',true)}</header>
- <section><h2>大家怎麼參與？</h2>${choices('參與過程',chapters.map(c=>c[0]),chapters.map(([,title,desc,imgs])=>`<div class="chapter-story"><div><h3>${title}</h3><p>${desc}</p></div><div class="story-photos count-${imgs.length}">${imgs.map(id=>photo(id)).join('')}</div></div>`))}</section>
- <section class="poster-exhibit"><h2>三桌討論，留下哪些想法？</h2>${choices('三桌海報',posters.map(p=>p[0]),posters.map(([title,imgs,notes],i)=>`<div class="poster-spread"><div class="poster-images">${imgs.map(id=>photo(id)).join('')}</div><div><h3>${title}桌的共識</h3><ul>${notes.map(note=>`<li>${note}</li>`).join('')}</ul><div class="poster-field">${photo(['route-sharing','sharing','workshop'][i])}</div></div></div>`))}</section>
+ return `<article class="wrap civic civic-stories"><header class="participation-hero"><div><h1>公民共創</h1><p>為了讓跑友出發前能查到合適的路線與沿途服務，高雄市政府運動發展局透過問卷，了解大家平常怎麼跑、沿途需要哪些設施，以及店家願意提供哪些服務。</p><p><strong>2026 年 10 月 26 日</strong>，我們舉辦<strong>「世界咖啡館」公民參與座談</strong>，邀請跑友、跑團與店家一起討論跑步路線、友善店家與公共環境，將大家的經驗整理成地圖上的實用資訊。</p><dl><div><dt>問卷回覆</dt><dd>519 <small>份</small></dd></div><div><dt>參與座談</dt><dd>32 <small>人</small></dd></div><div><dt>參與踩線</dt><dd>105 <small>人次</small></dd></div></dl></div>${photo('workshop',true)}</header>
+ <section><h2>大家怎麼參與？</h2>
+ <div class="cafe-intro"><h3>世界咖啡館怎麼進行？</h3><p>世界咖啡館是一種分桌交流的討論方式。當天設置三個主題桌，參與者輪流換桌，先看前一組留下的意見，再補上自己的經驗與建議，讓每個主題都能聽到不同的看法。</p>
+ <dl class="cafe-topics"><div><dt>跑步路線</dt><dd>哪些路線值得推薦？沿途有哪些需要注意的地方？</dd></div><div><dt>友善店家</dt><dd>跑友需要什麼服務？店家可以如何參與？</dd></div><div><dt>公共環境</dt><dd>步道與設施有哪些地方需要改善？</dd></div></dl></div>${choices('參與過程',chapters.map(c=>c[0]),chapters.map(([,title,desc,imgs])=>`<div class="chapter-story"><div><h3>${title}</h3><p>${desc}</p></div><div class="story-photos count-${imgs.length}">${imgs.map(id=>photo(id)).join('')}</div></div>`))}</section>
+ <section class="poster-exhibit"><div><h2>三桌討論，留下哪些想法？</h2><p>大家把意見寫在海報上，再透過分享與貼點投票整理優先方向。點開海報，可以看看當天留下的建議。</p></div>${choices('三桌海報',posters.map(p=>p[0]),posters.map(([title,imgs,notes],i)=>`<div class="poster-spread"><div class="poster-images">${imgs.map(id=>photo(id)).join('')}</div><div><h3>${title}桌的共識</h3><ul>${notes.map(note=>`<li>${note}</li>`).join('')}</ul><div class="poster-field">${photo(['route-sharing','sharing','workshop'][i])}</div></div></div>`))}</section>
  <section><h2>問卷裡的跑步日常</h2><p>${sample}。</p>${choices('問卷主題',['跑步時段','設施需求','店家服務'],charts)}
  ${fold('更多問卷發現','<p>84.6% 的跑友願意為了友善服務調整跑步路線。</p><p>視障、聽障跑團與陪跑者的 12 份問卷裡，有 11 份選了學校操場。跑團成員中有 78.4% 勾選跑友或跑團折扣。</p><p>談到希望合作的店家，80 份問卷提到便利商店、64 份提到早餐或豆漿店、34 份提到咖啡店。</p>'+table(['跑步頻率','用手錶或 App 記錄'],[['每週 3 次以上','90.1%'],['每週 1–2 次','72.8%'],['偶爾或從未跑步','34.1%']])+'<div id="survey-results"></div>')}</section>
  <section><h2>從討論走到地圖上</h2><p><a href="#/map">查沿途設施</a>　<a href="#/explore">用 3D 預覽路線</a>　<a href="#/routes/bay">看當天的踩線行程</a></p><div class="civic-actions"><a class="btn dark" href="#/contact/runner">我也想提供意見</a><a class="btn outline" href="#/contact/shop">我想成為友善店家</a></div></section>
