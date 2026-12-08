@@ -1,7 +1,13 @@
 import {loadAudit,mainLegs,edgeKey,advice,transitLinks} from './mobility.js';
 // Create only when the visitor selects the geographic view. No tile prefetch.
-export async function createRouteMap(element,route,pois,onSelect){
+export async function createRouteMap(element,route,pois,onSelect,card){
  const L=window.L;if(!L)throw Error('map unavailable');element.replaceChildren();
+ const numbers=new Map();
+ for(const {poiId,label} of card.hotspots){
+   if(!/^\d+$/.test(label))continue;
+   for(const id of route.cardPlaceGroups?.[poiId]?.poiIds||[poiId])numbers.set(id,label);
+ }
+ const symbols={toilet:'廁',storage:'寄',changing:'衣',water:'水',shower:'浴',transit:'運'};
  const map=L.map(element,{scrollWheelZoom:false}),markers=L.layerGroup().addTo(map);
  const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map);
  let position,disposed=false;const bounds=L.latLngBounds([]);
@@ -30,9 +36,10 @@ export async function createRouteMap(element,route,pois,onSelect){
    markers.clearLayers();
    for(const id of new Set(ids)){
     const p=pois.get(id);if(!p?.coordinates)continue;
-    const n=route.stopIds.indexOf(id),start=id===route.stopIds[0],end=id===route.stopIds.at(-1);
+    const start=id===route.stopIds[0],end=id===route.stopIds.at(-1);
     const onRequest=resources?.get(id)?.services.filter(s=>s.accessPolicy==='staff-consent'&&(filter==='all'||filter===s.type)) || [];
-    const glyph=start&&end?'起迄':start?'起':end?'迄':n>=0?String(n+1):onRequest.length===1?(onRequest[0].type==='changing'?'衣':'水'):'＋';
+    const types=[...new Set((resources.get(id)?.services||[]).map(s=>s.type))];
+    const glyph=numbers.get(id) || (types.length>1?'⭐':symbols[types[0]]||'點');
     const icon=L.divIcon({className:'run-map-pin',html:`<span>${glyph}</span>`,iconSize:[36,36],iconAnchor:[18,18]});
     const marker=L.marker(p.coordinates,{title:p.name,alt:p.name,zIndexOffset:start||end?1000:0,riseOnHover:true,icon}).addTo(markers);
     if(onRequest.length){
