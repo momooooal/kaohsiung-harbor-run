@@ -1,8 +1,9 @@
-import {gymSpur} from '../data/harbor-course.js';
+import {harborMapGymBranch as gymSpur,harborMapGymEvidence} from '../data/harbor-map-gym-link.js';
 import {harborMapFacilities,harborLibraryAccess} from '../data/harbor-map-facilities.js';
+import {qianjinMapFacility,gymMapServices} from '../data/harbor-map-venues.js';
 
 const harborId='harbor-108';
-const geometryVersion='harbor-friendly-map-gym-20261209';
+const geometryVersion='harbor-friendly-map-north-gym-20261209';
 const samePoint=(a,b)=>a[0]===b[0]&&a[1]===b[1];
 
 function distanceKm(coordinates){
@@ -30,9 +31,10 @@ export function applyFriendlyMapUpdates(data){
     leg.anchors.splice(exhibitionAnchor+1,0,[...gymSpur.at(-1)]);
     route.geometryVersion=geometryVersion;
     route.calculatedDistanceKm=Number(route.geometry.reduce((sum,item)=>sum+distanceKm(item.coordinates),0).toFixed(2));
-    route.geometrySource={...route.geometrySource,checkedAt:'2026-12-09',method:'友善地圖依原圖卡納入泓荒之力往返段，沿成功二路、新光路及中華四路人行路徑接回港灣步道。'};
-    route.mapNote='展覽館段沿新光路往返泓荒之力，再接港灣步道；請走人行道與行穿線。';
-    route.routeAudit={...route.routeAudit,turn:'前鎮之星月台外折回時代大道；展覽館段往返泓荒之力後續行。',checkedAt:'2026-12-09'};
+    route.geometrySource={...route.geometrySource,checkedAt:'2026-12-09',method:'先沿展覽館南側與海側到北側接點，經新光路往返泓荒之力，返回同一接點後沿港灣續行。',evidence:harborMapGymEvidence};
+    route.mapWalkingLinks=[{id:'harbor-map-north-gym',name:'展覽館北側—泓荒之力往返段',geometryId:leg.segmentId,coordinates:gymSpur.map(point=>[...point]),...harborMapGymEvidence}];
+    route.mapNote='到展覽館北側後，先往返泓荒之力，再沿港灣往高流；過街請走行穿線。';
+    route.routeAudit={...route.routeAudit,turn:'前鎮之星月台外折回時代大道；展覽館北側先往返泓荒之力，再接港灣主線。',checkedAt:'2026-12-09'};
   }
 
   // The independent public toilet near Ruh Café is a map-only facility.
@@ -108,7 +110,26 @@ export function applyFriendlyMapResources(data,transit){
     addService(ferryResource,transitService('渡輪','可搭渡輪往旗津，航班與票價請查看輪船公司公告。',ferryUrl));
   }
   const gym=data.resources.find(item=>item.resourceId==='resource-gym');
-  if(gym)gym.relation='原圖卡指定往返段上的友善店家。';
+  if(gym){
+    gym.relation='原圖卡指定往返段上的友善店家。';
+    gym.services=gymMapServices.map(service=>structuredClone(service));
+    gym.display={...gym.display,condition:'使用前請先至一樓櫃檯登記。'};
+  }
+  const gymPoi=data.pois.find(item=>item.poiId==='gym');
+  if(gymPoi)Object.assign(gymPoi,{
+    venueSourceType:'official',venueSource:'https://www.facebook.com/reel/1069094832714162',venueCheckedAt:'2026-12-09',
+    venueHours:'週一至五 08:00–23:00；週六 08:00–20:00；週日僅接受私人課程預約。',
+    publicGuide:{label:'店家運動驛站說明',url:'https://www.facebook.com/reel/1069094832714162'}
+  });
+  const qianjin=data.resources.find(item=>item.resourceId==='resource-qianjin');
+  const qianjinPoi=data.pois.find(item=>item.poiId==='qianjin');
+  if(qianjin&&qianjinPoi){
+    Object.assign(qianjinPoi,structuredClone(qianjinMapFacility.poi));
+    Object.assign(qianjin,structuredClone(qianjinMapFacility.resource));
+    qianjin.accessEvidence=structuredClone(qianjinMapFacility.accessEvidence);
+    qianjin.routeIds=[...new Set([...(qianjin.routeIds||[]),harborId])];
+    accessPoints.set('qianjin',qianjinMapFacility.routeAccessPoint);ids.add('qianjin');
+  }
 
   for(const group of transit.busGroups||[]){
     const name=group.name+'公車站',coordinates=group.stops[0].coordinates;
@@ -129,7 +150,6 @@ export function applyFriendlyMapResources(data,transit){
   // The exhibition's east side is encountered before the gym out-and-back.
   // The terminus and its nearby museum toilet belong at the end of the list.
   const coordinates=route.geometry.flatMap(leg=>leg.coordinates),positions=new Map();
-  accessPoints.set('exhibition',gymSpur[0]);
   const parkGate=data.pois.find(poi=>poi.poiId==='park-g-toilet')?.coordinates;
   if(parkGate)accessPoints.set('park-office-toilet',parkGate);
   for(const id of ids){

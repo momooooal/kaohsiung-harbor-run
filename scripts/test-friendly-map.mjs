@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {gymSpur} from '../data/harbor-course.js';
+import {harborMapGymBranch as gymSpur} from '../data/harbor-map-gym-link.js';
 import {applyFriendlyMapUpdates,applyFriendlyMapResources} from '../js/friendly-map-updates.js';
 import {groupResources} from '../js/recommendations.js';
 import {previewCourse} from '../js/preview-course.js';
 import {defaultResourceTypes,resourcesForSelection,toggleResourceType,resourceSymbol} from '../js/resource-selection.js';
+import {geographicEdges} from '../js/leaflet-route-map.js';
+import {edgeKey} from '../js/mobility.js';
 
 const load=path=>JSON.parse(fs.readFileSync(new URL(path,import.meta.url),'utf8'));
 const catalog=load('../data/recommendations.json');
@@ -16,7 +18,7 @@ const mapCatalog=structuredClone(catalog);
 applyFriendlyMapUpdates(mapCatalog);
 applyFriendlyMapResources(mapCatalog,transit);
 const route=main(mapCatalog);
-const cards=groupResources(mapCatalog,route,{includeOnRequest:true});
+const cards=groupResources(mapCatalog,route,{includeOnRequest:true,includeVenueFacilities:true});
 const ids=cards.map(card=>card.poiId);
 const defaultSelection=new Set(defaultResourceTypes);
 const defaultCards=resourcesForSelection(cards,defaultSelection);
@@ -53,6 +55,15 @@ assert.deepEqual(coords.slice(junction,junction+gymSpur.length),gymSpur);
 assert.deepEqual(coords.slice(junction+gymSpur.length-1,junction+added+1),[...gymSpur].reverse());
 assert.deepEqual([...coords.slice(0,junction+1),...coords.slice(junction+added+1)],base);
 assert(route.calculatedDistanceKm>main(original).calculatedDistanceKm);
+assert(junction>base.findIndex(point=>equal(point,[22.607904,120.296729])),'the gym visit starts after the exhibition seaside path');
+assert(!equal(base[junction-1],gymSpur[1]),'do not reverse over the previous crossing before starting the gym visit');
+const sourceEdges=new Map();
+const branchEdges=geographicEdges(route,{edges:sourceEdges});
+assert.equal(sourceEdges.size,0,'never mutate the shared audit');
+const firstEdge=branchEdges.get(edgeKey(gymSpur[0],gymSpur[1],route.geometry[0].segmentId));
+assert.equal(firstEdge.modes.walk.status,'supported');
+assert.equal(firstEdge.modes.run.status,'conditional');
+assert.equal(firstEdge.modes.wheelchair.status,'unverified','walking directions do not certify wheelchair access');
 
 assert.equal(new Set(mapCatalog.pois.map(p=>p.poiId)).size,mapCatalog.pois.length,'unique POIs');
 assert.equal(new Set(mapCatalog.resources.map(r=>r.resourceId)).size,mapCatalog.resources.length,'unique resources');
@@ -62,6 +73,14 @@ for(const id of ['taisugar-chenggong-restroom','library','pier2-dayong-restroom'
   assert.deepEqual(cards.find(card=>card.poiId===id)?.services.map(s=>s.type),['toilet'],`${id}: do not infer water, showers or changing`);
 }
 assert(cards.find(card=>card.poiId==='dreammall').services.some(s=>s.type==='storage'&&s.runnerAccessConfirmed));
+const changing=cards.find(card=>card.poiId==='gym').services.find(s=>s.type==='changing');
+assert(changing?.runnerAccessConfirmed&&changing.fee==='免費','the gym operator confirms free changing');
+const qianjin=cards.find(card=>card.poiId==='qianjin');
+assert.deepEqual(qianjin.services.map(s=>s.type),['toilet','shower','changing'],'do not infer public water or storage from a tearoom or reviews');
+assert(qianjin.services.every(s=>s.existenceVerified&&!s.runnerAccessConfirmed&&s.fee===null),'venue facilities must not imply free or approved standalone runner access');
+assert.match(qianjin.display.condition,/先洽櫃檯/);
+assert.match(qianjin.display.proximity,/17 分鐘/,'the sports centre is outside the three-minute corridor');
+assert(!groupResources(mapCatalog,route).some(card=>card.poiId==='qianjin'),'unqualified service listings must not include venue-only facilities');
 for(const pair of [['park-g-toilet','park-office-toilet'],['exhibition','library'],['library','gym'],['ruh5-public-toilet','pier2-dayong-restroom'],['pier2-dayong-restroom','pier2-penglai-restroom'],['hamasen','takao-museum-restroom']])precedes(...pair);
 
 for(const group of transit.busGroups){
