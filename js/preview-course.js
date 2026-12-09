@@ -1,4 +1,5 @@
-import {approach, gymSpur} from '../data/harbor-course.js';
+import {harborMapGymBranch as gymSpur,equalPoint} from '../data/harbor-map-gym-link.js';
+import {approach} from '../data/harbor-course.js';
 import {visionCourse} from './vision-course.js';
 import {centralGroundLegs} from '../data/ground-passages.js';
 
@@ -13,17 +14,11 @@ export function previewCourse(route) {
   if (route.variantId !== 'harbor-108') return {coordinates: original};
   const junction = original.findIndex(([lat,lon]) => lat===gymSpur[0][0] && lon===gymSpur[0][1]);
   if (junction<0) throw Error('正式路徑缺少展覽館支線接點');
-  const before = [...approach, ...original.slice(0,junction+1)];
-  const there = gymSpur.slice(1);
-  const back = gymSpur.slice(0, -1).reverse();
-  const after = original.slice(junction+1);
-  return {
-    coordinates: [...before, ...there, ...back, ...after],
-    start: approach.length,
-    fork: before.length - 1,
-    gym: before.length + there.length - 1,
-    join: before.length + there.length + back.length - 1
-  };
+  const fork=approach.length+junction;
+  const gym=fork+gymSpur.length-1, join=gym+gymSpur.length-1;
+  const coordinates=[...approach,...original];
+  if(!equalPoint(coordinates[gym],gymSpur.at(-1))||!equalPoint(coordinates[join],gymSpur[0]))throw Error('泓荒往返資料不同步');
+  return {coordinates,start:approach.length,fork,gym,join};
 }
 
 export function clearanceGeometry(route,course) {

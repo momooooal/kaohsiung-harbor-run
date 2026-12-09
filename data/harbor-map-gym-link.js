@@ -1,5 +1,6 @@
+import {gymSpur} from './harbor-course.js';
 // Friendly-map-only northern gym branch. Shared 3D course files stay unchanged.
-export const harborMapGymBranch=[
+const northLink=[
   [
     22.610086,
     120.297703
@@ -149,9 +150,16 @@ export const harborMapGymBranch=[
     120.3025515
   ]
 ];
-export const harborMapGymEvidence={
-  "checkedAt": "2026-12-09",
-  "method": "Google Maps 步行模式實際操作；依展覽館南側、海側、北側接點、健身房、原接點及後續港灣道路次序核對。細部座標沿用既有人行與行穿線資料。",
-  "walkingUrl": "https://www.google.com/maps/dir/22.6065217,120.3006307/22.607208,120.298595/22.607904,120.296729/22.610086,120.297703/22.6124406,120.3025515/22.610086,120.297703/22.609969,120.297289/22.610774,120.29511/@22.6093626,120.2937975,16z/am=t/data=!3m1!4b1!4m2!4m1!3e2?hl=zh-TW&entry=ttu&g_ep=EgoyMDI2MTIwNi4wIKXMDSoASAFQAw%3D%3D",
-  "scope": "步行規劃可支持道路連通與往返次序；不是現場量測、逐座標通行認證或自行車及無障礙認證。"
-};
+// Surveyed land-side legs meet at the southeast corner of Chenggong and Xinguang.
+const corner=[22.6100139,120.2995209];
+export const equalPoint=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+const index=(points,p)=>{const i=points.findIndex(q=>equalPoint(q,p));if(i<0)throw Error('找不到陸側銜接點');return i;};
+export const harborMapGymBranch=gymSpur.slice(index(gymSpur,corner));
+export function inlandCourse(original){
+ const south=[22.60762,120.2998196], north=northLink[0];
+ const approach=original.slice(0,index(original,south)+1);
+ const eastWalk=gymSpur.slice(1,index(gymSpur,corner)+1);
+ const waterfront=northLink.slice(0,index(northLink,corner)).reverse();
+ return [...approach,...eastWalk,...harborMapGymBranch.slice(1),...harborMapGymBranch.slice(0,-1).reverse(),...waterfront,...original.slice(index(original,north)+1)];
+}
+export const harborMapGymEvidence={checkedAt:'2026-12-09',method:'成功二路東側人行道、新光路總館側與中華四路沿用既有街景核對座標；門檻與路緣高差未量測。'};

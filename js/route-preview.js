@@ -22,7 +22,7 @@ export function previewPage(data,route){
  const harbor=route.variantId==='harbor-108';
  const visitPanel=['central-52','heart-5','harbor-108'].includes(route.variantId)?`<div id="nearby-services" class="run-actions"></div><p id="mobility-tip"></p><dialog id="service-visit" aria-labelledby="visit-title"><h3 id="visit-title"></h3><p class="visit-entrance"></p><p class="visit-hours"></p><div class="visit-actions run-actions"></div><p class="visit-reply" role="status"></p><div class="run-actions"><a target="_blank" rel="noopener">查看地點資訊 ↗</a><button class="visit-close btn dark">回到路線</button></div></dialog>`:'';
  const names=new Map(data.pois.map(p=>[p.poiId,p.name]));
- return `<section class="wrap page-body"><h1>3D 路線探索</h1><label>選擇路線 <select id="preview-route">${data.routes.map(r=>`<option value="${r.variantId}" ${r===route?'selected':''}>${r.name}</option>`).join('')}</select></label><h2>${route.name}</h2><p>${route.display.journey} · ${route.display.description}</p><p>場景供路線預覽，實際通行請依現場指示。騎乘與無障礙條件請在出發前確認。</p><button class="btn dark" id="preview-start">開始探索</button> <a href="#/run/${route.variantId}">查看路線與資源</a><div class="run-actions">${endpointActions(data,route)}</div><output id="preview-error" role="status"></output><section id="preview-controls" hidden><div class="run-actions"><label>移動方式 <select id="preview-mode">${Object.entries(MODES).map(([id,m])=>`<option value="${id}">${m.name}</option>`).join('')}</select></label><select aria-label="探索方式" id="preview-travel"><option>路線導覽</option><option>自由探索</option></select><button id="preview-camera">切換至第三人稱</button><button id="preview-pause">暫停</button><label>前往沿途地點 <select id="preview-stop"><option value="">選擇地點</option></select></label>${harbor?'<label><input id="preview-spur" type="checkbox"> 經泓荒之力往返展覽館</label>':route.variantId==='heart-5'?'<label><input id="preview-spur" type="checkbox"> 延伸探索：過願景橋至北岸再返回</label>':''}<label>陰影 <select id="preview-quality"><option value="near">近景日照</option><option value="on">細緻</option><option value="off">關閉陰影</option></select></label><label><input type="checkbox" id="preview-guides"> 顯示地面導引</label><button id="preview-reset">回到起點</button></div>${harbor?'<p>↑ 順跑、↓ 逆跑。可從任一沿途地點出發，在店家或車站附近點「互動」。</p>':''}<div id="preview-stage"  tabindex="0" aria-label="可用方向鍵移動的路線場景"><canvas id="preview-mini" width="150" height="110" aria-label="路徑與面向"></canvas></div><div class="run-actions" aria-label="移動控制">${['←','↑','↓','→'].map((t,i)=>`<button class="btn outline" data-move="${['a','w','s','d'][i]}">${t}</button>`).join('')}</div>${visitPanel}<p id="preview-access"></p><output id="preview-position"></output><small> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://github.com/momooooal/kaohsiung-harbor-run/blob/main/DATA-SOURCES.md">場景素材署名</a></small></section><h2>沿途經過</h2><p>${route.stopIds.map(id=>names.get(id)).join(' → ')}</p></section>`;
+ return `<section class="wrap page-body"><h1>3D 路線探索</h1><label>選擇路線 <select id="preview-route">${data.routes.map(r=>`<option value="${r.variantId}" ${r===route?'selected':''}>${r.name}</option>`).join('')}</select></label><h2>${route.name}</h2><p>${route.display.journey} · ${route.display.description}</p><p>場景供路線預覽，實際通行請依現場指示。騎乘與無障礙條件請在出發前確認。</p><button class="btn dark" id="preview-start">開始探索</button> <a href="#/run/${route.variantId}">查看路線與資源</a><div class="run-actions">${endpointActions(data,route)}</div><output id="preview-error" role="status"></output><section id="preview-controls" hidden><div class="run-actions"><label>移動方式 <select id="preview-mode">${Object.entries(MODES).map(([id,m])=>`<option value="${id}">${m.name}</option>`).join('')}</select></label><select aria-label="探索方式" id="preview-travel"><option>路線導覽</option><option>自由探索</option></select><button id="preview-camera">切換至第三人稱</button><button id="preview-pause">暫停</button><label>前往沿途地點 <select id="preview-stop"><option value="">選擇地點</option></select></label>${harbor?'':route.variantId==='heart-5'?'<label><input id="preview-spur" type="checkbox"> 延伸探索：過願景橋至北岸再返回</label>':''}<label>陰影 <select id="preview-quality"><option value="near">近景日照</option><option value="on">細緻</option><option value="off">關閉陰影</option></select></label><label><input type="checkbox" id="preview-guides"> 顯示地面導引</label><button id="preview-reset">回到起點</button></div>${harbor?'<p>↑ 順跑、↓ 逆跑。可從任一沿途地點出發，在店家或車站附近點「互動」。</p>':''}<div id="preview-stage"  tabindex="0" aria-label="可用方向鍵移動的路線場景"><canvas id="preview-mini" width="150" height="110" aria-label="路徑與面向"></canvas></div><div class="run-actions" aria-label="移動控制">${['←','↑','↓','→'].map((t,i)=>`<button class="btn outline" data-move="${['a','w','s','d'][i]}">${t}</button>`).join('')}</div>${visitPanel}<p id="preview-access"></p><output id="preview-position"></output><small> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://github.com/momooooal/kaohsiung-harbor-run/blob/main/DATA-SOURCES.md">場景素材署名</a></small></section><h2>沿途經過</h2><p>${route.stopIds.map(id=>names.get(id)).join(' → ')}</p></section>`;
 }
 
 const waterfrontStarts={
@@ -41,8 +41,6 @@ const waterfrontStarts={
   'pier-22-street':{route:'pier-22',name:'駁二倉庫街口',coordinates:[22.618199,120.285096],bearing:295},
   'central-52-street':{route:'central-52',name:'中央公園街廓',coordinates:[22.625607,120.297029],bearing:68},
   'heart-5-street':{route:'heart-5',name:'凹子底站外',coordinates:[22.656255,120.30341],bearing:169},
-  'exhibition-park':{route:'harbor-108',name:'中油海洋天堂遊戲場旁',coordinates:[22.606242,120.297342],travelBearing:237,bearing:215},
-  'exhibition-marina':{route:'harbor-108',name:'展覽館海側・22號碼頭旁',coordinates:[22.606437,120.296987],travelBearing:356,bearing:250},
   'chenggong-frontage':{route:'harbor-108',name:'成功二路・中鋼總部沿街',coordinates:[22.6044059,120.3016116],bearing:340},
   'chenggong-c6':{route:'harbor-108',name:'經貿園區站・球場外側步道',coordinates:[22.60102,120.30298],travelBearing:340,bearing:240},
   'chenggong-west-bridge':{route:'harbor-108',name:'成功二路西側・沿自行車道往跨河橋',coordinates:[22.59868,120.30342],travelBearing:340,bearing:340},
@@ -199,9 +197,9 @@ export function mountPreview(data,route,sectionId){
   let mode='run',avatar=routeActor(mode),distance=origin,offset=0,yaw=0,facingSign=1,third=false,paused=false;
   let last=0,frame,dirty=true,phase=0,inStride=false,look=0,pitch=0,drag=null,lastHeading=null,active=true;
 
-  let spurEnabled=false;
+  let spurEnabled=harbor;
   const spur=el('preview-spur');
-  points=main;lengths=mainLengths;total=lengths.at(-1);
+  points=harbor?full:main;lengths=harbor?fullLengths:mainLengths;total=lengths.at(-1);
   const services=audit?harborServices(data,route,project,scene,stage,()=>{keys.clear();stage.focus({preventScroll:true});}):null;
   function useSpur(enabled){
     if(!hasSpur||enabled===spurEnabled)return;
@@ -246,6 +244,7 @@ export function mountPreview(data,route,sectionId){
     let d;
     if(first)d=origin;
     else if(last)d=mainLengths.at(-1);
+    else if(harbor&&id==="exhibition")d=nearestDistance(main,mainLengths,project([22.60762,120.2998196]));
     // The public card locates the Love River district. The walking visit is
     // on the east-bank approach before turning onto Minsheng Road.
     else if(route.variantId==='central-52'&&id==='love')
@@ -257,7 +256,7 @@ export function mountPreview(data,route,sectionId){
     }else d=nearestDistance(main,mainLengths,stop.point);
     const suffix=first?'起點':last?'終點':heart&&id==='heart'?(returning?'回程':'去程'):['vision','central'].includes(id)?'折返點':'';
     const visitId=returning?id+(last?'-finish':'-return'):id;
-    mapStops.push(sample(d).p);
+    mapStops.push(sample(harbor?fullStation(d):d).p);
     add(visitId,stop.name+(suffix?'（'+suffix+'）':''),d);
     if(!returning)stopDistances.set(id,d);
   }
@@ -285,7 +284,7 @@ export function mountPreview(data,route,sectionId){
       if(gap<best){best=gap;along=lengths[i-1]+a.distanceTo(foot);}
     }
     if(best>10)continue;
-    add(id,start.name,along,start.bearing);
+    add(id,start.name,along,start.bearing,harbor);
   }
   visits.sort((a,b)=>a.order-b.order||Number(a.label.endsWith('（終點）'))-Number(b.label.endsWith('（終點）')));
   const byId=new Map(visits.map(v=>[v.id,v]));
@@ -310,7 +309,7 @@ export function mountPreview(data,route,sectionId){
     stage.focus({preventScroll:true});
   }
   destination.onchange=()=>depart(destination.value);
-  if(sectionId)depart(sectionId);
+  if(sectionId)depart(['exhibition-park','exhibition-marina'].includes(sectionId)?'exhibition':sectionId);
   const quality=el('preview-quality');quality.value='near';
   let shadowX=Infinity,shadowZ=Infinity;
   function sunlight(){
@@ -421,9 +420,9 @@ export function mountPreview(data,route,sectionId){
       // The optional detour has its own chainage on both halves of the trip.
       // Its street-side observations do not reclassify the official route.
       const spurMetres=harbor&&spurEnabled?Math.min(next-fullLengths[forkIndex],fullLengths[joinIndex]-next):-1;
-      const frontage=spurMetres>=230&&spurMetres<=601;
-      const location=spurMetres<320?'成功二路東側轉角有樹穴與短柱。':
-        spurMetres<480?'新光路南側有車輛出入口與間斷植栽帶。':'總館前方是鋪面廣場，留意樹池與路口。';
+      const frontage=spurMetres>=0&&spurMetres<=285;
+      const location=spurMetres<10?'成功二路東側轉角有樹穴與短柱。':
+        spurMetres<165?'新光路南側有車輛出入口與間斷植栽帶。':'總館前方是鋪面廣場，留意樹池與路口。';
       const tip=mode==='wheelchair'?'路緣高差及可用淨寬尚未量測。':
         mode==='cane'?'請留意地面接縫和樹池邊緣。':mode==='bike'?'路口請減速，依現場標誌決定是否牽行。':'經過出入口請留意進出車輛。';
       const msg=(frontage&&!seg?location+tip:advice(seg,mode))+warning+(stop?' '+stop:'');
