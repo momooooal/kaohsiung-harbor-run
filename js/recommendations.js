@@ -1,5 +1,5 @@
 import {publicRoutes} from './public-routes.js';
-import {applyFriendlyMapUpdates} from './friendly-map-updates.js?v=20261209';
+import {applyFriendlyMapUpdates,applyFriendlyMapResources} from './friendly-map-updates.js?v=20261209-2';
 import {stationLockers,lockerSizes} from '../data/station-lockers.js';
 import {createRouteMap} from './leaflet-route-map.js?v=card-pins';
 export const recommendationsUrl=new URL('../data/recommendations.json?v=heart-water-20261207',import.meta.url);
@@ -68,18 +68,41 @@ function renderLockers(rows){
  const sizes=[...new Set(rows.flatMap(([,bins])=>Object.keys(bins)))];
  return '<section><h3>寄物櫃 · 地下 1 樓</h3><ul>'+lines+'</ul><small>未滿一個計費時段，以一個時段計。格數為設置數量。</small><details><summary>櫃內尺寸（高 × 寬 × 深）</summary>'+rows.map(([location,bins])=>'<p>'+esc(location)+'：'+Object.entries(bins).map(([code,count])=>code+' × '+count+' 格').join('、')+'</p>').join('')+sizes.map(code=>'<p>'+code+'　'+lockerSizes[code].slice(1,4).join(' × ')+' 公分</p>').join('')+'</details></section>';
 }
+function renderBusStops(poi){
+ if(!poi.busStops?.length)return '';
+ const bearings={N:'北',NE:'東北',E:'東',SE:'東南',S:'南',SW:'西南',W:'西',NW:'西北'};
+ return '<section class="run-bus-services"><h3>本站公車</h3><p>先確認站牌方向，再點路線查看官方到站資訊。</p>'+poi.busStops.map(stop=>{
+   const direction=bearings[stop.bearing]?bearings[stop.bearing]+'向站牌':'乘車站牌';
+   return '<section><h4>'+esc(direction)+'</h4>'+external(mapsUrl({coordinates:stop.coordinates},true),'導航至這側站牌')+'<ul>'+stop.routes.map(route=>{
+     const destination=route.last&&!route.first?'本站為終點，供下車':'往 '+route.destination+(route.first?'（本站發車）':'');
+     return '<li><a href="'+esc(route.url)+'" target="_blank" rel="noopener noreferrer"><strong>'+esc(route.name)+'</strong><span>'+esc(destination)+' ↗</span></a></li>';
+   }).join('')+'</ul></section>';
+ }).join('')+'</section>';
+}
 export function recommendationsPage(){return '<section id="run-app" class="wrap run-app" aria-busy="true"><p role="status">正在載入路線…</p></section>';}
 export function mountRecommendations(id,initialResources=false){
  const host=document.getElementById('run-app');let stopped=false,map=null,selected=null,filter=initialResources?'toilet':'all',mapAttempt=0;const abort=new AbortController();
  const dispose=()=>{stopped=true;mapAttempt++;map?.destroy();abort.abort();};
  (async()=>{
  const response=await fetch(recommendationsUrl,{signal:abort.signal});if(!response.ok)throw Error();const d=await response.json();if(stopped)return;
- applyFriendlyMapUpdates(d);
+ let transitUnavailable=false;
+ if(id==='harbor-108'){
+   applyFriendlyMapUpdates(d);
+   let transit={};
+   try{
+     const transitResponse=await fetch(new URL('../data/harbor-map-transit.json?v=20261209',import.meta.url),{signal:abort.signal});
+     if(!transitResponse.ok)throw Error('Transit information unavailable');
+     transit=await transitResponse.json();
+     if(!Array.isArray(transit?.busGroups)||!Array.isArray(transit?.lightRail))throw Error('Transit information incomplete');
+   }catch(error){if(error.name==='AbortError')throw error;transit={};transitUnavailable=true;}
+   if(stopped)return;
+   applyFriendlyMapResources(d,transit);
+ }
  d.routes=publicRoutes(d.routes);
  const pois=new Map(d.pois.map(p=>[p.poiId,p.stationCoordinates?{...p,coordinates:p.stationCoordinates}:p])),r=d.routes.find(r=>r.variantId===id),label=p=>pois.get(p)?.name||p;
  const routeCard=route=>`<article class="run-route-card"><img alt="" loading="lazy" src="${route.variantId==='harbor-108'?'assets/kaohsiung-pier.jpg':'assets/routes/photo-'+route.variantId+'.jpg'}"><div><h2>${esc(route.name)}</h2><p>${esc(route.display.description)}</p><a class="btn dark" href="${routeLink(route.variantId)}" aria-label="看路線：${esc(route.name)}">看路線</a></div></article>`;
  if(!r){document.title='友善地圖｜跑出你的高雄';host.innerHTML=`<div class="run-heading"><p class="breadcrumbs"><a href="#/">首頁</a> / 友善地圖</p><h1>友善地圖</h1><p>選一條喜歡的路線，準備出發。</p></div>${id?'<p role="status">找不到這條路線，請重新選擇。</p>':''}<div class="route-picks">${routeCard(d.routes[0])}</div><h2>其他路線</h2><div class="route-others">${d.routes.slice(1).map(routeCard).join('')}</div>`;host.removeAttribute('aria-busy');return;}
- document.title=r.name+'｜跑出你的高雄';const card=d.cards.find(c=>c.id===r.cardId),resources=groupResources(d,r,{includeOnRequest:true}),byResource=new Map(resources.map(x=>[x.poiId,x]));
+ document.title=r.name+'｜跑出你的高雄';host.dataset.routeId=r.variantId;const card=d.cards.find(c=>c.id===r.cardId),resources=groupResources(d,r,{includeOnRequest:true}),byResource=new Map(resources.map(x=>[x.poiId,x]));
  const serviceLabel=s=>s.publicLabel||d.serviceTypes[s.type];
  const turn=r.turnaroundIds?.[0],turnIndex=turn?r.stopIds.indexOf(turn):-1;
  const groups=r.cardPlaceGroups||{};
@@ -91,6 +114,7 @@ export function mountRecommendations(id,initialResources=false){
  const stopList=(ids,names=label)=>`<ol class="run-stops">${ids.map((pid,i)=>`<li><button data-poi="${esc(pid)}"><span>${i+1}</span>${esc(names(pid))}</button></li>`).join('')}</ol>`;
 
  host.innerHTML=`<div class="run-heading"><p class="breadcrumbs"><a href="#/map">友善地圖</a> / ${esc(r.name)}</p><h1>${esc(r.name)}</h1><p class="run-journey"><strong>${esc(r.display.distance)}</strong> · ${esc(r.display.journey)}</p><p>${esc(r.display.description)}</p><div class="run-actions">${external(mapsUrl(pois.get(r.stopIds[0]),true),'前往起點')}${external(mapsUrl(pois.get(r.stopIds.at(-1)),true),'前往終點')}<a class="btn outline" href="#/explore/run/${r.variantId}">3D 探索</a><button class="btn dark" id="run-share-open">分享</button></div></div>
+ ${transitUnavailable?'<p role="status">公車與輕軌資訊暫時無法載入。<button type="button" id="run-services-retry" class="btn outline">重新載入</button></p>':''}
  <div class="run-switch"><label for="run-selector">換一條路線</label><select id="run-selector">${d.routes.map(a=>`<option value="${esc(a.variantId)}" ${a===r?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
  <div class="run-map-tools"><div class="run-filters" aria-label="資源篩選">${['all','toilet','water'].map(t=>`<button data-filter="${t}" aria-pressed="${t===filter}">${t==='all'?'全部':d.serviceTypes[t]}</button>`).join('')}<details><summary>更多</summary><div>${['storage','shower','changing','transit'].map(t=>`<button data-filter="${t}" aria-pressed="false">${esc(d.serviceTypes[t])}</button>`).join('')}</div></details></div><button class="btn outline" id="run-list-toggle" aria-pressed="false">查看清單</button></div>
  <div class="run-workspace"><section class="run-map-column" aria-label="路線地圖"><div class="run-view-tabs" aria-label="地圖顯示方式"><button data-view="card" aria-pressed="true" aria-controls="run-card-panel">路線圖卡</button><button data-view="geo" aria-pressed="false" aria-controls="run-geo-panel">地理地圖</button></div><section id="run-card-panel" aria-label="路線圖卡"><label for="card-zoom">縮放圖片</label><input id="card-zoom" type="range" min="100" max="300" step="25" value="100"><div class="run-image-scroll"><div id="run-image-wrap" class="run-image-wrap ${card.width?'harbor-card':''}"><img loading="eager" width="${card.width||8000}" height="${card.height||4503}" src="${esc(card.asset.replace(/\.png$/,'.webp'))}" alt="${esc(r.name)}，${esc(r.display.distance)}路線圖卡">${card.hotspots.map((h,i)=>`<button class="run-hotspot" style="left:${h.x}%;top:${h.y}%" data-poi="${esc(h.poiId)}" aria-label="查看${esc(cardLabel(h.poiId))}">${h.labelBox?'':esc(h.label??i+1)}</button>${h.labelBox?labelTarget(h):''}`).join('')}</div></div><p class="small">高雄市政府運動發展局 · <a href="${esc(card.asset)}" target="_blank" rel="noopener">開啟原尺寸圖片</a></p></section><section id="run-geo-panel" aria-label="地理地圖" hidden><div id="run-map" class="run-map"><p role="status">正在載入地圖…</p></div><div id="run-map-failure" class="run-map-failure" hidden><p role="status">地圖暫時無法載入</p><div class="run-actions"><button id="run-retry" class="btn dark">重試</button>${external(mapsUrl(pois.get(r.stopIds[0])),'在 Google Maps 開啟')}</div></div><p class="small">數字對應路線圖卡，黃色星星 ⭐ 表示有多項服務。</p><div class="run-map-foot"><small>${esc(r.mapNote||'部分路段仍在確認，請依現場指示通行。')}</small><button id="run-locate" class="btn outline">我的位置</button></div><p id="run-message" role="status" aria-live="polite"></p></section></section><section id="run-list" class="run-list-column"><h2>沿途資源</h2><p class="small">點選地點查看時間與使用條件。</p><div id="run-resources"></div></section></div>
@@ -99,6 +123,7 @@ export function mountRecommendations(id,initialResources=false){
  <dialog id="run-share-dialog" class="run-dialog"><h2>分享${esc(r.name)}</h2><div class="run-actions"><button id="run-share" class="btn dark">分享路線</button><button id="run-copy" class="btn outline">複製連結</button><button id="run-qr-button" class="btn outline" aria-expanded="false">顯示 QR Code</button></div><div id="run-qr" hidden><img width="220" height="220" src="assets/routes/share-${esc(r.variantId)}.svg" alt="${esc(r.name)}分享 QR Code"></div><p id="run-share-message" role="status"></p><button class="btn outline" data-close="run-share-dialog">關閉</button></dialog>
  <dialog id="run-resource-dialog" class="run-resource-dialog"><div class="run-sheet-handle" aria-hidden="true"></div><button class="btn outline run-sheet-close" data-close="run-resource-dialog">收起</button><div id="run-selection"></div></dialog>`;
  host.removeAttribute('aria-busy');
+ host.querySelector('#run-services-retry')?.addEventListener('click',()=>window.location.reload());
  const message=t=>host.querySelector('#run-message').textContent=t;
  const filtered=()=>resources.filter(p=>filter==='all'||p.services.some(s=>s.type===filter));
  function selectPoi(pid,group){
@@ -111,6 +136,7 @@ export function mountRecommendations(id,initialResources=false){
      const notes=s.inquiryNote||s.publicNote||[s.fee,s.restrictions].filter(Boolean).join('。');
      return '<li><strong>'+esc(serviceLabel(s))+'</strong>　'+esc(notes)+'</li>';
    }).join('');
+   const transitDetails=resource?.services.filter(s=>s.type==='transit'&&s.publicNote).map(s=>'<p>'+esc(s.publicNote)+'</p>').join('')||'';
    const locker=lockerRows?renderLockers(lockerRows):'';
    const stationChoices=group?.poiIds?'<div class="run-actions">'+group.poiIds.map(id=>
      '<button type="button" class="btn outline" data-card-place="'+esc(id)+'" aria-pressed="'+(id===pid)+'">'+esc(label(id))+'</button>').join('')+'</div>':'';
@@ -120,7 +146,7 @@ export function mountRecommendations(id,initialResources=false){
      (entrance&&entrance!=='入口待確認'?'<p>'+esc(entrance)+'</p>':'')+
      (hours?'<p><strong>開放時間</strong>　'+esc(hours)+'</p>':'')+
      (details?'<ul class="run-service-details">'+details+'</ul>':'')+
-     locker+placeActions(p)+external(p.publicGuide?.url,p.publicGuide?.label)+(p.phone?'<a class="btn outline" href="tel:'+esc(p.phone)+'">電話詢問 '+esc(p.phone)+'</a>':'');
+     locker+transitDetails+renderBusStops(p)+placeActions(p)+external(p.publicGuide?.url,p.publicGuide?.label)+(p.phone?'<a class="btn outline" href="tel:'+esc(p.phone)+'">電話詢問 '+esc(p.phone)+'</a>':'');
  host.querySelectorAll('.run-resource').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.poi===(resource?.poiId||pid))));map?.focus(pid);const dialog=host.querySelector('#run-resource-dialog');if(!dialog.open)dialog.showModal();}
  function draw(){
    const list=filtered();

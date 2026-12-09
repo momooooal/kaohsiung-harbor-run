@@ -35,4 +35,12 @@
 
 /* Keep Leaflet panes below the resource filter menu outside the map. */
 .run-map{isolation:isolate}
+.run-bus-services>section{margin-top:1.1rem;padding-top:.8rem;border-top:1px solid #d5dfdc}
+.run-bus-services h4{margin:0 0 .6rem}
+.run-bus-services ul{list-style:none;padding:0;margin:.65rem 0}
+.run-bus-services li+li{border-top:1px solid #e4ebe8}
+.run-bus-services li a{display:flex;flex-direction:column;gap:.2rem;padding:.65rem .25rem;color:inherit;text-decoration:none}
+.run-bus-services li a:hover,.run-bus-services li a:focus-visible{background:#eef6f2;text-decoration:underline}
+.run-bus-services li span{font-size:.9rem;color:#405b58}
+@media(min-width:761px){.run-app[data-route-id="harbor-108"]:not(.run-list-only) #run-resources{max-height:650px;overflow-y:auto;padding:0 .35rem .35rem 0;scrollbar-gutter:stable}}
 
