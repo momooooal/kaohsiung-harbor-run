@@ -431,9 +431,25 @@ a:focus-visible,button:focus-visible,select:focus-visible,[tabindex]:focus-visib
   top:31%;
   width:85px;
   height:155px;
-  background:linear-gradient(#e9964d 0 35%,#14384b 35% 62%,transparent 62%);
-  clip-path:polygon(35% 0,65% 0,72% 27%,60% 40%,78% 66%,68% 100%,51% 100%,53% 63%,39% 52%,26% 93%,10% 90%,31% 38%,21% 25%);
   filter:drop-shadow(8px 10px 0 #0003)
+}
+.game-art .runner::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(#e9964d 0 35%,#14384b 35% 62%,transparent 62%);
+  clip-path:polygon(35% 0,65% 0,72% 27%,60% 40%,78% 66%,68% 100%,51% 100%,53% 63%,39% 52%,26% 93%,10% 90%,31% 38%,21% 25%)
+}
+.game-art .runner::after {
+  content:'';
+  position:absolute;
+  left:50%;
+  top:-30px;
+  width:28px;
+  height:32px;
+  transform:translateX(-50%) rotate(-8deg);
+  border-radius:48% 48% 45% 45%;
+  background:linear-gradient(#14384b 0 23%,#efbb93 23%)
 }
 .art.community-art {
   background:#e4aa70
