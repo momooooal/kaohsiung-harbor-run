@@ -4,6 +4,7 @@ import {gymSpur} from '../data/harbor-course.js';
 import {applyFriendlyMapUpdates,applyFriendlyMapResources} from '../js/friendly-map-updates.js';
 import {groupResources} from '../js/recommendations.js';
 import {previewCourse} from '../js/preview-course.js';
+import {defaultResourceTypes,resourcesForSelection,toggleResourceType,resourceSymbol} from '../js/resource-selection.js';
 
 const load=path=>JSON.parse(fs.readFileSync(new URL(path,import.meta.url),'utf8'));
 const catalog=load('../data/recommendations.json');
@@ -17,6 +18,20 @@ applyFriendlyMapResources(mapCatalog,transit);
 const route=main(mapCatalog);
 const cards=groupResources(mapCatalog,route,{includeOnRequest:true});
 const ids=cards.map(card=>card.poiId);
+const defaultSelection=new Set(defaultResourceTypes);
+const defaultCards=resourcesForSelection(cards,defaultSelection);
+assert(defaultCards.length>0&&defaultCards.length<cards.length);
+assert(defaultCards.every(card=>card.services.some(s=>s.type==='toilet'||s.type==='water')),'the first map view only includes toilets and water points');
+assert(!defaultCards.some(card=>card.poiId.startsWith('harbor-bus-')),'bus-only stops stay hidden until selected');
+const withTransit=toggleResourceType(defaultSelection,'transit');
+assert(withTransit.has('toilet')&&withTransit.has('water')&&withTransit.has('transit'),'adding a choice keeps the previous choices');
+assert(resourcesForSelection(cards,withTransit).some(card=>card.poiId.startsWith('harbor-bus-')));
+assert.deepEqual(toggleResourceType(withTransit,'transit'),defaultSelection,'a second click only removes that choice');
+assert.deepEqual(resourcesForSelection(cards,new Set()),[],'clearing choices must not show all points');
+assert.equal(resourceSymbol([{type:'toilet'}]),'廁');
+assert.equal(resourceSymbol([{type:'water'}]),'水');
+assert.equal(resourceSymbol([{type:'toilet'},{type:'water'}]),'⭐');
+assert.equal(resourceSymbol([{type:'toilet'},{type:'toilet'}]),'廁','duplicate evidence is not a second service');
 const precedes=(first,next)=>assert(ids.indexOf(first)>=0&&ids.indexOf(first)<ids.indexOf(next),`${first} must precede ${next}`);
 
 // Only the independently fetched 2D catalog receives this overlay.
