@@ -1,6 +1,7 @@
 import {harborMapGymBranch as gymSpur,harborMapGymEvidence} from '../data/harbor-map-gym-link.js';
 import {harborMapFacilities,harborLibraryAccess} from '../data/harbor-map-facilities.js';
 import {qianjinMapFacility,gymMapServices} from '../data/harbor-map-venues.js';
+import {mainLegs} from './mobility.js';
 
 const harborId='harbor-108';
 const geometryVersion='harbor-friendly-map-inland-gym-20261209';
@@ -98,6 +99,7 @@ export function applyFriendlyMapResources(data,transit){
     dreammall.mapPlaces=[{name:dreammall.name,infoUrl:'https://www.dreammall.com.tw/service/service',address:dreammall.address,addressVerified:true}];
     dreammall.publicGuide={label:'寄物櫃位置與收費',url:'https://www.dreammall.com.tw/service/locker'};
     addService(mallResource,{type:'storage',status:'verified',existenceVerified:true,runnerAccessConfirmed:true,purchaseRequired:false,fee:'小格 30 元／3 小時；大格 50 元／3 小時',publicNote:'投幣寄物櫃，小格 30 元／3 小時、大格 50 元／3 小時。請自備零錢，於商場營業時間存取。1 樓服務台外快速電梯旁等處設有櫃位。',lastCheckedAt:'2026-12-09',evidence:[{kind:'official',url:'https://www.dreammall.com.tw/service/locker',checkedAt:'2026-12-09'}]});
+    accessPoints.set('dreammall',dreammall.mapResourceAccess||[22.5959224,120.3058184]);
   }
 
   const ferry=data.pois.find(item=>item.poiId==='ferry');
@@ -147,15 +149,14 @@ export function applyFriendlyMapResources(data,transit){
 
   // The exhibition's east side is encountered before the gym out-and-back.
   // The terminus and its nearby museum toilet belong at the end of the list.
-  const coordinates=route.geometry.flatMap(leg=>leg.coordinates),positions=new Map();
+  const coordinates=(route.mapGeometry||mainLegs(route)).flatMap(leg=>leg.coordinates),positions=new Map();
   const parkGate=data.pois.find(poi=>poi.poiId==='park-g-toilet')?.coordinates;
   if(parkGate)accessPoints.set('park-office-toilet',parkGate);
   for(const id of ids){
-    const poi=data.pois.find(item=>item.poiId===id),point=accessPoints.get(id)||poi?.coordinates;
+    const poi=data.pois.find(item=>item.poiId===id),point=accessPoints.get(id)||poi?.mapResourceAccess||poi?.arrival?.coordinates||poi?.coordinates;
     if(point)positions.set(id,routePosition(coordinates,point));
   }
   positions.set('shihjia',0);
-  positions.set('dreammall',(positions.get('decathlon')||0)+1);
   const end=distanceKm(coordinates)*1000;
   positions.set('hamasen',end);positions.set('takao-museum-restroom',end+1);
   route.resourceOrder=[...ids].sort((a,b)=>(positions.get(a)??Infinity)-(positions.get(b)??Infinity));

@@ -1,9 +1,53 @@
 import {loadAudit,mainLegs,edgeKey,advice,transitLinks} from './mobility.js';
 import {resourceSymbol} from './resource-selection.js';
+
+// Line color identifies the itinerary. Mobility advice remains in each
+// segment's popup, rather than making the route disappear into the basemap.
+export const geographicRouteColor='#168347';
+
+const coordinateKey=point=>point.map(value=>value.toFixed(6)).join(',');
+
+// Numbered route stops are independent of the service filter. A selected
+// service at the same position carries the number instead of covering it.
+// Grouped card labels use their canonical stop, so each number appears once.
+export function geographicMapPoints(route,card,pois,visibleIds,resources){
+ const points=[...new Set(visibleIds)].flatMap(id=>{
+   const poi=pois.get(id);
+   return poi?.coordinates?[{id,coordinates:poi.coordinates,showServices:!!resources?.get(id)?.services.length}]:[];
+ });
+ for(const {poiId,label} of card.hotspots){
+   if(!/^\d+$/.test(label))continue;
+   const poi=pois.get(poiId);if(!poi?.coordinates)continue;
+   const samePosition=point=>coordinateKey(point.coordinates)===coordinateKey(poi.coordinates);
+   const existing=points.find(point=>point.id===poiId)||points.find(point=>!point.number&&point.showServices&&samePosition(point));
+   if(existing){existing.number=String(label);existing.waypointId=poiId;}
+   else points.push({id:poiId,coordinates:poi.coordinates,number:String(label),waypointId:poiId,showServices:false});
+ }
+ return points;
+}
 // Add the geographic map's newly checked walking links without modifying the
 // shared mobility audit used by 3D. Existing, more specific edge advice wins.
 export function geographicEdges(route,audit){
  const edges=new Map(audit?.edges||[]);
+ // The map-only Heart route retraces the same path. Preserve known physical
+ // conditions (including stairs) when an edge is now used in reverse, instead
+ // of losing its advice because its old audit belonged to the return leg.
+ if(route.variantId==='heart-5'&&route.mapGeometryVersion==='heart-map-same-side-20261209'){
+  const originalEdges=new Map(edges),legIds=route.mapGeometry.map(leg=>leg.segmentId);
+  for(const leg of route.mapGeometry)for(let i=1;i<leg.coordinates.length;i++){
+   const a=leg.coordinates[i-1],b=leg.coordinates[i],key=edgeKey(a,b,leg.segmentId);
+   if(edges.has(key))continue;
+   const sameDirection=legIds.map(id=>originalEdges.get(edgeKey(a,b,id))).find(Boolean);
+   const reverse=legIds.map(id=>originalEdges.get(edgeKey(b,a,id))).find(Boolean);
+   let record=sameDirection||reverse;
+   if(!sameDirection&&reverse?.modes.bike&&!['blocked','dismount'].includes(reverse.modes.bike.status)){
+    record={...reverse,modes:{...reverse.modes,bike:{...reverse.modes.bike,status:'unverified',
+     reason:reverse.modes.bike.reason+' 此方向的騎乘規定尚未確認。',
+     action:'請依現場行向與標誌，無法確認時牽行。'}}};
+   }
+   if(record)edges.set(key,record);
+  }
+ }
  for(const link of route.mapWalkingLinks||[]){
   const foot={status:'supported',reason:'已比對 Google 步行規劃的道路連接與往返順序。',action:'沿人行道與行穿線前往，過街請依號誌。'};
   const record={id:link.id,name:link.name,walkingUrl:link.walkingUrl,modes:{
@@ -21,24 +65,19 @@ export function geographicEdges(route,audit){
 // Create only when the visitor selects the geographic view. No tile prefetch.
 export async function createRouteMap(element,route,pois,onSelect,card){
  const L=window.L;if(!L)throw Error('map unavailable');element.replaceChildren();
- const numbers=new Map();
- for(const {poiId,label} of card.hotspots){
-   if(!/^\d+$/.test(label))continue;
-   for(const id of route.cardPlaceGroups?.[poiId]?.poiIds||[poiId])numbers.set(id,label);
- }
  const map=L.map(element,{scrollWheelZoom:false}),markers=L.layerGroup().addTo(map);
  const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map);
  let position,disposed=false;const bounds=L.latLngBounds([]);
  const audit=await loadAudit(route.variantId).catch(()=>null);
  const edges=geographicEdges(route,audit);
- const legs=mainLegs(route), lines=L.layerGroup().addTo(map);
+ const legs=route.mapGeometry||mainLegs(route), lines=L.layerGroup().addTo(map);
  const picker=document.createElement('label');
  function paint(mode){
    lines.clearLayers();
    for(const leg of legs){
      let group=[],last;
-     const flush=()=>{if(group.length<2)return;const status=last?.modes[mode].status;
-       const line=L.polyline(group,{weight:5,color:({blocked:'#a12936',dismount:'#975400',conditional:'#207469'})[status]||'#63677c'}).addTo(lines);
+     const flush=()=>{if(group.length<2)return;
+       const line=L.polyline(group,{weight:6,color:geographicRouteColor,opacity:1}).addTo(lines);
        if(audit||last){const p=document.createElement('p');p.textContent=advice(last,mode);if(last?.walkingUrl){const a=document.createElement('a');a.href=last.walkingUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Google 步行參考';p.append(document.createElement('br'),a);}line.bindPopup(p);}
      };
      leg.coordinates.forEach((p,i)=>{bounds.extend(p);if(!i)return;const prev=leg.coordinates[i-1],seg=edges.get(edgeKey(prev,p,leg.segmentId));if(seg!==last){flush();group=[];}if(!group.length)group.push(prev);group.push(p);last=seg;});flush();
@@ -54,15 +93,18 @@ export async function createRouteMap(element,route,pois,onSelect,card){
   update(ids,resources,filter){
    markers.clearLayers();
    const multiple=filter instanceof Set;
-   for(const id of new Set(ids)){
-    const p=pois.get(id);if(!p?.coordinates)continue;
+   for(const point of geographicMapPoints(route,card,pois,ids,resources)){
+    const {id,number,showServices}=point,p=pois.get(id);
     const start=id===route.stopIds[0],end=id===route.stopIds.at(-1);
-    const onRequest=resources?.get(id)?.services.filter(s=>s.accessPolicy==='staff-consent'&&(multiple?filter.has(s.type):filter==='all'||filter===s.type)) || [];
-    const number=numbers.get(id),symbol=resourceSymbol(resources.get(id)?.services||[]);
-    const glyph=multiple?symbol:number||symbol;
-    const badge=multiple&&number?`<small class="run-map-number" aria-hidden="true">${number}</small>`:'';
-    const icon=L.divIcon({className:'run-map-pin',html:`<span>${glyph}</span>${badge}`,iconSize:[36,36],iconAnchor:[18,18]});
-    const marker=L.marker(p.coordinates,{title:p.name,alt:p.name,zIndexOffset:start||end?1000:0,riseOnHover:true,icon}).addTo(markers);
+    const onRequest=showServices?(resources?.get(id)?.services.filter(s=>s.accessPolicy==='staff-consent'&&(multiple?filter.has(s.type):filter==='all'||filter===s.type))||[]):[];
+    const symbol=resourceSymbol(resources?.get(id)?.services||[]);
+    const glyph=showServices?(multiple?symbol:number||symbol):number||symbol;
+    const badge=showServices&&multiple&&number?`<small class="run-map-number" aria-hidden="true">${number}</small>`:'';
+    const icon=L.divIcon({className:'run-map-pin'+(!showServices&&number?' run-map-waypoint':''),html:`<span>${glyph}</span>${badge}`,iconSize:[36,36],iconAnchor:[18,18]});
+    const waypointName=point.waypointId!==id?pois.get(point.waypointId)?.name:null;
+    const markerName=waypointName&&waypointName!==p.name?waypointName+'／'+p.name:p.name;
+    const markerLabel=markerName+(number?'（路線 '+number+'）':'');
+    const marker=L.marker(point.coordinates,{title:markerLabel,alt:markerLabel,zIndexOffset:start||end?1000:number?500:0,riseOnHover:true,icon}).addTo(markers);
     if(onRequest.length){
       const label=document.createElement('span');
       label.append(p.name,document.createElement('br'),onRequest.map(s=>s.publicLabel).join(' · '));
@@ -70,7 +112,7 @@ export async function createRouteMap(element,route,pois,onSelect,card){
     }
     marker.on('click',()=>onSelect(id));
     const button=marker.getElement();
-    button.setAttribute('aria-label',p.name);
+    button.setAttribute('aria-label',markerLabel);
     button.addEventListener('keydown',event=>{
      if(event.repeat || (event.key!=='Enter' && event.key!==' '))return;
      event.preventDefault();event.stopPropagation();onSelect(id);

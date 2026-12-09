@@ -47,4 +47,5 @@
 .run-app[data-route-id] .run-filters button[aria-pressed="true"]::before{content:"✓ ";font-weight:700}
 .run-app[data-route-id] .run-filters summary{white-space:nowrap}
 .run-map-number{position:absolute;right:-7px;bottom:-5px;display:grid;place-items:center;min-width:19px;height:19px;padding:0 3px;border:1px solid #0b3451;border-radius:10px;background:white;color:#0b3451;font:700 11px/1 sans-serif;box-shadow:0 1px 3px #0003}
+.run-map-waypoint span{background:#fff;border-color:#168347;color:#116737;font-size:15px}
 

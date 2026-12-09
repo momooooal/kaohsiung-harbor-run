@@ -1,6 +1,7 @@
 import {riverMapResources} from '../data/river-map-facilities.js';
 import {gymMapServices,qianjinMapFacility} from '../data/harbor-map-venues.js';
-import {routePosition} from './friendly-map-updates.js';
+import {routePosition} from './friendly-map-updates.js?v=20261209-5';
+import {mainLegs} from './mobility.js';
 
 const routeIds=['central-52','heart-5'];
 const copy=value=>structuredClone(value);
@@ -49,6 +50,15 @@ export function applyRiverMapResources(data,routeId,transit={}){
       resource.routeIds=[...new Set([...(resource.routeIds||[]),routeId])];
     }
     if(update.routeAccessPoint)accessPoints.set(update.poiId,update.routeAccessPoint);
+  }
+
+  if(routeId==='heart-5'&&route.mapGeometryVersion){
+    const station=data.resources.find(resource=>resource.resourceId==='official-aozihdi');
+    if(station){
+      station.display={...station.display,entrance:'本路線由 2 號出口出發；廁所與飲水機位於地下 1 樓近 1 號出口。'};
+      const transit=station.services.find(service=>service.type==='transit');
+      if(transit)transit.publicNote='本路線由 2 號出口出發，輕軌 C24 可站外轉乘。';
+    }
   }
 
   if(routeId==='central-52'){
@@ -120,13 +130,20 @@ export function applyRiverMapResources(data,routeId,transit={}){
 
   // For the riverside out-and-back, list a place at its first outward visit.
   // The loop uses its complete direction of travel, including the return streets.
-  const legs=routeId==='heart-5'?route.geometry.slice(0,1):route.geometry;
+  const mapLegs=route.mapGeometry||mainLegs(route);
+  const legs=routeId==='heart-5'?mapLegs.filter(leg=>leg.direction!=='return').slice(0,1):mapLegs;
   const coordinates=legs.flatMap(leg=>leg.coordinates);
+  if(routeId==='heart-5'&&route.mapGeometry){
+    const shop=data.pois.find(poi=>poi.poiId==='marathons-world-kaohsiung');
+    // The revised walk follows the shop's east-side pavement in both
+    // directions. Do not reuse the former west-side resource access point.
+    if(shop?.coordinates)accessPoints.set(shop.poiId,shop.coordinates);
+  }
   const ids=[...new Set(data.resources.filter(resource=>applies(resource,route)).map(resource=>resource.canonicalPoiId||resource.poiId))];
   const positions=new Map();
   for(const id of ids){
     const poi=data.pois.find(item=>item.poiId===id);
-    const point=accessPoints.get(id)||poi?.arrival?.coordinates||poi?.coordinates;
+    const point=accessPoints.get(id)||poi?.mapResourceAccess||poi?.arrival?.coordinates||poi?.coordinates;
     positions.set(id,point?routePosition(coordinates,point):Infinity);
   }
   positions.set(route.stopIds[0],0);

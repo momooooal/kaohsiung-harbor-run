@@ -4,7 +4,7 @@ import {aboutPage,mountAbout} from './about.js';
 import {communityPage,mountCivic} from './civic.js?v=participate-20261207';
 import {previewPage,mountPreview} from './route-preview.js?v=heart-shop-3d';
 let catalog;
-import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=friendly-map-20261209-6';
+import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=friendly-map-20261209-7';
 import { friendlyDirectory } from './friendly-directory.js';
 import {notesSection} from './field-notes.js';
 import {reportMap,ride} from './report.js';
