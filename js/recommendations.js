@@ -84,7 +84,7 @@ function renderBusStops(poi){
 export function recommendationsPage(){return '<section id="run-app" class="wrap run-app" aria-busy="true"><p role="status">正在載入路線…</p></section>';}
 export function mountRecommendations(id,initialResources=false){
  const host=document.getElementById('run-app');let stopped=false,map=null,selected=null,filter=initialResources?'toilet':'all',mapAttempt=0;const abort=new AbortController();
- const multipleServices=id==='harbor-108';let serviceSelection=new Set(initialResources?['toilet']:defaultResourceTypes);
+ const multipleServices=['harbor-108','central-52','heart-5'].includes(id);let serviceSelection=new Set(initialResources?['toilet']:defaultResourceTypes);
  const dispose=()=>{stopped=true;mapAttempt++;map?.destroy();abort.abort();};
  (async()=>{
  const response=await fetch(recommendationsUrl,{signal:abort.signal});if(!response.ok)throw Error();const d=await response.json();if(stopped)return;

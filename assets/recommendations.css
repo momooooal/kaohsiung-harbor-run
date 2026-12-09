@@ -42,9 +42,9 @@
 .run-bus-services li a{display:flex;flex-direction:column;gap:.2rem;padding:.65rem .25rem;color:inherit;text-decoration:none}
 .run-bus-services li a:hover,.run-bus-services li a:focus-visible{background:#eef6f2;text-decoration:underline}
 .run-bus-services li span{font-size:.9rem;color:#405b58}
-@media(min-width:761px){.run-app[data-route-id="harbor-108"]:not(.run-list-only) #run-resources{max-height:650px;overflow-y:auto;padding:0 .35rem .35rem 0;scrollbar-gutter:stable}}
+@media(min-width:761px){.run-app[data-route-id]:not(.run-list-only) #run-resources{max-height:650px;overflow-y:auto;padding:0 .35rem .35rem 0;scrollbar-gutter:stable}}
 .run-filter-hint{align-self:center;color:#4e655d;font-size:.9rem;line-height:1.5}
-.run-app[data-route-id="harbor-108"] .run-filters button[aria-pressed="true"]::before{content:"✓ ";font-weight:700}
-.run-app[data-route-id="harbor-108"] .run-filters summary{white-space:nowrap}
+.run-app[data-route-id] .run-filters button[aria-pressed="true"]::before{content:"✓ ";font-weight:700}
+.run-app[data-route-id] .run-filters summary{white-space:nowrap}
 .run-map-number{position:absolute;right:-7px;bottom:-5px;display:grid;place-items:center;min-width:19px;height:19px;padding:0 3px;border:1px solid #0b3451;border-radius:10px;background:white;color:#0b3451;font:700 11px/1 sans-serif;box-shadow:0 1px 3px #0003}
 
