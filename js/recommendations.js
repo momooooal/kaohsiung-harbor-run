@@ -1,5 +1,6 @@
 import {publicRoutes} from './public-routes.js';
 import {applyFriendlyMapUpdates,applyFriendlyMapResources} from './friendly-map-updates.js?v=20261209-4';
+import {applyRiverMapResources} from './river-map-resources.js?v=20261209';
 import {stationLockers,lockerSizes} from '../data/station-lockers.js';
 import {createRouteMap} from './leaflet-route-map.js?v=service-selection-20261209-4';
 import {defaultResourceTypes,extraResourceTypes,resourcesForSelection,toggleResourceType} from './resource-selection.js';
@@ -19,7 +20,7 @@ function placeActions(p){
    const label=places.length>1?'<strong>'+esc(place.name)+'</strong>':'';
    if(!place.infoUrl)return label?'<div class="place-actions">'+label+'</div>':'';
    return '<div class="place-actions">'+label+external(place.infoUrl,'查看地點資訊')+external(mapsUrl(place,true),'導航前往')+'</div>';
- }).join('')+(p.exits?'<details><summary>各出口位置</summary>'+p.exits.map(e=>external(mapsUrl({coordinates:e.coordinates},true),e.number+' 號出口')).join('')+'</details>':'');
+ }).join('')+(!places.length?external(mapsUrl(p,true),'導航前往'):'')+(p.exits?'<details><summary>各出口位置</summary>'+p.exits.map(e=>external(mapsUrl({coordinates:e.coordinates},true),e.number+' 號出口')).join('')+'</details>':'');
 }
 export const serviceKnown=s=>s.existenceVerified===true||s.status==='verified';
 export const serviceNeedsInquiry=s=>s.runnerAccessConfirmed!==true && s.type!=='transit';
@@ -89,17 +90,19 @@ export function mountRecommendations(id,initialResources=false){
  (async()=>{
  const response=await fetch(recommendationsUrl,{signal:abort.signal});if(!response.ok)throw Error();const d=await response.json();if(stopped)return;
  let transitUnavailable=false;
- if(id==='harbor-108'){
-   applyFriendlyMapUpdates(d);
+ if(multipleServices){
+   const harbor=id==='harbor-108';
+   if(harbor)applyFriendlyMapUpdates(d);
    let transit={};
    try{
-     const transitResponse=await fetch(new URL('../data/harbor-map-transit.json?v=20261209',import.meta.url),{signal:abort.signal});
+     const transitResponse=await fetch(new URL(harbor?'../data/harbor-map-transit.json?v=20261209':'../data/river-map-transit.json?v=20261209',import.meta.url),{signal:abort.signal});
      if(!transitResponse.ok)throw Error('Transit information unavailable');
      transit=await transitResponse.json();
-     if(!Array.isArray(transit?.busGroups)||!Array.isArray(transit?.lightRail))throw Error('Transit information incomplete');
+     const routeTransit=harbor?transit:transit.routes?.[id];
+     if(!Array.isArray(routeTransit?.busGroups)||!Array.isArray(routeTransit?.lightRail))throw Error('Transit information incomplete');
    }catch(error){if(error.name==='AbortError')throw error;transit={};transitUnavailable=true;}
    if(stopped)return;
-   applyFriendlyMapResources(d,transit);
+   if(harbor)applyFriendlyMapResources(d,transit);else applyRiverMapResources(d,id,transit);
  }
  d.routes=publicRoutes(d.routes);
  const pois=new Map(d.pois.map(p=>[p.poiId,p.stationCoordinates?{...p,coordinates:p.stationCoordinates}:p])),r=d.routes.find(r=>r.variantId===id),label=p=>pois.get(p)?.name||p;

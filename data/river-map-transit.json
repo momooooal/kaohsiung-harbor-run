@@ -1,0 +1,2241 @@
+{
+  "checkedAt": "2026-12-09",
+  "baseCommit": "436497193816856091c492080248300318179774",
+  "sources": [
+    {
+      "name": "交通部高雄市公車站位",
+      "url": "https://ptx.transportdata.tw/MOTC/v2/Bus/Station/City/Kaohsiung?$format=JSON",
+      "updatedAt": "2026-12-09T14:50:57+08:00"
+    },
+    {
+      "name": "交通部高雄市公車路線站序",
+      "url": "https://ptx.transportdata.tw/MOTC/v2/Bus/StopOfRoute/City/Kaohsiung?$format=JSON",
+      "updatedAt": "2026-12-09T14:50:57+08:00"
+    },
+    {
+      "name": "交通部高雄市公車路線",
+      "url": "https://ptx.transportdata.tw/MOTC/v2/Bus/Route/City/Kaohsiung?$format=JSON",
+      "updatedAt": "2026-12-09T14:50:57+08:00"
+    },
+    {
+      "name": "高雄市公車即時動態資訊",
+      "url": "https://ibusplus.tbkc.gov.tw/"
+    },
+    {
+      "name": "高雄市輕軌車站中心座標",
+      "url": "https://openapi.kcg.gov.tw/Api/Service/Get/9f1cd868-d6dd-4892-b03c-6c9cf2c47bff"
+    },
+    {
+      "name": "政府資料開放平臺：高雄輕軌車站中心座標",
+      "url": "https://data.gov.tw/dataset/102183"
+    }
+  ],
+  "routes": {
+    "central-52": {
+      "busGroups": [
+        {
+          "poiId": "central-bus-3009",
+          "name": "圖書總館",
+          "routeIds": [
+            "central-52"
+          ],
+          "routeAccessPoint": [
+            22.610640112539613,
+            120.30128521230164
+          ],
+          "routePositionMetres": 42,
+          "accessNote": "總館旁新光路兩側；過街請走路口行穿線。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.610640112539613,
+              120.30128521230164
+            ],
+            "nearestDistanceMetres": 4.7,
+            "nearestDistanceIsWalkingDistance": false,
+            "pedestrianRoutingChecks": [
+              {
+                "stationId": "3010",
+                "provider": "Valhalla/OpenStreetMap",
+                "lengthMetres": 191,
+                "note": "路網輔助判斷，不代表現地驗證或固定步行時間。"
+              }
+            ]
+          },
+          "stops": [
+            {
+              "stationId": "3009",
+              "name": "圖書總館",
+              "coordinates": [
+                22.61068,
+                120.30127
+              ],
+              "bearing": "E",
+              "routes": [
+                {
+                  "routeId": "214",
+                  "name": "214",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=214&routeName=214",
+                  "destination": "小港站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "8211",
+                  "name": "紅21東環",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=8211&routeName=%E7%B4%8521%E6%9D%B1%E7%92%B0",
+                  "destination": "保華站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            },
+            {
+              "stationId": "3010",
+              "name": "圖書總館",
+              "coordinates": [
+                22.61119,
+                120.30133
+              ],
+              "bearing": "W",
+              "routes": [
+                {
+                  "routeId": "214",
+                  "name": "214",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=214&routeName=214",
+                  "destination": "歷史博物館(高雄國際會議中心)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "poiId": "central-bus-398",
+          "name": "輕軌高雄展覽館站（新光碼頭）",
+          "routeIds": [
+            "central-52"
+          ],
+          "routeAccessPoint": [
+            22.610954366890734,
+            120.29891452249456
+          ],
+          "routePositionMetres": 373,
+          "accessNote": "新光路、成功二路旁站牌；依乘車方向選擇道路側別。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.610954366890734,
+              120.29891452249456
+            ],
+            "nearestDistanceMetres": 11.4,
+            "nearestDistanceIsWalkingDistance": false
+          },
+          "stops": [
+            {
+              "stationId": "398",
+              "name": "輕軌高雄展覽館站(新光碼頭)",
+              "coordinates": [
+                22.61092,
+                120.29881
+              ],
+              "bearing": "S",
+              "routes": [
+                {
+                  "routeId": "214",
+                  "name": "214",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=214&routeName=214",
+                  "destination": "小港站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "8211",
+                  "name": "紅21東環",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=8211&routeName=%E7%B4%8521%E6%9D%B1%E7%92%B0",
+                  "destination": "輕軌高雄展覽館站(新光碼頭)",
+                  "first": false,
+                  "last": true,
+                  "direction": 0
+                },
+                {
+                  "routeId": "8211",
+                  "name": "紅21東環",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=8211&routeName=%E7%B4%8521%E6%9D%B1%E7%92%B0",
+                  "destination": "保華站",
+                  "first": true,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            },
+            {
+              "stationId": "399",
+              "name": "輕軌高雄展覽館站(新光碼頭)",
+              "coordinates": [
+                22.61113,
+                120.29898
+              ],
+              "bearing": "N",
+              "routes": [
+                {
+                  "routeId": "214",
+                  "name": "214",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=214&routeName=214",
+                  "destination": "歷史博物館(高雄國際會議中心)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "821",
+                  "name": "紅21西環",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=821&routeName=%E7%B4%8521%E8%A5%BF%E7%92%B0",
+                  "destination": "輕軌高雄展覽館站(新光碼頭)",
+                  "first": false,
+                  "last": true,
+                  "direction": 0
+                },
+                {
+                  "routeId": "821",
+                  "name": "紅21西環",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=821&routeName=%E7%B4%8521%E8%A5%BF%E7%92%B0",
+                  "destination": "保華站",
+                  "first": true,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "poiId": "central-bus-556",
+          "name": "輕軌旅運中心站",
+          "routeIds": [
+            "central-52"
+          ],
+          "routeAccessPoint": [
+            22.611783077395277,
+            120.29325350036513
+          ],
+          "routePositionMetres": 1077,
+          "accessNote": "旅運中心一帶海邊路旁站牌。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.611783077395277,
+              120.29325350036513
+            ],
+            "nearestDistanceMetres": 8.3,
+            "nearestDistanceIsWalkingDistance": false
+          },
+          "stops": [
+            {
+              "stationId": "556",
+              "name": "輕軌旅運中心站",
+              "coordinates": [
+                22.61185,
+                120.29329
+              ],
+              "bearing": "NW",
+              "routes": [
+                {
+                  "routeId": "601",
+                  "name": "黃1",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=601&routeName=%E9%BB%831",
+                  "destination": "實踐大學(高雄城區中心)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "poiId": "central-bus-5783",
+          "name": "海邊青年路口（輕軌光榮碼頭站）",
+          "routeIds": [
+            "central-52"
+          ],
+          "routeAccessPoint": [
+            22.61822900043873,
+            120.29340861273721
+          ],
+          "routePositionMetres": 1926,
+          "accessNote": "海邊路兩側站牌；跨街請走青年二路口行穿線。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.61822900043873,
+              120.29340861273721
+            ],
+            "nearestDistanceMetres": 9.7,
+            "nearestDistanceIsWalkingDistance": false
+          },
+          "stops": [
+            {
+              "stationId": "5783",
+              "name": "海邊青年路口(輕軌光榮碼頭站)",
+              "coordinates": [
+                22.61803,
+                120.29363
+              ],
+              "bearing": "N",
+              "routes": [
+                {
+                  "routeId": "83",
+                  "name": "83",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=83&routeName=83",
+                  "destination": "高雄車站(中山路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                }
+              ]
+            },
+            {
+              "stationId": "5784",
+              "name": "海邊青年路口(輕軌光榮碼頭站)",
+              "coordinates": [
+                22.6182,
+                120.29332
+              ],
+              "bearing": "S",
+              "routes": [
+                {
+                  "routeId": "83",
+                  "name": "83",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=83&routeName=83",
+                  "destination": "中崙四路",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "poiId": "central-bus-332",
+          "name": "高雄女中（真愛碼頭）",
+          "routeIds": [
+            "central-52"
+          ],
+          "routeAccessPoint": [
+            22.6197919210422,
+            120.29166773966212
+          ],
+          "routePositionMetres": 2188,
+          "accessNote": "由五福三路、河東路口沿人行道至站牌；過街請走行穿線。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.6197919210422,
+              120.29166773966212
+            ],
+            "nearestDistanceMetres": 93.9,
+            "nearestDistanceIsWalkingDistance": false,
+            "pedestrianRoutingChecks": [
+              {
+                "stationId": "333",
+                "provider": "Valhalla/OpenStreetMap",
+                "lengthMetres": 117,
+                "note": "路網輔助判斷，不代表現地驗證或固定步行時間。"
+              }
+            ]
+          },
+          "stops": [
+            {
+              "stationId": "332",
+              "name": "高雄女中(真愛碼頭)",
+              "coordinates": [
+                22.62055,
+                120.29207
+              ],
+              "bearing": "E",
+              "routes": [
+                {
+                  "routeId": "11",
+                  "name": "11",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=11&routeName=11",
+                  "destination": "瑞豐站(武營路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "2061",
+                  "name": "168環西",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2061&routeName=168%E7%92%B0%E8%A5%BF",
+                  "destination": "金獅湖站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "2062",
+                  "name": "168環西區間",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2062&routeName=168%E7%92%B0%E8%A5%BF%E5%8D%80%E9%96%93",
+                  "destination": "金獅湖站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "224",
+                  "name": "224",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=224&routeName=224",
+                  "destination": "楠梓站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "33",
+                  "name": "33(6:33繞駛後指部)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=33&routeName=33%286%3A33%E7%B9%9E%E9%A7%9B%E5%BE%8C%E6%8C%87%E9%83%A8%29",
+                  "destination": "金獅湖站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "50",
+                  "name": "50五福幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=50&routeName=50%E4%BA%94%E7%A6%8F%E5%B9%B9%E7%B7%9A",
+                  "destination": "自由路(被服廠)",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "771",
+                  "name": "77昌福幹線(繞三民高中)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=771&routeName=77%E6%98%8C%E7%A6%8F%E5%B9%B9%E7%B7%9A%28%E7%B9%9E%E4%B8%89%E6%B0%91%E9%AB%98%E4%B8%AD%29",
+                  "destination": "金獅湖站",
+                  "first": true,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            },
+            {
+              "stationId": "333",
+              "name": "高雄女中(真愛碼頭)",
+              "coordinates": [
+                22.6208,
+                120.29206
+              ],
+              "bearing": "W",
+              "routes": [
+                {
+                  "routeId": "11",
+                  "name": "11",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=11&routeName=11",
+                  "destination": "鼓山高中",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "2071",
+                  "name": "168環東",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2071&routeName=168%E7%92%B0%E6%9D%B1",
+                  "destination": "愛之船國賓站",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "2072",
+                  "name": "168環東區間",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2072&routeName=168%E7%92%B0%E6%9D%B1%E5%8D%80%E9%96%93",
+                  "destination": "捷運鹽埕埔站(大仁路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "214",
+                  "name": "214",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=214&routeName=214",
+                  "destination": "歷史博物館(高雄國際會議中心)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "224",
+                  "name": "224",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=224&routeName=224",
+                  "destination": "歷史博物館(大公路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "25",
+                  "name": "25",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=25&routeName=25",
+                  "destination": "歷史博物館(高雄國際會議中心)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "33",
+                  "name": "33(6:33繞駛後指部)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=33&routeName=33%286%3A33%E7%B9%9E%E9%A7%9B%E5%BE%8C%E6%8C%87%E9%83%A8%29",
+                  "destination": "捷運鹽埕埔站(大仁路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "50",
+                  "name": "50五福幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=50&routeName=50%E4%BA%94%E7%A6%8F%E5%B9%B9%E7%B7%9A",
+                  "destination": "鼓山輪渡站",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "523",
+                  "name": "52C",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=523&routeName=52C",
+                  "destination": "捷運中央公園站",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "771",
+                  "name": "77昌福幹線(繞三民高中)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=771&routeName=77%E6%98%8C%E7%A6%8F%E5%B9%B9%E7%B7%9A%28%E7%B9%9E%E4%B8%89%E6%B0%91%E9%AB%98%E4%B8%AD%29",
+                  "destination": "高雄女中(真愛碼頭)",
+                  "first": false,
+                  "last": true,
+                  "direction": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "poiId": "central-bus-4152",
+          "name": "愛之船國賓站",
+          "routeIds": [
+            "central-52"
+          ],
+          "routeAccessPoint": [
+            22.623467111632728,
+            120.29057987196721
+          ],
+          "routePositionMetres": 2842,
+          "accessNote": "河東路旁站牌，由民生二路口沿人行道前往。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.623467111632728,
+              120.29057987196721
+            ],
+            "nearestDistanceMetres": 65.9,
+            "nearestDistanceIsWalkingDistance": false,
+            "pedestrianRoutingChecks": [
+              {
+                "stationId": "4152",
+                "provider": "Valhalla/OpenStreetMap",
+                "lengthMetres": 70,
+                "note": "路網輔助判斷，不代表現地驗證或固定步行時間。"
+              }
+            ]
+          },
+          "stops": [
+            {
+              "stationId": "4152",
+              "name": "愛之船國賓站",
+              "coordinates": [
+                22.62402,
+                120.29035
+              ],
+              "bearing": "N",
+              "routes": [
+                {
+                  "routeId": "2071",
+                  "name": "168環東",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2071&routeName=168%E7%92%B0%E6%9D%B1",
+                  "destination": "愛之船國賓站",
+                  "first": false,
+                  "last": true,
+                  "direction": 0
+                },
+                {
+                  "routeId": "2071",
+                  "name": "168環東",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2071&routeName=168%E7%92%B0%E6%9D%B1",
+                  "destination": "金獅湖站",
+                  "first": true,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            },
+            {
+              "stationId": "4153",
+              "name": "愛之船國賓站",
+              "coordinates": [
+                22.62408,
+                120.29022
+              ],
+              "bearing": "S",
+              "routes": [
+                {
+                  "routeId": "2061",
+                  "name": "168環西",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2061&routeName=168%E7%92%B0%E8%A5%BF",
+                  "destination": "愛之船國賓站",
+                  "first": false,
+                  "last": true,
+                  "direction": 0
+                },
+                {
+                  "routeId": "2061",
+                  "name": "168環西",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2061&routeName=168%E7%92%B0%E8%A5%BF",
+                  "destination": "金獅湖站",
+                  "first": true,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "poiId": "central-bus-4523",
+          "name": "民生二路",
+          "routeIds": [
+            "central-52"
+          ],
+          "routeAccessPoint": [
+            22.62430587201256,
+            120.29311023423024
+          ],
+          "routePositionMetres": 3118,
+          "accessNote": "民生二路沿線站牌，靠近成功一路口。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.62430587201256,
+              120.29311023423024
+            ],
+            "nearestDistanceMetres": 8.8,
+            "nearestDistanceIsWalkingDistance": false
+          },
+          "stops": [
+            {
+              "stationId": "4523",
+              "name": "民生二路",
+              "coordinates": [
+                22.62438,
+                120.29308
+              ],
+              "bearing": "E",
+              "routes": [
+                {
+                  "routeId": "25",
+                  "name": "25",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=25&routeName=25",
+                  "destination": "瑞豐站(瑞隆路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "poiId": "central-bus-3577",
+          "name": "前金國小（成功一路）",
+          "routeIds": [
+            "central-52"
+          ],
+          "routeAccessPoint": [
+            22.624476233060438,
+            120.29361439326537
+          ],
+          "routePositionMetres": 3173,
+          "accessNote": "由民生二路、成功一路口沿人行道前往，依乘車方向選站牌。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.624476233060438,
+              120.29361439326537
+            ],
+            "nearestDistanceMetres": 57.0,
+            "nearestDistanceIsWalkingDistance": false,
+            "pedestrianRoutingChecks": [
+              {
+                "stationId": "3576",
+                "provider": "Valhalla/OpenStreetMap",
+                "lengthMetres": 89,
+                "note": "路網輔助判斷，不代表現地驗證或固定步行時間。"
+              }
+            ]
+          },
+          "stops": [
+            {
+              "stationId": "3577",
+              "name": "前金國小(成功一路)",
+              "coordinates": [
+                22.62496,
+                120.29343
+              ],
+              "bearing": "S",
+              "routes": [
+                {
+                  "routeId": "214",
+                  "name": "214",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=214&routeName=214",
+                  "destination": "小港站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "76",
+                  "name": "76",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=76&routeName=76",
+                  "destination": "金獅湖站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "77",
+                  "name": "77昌福幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=77&routeName=77%E6%98%8C%E7%A6%8F%E5%B9%B9%E7%B7%9A",
+                  "destination": "金獅湖站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            },
+            {
+              "stationId": "3576",
+              "name": "前金國小(成功一路)",
+              "coordinates": [
+                22.62521,
+                120.29338
+              ],
+              "bearing": "N",
+              "routes": [
+                {
+                  "routeId": "76",
+                  "name": "76",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=76&routeName=76",
+                  "destination": "三山國王廟",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "77",
+                  "name": "77昌福幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=77&routeName=77%E6%98%8C%E7%A6%8F%E5%B9%B9%E7%B7%9A",
+                  "destination": "三山國王廟",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "poiId": "central-bus-3344",
+          "name": "中央公園",
+          "routeIds": [
+            "central-52"
+          ],
+          "routeAccessPoint": [
+            22.623088086010977,
+            120.29841789883592
+          ],
+          "routePositionMetres": 3961,
+          "accessNote": "中華三路沿線、中央公園西側；兩側站牌分別列出。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.623088086010977,
+              120.29841789883592
+            ],
+            "nearestDistanceMetres": 6.3,
+            "nearestDistanceIsWalkingDistance": false
+          },
+          "stops": [
+            {
+              "stationId": "3344",
+              "name": "中央公園",
+              "coordinates": [
+                22.62344,
+                120.29804
+              ],
+              "bearing": "S",
+              "routes": [
+                {
+                  "routeId": "114",
+                  "name": "205中華幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=114&routeName=205%E4%B8%AD%E8%8F%AF%E5%B9%B9%E7%B7%9A",
+                  "destination": "輕軌夢時代站(統一時代百貨)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "218",
+                  "name": "218A內惟幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=218&routeName=218A%E5%85%A7%E6%83%9F%E5%B9%B9%E7%B7%9A",
+                  "destination": "高雄車站(建國路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "2181",
+                  "name": "218B內惟幹線(繞駛合群社區)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2181&routeName=218B%E5%85%A7%E6%83%9F%E5%B9%B9%E7%B7%9A%28%E7%B9%9E%E9%A7%9B%E5%90%88%E7%BE%A4%E7%A4%BE%E5%8D%80%29",
+                  "destination": "高雄車站(建國路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "33",
+                  "name": "33(6:33繞駛後指部)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=33&routeName=33%286%3A33%E7%B9%9E%E9%A7%9B%E5%BE%8C%E6%8C%87%E9%83%A8%29",
+                  "destination": "捷運鹽埕埔站(大仁路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                }
+              ]
+            },
+            {
+              "stationId": "3345",
+              "name": "中央公園",
+              "coordinates": [
+                22.62307,
+                120.29836
+              ],
+              "bearing": "N",
+              "routes": [
+                {
+                  "routeId": "114",
+                  "name": "205中華幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=114&routeName=205%E4%B8%AD%E8%8F%AF%E5%B9%B9%E7%B7%9A",
+                  "destination": "加昌站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "33",
+                  "name": "33(6:33繞駛後指部)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=33&routeName=33%286%3A33%E7%B9%9E%E9%A7%9B%E5%BE%8C%E6%8C%87%E9%83%A8%29",
+                  "destination": "金獅湖站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "poiId": "central-bus-2317",
+          "name": "城市光廊（捷運中央公園站）",
+          "routeIds": [
+            "central-52"
+          ],
+          "routeAccessPoint": [
+            22.622972865268945,
+            120.3003726004167
+          ],
+          "routePositionMetres": 4198,
+          "accessNote": "五福三路兩側站牌；過街請走路口行穿線。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.622972865268945,
+              120.3003726004167
+            ],
+            "nearestDistanceMetres": 6.8,
+            "nearestDistanceIsWalkingDistance": false
+          },
+          "stops": [
+            {
+              "stationId": "2317",
+              "name": "城市光廊(捷運中央公園站)",
+              "coordinates": [
+                22.62261,
+                120.29988
+              ],
+              "bearing": "E",
+              "routes": [
+                {
+                  "routeId": "100",
+                  "name": "100百貨幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=100&routeName=100%E7%99%BE%E8%B2%A8%E5%B9%B9%E7%B7%9A",
+                  "destination": "博愛路口(漢神巨蛋)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "218",
+                  "name": "218A內惟幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=218&routeName=218A%E5%85%A7%E6%83%9F%E5%B9%B9%E7%B7%9A",
+                  "destination": "高雄車站(建國路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "2181",
+                  "name": "218B內惟幹線(繞駛合群社區)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2181&routeName=218B%E5%85%A7%E6%83%9F%E5%B9%B9%E7%B7%9A%28%E7%B9%9E%E9%A7%9B%E5%90%88%E7%BE%A4%E7%A4%BE%E5%8D%80%29",
+                  "destination": "高雄車站(建國路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "224",
+                  "name": "224",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=224&routeName=224",
+                  "destination": "楠梓站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "25",
+                  "name": "25",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=25&routeName=25",
+                  "destination": "瑞豐站(瑞隆路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "50",
+                  "name": "50五福幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=50&routeName=50%E4%BA%94%E7%A6%8F%E5%B9%B9%E7%B7%9A",
+                  "destination": "自由路(被服廠)",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "76",
+                  "name": "76",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=76&routeName=76",
+                  "destination": "金獅湖站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "77",
+                  "name": "77昌福幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=77&routeName=77%E6%98%8C%E7%A6%8F%E5%B9%B9%E7%B7%9A",
+                  "destination": "金獅湖站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "771",
+                  "name": "77昌福幹線(繞三民高中)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=771&routeName=77%E6%98%8C%E7%A6%8F%E5%B9%B9%E7%B7%9A%28%E7%B9%9E%E4%B8%89%E6%B0%91%E9%AB%98%E4%B8%AD%29",
+                  "destination": "金獅湖站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            },
+            {
+              "stationId": "2316",
+              "name": "城市光廊(捷運中央公園站)",
+              "coordinates": [
+                22.62303,
+                120.30035
+              ],
+              "bearing": "W",
+              "routes": [
+                {
+                  "routeId": "100",
+                  "name": "100百貨幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=100&routeName=100%E7%99%BE%E8%B2%A8%E5%B9%B9%E7%B7%9A",
+                  "destination": "瑞豐站(瑞隆路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "224",
+                  "name": "224",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=224&routeName=224",
+                  "destination": "歷史博物館(大公路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "25",
+                  "name": "25",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=25&routeName=25",
+                  "destination": "歷史博物館(高雄國際會議中心)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "50",
+                  "name": "50五福幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=50&routeName=50%E4%BA%94%E7%A6%8F%E5%B9%B9%E7%B7%9A",
+                  "destination": "鼓山輪渡站",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "76",
+                  "name": "76",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=76&routeName=76",
+                  "destination": "三山國王廟",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "77",
+                  "name": "77昌福幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=77&routeName=77%E6%98%8C%E7%A6%8F%E5%B9%B9%E7%B7%9A",
+                  "destination": "三山國王廟",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "771",
+                  "name": "77昌福幹線(繞三民高中)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=771&routeName=77%E6%98%8C%E7%A6%8F%E5%B9%B9%E7%B7%9A%28%E7%B9%9E%E4%B8%89%E6%B0%91%E9%AB%98%E4%B8%AD%29",
+                  "destination": "高雄女中(真愛碼頭)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "poiId": "central-bus-4062",
+          "name": "新田路口（中山二路）",
+          "routeIds": [
+            "central-52"
+          ],
+          "routeAccessPoint": [
+            22.622588015525515,
+            120.30116527631662
+          ],
+          "routePositionMetres": 4330,
+          "accessNote": "中山二路沿線站牌，近新田路口。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.622588015525515,
+              120.30116527631662
+            ],
+            "nearestDistanceMetres": 13.6,
+            "nearestDistanceIsWalkingDistance": false
+          },
+          "stops": [
+            {
+              "stationId": "4062",
+              "name": "新田路口(中山二路)",
+              "coordinates": [
+                22.62263,
+                120.30129
+              ],
+              "bearing": "N",
+              "routes": [
+                {
+                  "routeId": "12",
+                  "name": "12(延駛飛機路)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=12&routeName=12%28%E5%BB%B6%E9%A7%9B%E9%A3%9B%E6%A9%9F%E8%B7%AF%29",
+                  "destination": "高雄車站(中山路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "123",
+                  "name": "12",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=123&routeName=12",
+                  "destination": "高雄車站(中山路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "224",
+                  "name": "224",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=224&routeName=224",
+                  "destination": "楠梓站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            },
+            {
+              "stationId": "4063",
+              "name": "新田路口(中山二路)",
+              "coordinates": [
+                22.6219,
+                120.30126
+              ],
+              "bearing": "S",
+              "routes": [
+                {
+                  "routeId": "12",
+                  "name": "12(延駛飛機路)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=12&routeName=12%28%E5%BB%B6%E9%A7%9B%E9%A3%9B%E6%A9%9F%E8%B7%AF%29",
+                  "destination": "小港站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "123",
+                  "name": "12",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=123&routeName=12",
+                  "destination": "小港站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "224",
+                  "name": "224",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=224&routeName=224",
+                  "destination": "歷史博物館(大公路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "poiId": "central-bus-4060",
+          "name": "苓雅路口（中山二路）",
+          "routeIds": [
+            "central-52"
+          ],
+          "routeAccessPoint": [
+            22.618784503473144,
+            120.30264334892564
+          ],
+          "routePositionMetres": 4780,
+          "accessNote": "中山二路沿線站牌，近苓雅二路口。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.618784503473144,
+              120.30264334892564
+            ],
+            "nearestDistanceMetres": 21.1,
+            "nearestDistanceIsWalkingDistance": false
+          },
+          "stops": [
+            {
+              "stationId": "4060",
+              "name": "苓雅路口(中山二路)",
+              "coordinates": [
+                22.61957,
+                120.30258
+              ],
+              "bearing": "N",
+              "routes": [
+                {
+                  "routeId": "12",
+                  "name": "12(延駛飛機路)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=12&routeName=12%28%E5%BB%B6%E9%A7%9B%E9%A3%9B%E6%A9%9F%E8%B7%AF%29",
+                  "destination": "高雄車站(中山路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "123",
+                  "name": "12",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=123&routeName=12",
+                  "destination": "高雄車站(中山路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "224",
+                  "name": "224",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=224&routeName=224",
+                  "destination": "楠梓站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            },
+            {
+              "stationId": "4061",
+              "name": "苓雅路口(中山二路)",
+              "coordinates": [
+                22.61872,
+                120.30245
+              ],
+              "bearing": "S",
+              "routes": [
+                {
+                  "routeId": "12",
+                  "name": "12(延駛飛機路)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=12&routeName=12%28%E5%BB%B6%E9%A7%9B%E9%A3%9B%E6%A9%9F%E8%B7%AF%29",
+                  "destination": "小港站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "123",
+                  "name": "12",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=123&routeName=12",
+                  "destination": "小港站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "224",
+                  "name": "224",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=224&routeName=224",
+                  "destination": "歷史博物館(大公路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "poiId": "central-bus-4058",
+          "name": "興中二路口",
+          "routeIds": [
+            "central-52"
+          ],
+          "routeAccessPoint": [
+            22.616411565470457,
+            120.3035676362391
+          ],
+          "routePositionMetres": 5060,
+          "accessNote": "中山二路沿線站牌，近興中二路口。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.616411565470457,
+              120.3035676362391
+            ],
+            "nearestDistanceMetres": 15.6,
+            "nearestDistanceIsWalkingDistance": false
+          },
+          "stops": [
+            {
+              "stationId": "4058",
+              "name": "興中二路口",
+              "coordinates": [
+                22.61646,
+                120.30371
+              ],
+              "bearing": "N",
+              "routes": [
+                {
+                  "routeId": "12",
+                  "name": "12(延駛飛機路)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=12&routeName=12%28%E5%BB%B6%E9%A7%9B%E9%A3%9B%E6%A9%9F%E8%B7%AF%29",
+                  "destination": "高雄車站(中山路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "123",
+                  "name": "12",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=123&routeName=12",
+                  "destination": "高雄車站(中山路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "821",
+                  "name": "紅21西環",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=821&routeName=%E7%B4%8521%E8%A5%BF%E7%92%B0",
+                  "destination": "保華站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            },
+            {
+              "stationId": "4059",
+              "name": "興中二路口",
+              "coordinates": [
+                22.61592,
+                120.30352
+              ],
+              "bearing": "S",
+              "routes": [
+                {
+                  "routeId": "12",
+                  "name": "12(延駛飛機路)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=12&routeName=12%28%E5%BB%B6%E9%A7%9B%E9%A3%9B%E6%A9%9F%E8%B7%AF%29",
+                  "destination": "小港站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "123",
+                  "name": "12",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=123&routeName=12",
+                  "destination": "小港站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "8211",
+                  "name": "紅21東環",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=8211&routeName=%E7%B4%8521%E6%9D%B1%E7%92%B0",
+                  "destination": "輕軌高雄展覽館站(新光碼頭)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "90",
+                  "name": "90民族幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=90&routeName=90%E6%B0%91%E6%97%8F%E5%B9%B9%E7%B7%9A",
+                  "destination": "新光三越(捷運三多商圈站)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "poiId": "central-bus-4238",
+          "name": "捷運三多商圈站（一心二路）",
+          "routeIds": [
+            "central-52"
+          ],
+          "routeAccessPoint": [
+            22.613402324978406,
+            120.30472007560408
+          ],
+          "routePositionMetres": 5415,
+          "accessNote": "由中山二路、一心二路口沿人行道到站牌，過街請走行穿線。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.613402324978406,
+              120.30472007560408
+            ],
+            "nearestDistanceMetres": 55.2,
+            "nearestDistanceIsWalkingDistance": false,
+            "pedestrianRoutingChecks": [
+              {
+                "stationId": "4238",
+                "provider": "Valhalla/OpenStreetMap",
+                "lengthMetres": 86,
+                "note": "路網輔助判斷，不代表現地驗證或固定步行時間。"
+              }
+            ]
+          },
+          "stops": [
+            {
+              "stationId": "4238",
+              "name": "捷運三多商圈站(一心二路)",
+              "coordinates": [
+                22.61367,
+                120.30527
+              ],
+              "bearing": "NW",
+              "routes": [
+                {
+                  "routeId": "83",
+                  "name": "83",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=83&routeName=83",
+                  "destination": "高雄車站(中山路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                }
+              ]
+            },
+            {
+              "stationId": "4239",
+              "name": "捷運三多商圈站(一心二路)",
+              "coordinates": [
+                22.61356,
+                120.30523
+              ],
+              "bearing": "SE",
+              "routes": [
+                {
+                  "routeId": "83",
+                  "name": "83",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=83&routeName=83",
+                  "destination": "中崙四路",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "poiId": "central-bus-3606",
+          "name": "捷運三多商圈站（中山二路）",
+          "routeIds": [
+            "central-52"
+          ],
+          "routeAccessPoint": [
+            22.61291102680692,
+            120.3049094050457
+          ],
+          "routePositionMetres": 5473,
+          "accessNote": "中山二路沿線、捷運三多商圈站旁，請確認站牌方向。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.61291102680692,
+              120.3049094050457
+            ],
+            "nearestDistanceMetres": 9.8,
+            "nearestDistanceIsWalkingDistance": false
+          },
+          "stops": [
+            {
+              "stationId": "3606",
+              "name": "捷運三多商圈站(中山二路)",
+              "coordinates": [
+                22.61285,
+                120.30468
+              ],
+              "bearing": "S",
+              "routes": [
+                {
+                  "routeId": "12",
+                  "name": "12(延駛飛機路)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=12&routeName=12%28%E5%BB%B6%E9%A7%9B%E9%A3%9B%E6%A9%9F%E8%B7%AF%29",
+                  "destination": "小港站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "123",
+                  "name": "12",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=123&routeName=12",
+                  "destination": "小港站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            },
+            {
+              "stationId": "5042",
+              "name": "捷運三多商圈站(中山二路)",
+              "coordinates": [
+                22.61294,
+                120.305
+              ],
+              "bearing": "N",
+              "routes": [
+                {
+                  "routeId": "12",
+                  "name": "12(延駛飛機路)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=12&routeName=12%28%E5%BB%B6%E9%A7%9B%E9%A3%9B%E6%A9%9F%E8%B7%AF%29",
+                  "destination": "高雄車站(中山路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "123",
+                  "name": "12",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=123&routeName=12",
+                  "destination": "高雄車站(中山路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "lightRail": [
+        {
+          "code": "C8",
+          "name": "高雄展覽館站",
+          "coordinates": [
+            22.6101078,
+            120.2980026
+          ],
+          "address": "成功二路與新光路路口",
+          "type": "地面車站",
+          "url": "https://www.krtc.com.tw/KLRT/station_info?id=857a214dcdaa4d25922496c19bdbe679",
+          "precision": "官方車站中心，非月台入口",
+          "poiId": "central-lrt-c8",
+          "routeIds": [
+            "central-52"
+          ],
+          "accessNote": "請從指定路口與行穿線進出月台，勿穿越軌道。",
+          "routeAccessPoint": [
+            22.61047764639242,
+            120.29910714332304
+          ],
+          "routePositionMetres": 317
+        },
+        {
+          "code": "C9",
+          "name": "旅運中心站",
+          "coordinates": [
+            22.6115998,
+            120.2934187
+          ],
+          "address": "海邊路與苓南前路路口",
+          "type": "地面車站",
+          "url": "https://www.krtc.com.tw/KLRT/station_info?id=e4aa05eda97e422d84fd9885e78647aa",
+          "precision": "官方車站中心，非月台入口",
+          "poiId": "central-lrt-c9",
+          "routeIds": [
+            "central-52"
+          ],
+          "accessNote": "請從指定路口與行穿線進出月台，勿穿越軌道。",
+          "routeAccessPoint": [
+            22.611684760457326,
+            120.2934650373236
+          ],
+          "routePositionMetres": 1052
+        },
+        {
+          "code": "C10",
+          "name": "光榮碼頭站",
+          "coordinates": [
+            22.6167276,
+            120.2931869
+          ],
+          "address": "海邊路與青年二路路口",
+          "type": "地面車站",
+          "url": "https://www.krtc.com.tw/KLRT/station_info?id=751d5997f8b041e98c2bf3a0d96cbb3f",
+          "precision": "官方車站中心，非月台入口",
+          "poiId": "central-lrt-c10",
+          "routeIds": [
+            "central-52"
+          ],
+          "accessNote": "請從指定路口與行穿線進出月台，勿穿越軌道。",
+          "routeAccessPoint": [
+            22.616683591958886,
+            120.29328372875165
+          ],
+          "routePositionMetres": 1727
+        }
+      ]
+    },
+    "heart-5": {
+      "busGroups": [
+        {
+          "poiId": "heart-bus-3709",
+          "name": "捷運凹子底站（輕軌愛河之心站）",
+          "routeIds": [
+            "heart-5"
+          ],
+          "routeAccessPoint": [
+            22.656971837169742,
+            120.30324139490476
+          ],
+          "routePositionMetres": 11,
+          "accessNote": "博愛二路兩側站牌，近捷運凹子底站；過街請走路口行穿線。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.656971837169742,
+              120.30324139490476
+            ],
+            "nearestDistanceMetres": 1.2,
+            "nearestDistanceIsWalkingDistance": false
+          },
+          "stops": [
+            {
+              "stationId": "3709",
+              "name": "捷運凹子底站(輕軌愛河之心站)",
+              "coordinates": [
+                22.65722,
+                120.30294
+              ],
+              "bearing": "S",
+              "routes": [
+                {
+                  "routeId": "100",
+                  "name": "100百貨幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=100&routeName=100%E7%99%BE%E8%B2%A8%E5%B9%B9%E7%B7%9A",
+                  "destination": "瑞豐站(瑞隆路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "2061",
+                  "name": "168環西",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2061&routeName=168%E7%92%B0%E8%A5%BF",
+                  "destination": "愛之船國賓站",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "2062",
+                  "name": "168環西區間",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2062&routeName=168%E7%92%B0%E8%A5%BF%E5%8D%80%E9%96%93",
+                  "destination": "捷運鹽埕埔站(大仁路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "2071",
+                  "name": "168環東",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2071&routeName=168%E7%92%B0%E6%9D%B1",
+                  "destination": "愛之船國賓站",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "2072",
+                  "name": "168環東區間",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2072&routeName=168%E7%92%B0%E6%9D%B1%E5%8D%80%E9%96%93",
+                  "destination": "捷運鹽埕埔站(大仁路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "210",
+                  "name": "紅35",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=210&routeName=%E7%B4%8535",
+                  "destination": "捷運凹子底站(輕軌愛河之心站)",
+                  "first": false,
+                  "last": true,
+                  "direction": 0
+                },
+                {
+                  "routeId": "210",
+                  "name": "紅35",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=210&routeName=%E7%B4%8535",
+                  "destination": "金獅湖站",
+                  "first": true,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "2102",
+                  "name": "紅35(繞駛崇實社區)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2102&routeName=%E7%B4%8535%28%E7%B9%9E%E9%A7%9B%E5%B4%87%E5%AF%A6%E7%A4%BE%E5%8D%80%29",
+                  "destination": "捷運凹子底站(輕軌愛河之心站)",
+                  "first": false,
+                  "last": true,
+                  "direction": 0
+                },
+                {
+                  "routeId": "2102",
+                  "name": "紅35(繞駛崇實社區)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2102&routeName=%E7%B4%8535%28%E7%B9%9E%E9%A7%9B%E5%B4%87%E5%AF%A6%E7%A4%BE%E5%8D%80%29",
+                  "destination": "金獅湖站",
+                  "first": true,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "224",
+                  "name": "224",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=224&routeName=224",
+                  "destination": "歷史博物館(大公路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "301",
+                  "name": "301",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=301&routeName=301",
+                  "destination": "中山一路口",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "833",
+                  "name": "紅33明誠幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=833&routeName=%E7%B4%8533%E6%98%8E%E8%AA%A0%E5%B9%B9%E7%B7%9A",
+                  "destination": "先勝路口",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "8502",
+                  "name": "8502",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=8502&routeName=8502",
+                  "destination": "義大世界站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            },
+            {
+              "stationId": "3708",
+              "name": "捷運凹子底站(輕軌愛河之心站)",
+              "coordinates": [
+                22.65697,
+                120.30323
+              ],
+              "bearing": "N",
+              "routes": [
+                {
+                  "routeId": "100",
+                  "name": "100百貨幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=100&routeName=100%E7%99%BE%E8%B2%A8%E5%B9%B9%E7%B7%9A",
+                  "destination": "博愛路口(漢神巨蛋)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "2061",
+                  "name": "168環西",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2061&routeName=168%E7%92%B0%E8%A5%BF",
+                  "destination": "金獅湖站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "2062",
+                  "name": "168環西區間",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2062&routeName=168%E7%92%B0%E8%A5%BF%E5%8D%80%E9%96%93",
+                  "destination": "金獅湖站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "2071",
+                  "name": "168環東",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2071&routeName=168%E7%92%B0%E6%9D%B1",
+                  "destination": "金獅湖站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "2072",
+                  "name": "168環東區間",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2072&routeName=168%E7%92%B0%E6%9D%B1%E5%8D%80%E9%96%93",
+                  "destination": "金獅湖站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "224",
+                  "name": "224",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=224&routeName=224",
+                  "destination": "楠梓站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "301",
+                  "name": "301",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=301&routeName=301",
+                  "destination": "監理所(高楠路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "833",
+                  "name": "紅33明誠幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=833&routeName=%E7%B4%8533%E6%98%8E%E8%AA%A0%E5%B9%B9%E7%B7%9A",
+                  "destination": "鳳山商工",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "8502",
+                  "name": "8502",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=8502&routeName=8502",
+                  "destination": "高雄市立美術館",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "862",
+                  "name": "紅62A",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=862&routeName=%E7%B4%8562A",
+                  "destination": "仁武高中",
+                  "first": true,
+                  "last": false,
+                  "direction": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "poiId": "heart-bus-4506",
+          "name": "捷運凹子底站（大順一路／輕軌愛河之心站）",
+          "routeIds": [
+            "heart-5"
+          ],
+          "routeAccessPoint": [
+            22.655951,
+            120.303131
+          ],
+          "routePositionMetres": 151,
+          "accessNote": "由博愛、大順路口沿大順一路人行道向西到站牌，勿穿越輕軌軌道。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.655951,
+              120.303131
+            ],
+            "nearestDistanceMetres": 61.9,
+            "nearestDistanceIsWalkingDistance": false,
+            "pedestrianRoutingChecks": [
+              {
+                "stationId": "4506",
+                "provider": "Valhalla/OpenStreetMap",
+                "lengthMetres": 83,
+                "note": "路網輔助判斷，不代表現地驗證或固定步行時間。"
+              }
+            ]
+          },
+          "stops": [
+            {
+              "stationId": "4506",
+              "name": "捷運凹子底站(大順一路)(輕軌愛河之心站)",
+              "coordinates": [
+                22.6561,
+                120.30255
+              ],
+              "bearing": "W",
+              "routes": [
+                {
+                  "routeId": "210",
+                  "name": "紅35",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=210&routeName=%E7%B4%8535",
+                  "destination": "金獅湖站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "2102",
+                  "name": "紅35(繞駛崇實社區)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=2102&routeName=%E7%B4%8535%28%E7%B9%9E%E9%A7%9B%E5%B4%87%E5%AF%A6%E7%A4%BE%E5%8D%80%29",
+                  "destination": "金獅湖站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "poiId": "heart-bus-3710",
+          "name": "龍德路口（博愛一路）",
+          "routeIds": [
+            "heart-5"
+          ],
+          "routeAccessPoint": [
+            22.654641377388735,
+            120.30336215632508
+          ],
+          "routePositionMetres": 299,
+          "accessNote": "博愛一路沿線、龍德路口附近；兩側站牌分別列出。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.654641377388735,
+              120.30336215632508
+            ],
+            "nearestDistanceMetres": 6.0,
+            "nearestDistanceIsWalkingDistance": false
+          },
+          "stops": [
+            {
+              "stationId": "3710",
+              "name": "龍德路口(博愛一路)",
+              "coordinates": [
+                22.65465,
+                120.30342
+              ],
+              "bearing": "S",
+              "routes": [
+                {
+                  "routeId": "100",
+                  "name": "100百貨幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=100&routeName=100%E7%99%BE%E8%B2%A8%E5%B9%B9%E7%B7%9A",
+                  "destination": "瑞豐站(瑞隆路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "224",
+                  "name": "224",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=224&routeName=224",
+                  "destination": "歷史博物館(大公路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "301",
+                  "name": "301",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=301&routeName=301",
+                  "destination": "中山一路口",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                }
+              ]
+            },
+            {
+              "stationId": "3711",
+              "name": "龍德路口(博愛一路)",
+              "coordinates": [
+                22.65408,
+                120.30377
+              ],
+              "bearing": "N",
+              "routes": [
+                {
+                  "routeId": "100",
+                  "name": "100百貨幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=100&routeName=100%E7%99%BE%E8%B2%A8%E5%B9%B9%E7%B7%9A",
+                  "destination": "博愛路口(漢神巨蛋)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "224",
+                  "name": "224",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=224&routeName=224",
+                  "destination": "楠梓站",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                },
+                {
+                  "routeId": "301",
+                  "name": "301",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=301&routeName=301",
+                  "destination": "監理所(高楠路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "poiId": "heart-bus-6141",
+          "name": "同盟重慶街口",
+          "routeIds": [
+            "heart-5"
+          ],
+          "routeAccessPoint": [
+            22.652052,
+            120.30209
+          ],
+          "routePositionMetres": 748,
+          "accessNote": "從河岸步道的重慶街旁銜接處走到同盟二路人行道，過街請走行穿線。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.652052,
+              120.30209
+            ],
+            "nearestDistanceMetres": 44.7,
+            "nearestDistanceIsWalkingDistance": false,
+            "pedestrianRoutingChecks": [
+              {
+                "stationId": "6141",
+                "provider": "Valhalla/OpenStreetMap",
+                "lengthMetres": 138,
+                "note": "路網輔助判斷，不代表現地驗證或固定步行時間。"
+              },
+              {
+                "stationId": "6140",
+                "provider": "Valhalla/OpenStreetMap",
+                "lengthMetres": 139,
+                "note": "路網輔助判斷，不代表現地驗證或固定步行時間。"
+              }
+            ]
+          },
+          "stops": [
+            {
+              "stationId": "6141",
+              "name": "同盟重慶街口",
+              "coordinates": [
+                22.65169,
+                120.30228
+              ],
+              "bearing": "W",
+              "routes": [
+                {
+                  "routeId": "100",
+                  "name": "100百貨幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=100&routeName=100%E7%99%BE%E8%B2%A8%E5%B9%B9%E7%B7%9A",
+                  "destination": "瑞豐站(瑞隆路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            },
+            {
+              "stationId": "6140",
+              "name": "同盟重慶街口",
+              "coordinates": [
+                22.65149,
+                120.3022
+              ],
+              "bearing": "E",
+              "routes": [
+                {
+                  "routeId": "100",
+                  "name": "100百貨幹線",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=100&routeName=100%E7%99%BE%E8%B2%A8%E5%B9%B9%E7%B7%9A",
+                  "destination": "博愛路口(漢神巨蛋)",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "poiId": "heart-bus-2844",
+          "name": "客家文物館",
+          "routeIds": [
+            "heart-5"
+          ],
+          "routeAccessPoint": [
+            22.651543505456466,
+            120.29520250590355
+          ],
+          "routePositionMetres": 1613,
+          "accessNote": "由客家園區步道接同盟二路人行道，再依乘車方向前往站牌。",
+          "accessEvidence": {
+            "method": "沿用既有路線與官方站位，核對所在道路及行進次序。未逐站實地量測。",
+            "checkedAt": "2026-12-09",
+            "routeAccessPoint": [
+              22.651543505456466,
+              120.29520250590355
+            ],
+            "nearestDistanceMetres": 99.7,
+            "nearestDistanceIsWalkingDistance": false,
+            "pedestrianRoutingChecks": [
+              {
+                "stationId": "2844",
+                "provider": "Valhalla/OpenStreetMap",
+                "lengthMetres": 208,
+                "note": "路網輔助判斷，不代表現地驗證或固定步行時間。"
+              },
+              {
+                "stationId": "2845",
+                "provider": "Valhalla/OpenStreetMap",
+                "lengthMetres": 187,
+                "note": "路網輔助判斷，不代表現地驗證或固定步行時間。"
+              }
+            ]
+          },
+          "stops": [
+            {
+              "stationId": "2844",
+              "name": "客家文物館",
+              "coordinates": [
+                22.65091,
+                120.29589
+              ],
+              "bearing": "W",
+              "routes": [
+                {
+                  "routeId": "15181",
+                  "name": "紅28",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=15181&routeName=%E7%B4%8528",
+                  "destination": "客家文物館",
+                  "first": false,
+                  "last": true,
+                  "direction": 1
+                },
+                {
+                  "routeId": "15182",
+                  "name": "紅28(繞中都濕地公園)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=15182&routeName=%E7%B4%8528%28%E7%B9%9E%E4%B8%AD%E9%83%BD%E6%BF%95%E5%9C%B0%E5%85%AC%E5%9C%92%29",
+                  "destination": "高醫(十全路)",
+                  "first": false,
+                  "last": false,
+                  "direction": 1
+                }
+              ]
+            },
+            {
+              "stationId": "2845",
+              "name": "客家文物館",
+              "coordinates": [
+                22.65074,
+                120.29597
+              ],
+              "bearing": "E",
+              "routes": [
+                {
+                  "routeId": "15181",
+                  "name": "紅28",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=15181&routeName=%E7%B4%8528",
+                  "destination": "汾陽路口",
+                  "first": true,
+                  "last": false,
+                  "direction": 0
+                },
+                {
+                  "routeId": "15182",
+                  "name": "紅28(繞中都濕地公園)",
+                  "url": "https://ibusplus.tbkc.gov.tw/routeInfo?routeId=15182&routeName=%E7%B4%8528%28%E7%B9%9E%E4%B8%AD%E9%83%BD%E6%BF%95%E5%9C%B0%E5%85%AC%E5%9C%92%29",
+                  "destination": "汾陽路口",
+                  "first": false,
+                  "last": false,
+                  "direction": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "lightRail": [
+        {
+          "poiId": "heart-lrt-c24",
+          "code": "C24",
+          "name": "愛河之心站",
+          "coordinates": [
+            22.65603647,
+            120.3027531
+          ],
+          "platforms": [
+            {
+              "label": "C24(順行)",
+              "coordinates": [
+                22.65603647,
+                120.3027531
+              ]
+            },
+            {
+              "label": "C24(逆行)",
+              "coordinates": [
+                22.65628773,
+                120.3038127
+              ]
+            }
+          ],
+          "address": "大順一路與博愛一路口",
+          "type": "地面車站",
+          "url": "https://www.krtc.com.tw/KLRT/station_info?id=abad220a344f4b909b0876420426cc5e",
+          "precision": "官方順行月台中心；逆行月台位於路口另一側，非入口定位",
+          "routeIds": [
+            "heart-5"
+          ],
+          "accessNote": "順行與逆行月台分設於路口兩側，請依站區指標及行穿線前往，勿穿越軌道。",
+          "routeAccessPoint": [
+            22.655951,
+            120.303131
+          ],
+          "routePositionMetres": 151
+        }
+      ]
+    }
+  }
+}

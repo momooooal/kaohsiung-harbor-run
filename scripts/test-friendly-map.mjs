@@ -7,6 +7,7 @@ import {previewCourse} from '../js/preview-course.js';
 import {defaultResourceTypes,resourcesForSelection,toggleResourceType,resourceSymbol} from '../js/resource-selection.js';
 import {geographicEdges} from '../js/leaflet-route-map.js';
 import {edgeKey} from '../js/mobility.js';
+import {applyRiverMapResources} from '../js/river-map-resources.js';
 
 const load=path=>JSON.parse(fs.readFileSync(new URL(path,import.meta.url),'utf8'));
 const catalog=load('../data/recommendations.json');
@@ -110,3 +111,69 @@ applyFriendlyMapUpdates(offline);applyFriendlyMapResources(offline,{});
 const offlineCards=groupResources(offline,main(offline),{includeOnRequest:true});
 assert(offlineCards.some(c=>c.poiId==='gym')&&offlineCards.some(c=>c.poiId==='pier2-penglai-restroom'),'base map and confirmed facilities survive a transit download failure');
 console.log(`Friendly map checks passed (${cards.length} resource cards; original cards and 3D preserved).`);
+
+const riverTransit=load('../data/river-map-transit.json');
+for(const routeId of ['central-52','heart-5']){
+  const river=structuredClone(original);
+  applyRiverMapResources(river,routeId,riverTransit);
+  const itinerary=river.routes.find(item=>item.variantId===routeId);
+  const before=original.routes.find(item=>item.variantId===routeId);
+  const resources=groupResources(river,itinerary,{includeOnRequest:true,includeVenueFacilities:true});
+  const resourceIds=resources.map(item=>item.poiId);
+  const visible=resourcesForSelection(resources,new Set(defaultResourceTypes));
+  assert.equal(resourceIds[0],itinerary.stopIds[0],'start-point services remain first');
+  assert.equal(new Set(resourceIds).size,resourceIds.length,'one card per place');
+  assert.deepEqual(river.cards,original.cards,'all original artwork and hotspots stay intact');
+  for(const route of river.routes){
+    const unchanged=original.routes.find(item=>item.variantId===route.variantId);
+    const {resourceOrder,...actual}=route,{resourceOrder:previousOrder,...expected}=unchanged;
+    assert.deepEqual(actual,expected,'service additions never change route geometry, descriptions, stops or 3D');
+    assert.deepEqual(previewCourse(route),previewCourse(unchanged),'3D paths remain identical');
+  }
+  assert(visible.every(item=>item.services.some(s=>s.type==='water'||s.type==='toilet')));
+  assert(!visible.some(item=>item.services.every(s=>s.type==='transit')),'transit-only markers are hidden initially');
+  const plusTransit=resourcesForSelection(resources,toggleResourceType(new Set(defaultResourceTypes),'transit'));
+  assert(visible.every(item=>plusTransit.includes(item)),'adding transport retains the original service matches');
+  assert(plusTransit.length>visible.length);
+  for(const entry of riverTransit.routes[routeId].busGroups){
+    const poi=river.pois.find(item=>item.poiId===entry.poiId);
+    assert(resourceIds.includes(entry.poiId));
+    assert.deepEqual(poi.busStops,entry.stops,'keep every direction, destination and stop position');
+    for(const stop of poi.busStops)for(const service of stop.routes){
+      const url=new URL(service.url);
+      assert.equal(url.origin,'https://ibusplus.tbkc.gov.tw');
+      assert.equal(url.pathname,'/routeInfo');
+      assert.equal(url.searchParams.get('routeId'),service.routeId);
+      assert.equal(url.searchParams.get('routeName'),service.name);
+    }
+  }
+  const once=structuredClone(river);applyRiverMapResources(river,routeId,riverTransit);
+  assert.deepEqual(river,once,'repeated mounting must not duplicate cards or services');
+  const withoutTransit=structuredClone(original);applyRiverMapResources(withoutTransit,routeId,{});
+  const offlineRoute=withoutTransit.routes.find(item=>item.variantId===routeId);
+  const offlineResources=groupResources(withoutTransit,offlineRoute,{includeOnRequest:true,includeVenueFacilities:true});
+  assert(visible.every(item=>offlineResources.some(other=>other.poiId===item.poiId)),'confirmed facilities survive transit download failure');
+  if(routeId==='heart-5'){
+    assert.deepEqual(visible.map(item=>item.poiId),['aozihdi','marathons-world-kaohsiung','heart-park-b-restroom','panhua-restroom','huameng-station-restroom']);
+    assert(!resourceIds.includes('hakka'),'unconfirmed construction-period access stays out of confirmed services');
+    assert(!resourceIds.includes('heart'),'a general park centre must not be a second toilet pin');
+    assert(resources.find(item=>item.poiId==='aozihdi').services.some(s=>s.type==='water'&&s.fee==='免費'));
+    assert(resources.find(item=>item.poiId==='marathons-world-kaohsiung').services.every(s=>s.accessPolicy==='staff-consent'));
+    assert(resourceIds.indexOf('heart-lrt-c24')<resourceIds.indexOf('marathons-world-kaohsiung'),'the C24 intersection is before the shop on the outward walk');
+    const c24=river.pois.find(item=>item.poiId==='heart-lrt-c24');
+    assert.equal(c24.mapPlaces.length,2,'keep both C24 platforms and their separate navigation targets');
+    assert.notDeepEqual(c24.mapPlaces[0].coordinates,c24.mapPlaces[1].coordinates);
+  }else{
+    const centre=resources.find(item=>item.poiId==='qianjin');
+    assert(centre.services.every(s=>s.fee===null&&!s.runnerAccessConfirmed));
+    assert(!centre.display.proximity.includes('17'),'do not copy the harbor route detour into this route');
+    assert(resources.find(item=>item.poiId==='gym').services.some(s=>s.type==='changing'&&s.fee==='免費'));
+    assert.match(resources.find(item=>item.poiId==='gym').display.proximity,/3 分鐘/);
+    for(const id of ['r8','r9'])assert(resources.find(item=>item.poiId===id).services.some(s=>s.type==='water'&&s.fee==='免費'));
+    assert.equal(resources.find(item=>item.poiId==='r8').services.find(s=>s.type==='storage').fee,'20 元／2 小時起');
+    for(const [a,b] of [['love-east-restroom','qianjin'],['qianjin','literature'],['literature','central-park-south-restroom'],['central-park-south-restroom','r9'],['r9','cpc-zhongshan2-restroom'],['cpc-dazhong-restroom','r8'],['r8','gym']]){
+      assert(resourceIds.indexOf(a)<resourceIds.indexOf(b),`${a} must be before ${b} on the current loop`);
+    }
+  }
+  console.log(`${routeId}: ${resources.length} service cards; ${visible.length} default markers; filtering, itinerary and isolation checks passed.`);
+}
