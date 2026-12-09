@@ -35,6 +35,7 @@ export function replacePassage(line, replacement) {
 }
 
 export function centralGroundLegs(geometry) {
+  if(geometry[0]?.courseVersion==="central-google-walk-20261209")return geometry;
   const [out,...rest]=geometry;
   let line=out.coordinates;
   for(const passage of [terminalGround,bridgeWalk,...centralSidewalks.map(s=>s.coordinates)])line=replacePassage(line,passage);

@@ -71,24 +71,30 @@ try{
       const legs=mainLegs(recommended),leg=legs[0].segmentId,c=previewCourse(recommended);
       assert.deepEqual(c.coordinates,legs.flatMap(g=>g.coordinates));
       assert(c.legIds.length===c.coordinates.length);
-      const museumVisits=c.coordinates.filter(p=>p===museumOutdoorTurn);
+      assert.equal(recommended.geometrySource.distanceMetres,5960);
+      assert.deepEqual(c.coordinates[0],c.coordinates.at(-1));
+      assert.deepEqual(recommended.turnaroundIds,[]);
+      assert.equal(createHash('sha256').update(JSON.stringify(clearanceGeometry(recommended,c))).digest('hex'),previewClearance['central-52'].geometry);
+      // Preserve the archived environment and its original surface evidence.
+      const legacy=previewCourse({...recommended,geometry:r.geometry});
+      const museumVisits=legacy.coordinates.filter(p=>p===museumOutdoorTurn);
       assert.equal(museumVisits.length,2,'文學館靠公園一側在牆外同一點折返');
       const footway=[22.625430,120.298074],sourceWall=[22.625463,120.298061];
       for(const [a,b,sourceA,sourceB] of [[footway,museumOutdoorTurn,footway,sourceWall],[museumOutdoorTurn,footway,sourceWall,footway]]){
         assert.equal(audit.edges.get(edgeKey(a,b,leg)),audit.edges.get(edgeKey(sourceA,sourceB,leg)));
       }
-      assert(!c.coordinates.some(p=>p[0]===sourceWall[0]&&p[1]===sourceWall[1]));
-      assert(!c.coordinates.some(p=>p[0]===22.610346&&p[1]===120.294898),'不應走旅運中心服務車道');
-      assert(!c.coordinates.some(p=>p[0]===22.620621&&p[1]===120.290282),'不應在高雄橋汽車道折返');
+      assert(!legacy.coordinates.some(p=>p[0]===sourceWall[0]&&p[1]===sourceWall[1]));
+      assert(!legacy.coordinates.some(p=>p[0]===22.610346&&p[1]===120.294898),'不應走旅運中心服務車道');
+      assert(!legacy.coordinates.some(p=>p[0]===22.620621&&p[1]===120.290282),'不應在高雄橋汽車道折返');
       assert.equal(audit.edges.get(edgeKey(terminalGround[0],terminalGround[1],leg)).modes.wheelchair.status,'blocked');
       for(const [a,b] of [[southBridgeEntry,southBridgeTurn],[southBridgeTurn,southBridgeEntry]]){
         assert.equal(audit.edges.get(edgeKey(a,b,leg)).modes.walk.status,'supported');
       }
       assert.equal(audit.edges.get(edgeKey(bankApproach[0],bankApproach[1],leg)).modes.bike.status,'dismount');
       assert.match(audit.edges.get(edgeKey(bankExit[0],bankExit[1],leg)).modes.wheelchair.reason,/短柱/);
-      assert(c.coordinates.includes(minshengFront[4]));
-      assert(!c.coordinates.some(p=>p[0]===22.621737&&p[1]===120.292036),'正式線不應再沿市中一路車道');
-      for(const g of legs)for(let i=1;i<g.coordinates.length;i++){
+      assert(legacy.coordinates.includes(minshengFront[4]));
+      assert(!legacy.coordinates.some(p=>p[0]===22.621737&&p[1]===120.292036),'正式線不應再沿市中一路車道');
+      for(const g of mainLegs({...recommended,geometry:r.geometry}))for(let i=1;i<g.coordinates.length;i++){
         assert(audit.edges.has(edgeKey(g.coordinates[i-1],g.coordinates[i],g.segmentId)));
       }
     }

@@ -28,8 +28,10 @@ function innerLimit(sign,d){
   return (z-centre[1])/(normal[1]-centre[1])-1.65;
 }
 export function kaohsiungSideDeck(a,b){
-  const same=(v,p)=>Math.hypot(v.x-p[0],v.z-p[1])<.06;
-  if(!(same(a,southeast[0])&&same(b,southeast[1])||same(b,southeast[0])&&same(a,southeast[1])))return null;
+  // The central loop turns farther along the same south-side pedestrian deck.
+  const [entry,turn]=southeast;
+  const onWalk=v=>v.x>=west&&v.x<=east+1&&Math.abs(v.z-entry[1]-(v.x-entry[0])*(turn[1]-entry[1])/(turn[0]-entry[0]))<.21;
+  if(!onWalk(a)||!onWalk(b))return null;
   const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len<.05)return null;
   return {span:{id:'683896241',width:3.3},a:[a.x,a.z],dx:dx/len,dz:dz/len,len,height:t=>sidewalkHeight(mix(a.x,b.x,t))};
 }

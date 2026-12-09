@@ -3,7 +3,12 @@
 const {chromium}=require('playwright'),fs=require('node:fs');
 const data=require('../data/recommendations.json'),base=process.env.TEST_URL||'http://localhost:8789/';
 (async()=>{const b=await chromium.launch({...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'msedge'})});try{
- const p=await b.newPage();p.setDefaultTimeout(75000);await p.goto(base);await p.waitForFunction(()=>window.THREE);
+ const p=await b.newPage();p.setDefaultTimeout(75000);await p.route('**/js/preview-surroundings.js',async request=>{
+   const response=await request.fetch();
+   const body=(await response.text()).replace('export function mappedSurroundings(', 'function makeMappedSurroundings(')
+     +'\nexport function mappedSurroundings(...args){return window.compilerSurroundings=makeMappedSurroundings(...args)}';
+   await request.fulfill({response,body});
+ });await p.goto(base);await p.waitForFunction(()=>window.THREE);
  await p.evaluate(()=>{const O=THREE.WebGLRenderer;THREE.WebGLRenderer=class extends O{constructor(...args){super(...args);const draw=this.render;this.render=function(s,c){window.currentScene=s;return draw.call(this,s,c);};}};});
  const {previewCourse,clearanceGeometry}=await import('../js/preview-course.js');
  const result={...(await import('../data/preview-clearance.js')).default};
@@ -22,6 +27,18 @@ const data=require('../data/recommendations.json'),base=process.env.TEST_URL||'h
     }
     const solids=corridorCollisions(pts);
     for(const o of currentScene.children)if(o.isScene||o.isGroup&&!o.name)solids.add(o);
+    if(id==='central-52'){
+      // The app streams nearby façades and tests them during movement. The
+      // initial scene at the library contains only the first few blocks.
+      const seen=new Set(),mapped=window.compilerSurroundings;
+      for(const point of pts){
+        mapped.update(point);
+        for(const mesh of mapped.buildings.children){
+          if(!mesh.isMesh||seen.has(mesh))continue;
+          seen.add(mesh);solids.add(mesh);
+        }
+      }
+    }
     const rows=[{p:pts[0],index:0,t:0,s:0}],hot=[];
     function clear(a,b){
       const d=b.clone().sub(a).normalize();

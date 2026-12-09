@@ -11,6 +11,7 @@ import {marathonShopFront} from '../data/marathons-world-front.js';
 import {assemblePreviewLane} from './preview-lane.js';
 import {bindRouteDecks,deckHeight} from './route-decks.js';
 import {terraceEdge} from './west-lake-terrace.js';
+import {centralGroundLegs} from '../data/ground-passages.js';
 import {visionTurn} from './vision-course.js';
 
 import {routeActor,restingContactY} from './route-actor.js';
@@ -75,7 +76,11 @@ const waterfrontStarts={
   'terminal-ground-north':{route:'central-52',name:'旅運中心・地面步道北段',coordinates:[22.61185,120.29278],travelBearing:295,bearing:295},
   'minsheng-arcades':{route:'central-52',name:'民生二路南側・沿街騎樓旁',coordinates:[22.6252398,120.2961],travelBearing:69,bearing:86},
   'minsheng-south-sidewalk':{route:'central-52',name:'民生二路南側・往文武二街',coordinates:[22.62527,120.29621],travelBearing:69,bearing:69},
-  'literature-museum':{route:'central-52',name:'高雄文學館・民生二路館前',coordinates:[22.6258584,120.2979671],travelBearing:69,bearing:174},
+  'literature-museum':{route:'central-52',name:'高雄文學館・民生二路館前',coordinates:[22.6255052,120.2977959],travelBearing:160,bearing:90},
+  'zhonghua-wufu':{route:'central-52',name:'中華三路接五福三路',coordinates:[22.622557,120.2991212],travelBearing:70,bearing:70},
+  'wufu-zhongshan':{route:'central-52',name:'五福三路接中山二路',coordinates:[22.6231704,120.3009587],travelBearing:160,bearing:160},
+  'sanduo-return':{route:'central-52',name:'三多商圈・返回總館',coordinates:[22.6130357,120.3048636],travelBearing:160,bearing:160},
+  'changsheng':{route:'central-52',name:'長生里・中華三路回程',coordinates:[22.6239756,120.2980751],bearing:160},
   'central-park-lake':{route:'central-52',name:'中央公園景觀湖畔',coordinates:[22.625439,120.298766],bearing:205},
   'urban-spotlight':{route:'central-52',name:'城市光廊・五福路候車區',coordinates:[22.62313,120.30017],travelBearing:46,bearing:114},
   'library-boulevard':{route:'central-52',name:'新光路總館前庭與公車站',coordinates:[22.610480,120.300945],bearing:250},
@@ -110,15 +115,31 @@ const waterfrontStarts={
 export function mountPreview(data,route,sectionId){
  const el=id=>document.getElementById(id);
  el('preview-route').onchange=e=>location.hash='/explore/run/'+e.target.value;
- const course=previewCourse(route),harbor=route.variantId==='harbor-108',hasSpur=course.fork!==undefined;
+ const nearbyScene=route.variantId==='central-52'&&['central-park-lake','urban-spotlight','hedong-east-bank','hedong-minsheng','terminal-ground-central','terminal-ground-north'].includes(sectionId);
+ if(route.variantId==='central-52'){
+   const links=document.createElement('p');
+   if(nearbyScene){
+     links.textContent='周邊街景探索 · '+waterfrontStarts[sectionId].name+'　';
+     const back=document.createElement('a');back.href='#/explore/run/central-52';back.textContent='返回正式環線';links.append(back);
+   }else{
+     links.textContent='探索路線旁的街景　';
+     for(const id of ['central-park-lake','urban-spotlight']){
+       const a=document.createElement('a');a.href='#/explore/run/central-52/from/'+id;a.textContent=waterfrontStarts[id].name;links.append(a,'　');
+     }
+   }
+   el('preview-start').before(links);
+ }
+ let course=previewCourse(route);
+ const harbor=route.variantId==='harbor-108',hasSpur=course.fork!==undefined;
  let audit;
  let cleanup=()=>{};
  el('preview-start').onclick=async e=>{
   if(e.currentTarget.disabled)return;
   const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight;try{
     audit=await loadAudit(route.variantId);
+    if(nearbyScene)course=previewCourse({...route,geometry:audit.route.geometry});
     if(route.variantId==='heart-5')({lookoutHeight}=await import('./heart-bridge.js'));
-    const entry=(await import('../data/preview-clearance.js')).default[route.variantId];
+    const entry=(await import('../data/preview-clearance.js')).default[nearbyScene?'central-scenery':route.variantId];
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js'));({mappedSurroundings}=await import('./preview-surroundings.js'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
@@ -161,9 +182,11 @@ export function mountPreview(data,route,sectionId){
   const stops=[...new Set(route.stopIds)].map(id=>{const p=data.pois.find(p=>p.poiId===id);return {id,name:p.name,point:p.coordinates&&project(p.coordinates)};}).filter(p=>p.point);
   const nearest=p=>stops.reduce((a,b)=>a.point.distanceToSquared(p)<b.point.distanceToSquared(p)?a:b);
   const box=new THREE.BoxGeometry();
-  const city=walkingCity?.(0,true,restoredFootprints,full);
+  const sceneryPoints=route.variantId==='central-52'&&audit
+    ? [...full,...centralGroundLegs(audit.route.geometry).flatMap(leg=>leg.coordinates.map(project))] : full;
+  const city=walkingCity?.(0,true,restoredFootprints,sceneryPoints);
   if(city)scene.add(city.scene);
-  const mapped=mappedSurroundings(project,scene,points,city);
+  const mapped=mappedSurroundings(project,scene,sceneryPoints,city);
   const chunks=new Map();
   const grass=surfaceTexture('aerial_grass_rock.jpg');grass.wrapS=grass.wrapT=THREE.RepeatWrapping;grass.repeat.set(90,90);
   const land=new THREE.MeshLambertMaterial({map:grass,color:0xadba99});
@@ -185,7 +208,7 @@ export function mountPreview(data,route,sectionId){
     mesh.visible=guides.checked;mesh.frustumCulled=false;scene.add(mesh);chunks.set(index,mesh);
   }
   const fixed=new THREE.Group();scene.add(fixed);
-  const structures=routeLandmarks(fixed,points);
+  const structures=routeLandmarks(fixed,sceneryPoints);
   const ground=new THREE.Mesh(box,land);ground.scale.set(620,.8,620);ground.position.y=-.6;scene.add(ground);
   const collisions=corridorCollisions(points);
   if(city)collisions.add(city.scene);
@@ -249,12 +272,13 @@ export function mountPreview(data,route,sectionId){
     // on the east-bank approach before turning onto Minsheng Road.
     else if(route.variantId==='central-52'&&id==='love')
       d=nearestDistance(main,mainLengths,project(waterfrontStarts['hedong-minsheng'].coordinates));
+    else if(route.variantId==='central-52'&&id==='central')d=nearestDistance(main,mainLengths,project([22.6255052,120.2977959]));
     else if(heart&&id==='vision')d=forkDistance;
     else if(heart){
       const range=returning?[forkIndex]:[0,forkIndex+1];
       d=nearestDistance(main.slice(...range),mainLengths.slice(...range),stop.point);
     }else d=nearestDistance(main,mainLengths,stop.point);
-    const suffix=first?'起點':last?'終點':heart&&id==='heart'?(returning?'回程':'去程'):['vision','central'].includes(id)?'折返點':'';
+    const suffix=first?'起點':last?'終點':heart&&id==='heart'?(returning?'回程':'去程'):id==='vision'?'折返點':'';
     const visitId=returning?id+(last?'-finish':'-return'):id;
     mapStops.push(sample(harbor?fullStation(d):d).p);
     add(visitId,stop.name+(suffix?'（'+suffix+'）':''),d);
