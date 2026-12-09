@@ -100,7 +100,11 @@ export async function createRouteMap(element,route,pois,onSelect,card){
     const symbol=resourceSymbol(resources?.get(id)?.services||[]);
     const glyph=showServices?(multiple?symbol:number||symbol):number||symbol;
     const badge=showServices&&multiple&&number?`<small class="run-map-number" aria-hidden="true">${number}</small>`:'';
-    const icon=L.divIcon({className:'run-map-pin'+(!showServices&&number?' run-map-waypoint':''),html:`<span>${glyph}</span>${badge}`,iconSize:[36,36],iconAnchor:[18,18]});
+    const compact=route.variantId==='harbor-108'&&!showServices&&['6','9'].includes(number);
+    const size=compact?26:36;
+    // Offset only the café badge southwest, away from the public toilet.
+    const anchor=compact&&number==='6'?[32,-6]:[size/2,size/2];
+    const icon=L.divIcon({className:'run-map-pin'+(!showServices&&number?' run-map-waypoint':'')+(compact?' run-map-compact':''),html:`<span>${glyph}</span>${badge}`,iconSize:[size,size],iconAnchor:anchor});
     const waypointName=point.waypointId!==id?pois.get(point.waypointId)?.name:null;
     const markerName=waypointName&&waypointName!==p.name?waypointName+'／'+p.name:p.name;
     const markerLabel=markerName+(number?'（路線 '+number+'）':'');

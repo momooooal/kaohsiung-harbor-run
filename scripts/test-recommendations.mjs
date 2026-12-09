@@ -206,15 +206,15 @@ try{
 assert.equal(d.cards.length,5);assert.equal(d.routes.length,6);assert.equal(d.qr.length,6);
 const harborRoute=d.routes.find(r=>r.variantId==='harbor-108');
 const harborCard=d.cards.find(c=>c.id===harborRoute.cardId);
-assert.equal(harborCard.asset,'assets/routes/harbor-12.jpg');
+assert.equal(harborCard.asset,'assets/routes/harbor-12-revised.webp');
 assert.equal(harborRoute.display.distance,'12 公里');
 assert.equal(harborRoute.sourceDistance.source,harborCard.id);
 assert.deepEqual(harborRoute.cardStopIds,harborCard.hotspots.filter(h=>/^\d+$/.test(h.label)).map(h=>h.poiId));
 assert.deepEqual(harborRoute.cardPlaceGroups.kaixuan.poiIds,['kaixuan','c3-star']);
-// Published artwork and image hitboxes from the version preceding the R6 reroute.
+// Keep the supplied December artwork and its calibrated hitboxes together.
 const sha256=value=>createHash('sha256').update(value).digest('hex');
-assert.equal(sha256(fs.readFileSync(new URL('../'+harborCard.asset,import.meta.url))),'61973d46f87c65f718344b418e8e3f2ed31fd5ceb81f8a31af198eeb02fc0aca');
-assert.equal(sha256(JSON.stringify(harborCard.hotspots)),'401bbee585aa304a449170eceaa2a60ab0707a6f635e28f2a2512cb7d3a7ef53');
+assert.equal(sha256(fs.readFileSync(new URL('../'+harborCard.asset,import.meta.url))),'4e78354cfe0ccad2e27b08c5ed4450b3ad895fb30c3086b06c0006ae6592a54c');
+assert.equal(sha256(JSON.stringify(harborCard.hotspots)),'2a14bb8e1a2d57a51e17e626d6a2a561d8d6c31a77a454e097d68c3207acab94');
 const poi=new Map(d.pois.map(p=>[p.poiId,p]));
 assert.equal(new Set(d.routes.map(r=>r.variantId)).size,6);
 for(const r of d.routes){assert(r.stopIds.every(id=>poi.has(id)));assert(d.cards.some(c=>c.id===r.cardId));assert(r.segmentIds.every(id=>d.segments.some(s=>s.segmentId===id)));assert(!r.gpx);if(r.type!=='單程')assert.equal(r.stopIds[0],r.stopIds.at(-1));for(const s of r.geometry||[]){assert(s.coordinates.length>10);assert(s.coordinates.every(([lat,lon])=>lat>22&&lat<23&&lon>120&&lon<121));}assert(fs.existsSync(new URL('../assets/routes/share-'+r.variantId+'.svg',import.meta.url)));}

@@ -4,9 +4,9 @@ import {applyRiverMapResources} from './river-map-resources.js?v=20261209-2';
 import {applyFriendlyMapPresentation} from './friendly-map-presentation.js?v=20261209';
 import {applyFriendlyMapHeartGeometry} from './friendly-map-heart-geometry.js?v=20261209';
 import {stationLockers,lockerSizes} from '../data/station-lockers.js';
-import {createRouteMap} from './leaflet-route-map.js?v=route-display-20261209';
+import {createRouteMap} from './leaflet-route-map.js?v=harbor-card-20261209-8';
 import {defaultResourceTypes,extraResourceTypes,resourcesForSelection,toggleResourceType} from './resource-selection.js';
-export const recommendationsUrl=new URL('../data/recommendations.json?v=heart-water-20261207',import.meta.url);
+export const recommendationsUrl=new URL('../data/recommendations.json?v=harbor-card-20261209-8',import.meta.url);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const routeLink=id=>'#/run/'+encodeURIComponent(id);
 export function mapsUrl(poi,directions=false){
@@ -179,6 +179,24 @@ export function mountRecommendations(id,initialResources=false){
  const station=e.target.closest('[data-card-place]');if(station){const id=station.dataset.cardPlace;selectPoi(id,Object.values(groups).find(g=>g.poiIds.includes(id)));host.querySelector('[data-card-place="'+id+'"]')?.focus();}const f=e.target.closest('[data-filter]');if(f){if(multipleServices)serviceSelection=toggleResourceType(serviceSelection,f.dataset.filter);else filter=f.dataset.filter;selected=null;draw();}const close=e.target.closest('[data-close]');if(close)host.querySelector('#'+close.dataset.close).close();});
  host.querySelector('#run-selector').onchange=e=>location.hash=routeLink(e.target.value);
  host.querySelector('#card-zoom').oninput=e=>host.querySelector('#run-image-wrap').style.width=e.target.value+'%';
+ if(r.variantId==='harbor-108'){
+   const frame=host.querySelector('.run-image-scroll');
+   frame.querySelector('img').draggable=false;
+   let drag=null,suppressClick=false;
+   frame.onpointerdown=e=>{
+     suppressClick=false;
+     if(e.pointerType==='mouse'&&e.button===0)drag={x:e.clientX,y:e.clientY,left:frame.scrollLeft,top:frame.scrollTop};
+   };
+   frame.onpointermove=e=>{
+     if(!drag||!e.buttons){drag=null;return;}
+     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+     if(!suppressClick&&Math.hypot(dx,dy)<5)return;
+     frame.setPointerCapture(e.pointerId);suppressClick=true;
+     frame.scrollTo(drag.left-dx,drag.top-dy);
+   };
+   frame.onpointerup=frame.onpointercancel=()=>{drag=null;};
+   frame.addEventListener('click',e=>{if(suppressClick&&e.detail){e.stopPropagation();suppressClick=false;}},true);
+ }
  host.querySelector('#run-list-toggle').onclick=e=>{const on=host.classList.toggle('run-list-only');e.target.textContent=on?'查看地圖':'查看清單';e.target.setAttribute('aria-pressed',String(on));if(!on)map?.resize();};
  const share=host.querySelector('#run-share-dialog');host.querySelector('#run-share-open').onclick=()=>share.showModal();const canonical='https://momooooal.github.io/kaohsiung-harbor-run/'+routeLink(r.variantId);const shareMsg=t=>host.querySelector('#run-share-message').textContent=t;
  host.querySelector('#run-copy').onclick=async()=>{try{await navigator.clipboard.writeText(canonical);shareMsg('已複製連結。')}catch{shareMsg(canonical)}};
