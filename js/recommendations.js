@@ -1,4 +1,5 @@
 import {publicRoutes} from './public-routes.js';
+import {applyFriendlyMapUpdates} from './friendly-map-updates.js?v=20261209';
 import {stationLockers,lockerSizes} from '../data/station-lockers.js';
 import {createRouteMap} from './leaflet-route-map.js?v=card-pins';
 export const recommendationsUrl=new URL('../data/recommendations.json?v=heart-water-20261207',import.meta.url);
@@ -73,13 +74,7 @@ export function mountRecommendations(id,initialResources=false){
  const dispose=()=>{stopped=true;mapAttempt++;map?.destroy();abort.abort();};
  (async()=>{
  const response=await fetch(recommendationsUrl,{signal:abort.signal});if(!response.ok)throw Error();const d=await response.json();if(stopped)return;
- // This nearby facility belongs only to the geographic map and its resource list.
- const poiId='ruh5-public-toilet', name='公共廁所（路人咖啡五號店附近）';
- const coordinates=[22.6188894,120.2856244];
- d.pois.push({poiId,name,coordinates,mapPlaces:[{name,coordinates,infoUrl:'https://maps.app.goo.gl/mGC5dT2z1St5SEZn8'}]});
- d.resources.push({poiId,resourceId:'resource-'+poiId,routeIds:['harbor-108'],services:[{type:'toilet',status:'verified',runnerAccessConfirmed:true}]});
- const order=d.routes.find(route=>route.variantId==='harbor-108').resourceOrder;
- order.splice(order.indexOf('ice'),0,poiId);
+ applyFriendlyMapUpdates(d);
  d.routes=publicRoutes(d.routes);
  const pois=new Map(d.pois.map(p=>[p.poiId,p.stationCoordinates?{...p,coordinates:p.stationCoordinates}:p])),r=d.routes.find(r=>r.variantId===id),label=p=>pois.get(p)?.name||p;
  const routeCard=route=>`<article class="run-route-card"><img alt="" loading="lazy" src="${route.variantId==='harbor-108'?'assets/kaohsiung-pier.jpg':'assets/routes/photo-'+route.variantId+'.jpg'}"><div><h2>${esc(route.name)}</h2><p>${esc(route.display.description)}</p><a class="btn dark" href="${routeLink(route.variantId)}" aria-label="看路線：${esc(route.name)}">看路線</a></div></article>`;

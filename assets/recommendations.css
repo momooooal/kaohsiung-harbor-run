@@ -32,3 +32,7 @@
 .run-map-foot{flex-wrap:wrap}
 .run-map-foot small{flex:1 1 12rem}
 .run-map-foot #run-locate{flex:none;white-space:nowrap;min-inline-size:max-content;min-block-size:44px;padding-inline:1rem}
+
+/* Keep Leaflet panes below the resource filter menu outside the map. */
+.run-map{isolation:isolate}
+
