@@ -12,7 +12,7 @@ import {xintianCornerPaving} from './xintian-corner.js';
 import {binhaiBrickApron} from './binhai-harbor-stop.js';
 import {binhaiEastGround} from './binhai-east-frontage.js';
 import {groundRoads} from './road-ownership.js';
-import {bridgeCrossingType,drawBridgeCycleStrip} from './kaohsiung-bridge-crossings.js';
+import {bridgeCrossingType,drawBridgeCycleStrip,bridgeLandingPaving} from './kaohsiung-bridge-crossings.js';
 import {linhaiRoad} from './linhai-street.js';
 import {libraryCarriageway,isLibrarySidewalk,librarySidewalk,libraryCrossing,trimLibraryApproach,libraryGardenWalk} from './library-boulevard.js';
 import {parkEdgePaving} from './changsheng-park-edge.js';
@@ -190,6 +190,19 @@ export function streetGround(parent,points){
   };
   // Red and grey square pavers at the western bridge landing, November 2025.
   finish('westLanding','concrete_pavement_02.jpg',0xc9c2b5);
+  finish('bridgeLanding','concrete_pavement_02.jpg',0xb7babb);
+  materials.get('bridgeLanding').onBeforeCompile=s=>{
+    s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      vec2 tile=vUv*vec2(14.,17.);
+      vec2 cell=floor(tile);
+      float close=1.-smoothstep(.15,.55,max(fwidth(tile.x),fwidth(tile.y)));
+      float inset=step(6.5,mod(3.*cell.x+cell.y,8.));
+      float grey=dot(diffuseColor.rgb,vec3(.21,.72,.07));
+      diffuseColor.rgb=vec3(.36,.37,.38)*(.77+.50*clamp(grey,0.,1.));
+      diffuseColor.rgb*=1.-close*.29*inset;
+      vec2 joint=abs(fract(tile)-.5);
+      diffuseColor.rgb*=1.-.19*close*smoothstep(.43,.49,max(joint.x,joint.y));`);
+  };
   finish('shidaiPavers','concrete_pavement_02.jpg',0xd3c9b8);
   materials.get('shidaiPavers').onBeforeCompile=shidaiPavementFinish;
   finish('shidaiWestPavers','concrete_pavement_02.jpg',0xd3c9b8);
@@ -225,7 +238,7 @@ export function streetGround(parent,points){
     if(siwei&&type==='road'&&h===.050)siwei.covered(a,b,c,d);
     const id=cell+type;if(!batches.has(id))batches.set(id,{x,z,type,pos:[],uv:[]});
     const batch=batches.get(id);
-    for(const p of [a,c,b,b,c,d]){batch.pos.push(p[0],h,p[1]);batch.uv.push(p[0]*.20,p[1]*.20);}
+    for(const p of [a,c,b,b,c,d]){batch.pos.push(p[0],typeof h==='function'?h(p):h,p[1]);batch.uv.push(p[0]*.20,p[1]*.20);}
   }
   function normal(a,b){const dx=b[0]-a[0],dz=b[1]-a[1],k=1/(Math.hypot(dx,dz)||1);return [-dz*k,dx*k];}
   function strip(line,width,type,h,lanes=0){
@@ -262,6 +275,7 @@ export function streetGround(parent,points){
   if(near.has(key(1976,644)))zhengqinParkingGround(quad,strip);
   for(const [kind,w,n,s,p] of groundRoads){
     if(kind==='path'){
+      if(bridgeLandingPaving(p,w,strip,quad))continue;
       const approach=shidaiSidewalkEnd(p);
       if(approach){strip(approach,w,surfaceType[s]||'path',.069);continue;}
       if(showcasePaving(p,w,quad))continue;

@@ -54,6 +54,38 @@ export function drawKaohsiungTrafficDeck({nearby,key,group,beam,panel,P}){
     }
   };
   add('road',-12.8,d=>innerLimit(1,d),0,length);
+  // The striped taper belongs to the vehicle surface, inside the red kerb.
+  // East-head views: S7TU3asFD95Uh0q3h8ZYKQ (Nov 2025), Haibian/Wufu
+  // crossing (Jun 2026). The short walking return stays on the south deck.
+  const throat=d=>innerLimit(1,d)-.14;
+  add('white',d=>throat(d)-1.43,d=>throat(d)-1.31,length-17,length,.016);
+  for(let end=length-.24;end>length-16;end-=1.38){
+    const s=end-.92;
+    add('white',d=>throat(d)-.11-1.10*(d-s)/.92-.12,
+      d=>throat(d)-.11-1.10*(d-s)/.92+.10,s,end,.017);
+  }
+  // The low dark granite name stone terminates the river-facing parapet.
+  // Place the mass on its surveyed outside edge, clear of the turn and kerb.
+  const corner=se,mark=(x,z)=>[corner[0]+x,corner[1]+z];
+  panel(mark(-2.65,-.14),mark(.45,-.14),.30,.37,.94,0x45484b);
+  panel(mark(-2.51,-.14),mark(-.27,-.14),1.06,1.25,.76,0x515559);
+  panel(mark(-.27,-.14),mark(.35,-.14),.94,1.02,.70,0x626565);
+  panel(mark(-2.58,-.14),mark(-.24,-.14),1.73,.12,.82,0x464a4b);
+  for(let k=0;k<12;k++){
+    const x=-2.49+k*.182;
+    panel(mark(x,-.534),mark(x+.182,-.534),1.04+.14*Math.sin(k*.43),.23,.021,0x989c9a);
+  }
+  const plaque=document.createElement('canvas');plaque.width=72;plaque.height=192;
+  const ink=plaque.getContext('2d');ink.fillStyle='#cbc9bc';ink.fillRect(0,0,72,192);
+  ink.textAlign='center';ink.textBaseline='middle';ink.fillStyle='#927039';ink.font='bold 42px serif';
+  [...'高雄橋'].forEach((c,i)=>ink.fillText(c,36,40+i*54));
+  const texture=new THREE.CanvasTexture(plaque);texture.encoding=THREE.sRGBEncoding;
+  const material=new THREE.MeshLambertMaterial({map:texture});material.addEventListener('dispose',()=>texture.dispose());
+  const inscription=new THREE.Mesh(new THREE.PlaneGeometry(.32,.89),material);
+  const plaqueFace=mark(.38,-.14);
+  inscription.position.set(plaqueFace[0],.95,plaqueFace[1]);inscription.rotation.y=Math.PI/2;
+  inscription.name='高雄橋東南橋頭名牌';
+  group(...corner).add(inscription);
   for(const sign of [-1,1]){
     const edge=d=>{
       const t=d/length,b=nw.map((v,i)=>mix(v,ne[i],t)),a=sw.map((v,i)=>mix(v,se[i],t));

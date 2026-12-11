@@ -50,6 +50,7 @@ import {zhengqinParkingEdge} from './zhengqin-school-corner.js';
 import {shihjiaSchool,shihjiaSchoolFootprints} from './shihjia-school.js';
 import {literatureForecourt} from './literature-forecourt.js';
 import {changshengParkEdge} from './changsheng-park-edge.js';
+import {zhongshanShopHouses} from './zhongshan-shop-houses.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
 // pier spacing and architectural profiles are visual interpretations in metres.
@@ -124,6 +125,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     sanduoStationShell({nearby,key,panel,beam,P});
     gymShopfront({nearby,key,group,panel});
     literatureForecourt({nearby,key,group});
+    zhongshanShopHouses({nearby,key,group});
     changshengParkEdge({nearby,key,panel,tree});
     terminalC9Frontage({nearby,key,panel,beam,P,tree,slab});
     if(nearby.has(key(370,-163)))c9LobbyFront({panel,beam,P,slab,tree});

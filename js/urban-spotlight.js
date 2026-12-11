@@ -19,23 +19,36 @@ export function urbanSpotlight({nearby,key,group,panel,beam,P}){
   // advertising designs change; the four frames use neutral colour fields.
   const colors=[0xc4c0b1,0x9bb2a2,0xcfb981,0xaaa093];
   for(const [index,start] of [0.5,span/2+1.6].entries()){
-    const end=start+9.3;
+    const end=start+9.3,middle=(start+end)/2;
     rail(start,end,2.10,2.73,.12,2.65,top);
     for(const side of [.83,3.38])rail(start,end,side,2.66,.20,.10,fascia);
-    for(const n of [start+.10,(start+end)/2,end-.10]){
+    for(const n of [start+.10,middle,end-.10]){
       rail(n-.10,n+.10,1.0,1.42,2.60,.21,ink);
       rail(n-.20,n+.20,1.0,.13,.11,.35,metal);
     }
-    for(let bay=0;bay<2;bay++){
-      const x=start+bay*4.65,ground=.39;
-      rail(x+.15,x+4.50,1.0,1.49,2.08,.17,ink);
-      rail(x+.29,x+4.36,1.103,1.48,1.77,.036,colors[index*2+bay]);
-      rail(x+.29,x+4.36,.90,1.48,1.77,.035,0xafa99c);
-      rail(x+.22,x+4.43,3.04,ground+.13,.11,.42,metal);
-      for(const p of [x+.68,x+3.97])
-        beam(P(at(p,3.04),.1),P(at(p,3.04),ground+.09),.082,ink);
+    // June 2026, looking back from the two Wufu approaches: a dark timetable
+    // case splits each shelter's two cases. The opening between the shelters
+    // leads across the boarding platform to the path on the park side.
+    rail(middle-.61,middle+.61,1.02,1.45,2.37,.28,ink);
+    rail(middle-.43,middle+.43,1.18,1.58,1.40,.035,0xc2c2a9);
+    for(const y of [1.06,1.20,1.34,1.56,1.70,1.84,2.04])
+      rail(middle-.34,middle+.34,1.21,y,.024,.017,0x828775);
+    for(const [bay,[a,b]] of [[start+.15,middle-.63],[middle+.63,end-.15]].entries()){
+      rail(a,b,1.0,1.57,2.01,.17,ink);
+      rail(a+.11,b-.11,1.103,1.58,1.70,.036,colors[index*2+bay]);
+      rail(a+.11,b-.11,.90,1.58,1.70,.035,0xafa99c);
+      rail(a,b,1.16,2.52,.16,.09,0x343b38);
+      for(const p of [a+.66,b-.66])
+        beam(P(at(p,2.27),.11),P(at(p,2.27),.49),.073,ink);
+      rail(a+.44,b-.44,2.27,.51,.10,.44,metal);
     }
+    // Road paint, outside the kerb. No markings on the running line.
+    rail(start-.3,end+.35,6.15,.060,.012,.105,0xe9e5d6);
+    for(const s of [start-.3,end+.35])
+      panel(at(s,3.88),at(s,6.15),.060,.012,.095,0xe9e5d6);
   }
+  for(const s of [10.1,span/2+1.45])
+    beam(P(at(s,3.53),.115),P(at(s,3.53),.70),.055,0xcab561);
   // These separate park lights stand WEST of the shelters. Two oblique
   // June 2026 views from opposite ends show the three columns in a narrow
   // planted curb strip. Their bearings intersect here (not at the nearby

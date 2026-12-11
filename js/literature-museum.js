@@ -101,6 +101,28 @@ export function literatureMuseum(ring, height) {
   portal(-1.36,1.36,.26,3.36,portalDepth-.055,glass);
   portal(-.045,.045,.26,3.35,portalDepth-.072,mullion);
   portal(-1.36,1.36,2.73,2.82,portalDepth-.072,mullion);
+  // The reopened exterior photographed for taiwan.chtsai.org (2025-10-29)
+  // resolves the door that foliage partly screens from Minsheng in June 2026.
+  // Three nested stone returns lead to the glass. No interior is exposed.
+  const threshold=museumCourtLevel+.09;
+  for(const [outside,inside,top,depth] of [[2.03,1.81,3.95,1.95],
+    [1.81,1.59,3.73,2.21],[1.59,1.40,3.52,2.47]]){
+    for(const direction of [-1,1]){
+      portal(direction*outside,direction*inside,threshold,top,depth,trim);
+      wall([direction*inside,depth],[direction*inside,depth+.27],threshold,top-.18,seam);
+    }
+    portal(-inside,inside,top-.19,top,depth,trim);
+    const soffit=[[-inside,depth],[inside,depth],[inside,depth+.27],[-inside,depth+.27]];
+    cap(soffit,top-.19,seam);
+  }
+  // Narrow projecting glass hood with four inclined hangers over the frame.
+  const hoodHalf=2.17,hoodFront=1.12,hoodBack=portalDepth-.19;
+  cap([[-hoodHalf,hoodFront],[hoodHalf,hoodFront],[hoodHalf,hoodBack],[-hoodHalf,hoodBack]],4.03,0xaebfb6);
+  portal(-hoodHalf,hoodHalf,3.99,4.05,hoodFront,0xa0a8a2);
+  for(const u of [-1.93,-.64,.64,1.93]){
+    quad(world([u-.023,hoodFront+.03],4.05),world([u+.023,hoodFront+.03],4.05),
+      world([u+.023,hoodBack],4.60),world([u-.023,hoodBack],4.60),0x818a84);
+  }
   // The fluted jambs stand forward of the recessed door. Give their
   // sides depth so the same relief reads from either street approach.
   for(const center of [innerLeft+.32,innerRight-.32]){
@@ -112,10 +134,13 @@ export function literatureMuseum(ring, height) {
   }
   portal(innerLeft,innerRight,3.58,3.77,portalDepth-.13,seam);
   portal(innerLeft,innerRight,3.77,3.89,portalDepth-.18,trim);
-  for(const s of [-2.85,0,2.85]){
-    portal(s-.7,s+.7,5.32,7.52,portalDepth-.04,glass);
-    portal(s-.033,s+.033,5.32,7.52,portalDepth-.065,mullion);
-    portal(s-.7,s+.7,6.49,6.55,portalDepth-.065,mullion);
+  for(const [centres,low,high] of [[[-2.83,2.83],.94,3.31],[[-1.52,1.52],5.26,7.55]]){
+    for(const s of centres){
+      portal(s-.77,s+.77,low,high,portalDepth-.04,0xab9875);
+      portal(s-.68,s+.68,low+.08,high-.08,portalDepth-.058,glass);
+      portal(s-.030,s+.030,low+.08,high-.08,portalDepth-.078,0xa39779);
+      for(const f of [.31,.68])portal(s-.69,s+.69,low+(high-low)*f,low+(high-low)*f+.043,portalDepth-.078,0xa39779);
+    }
   }
   // Model only the short paved apron at the front door that the north
   // panorama resolves. No connection to the park-side turnaround is implied.
@@ -127,6 +152,15 @@ export function literatureMuseum(ring, height) {
       cap([[left,front],[right,front],[right,back],[left,back]],museumCourtLevel,(row+col)%2?0xa4a098:0xaaa69e);
     }
   }
+  // The short stone panel edged in ochre is visible immediately outside the
+  // door. Model its slight rise only here, not as an accessible path across
+  // the separate stepped forecourt. Levels are a visual approximation.
+  const thresholdFront=-.18,thresholdBack=portalDepth-.08;
+  function sill(a,b,tone){
+    quad(world([a,thresholdFront],museumCourtLevel+.008),world([b,thresholdFront],museumCourtLevel+.008),
+      world([b,thresholdBack],threshold),world([a,thresholdBack],threshold),tone);
+  }
+  sill(-1.35,-1.27,0xbba56a);sill(-1.27,1.27,0x878b83);sill(1.27,1.35,0xbba56a);
   const geometry=new THREE.BufferGeometry();
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
   geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
