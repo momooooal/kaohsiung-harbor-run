@@ -52,9 +52,8 @@ export function stationVisit({scene,portals,streetPose,updateStreet,finish,mini,
   function stop() {
     if(!entry)return;
     if(player)scene.add(player);
-    geometry.dispose();
-    geometry.group.parent?.remove(geometry.group);
-    geometry=null;entry=null;player=null;
+    scene.add(geometry.group);
+    entry=null;player=null;
     status.removeAttribute('data-station-distance');status.removeAttribute('data-level');
     mini.canvas.setAttribute('aria-label','路徑與面向');
   }
@@ -62,12 +61,12 @@ export function stationVisit({scene,portals,streetPose,updateStreet,finish,mini,
     return portals.reduce((best,p)=>!best||Math.abs(d-p.at)<Math.abs(d-best.at)?p:best,null);
   }
   function begin(portal,at,lateral) {
-    geometry=createR6StationScene(scene);
+    geometry??=createR6StationScene(scene);
     entry=portal;streetStart=at;sideAtStart=lateral;lead=Math.abs(portal.at-at);
     travel=-lead;side=0;direction=1;heading=null;eyeLevel=null;gait=0;
     mini.canvas.setAttribute('aria-label','凱旋站公共通道、廁所與所在位置');
   }
-  function render({dt,input,turn,look,pitch,third,avatar,camera,renderer}) {
+  function render({dt,input,turn,look,pitch,third,avatar,camera,renderer,mode='walk'}) {
     const next=travel+input*MODES.walk.speed*dt;
     if((next>r6WalkLength&&input>0)||(next < -lead&&input<0)){
       const other=next>r6WalkLength;
@@ -100,7 +99,7 @@ export function stationVisit({scene,portals,streetPose,updateStreet,finish,mini,
     point.set(pose.x,pose.y,pose.z);
     eyeLevel=eyeLevel===null?pose.y:THREE.MathUtils.lerp(eyeLevel,pose.y,1-Math.exp(-dt*14));
     if(!pose.indoor)updateStreet(point);
-    player.position.copy(point);player.position.y-=restingContactY('walk');
+    player.position.copy(point);player.position.y-=restingContactY(mode);
     player.rotation.y=heading+Math.PI;player.visible=third;avatar.pose(gait,Boolean(delta));
     const gaze=heading+look;
     forward.set(Math.sin(gaze),0,Math.cos(gaze));
@@ -117,7 +116,7 @@ export function stationVisit({scene,portals,streetPose,updateStreet,finish,mini,
       player.visible=camera.position.distanceTo(target)>.5;
       camera.lookAt(target);
     }else{
-      camera.position.copy(point);camera.position.y=eyeLevel+MODES.walk.eye;
+      camera.position.copy(point);camera.position.y=eyeLevel+MODES[mode].eye;
       const ahead=sampleR6Walk(THREE.MathUtils.clamp(stationD+sign*direction*1.8,0,r6WalkLength));
       const slope=travel>0?THREE.MathUtils.clamp((ahead.y-pose.y)/1.8,-.36,.22):0;
       const aim=camera.position.clone().add(forward);aim.y+=Math.tan(pitch-.06+slope*.55);camera.lookAt(aim);
@@ -132,5 +131,15 @@ export function stationVisit({scene,portals,streetPose,updateStreet,finish,mini,
     access.textContent=tip+' 前進往 '+(toOne?'1':'3')+' 號出口，後退可原路返回。';
     renderer.render(world,camera);
   }
-  return {portals,nearest,begin,render,stop,get active(){return Boolean(entry);}};
+  function dispose(){
+    stop();
+    if(geometry){geometry.dispose();geometry=null;}
+  }
+  const doors=[plan[0],plan.at(-1)];
+  function updateStreetModel(p){
+    const gap=Math.min(...doors.map(q=>Math.hypot(p.x-q.x,p.z-q.z)));
+    if(!geometry&&gap<105)geometry=createR6StationScene(scene);
+    else if(geometry&&gap>150&&!entry)dispose();
+  }
+  return {portals,nearest,begin,render,stop,dispose,updateStreetModel,get active(){return Boolean(entry);}};
 }

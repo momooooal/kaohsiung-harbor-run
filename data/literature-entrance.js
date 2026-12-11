@@ -16,15 +16,19 @@ const lastRiser=front+(count-1)*tread;
 const wheeled=mode=>mode==='wheelchair'||mode==='bike';
 function onStair(px,pz){
   const v=depth(px,pz);
-  return v>front-.45&&v<lastRiser+.55;
+  const u=(px-x)*dx+(pz-z)*dz;
+  return u>=-3.8&&u<=11.05&&v>front-.45&&v<lastRiser+.55;
 }
 function stairsBetween(a,b,mode){
   if(!wheeled(mode))return false;
   const from=depth(a.x,a.z),to=depth(b.x,b.z);
-  return Math.abs(from-to)>.00001&&Math.min(from,to)<lastRiser+.55&&Math.max(from,to)>front-.45;
+  const u=((a.x+b.x)*.5-x)*dx+((a.z+b.z)*.5-z)*dz;
+  return u>=-3.8&&u<=11.05&&Math.abs(from-to)>.00001&&Math.min(from,to)<lastRiser+.55&&Math.max(from,to)>front-.45;
 }
 function floor(px,pz){
   const v=depth(px,pz);
+  const u=(px-x)*dx+(pz-z)*dz;
+  if(u< -14.5||u>19)return lower;
   if(v<front)return lower;
   if(v<lastRiser)return lower+(upper-lower)*(1+Math.floor((v-front)/tread))/count;
   const sill=Math.max(0,Math.min(1,(v+.18)/2.9));
@@ -45,8 +49,8 @@ export const museumEntranceVisit={
   stops,walk:{variantId:'museum-front-steps',stopIds:stops.map(s=>s.poiId),geometry:[{segmentId:'museum-north-court',coordinates}]},
   floor,stairsBetween,canStand:(p,mode)=>!wheeled(mode)||!onStair(p.x,p.z),
   advice(mode){
-    if(mode==='wheelchair')return '這個入口有三階，輪椅可到階梯前。可選「上層前庭」查看門口；無階入口請先洽館方。';
-    if(mode==='bike')return '館前人行道請牽行。前庭有三階，自行車在階梯前停下；可選「上層前庭」查看門口。';
+    if(mode==='wheelchair')return '這個入口有三階，輪椅可到階梯前。無階進館方式請先洽館方。';
+    if(mode==='bike')return '館前人行道請牽行。前庭有三階，自行車請在階梯前折返。';
     if(mode==='cane')return '從人行道到前庭有三階，請留意階緣與門前高差。扶手與無階入口仍需向館方確認。';
     return '從民生二路側上三階，穿過前庭，前方玻璃門是文學館正門。';
   }

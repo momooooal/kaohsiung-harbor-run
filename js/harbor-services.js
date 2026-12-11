@@ -37,7 +37,7 @@ export function mobilityTip(mode, place, metres) {
   return mode === 'run' ? '經過路口或輕軌平交道時放慢腳步，依號誌穿越。' : '沿步道健走，經過街口請沿行穿線通過。';
 }
 
-export function harborServices(data, route, project, scene, stage, focusStage, enterStation) {
+export function harborServices(data, route, project, scene, stage, focusStage, enterStation, walks=[], beginWalk, portals=[]) {
   const host = document.getElementById('nearby-services'), dialog = document.getElementById('service-visit');
   const menu = dialog.querySelector('.visit-actions'), reply = dialog.querySelector('.visit-reply');
   const tips = document.getElementById('mobility-tip');
@@ -54,17 +54,22 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     return material;
   }
   const places = [];
-  for (const resource of groupResources(data,route,{includeOnRequest:true})) {
+  const resources=groupResources(data,route,{includeOnRequest:true});
+  for(const walk of walks)if(!resources.some(r=>r.poiId===walk.id))
+    resources.push({poiId:walk.id,records:[],services:[]});
+  for (const resource of resources) {
     const p = data.pois.find(p => p.poiId === resource.poiId);
     const coords = p?.coordinates || p?.mapPlaces?.find(x => x.infoUrl)?.coordinates;
     const services = detailServices(resource).filter(s => actions[s.type] && (s.type!=='transit' || s.visitorAdvice));
-    if (!coords || !services.length) continue;
+    const walk=walks.find(w=>w.id===p?.poiId);
+    if (!coords || (!walk&&!services.length)) continue;
     const shop = p.poiId === 'marathons-world-kaohsiung' ? marathonShopFront : null;
     const point = project(shop?.entrance ?? (p.poiId==='panhua-restroom' ? panhuaApproach : coords));
     const marker = new THREE.Sprite(markerMaterial(shop ? '水' : 'i'));
     const interactionRadius = shop?.radius ?? resource.interactionRadius;
     marker.position.copy(point); marker.position.y = 2.7; marker.scale.set(1.7,1.7,1); scene.add(marker);
-    places.push({p,point,marker,resource,services,interactionRadius,name:names[p.poiId]||p.name});
+    const doors=walk?[walk.join,walk.points.at(-1)]:p.poiId==='kaixuan'?portals:[];
+    places.push({p,point,marker,resource,services,walk,doors,interactionRadius,name:p.poiId==='kaixuan'?'捷運凱旋站':names[p.poiId]||p.name});
   }
   const escBoard = () => {dialog.close();};
   dialog.querySelector('.visit-close').onclick = escBoard;
@@ -77,6 +82,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     const entrance=resource.display?.entrance || p.address || '';
     dialog.querySelector('.visit-entrance').textContent = place.interactionRadius ? entrance : entrance.replace(/[。.]$/,'')+'。附近設施可能需繞行至入口。';
     dialog.querySelector('.visit-hours').textContent = openingHours(p,resource,'開放時段請先詢問。');
+    dialog.querySelector('details')?.remove();
     menu.replaceChildren(); reply.textContent = '';
     for (const s of services) {
       const b = document.createElement('button'); b.type='button'; b.className='btn outline'; b.textContent=s.publicLabel || actions[s.type];
@@ -93,12 +99,12 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
             reply.append(' 無階進站請使用 1 號出口的地面電梯。');
           }else{
             const walk=document.createElement('button');
-            walk.type='button';walk.className='btn dark';walk.textContent='步行進站找廁所';
+            walk.type='button';walk.className='btn dark';walk.textContent='帶我到廁所';
             walk.onclick=()=>{
               if(enterStation())dialog.close();
               else reply.textContent='請沿人行道靠近凱旋站 1 號或 3 號出口，從站前步行進入。';
             };
-            reply.append(document.createElement('br'),walk);
+            reply.append(document.createElement('br'),'3D 站內步行　',walk);
           }
         }
       };
@@ -109,21 +115,33 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     link.hidden=!url;
     if(url){link.href=url;link.textContent=(target?.infoUrl?'查看地點資訊':p.publicGuide.label)+' ↗';}
     menu.firstChild?.click();
+    if(place.walk){
+      const details=document.createElement('details'),heading=document.createElement('summary');
+      const explanation=document.createElement('p'),go=document.createElement('button');
+      heading.textContent='入口導引';go.type='button';go.className='btn dark';
+      go.textContent=place.walk.id==='terminal'?'帶我到入口':'帶我到正門';
+      explanation.textContent='沿目前 3D 場景步行，返回時可原路接回跑線。';
+      go.onclick=()=>{if(beginWalk(place.walk.id))dialog.close();else explanation.textContent='請先沿跑線靠近入口旁的人行道。';};
+      details.append(heading,explanation,go);menu.after(details);
+    }
     if (!dialog.open) dialog.showModal();
   }
   function update(position,mode,closest,camera) {
     currentMode=mode;
     const available=[];
     for (const place of places) {
-      const distance=place.point.distanceTo(position);
+      const anchor=place.doors.reduce((best,door)=>door.distanceToSquared(position)<best.distanceToSquared(position)?door:best,place.point);
+      const distance=anchor.distanceTo(position);
       const radius=place.interactionRadius ?? 52;
-      place.marker.visible=distance < (place.interactionRadius ?? 60);
+      const entranceRange=place.doors.length?Math.max(24,radius):radius;
+      place.marker.position.set(anchor.x,anchor.y+2.7,anchor.z);
+      place.marker.visible=distance < entranceRange;
       if(place.marker.visible){
         // A world-sized sprite used to cover the door as the camera reached it.
         const size=Math.min(1.7,place.marker.position.distanceTo(camera.position)*.063);
         place.marker.scale.set(size,size,1);
       }
-      if (distance < radius) available.push({place,distance});
+      if (distance < entranceRange) available.push({place,distance});
     }
     available.sort((a,b)=>a.distance-b.distance);
     nearby=available.map(a=>a.place);

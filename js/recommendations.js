@@ -1,4 +1,5 @@
 import {publicRoutes} from './public-routes.js';
+import {serviceEntryLink} from './nearby-walks.js';
 import {applyFriendlyMapUpdates,applyFriendlyMapResources} from './friendly-map-updates.js?v=20261209-5';
 import {applyRiverMapResources} from './river-map-resources.js?v=20261209-2';
 import {applyFriendlyMapPresentation} from './friendly-map-presentation.js?v=20261209';
@@ -149,6 +150,8 @@ export function mountRecommendations(id,initialResources=false){
    }).join('');
    const transitDetails=resource?.services.filter(s=>s.type==='transit'&&s.publicNote).map(s=>'<p>'+esc(s.publicNote)+'</p>').join('')||'';
    const locker=lockerRows?renderLockers(lockerRows):'';
+   const guidance=serviceEntryLink(r.variantId,pid);
+   const walk=guidance?'<details><summary>'+guidance[0]+'</summary><p>在本路線的 3D 場景中步行。</p><a class="btn outline" href="#/explore/run/'+r.variantId+'/from/guide-'+guidance[2]+'">'+guidance[1]+'</a></details>':'';
    const stationChoices=group?.poiIds?'<div class="run-actions">'+group.poiIds.map(id=>
      '<button type="button" class="btn outline" data-card-place="'+esc(id)+'" aria-pressed="'+(id===pid)+'">'+esc(label(id))+'</button>').join('')+'</div>':'';
    host.querySelector('#run-selection').innerHTML=stationChoices+
@@ -159,7 +162,7 @@ export function mountRecommendations(id,initialResources=false){
      (hours?'<p><strong>開放時間</strong>　'+esc(hours)+'</p>':'')+
      (details?'<ul class="run-service-details">'+details+'</ul>':'')+
      (resource?.display?.admission?'<p>'+esc(resource.display.admission)+'</p>':'')+
-     locker+transitDetails+renderBusStops(p)+placeActions(p)+external(p.publicGuide?.url,p.publicGuide?.label)+(p.phone?'<a class="btn outline" href="tel:'+esc(p.phone)+'">電話詢問 '+esc(p.phone)+'</a>':'');
+     walk+locker+transitDetails+renderBusStops(p)+placeActions(p)+external(p.publicGuide?.url,p.publicGuide?.label)+(p.phone?'<a class="btn outline" href="tel:'+esc(p.phone)+'">電話詢問 '+esc(p.phone)+'</a>':'');
  host.querySelectorAll('.run-resource').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.poi===(resource?.poiId||pid))));map?.focus(pid);const dialog=host.querySelector('#run-resource-dialog');if(!dialog.open)dialog.showModal();}
  function draw(){
    const list=filtered();
