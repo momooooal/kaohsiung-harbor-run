@@ -13,7 +13,7 @@ import {binhaiEastGround} from './binhai-east-frontage.js';
 import {groundRoads} from './road-ownership.js';
 import {bridgeCrossingType,drawBridgeCycleStrip} from './kaohsiung-bridge-crossings.js';
 import {linhaiRoad} from './linhai-street.js';
-import {libraryCarriageway,isLibrarySidewalk,librarySidewalk,libraryCrossing,trimLibraryApproach} from './library-boulevard.js';
+import {libraryCarriageway,isLibrarySidewalk,librarySidewalk,libraryCrossing,trimLibraryApproach,libraryGardenWalk} from './library-boulevard.js';
 import {parkEdgePaving} from './changsheng-park-edge.js';
 import {gymApproachGround} from './gym-approach-ground.js';
 import {exhibitionForecourt} from './exhibition-pedestrian-lane.js';
@@ -272,6 +272,7 @@ export function streetGround(parent,points){
       if(street){strip(street.alignment,street.widths,'road',.050,n);continue;}
     }
     if(kind==='path'&&isLibrarySidewalk(p)){librarySidewalk(p,w,quad);continue;}
+    if(kind==='path'&&libraryGardenWalk(p,w,strip))continue;
     if(kind==='path'&&southBankWalk(p,w,surfaceType[s]||'path',strip))continue;
     if(kind==='path'&&siweiSidewalk(p,w,surfaceType[s]||'path',strip))continue;
     if(kind==='path'&&xinguangSidewalk(p,w,strip,quad))continue;

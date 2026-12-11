@@ -23,7 +23,57 @@ export function libraryPlaza(line,{panel,beam,slab,P,mix,group,tree}){
   };
   const tile=new THREE.Mesh(court,paving),mid=side(len/2,10);
   tile.rotation.y=-Math.atan2(dz,dx);tile.position.set(mid[0],.094,mid[1]);group(...mid).add(tile);
-  for(const u of [8,26,46,63]){
+  // The entrance stair is recessed under the north face. The November 2025
+  // forecourt views show the same stair behind the planting from both ends of
+  // the street. Its proportions are visual approximations in building axes.
+  const stairAxis=15.8,halfStair=6.1,front=-.8,run=.39,rise=.158;
+  let depth=front,level=.10;
+  for(const count of [12,14]){
+    for(let step=0;step<count;step++){
+      level+=rise;
+      panel(side(stairAxis-halfStair,depth-run/2),side(stairAxis+halfStair,depth-run/2),level/2,level,run,0xb6b0a5);
+      depth-=run;
+    }
+    const landing=1.65;
+    panel(side(stairAxis-halfStair,depth-landing/2),side(stairAxis+halfStair,depth-landing/2),level/2,level,landing,0xbcb7ac);
+    depth-=landing;
+  }
+  for(const u of [stairAxis-halfStair,stairAxis+halfStair]){
+    let d=front,y=.10;
+    for(const count of [12,14]){
+      const end=d-run*count,top=y+rise*count;
+      for(let i=0;i<count;i++){
+        const h=y+(i+1)*rise+.44;
+        const c=d-(i+.5)*run;
+        panel(side(u-.14,c),side(u+.14,c),h/2,h,run+.012,0xe6e4d9);
+      }
+      beam(P(side(u,d),y+.86),P(side(u,end),top+.86),.034,0xa6ada7);
+      panel(side(u-.14,end-.825),side(u+.14,end-.825),(top+.44)/2,top+.44,1.65,0xe6e4d9);
+      beam(P(side(u,end),top+.86),P(side(u,end-1.65),top+.86),.034,0xa6ada7);
+      for(const t of [0,.5,1]){
+        const p=side(u,d+(end-d)*t),base=y+(top-y)*t;
+        beam(P(p,base+.42),P(p,base+.85),.025,0xa6ada7);
+      }
+      d=end-1.65;y=top;
+    }
+  }
+  // Glazing at the recessed landing, not across the open street-level plaza.
+  panel(side(stairAxis-halfStair,depth),side(stairAxis+halfStair,depth),level+1.38,2.7,.10,0x55716f);
+  for(let u=stairAxis-halfStair;u<stairAxis+halfStair+.01;u+=halfStair/3){
+    const p=side(u,depth+.08);
+    beam(P(p,level),P(p,level+2.72),.041,0xb7bdb4);
+  }
+  // Low clipped planting flanks the entrance axis. Keep the arrival aisle
+  // and both cross walks open, including the turn back toward Chenggong.
+  for(const [lo,hi] of [[8,18],[34,49],[53,63]]){
+    for(const v of [17.3,24.4]){
+      panel(side(lo,v),side(hi,v),.24,.38,.73,0x728741);
+    }
+    panel(side(lo,17.3),side(lo,24.4),.24,.38,.73,0x708440);
+    panel(side(hi,17.3),side(hi,24.4),.24,.38,.73,0x708440);
+    panel(side(lo+.36,20.85),side(hi-.36,20.85),.105,.055,6.5,0x9ea76a);
+  }
+  for(const u of [13,39,58]){
     const p=side(u,18.5);tree(...p,.80,1.05);
     const lamp=side(u+2,17.5);beam(P(lamp,.10),P(lamp,4.2),.073,0x909a97);
     beam(P(lamp,4.2),P(side(u+2.9,17.5),4.23),.076,0xbac0b8);

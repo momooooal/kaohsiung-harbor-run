@@ -68,6 +68,26 @@ export function whaleWalkEdge({key,nearby,panel,beam,P,tree,group}){
     const dx=(next[1]-end[1])*102820,dz=(end[0]-next[0])*110750,len=Math.hypot(dx,dz);
     const board=(d,s)=>[x+(dx*d-dz*s)/len,z+(dz*d+dx*s)/len];
     for(let d=-6.9;d<=.2;d+=.25)panel(board(d,-1.05),board(d,1.05),.092,.014,.234,0x99846c);
+    if(end[0]===22.6148175){
+      // June 2026, from Haibian Road looking west (bYKDpCA2aDVBlC7WURRKzg).
+      // Delineators mark the ends of the timber crossing. They do not run
+      // down the promenade or span the track flangeways.
+      for(const edge of [-7.10,.38]){
+        for(const side of [-1,1]){
+          for(const lateral of [1.10,1.77,2.44]){
+            const foot=board(edge,side*lateral);
+            beam(P(foot,.075),P(foot,.81),.046,0xc6a366);
+            for(const h of [.43,.66])beam(P(foot,h),P(foot,h+.058),.048,0xe6e2cf);
+          }
+        }
+      }
+      // The open lawn and trees are behind the promenade's retaining rail.
+      // Keep the transverse landing clear; the tree crowns are outside both
+      // the east-side street and the running corridor.
+      for(const [longitudinal,lateral,size] of [[-17.4,-10.2,1.04],[-19.7,1.4,.91],[-18.2,13.8,1.10]]){
+        tree(...board(longitudinal,lateral),size,1.13);
+      }
+    }
   }
   // Terrace west of the running line. Leave the mapped transverse entries at
   // the first two intervening vertices clear. See the west-facing panoramas.

@@ -26,6 +26,7 @@ import {hedongFrontage,hedongShophouse} from './hedong-shophouses.js';
 import {isMinshengCornerFront,minshengCornerFront} from './minsheng-corner-front.js';
 import {isLiteratureMuseum,literatureMuseum} from './literature-museum.js';
 import {commercialCornerProfile,siweiProfile,siweiCorner,siweiNortheast} from './siwei-junction.js';
+import {isStarPlace,starPlaceExterior} from './wufu-star-place.js';
 import {tongmengProfile,tongmengBuilding} from './tongmeng-frontage.js';
 import {undergroundBuildings} from './mapped-building.js';
 import {footprintIndex} from './footprint-index.js';
@@ -107,7 +108,7 @@ export function mappedSurroundings(project,scene,points,city){
  const sites=extra.map(([height,ring],i)=>({height,ring,style:i%3,corner:commercialCornerProfile(ring),tongmeng:tongmengProfile(ring),hedong:hedongFrontage(ring)}));
  sites.push({height:siweiProfile(siweiNortheast).height,ring:siweiNortheast,corner:siweiProfile(siweiNortheast)});
  const architecture=new THREE.Group();scene.add(architecture);
- const updateArchitecture=addRouteArchitecture(architecture,extra.filter(([,ring])=>!isAozihdiArcade(ring)&&!isMinshengCornerFront(ring)&&!isLiteratureMuseum(ring)&&!commercialCornerProfile(ring)&&!tongmengProfile(ring)&&!hedongFrontage(ring)),[{path:points.map(p=>[p.x,p.z])}],new Map(),false,true);
+ const updateArchitecture=addRouteArchitecture(architecture,extra.filter(([,ring])=>!isAozihdiArcade(ring)&&!isMinshengCornerFront(ring)&&!isLiteratureMuseum(ring)&&!commercialCornerProfile(ring)&&!isStarPlace(ring)&&!tongmengProfile(ring)&&!hedongFrontage(ring)),[{path:points.map(p=>[p.x,p.z])}],new Map(),false,true);
  const arcadeFinish=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
  for(const ring of [...(city?[]:blocks.water),...context.water,...river.outer.map(westLakeWaterline)])sites.push({height:0,ring,style:3});
  // The scenic lake is an OSM multipolygon. Its island is dry land.
@@ -124,6 +125,10 @@ export function mappedSurroundings(project,scene,points,city){
   sites.push({height:0,style:4,ring:left.concat(right.reverse())});
  }
  function mesh(site){
+  if(site.height&&isStarPlace(site.ring)){
+    const object=new THREE.Mesh(starPlaceExterior(site.ring),arcadeFinish);
+    object.name='五福圓環・大立A館';group.add(object);return object;
+  }
   if(site.height&&isLiteratureMuseum(site.ring)){
     const object=new THREE.Mesh(literatureMuseum(site.ring,site.height),arcadeFinish);
     object.name='高雄文學館・民生二路39號';group.add(object);return object;

@@ -90,6 +90,23 @@ export function trimLibraryApproach(line){
   return [[a[0]+dx*t,a[1]+dz*t],...line.slice(1)];
 }
 
+// Both arms of the north garden walk are grey paving. Its mapped U-shaped
+// path is distinct from the longer path continuing under the library.
+export function libraryGardenWalk(line,width,strip){
+  const [x,z]=line[0];
+  if(x===1165&&z===-66.1){
+    strip(line,width,'xinguangGranite',.069);
+    return true;
+  }
+  if(x===1185.4&&z===-73){
+    const path=trimLibraryApproach(line);
+    strip(path.slice(0,3),width,'xinguangGranite',.069);
+    strip(path.slice(2),width,'path',.069);
+    return true;
+  }
+  return false;
+}
+
 // Some map rows are inside the carriageway in the June panorama. Preserve
 // their longitudinal spacing and place them on the observed planted divider.
 const innerTreeRows=[[980.8,-10.3],[1156.3,-73.6]];
