@@ -16,6 +16,7 @@ import {bridgeCrossingType,drawBridgeCycleStrip,bridgeLandingPaving} from './kao
 import {linhaiRoad} from './linhai-street.js';
 import {libraryCarriageway,isLibrarySidewalk,librarySidewalk,libraryCrossing,trimLibraryApproach,libraryGardenWalk} from './library-boulevard.js';
 import {parkEdgePaving} from './changsheng-park-edge.js';
+import {wufuShelterPaving} from './urban-spotlight.js';
 import {gymApproachGround} from './gym-approach-ground.js';
 import {exhibitionForecourt} from './exhibition-pedestrian-lane.js';
 import {xinguangPavers,xinguangSidewalk,xinguangZebra} from './xinguang-frontage.js';
@@ -264,6 +265,10 @@ export function streetGround(parent,points){
     }
   }
   if(near.has(key(1488,1551)))chenggongSouthGround(strip,quad);
+  if(near.has(key(1055.4,-1444.1))){
+    finish('wufuApron','concrete_pavement_02.jpg',0xb39693);
+    wufuShelterPaving(quad);
+  }
   if(near.has(key(988,232)))exhibitionForecourt(quad);
   if(near.has(key(1881,507)))campusTrackGround(quad);
   if(near.has(key(2115,755)))oppositeGround(quad,strip);

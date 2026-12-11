@@ -11,6 +11,15 @@ function at(station,towardRoad){
     platformWest[1]+along[1]*station+along[0]*towardRoad];
 }
 
+export function wufuShelterPaving(quad){
+  // The park apron (OSM 1571285585) ends before the boarding platform.
+  // The view between both shelters (H3yOkyJE8_jucDJCr9DxgQ, 2015-11)
+  // shows a paved join and a pale edge band. Stop before the planted islands.
+  const west=[1054.2,-1450],east=[1076.6,-1457.6];
+  quad(west,at(.45,-.62),east,at(span,-.62),.071,'wufuApron');
+  quad(at(.45,-.62),at(.45,0),at(span,-.62),at(span,0),.071,'slabs');
+}
+
 export function urbanSpotlight({nearby,key,group,panel,beam,P}){
   if(!nearby.has(key(...platformWest)))return;
   const rail=(a,b,side,y,h,w,color)=>panel(at(a,side),at(b,side),y,h,w,color);
