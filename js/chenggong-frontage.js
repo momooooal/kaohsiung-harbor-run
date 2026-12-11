@@ -9,12 +9,16 @@ const center=[1229.75,561.85],axis=[.94264,-.33380];
 const at=(u,v)=>[center[0]+axis[0]*u-axis[1]*v,center[1]+axis[1]*u+axis[0]*v];
 const field=[[1368.7,895],[1308.7,913.6],[1343.5,1009.4],[1348.6,1016],[1355.3,1018.2],[1434.8,992.2],[1407.6,917.4],[1406.2,913.4],[1398,911.7],[1393.7,909.6],[1386.5,909.8],[1382.7,900],[1377.9,899.8]];
 const arcadeFronts=[[[1290.8,885.7],[1281.5,860.3]],[[1279.4,854.4],[1269.8,827.7]]];
+const cornerFront=[[1316.2,885.4],[1298.6,891.1],[1293.8,890],[1292.1,888.2],[1290.8,885.7]];
+const cornerFaces=cornerFront.slice(1).map((b,i)=>[cornerFront[i],b]);
+const fittedFaces=[...arcadeFronts,...cornerFaces];
+const apartmentKeys=[arcadeFronts[0][1],arcadeFronts[1][0],cornerFront[0]];
 const close=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<.8;
 export function isChenggongShopFace(a,b){
-  return arcadeFronts.some(([p,q])=>(close(p,a)&&close(q,b))||(close(p,b)&&close(q,a)));
+  return fittedFaces.some(([p,q])=>(close(p,a)&&close(q,b))||(close(p,b)&&close(q,a)));
 }
 export function chenggongApartmentHeight(first){
-  return close(first,arcadeFronts[0][1])||close(first,arcadeFronts[1][0])?37:null;
+  return apartmentKeys.some(p=>close(first,p))?37:null;
 }
 
 export function chenggongFrontage({nearby,key,group,slab,panel,beam,P,tree}){
@@ -63,6 +67,24 @@ export function chenggongFrontage({nearby,key,group,slab,panel,beam,P,tree}){
       panel(p(t+.009,recess-.23),p(end-.009,recess-.23),2.96,.31,.16,0xd1c3aa);
     }
     for(const t of [0,1])panel(p(t,0),p(t,recess),1.84,3.68,.23,0xa49a88);
+  }
+  // The rounded corner belongs to the separate footprint south of the two
+  // brick arcades. Keep the striped fascia and recessed bays on this shop.
+  if(nearby.has(key(...cornerFront[2]))){
+    const interior=[1304.1,881.2],back=cornerFront.map(p=>[p[0]*.68+interior[0]*.32,p[1]*.68+interior[1]*.32]);
+    const soffit=[...cornerFront,...[...back].reverse(),cornerFront[0]];
+    slab(soffit,3.76,0xe2ded3);slab(soffit,.092,0xb0aba0);
+    for(const [i,[a,b]] of cornerFaces.entries()){
+      for(const [y,h,ink] of [[3.35,.78,0xe6e1d5],[3.61,.10,0xd57a35],[3.42,.10,0x427f5b],[3.22,.09,0xb34e42]])
+        panel(a,b,y,h,h>.7?.27:.31,ink);
+      panel(back[i],back[i+1],1.64,3.16,.10,0x5e7271);
+      const count=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/4.3));
+      for(let j=0;j<count;j++){
+        const t=j/count,point=a.map((v,k)=>v+(b[k]-v)*t);
+        if(count>1||i===2)panel(point,point.map((v,k)=>v+.22*(back[i][k]-a[k])),1.53,2.94,.43,0xd4d5c9);
+      }
+    }
+    for(const i of [0,4])panel(cornerFront[i],back[i],1.58,3.14,.13,0xc3c3b6);
   }
   if(!nearby.has(key(...center)))return;
   // Four square tubes around a single core. Every eight storeys the

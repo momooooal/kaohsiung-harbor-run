@@ -176,7 +176,20 @@ export function dreamTimesStructures({nearby,key,group,panel,beam,P,tree}){
     geometry.computeVertexNormals();const mesh=new THREE.Mesh(geometry,new THREE.MeshLambertMaterial({color:new THREE.Color(0x566f3d).convertSRGBToLinear(),side:THREE.DoubleSide}));
     g.add(mesh);
   }
-  for(const s of [12,90,238,329]){
+  // Between the mall entrance and the north lay-by the plaza light has a
+  // shallow radial head, visible from both directions along Shidai Boulevard.
+  const plazaLight=at(104,10.5);
+  if(nearby.has(key(...plazaLight))){
+    const point=(r,angle)=>[plazaLight[0]+r*Math.cos(angle),plazaLight[1]+r*Math.sin(angle)];
+    beam(P(plazaLight,.08),P(plazaLight,7.15),.105,0x92988e);
+    for(let i=0;i<10;i++){
+      const a=i*Math.PI/5,b=(i+1)*Math.PI/5;
+      beam(P(plazaLight,6.56),P(point(1.40,a),7.20),.041,0x859086);
+      beam(P(point(1.4,a),7.20),P(point(1.4,b),7.20),.052,0xb8b7a7);
+      panel(point(1.16,a),point(1.34,a),7.15,.1,.18,0xdfdabd);
+    }
+  }
+  for(const s of [12,238,329]){
     const p=at(s,6.45),q=at(s,-.8);
     beam(P(p,.08),P(p,9.4),.1,0x778477);
     beam(P(p,9.35),P(q,9.1),.055,0x778477);

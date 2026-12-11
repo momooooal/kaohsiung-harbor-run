@@ -21,6 +21,18 @@ export function parkEdgePaving(line,width,strip){
 
 export function changshengParkEdge({nearby,key,panel,tree}){
   if(!nearby.has(key(825,-1570)))return;
+  // Three grey cabinets at the kerb, north of the Changsheng crossing.
+  // June 2026, gVoW0tHSHQO0kLy4gT5KlA (ahead) and eaFCKDF4vMbRELyD-Rzicg
+  // (looking back towards the park). The pedestrian apron runs behind them.
+  const cabinetAt=(d,inset)=>[833.30+.344*d+.939*inset,-1564.61+.939*d-.344*inset];
+  const part=(a,b,inset,y,h,depth,color)=>panel(cabinetAt(a,inset),cabinetAt(b,inset),y,h,depth,color);
+  part(-1.92,1.87,0,.23,.34,.93,0x99894f);
+  for(let d=-1.84;d<1.8;d+=.54)part(d,d+.24,-.454,.23,.31,.04,0x494943);
+  for(const [a,b,top] of [[-1.78,-.40,1.98],[-.32,.74,1.25],[.80,1.70,1.25]]){
+    part(a,b,0,(.38+top)/2,top-.38,.70,0x9ca6a4);
+    part(a-.036,b+.036,0,top+.02,.074,.79,0x828d8d);
+    part(a+.037,b-.035,-.354,(.48+top-.09)/2,top-.57,.014,0x939f9f);
+  }
   for(const [a,b] of medians){
     const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
     const at=(t,side)=>[a[0]+t*dx/len-side*dz/len,a[1]+t*dz/len+side*dx/len];

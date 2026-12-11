@@ -1,4 +1,5 @@
 import {c6StationPass,c6ShopWalk} from '../data/chenggong-c6-access.js';
+import {groundRails} from '../data/chenggong-south.js';
 
 // OpenStreetMap C6 platforms 427358210/215 and charging canopies
 // 1056803918/919. Keep the public running line separate from the railway.
@@ -39,6 +40,22 @@ export function c6Ground(strip,quad){
   // Outside the shop pillars, the raised gray paving joins the marked
   // Zhengqin corner, passes the garage, then meets the mapped tree-side walk.
   strip(c6ShopWalk.slice(0,-1).map(project),1.65,'slabs',.079);
+  // Keep-clear markings sit in the outer traffic lane beside the two
+  // driveways, not on the pedestrian surface under the apartment arcade.
+  for(const [lat,lon,half] of [[22.6025763,120.3021966,6.4],[22.602836,120.3020975,4.5]]){
+    const center=project([lat,lon]),north=project([lat+.0000864,lon-.0000345]);
+    const site=(s,r)=>offset(center,north,s,-r);
+    const mark=(a,b)=>strip([a,b],.105,'yellow',.071);
+    const lo=1.8,hi=7.1;
+    for(const r of [lo,hi])mark(site(-half,r),site(half,r));
+    for(const s of [-half,half])mark(site(s,lo),site(s,hi));
+    for(let start=-half-(hi-lo);start<half;start+=2.6){
+      const a=Math.max(-half,start),b=Math.min(half,start+hi-lo);
+      if(b-a<.06)continue;
+      mark(site(a,lo+a-start),site(b,lo+b-start));
+      mark(site(a,hi-a+start),site(b,hi-b+start));
+    }
+  }
   // OSM 150461876 is the centre of the carriageway. Keep lane paint on
   // the road; it neither adds nor certifies a parallel pedestrian route.
   const line=[[1289.3,922.7],[1326,1030.1],[1330.9,1043.9],[1344.5,1081.8],[1358.4,1120.8]];
@@ -54,6 +71,24 @@ export function c6Ground(strip,quad){
   }
 }
 export function chenggongC6({nearby,key,group,slab,panel,beam,P,tree}){
+  // Both pairs of ground tracks stop at the canal bank. Connect only their
+  // respective ends across the tram bridge. The cycle deck is farther west.
+  const bridgeEast=[groundRails[2].at(-1),rails[0][0]],bridgeWest=[groundRails[4][0],rails[1][0]];
+  if([...bridgeEast,...bridgeWest].some(p=>nearby.has(key(...p)))){
+    const [s,n]=bridgeEast,[sw,nw]=bridgeWest;
+    const edge=(a,b,d)=>offset(a,b,d,-1.25);
+    const length=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+    const east=[edge(s,n,0),edge(s,n,length(s,n))],west=[edge(nw,sw,length(nw,sw)),edge(nw,sw,0)];
+    slab([east[0],east[1],west[1],west[0],east[0]],.083,0x8c8b80);
+    for(const side of [east,west]){
+      panel(side[0],side[1],-.31,.75,.28,0x9ea499);
+      panel(side[0],side[1],.24,.32,.21,0xb1b3a7);
+    }
+    for(const [a,b] of [bridgeEast,bridgeWest]){
+      const len=length(a,b);
+      for(const gap of [-.7175,.7175])panel(offset(a,b,0,gap),offset(a,b,len,gap),.112,.028,.074,0x889091);
+    }
+  }
   if(!nearby.has(key(...roofs[0][0])))return;
   const polygon=(pts,y,ink)=>slab([...pts,pts[0]],y,ink);
   // Tree lawn and concrete walk are distinct strips between traffic and the

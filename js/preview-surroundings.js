@@ -1,6 +1,7 @@
 import {whaleHalls,marinaWater,guoyanTowers} from '../data/exhibition-quay.js';
 import {innerMarinaWater} from '../data/expo-west-marina.js';
 import {stationFootprints} from '../data/station-exits.js';
+import {terminalRoofKeys,haibianArcadeKey} from './terminal-c9-frontage.js';
 import {sanduoStationFootprint} from './sanduo-station-shell.js';
 import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {binhaiStreetShell} from './binhai-east-frontage.js';
@@ -24,7 +25,7 @@ import {aozihdiArcade,isAozihdiArcade} from './aozihdi-arcade.js';
 import {hedongFrontage,hedongShophouse} from './hedong-shophouses.js';
 import {isMinshengCornerFront,minshengCornerFront} from './minsheng-corner-front.js';
 import {isLiteratureMuseum,literatureMuseum} from './literature-museum.js';
-import {siweiProfile,siweiCorner,siweiNortheast} from './siwei-junction.js';
+import {commercialCornerProfile,siweiProfile,siweiCorner,siweiNortheast} from './siwei-junction.js';
 import {tongmengProfile,tongmengBuilding} from './tongmeng-frontage.js';
 import {undergroundBuildings} from './mapped-building.js';
 import {footprintIndex} from './footprint-index.js';
@@ -83,6 +84,8 @@ export function mappedSurroundings(project,scene,points,city){
   covered.add(parkGalleryKey);
  for(const key of shihjiaSchoolFootprints)covered.add(key);
  for(const key of kaixuanRoofKeys)covered.add(key);
+ for(const key of terminalRoofKeys)covered.add(key);
+ covered.add(haibianArcadeKey);
  covered.add(steelTowerKey);
  for(const key of retailBuildingKeys)covered.add(key);
  for(const key of c6RoofKeys)covered.add(key);
@@ -101,10 +104,10 @@ export function mappedSurroundings(project,scene,points,city){
  const extra=[...(city?[]:blocks.buildings),...streets.buildings,...context.buildings,...survey.buildings].map(binhaiStreetShell).filter(([,ring])=>{
    return !covered.has(ring[0].map(Math.round).join())&&occupied.add(ring);
  });
- const sites=extra.map(([height,ring],i)=>({height,ring,style:i%3,corner:siweiProfile(ring),tongmeng:tongmengProfile(ring),hedong:hedongFrontage(ring)}));
+ const sites=extra.map(([height,ring],i)=>({height,ring,style:i%3,corner:commercialCornerProfile(ring),tongmeng:tongmengProfile(ring),hedong:hedongFrontage(ring)}));
  sites.push({height:siweiProfile(siweiNortheast).height,ring:siweiNortheast,corner:siweiProfile(siweiNortheast)});
  const architecture=new THREE.Group();scene.add(architecture);
- const updateArchitecture=addRouteArchitecture(architecture,extra.filter(([,ring])=>!isAozihdiArcade(ring)&&!isMinshengCornerFront(ring)&&!isLiteratureMuseum(ring)&&!siweiProfile(ring)&&!tongmengProfile(ring)&&!hedongFrontage(ring)),[{path:points.map(p=>[p.x,p.z])}],new Map(),false,true);
+ const updateArchitecture=addRouteArchitecture(architecture,extra.filter(([,ring])=>!isAozihdiArcade(ring)&&!isMinshengCornerFront(ring)&&!isLiteratureMuseum(ring)&&!commercialCornerProfile(ring)&&!tongmengProfile(ring)&&!hedongFrontage(ring)),[{path:points.map(p=>[p.x,p.z])}],new Map(),false,true);
  const arcadeFinish=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
  for(const ring of [...(city?[]:blocks.water),...context.water,...river.outer.map(westLakeWaterline)])sites.push({height:0,ring,style:3});
  // The scenic lake is an OSM multipolygon. Its island is dry land.

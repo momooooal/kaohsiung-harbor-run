@@ -10,6 +10,17 @@ const profiles=new Map([
 ]);
 export function siweiProfile(ring){return profiles.get(ring[0].map(Math.round).join());}
 
+// The separate Zhongshan/Lingya junction. June 2026 views of both public
+// sides: qgZk6vJxDW7G_UGHeJRRUg and vWT854sHnGmrsXqW4SD16w.
+// The mapped plan has a chamfered corner. The former default 9.45 m
+// extrusion stopped several rows below the visible upper windows.
+const lingya={name:'中山二路與苓雅二路轉角騎樓',style:'ribbon',height:39,levels:11,
+  front:[0,1,2],body:0xbaaea2,glass:0x627170,fascia:0xe2ded2,pier:0xbaab9f};
+export function commercialCornerProfile(ring){
+  if(ring[0][0]===1267.2&&ring[0][1]===-909.7)return lingya;
+  return siweiProfile(ring);
+}
+
 export function siweiCorner(ring,profile){
   // OSM closes polygon ways by repeating their first node. The mesh builder
   // closes the loop itself; retaining that node gives a zero-length face.
@@ -61,6 +72,36 @@ export function siweiCorner(ring,profile){
           }
         }
       }
+    }
+    if(style==='ribbon'){
+      if(!street)continue;
+      // Cream projecting corner fascia meets a lower blue awning on the
+      // Zhongshan face. Its projection stops before the next storefront.
+      const cornerFace=i===1,start=i===0?.68:0,finish=i===2?.38:1;
+      wall(project(start,.13),project(finish,.13),canopy-.22,canopy+.55,0xe4e0d2);
+      if(cornerFace||i===2){
+        wall(project(start+.02,.15),project(finish-.02,.15),canopy+.06,canopy+.32,0x629379);
+      }
+      if(i===2){
+        const u=.44,v=.70;
+        quad(xyz(project(u,0),canopy-.08),xyz(project(v,0),canopy-.08),
+          xyz(project(v,.83),canopy-.43),xyz(project(u,.83),canopy-.43),0x679bb5);
+      }
+      for(let level=0;level<levels;level++){
+        const base=canopy+floor*level,low=base+.76,top=base+floor-.30;
+        wall(project(0,.07),project(1,.07),low,top,level%4===1?0x77877b:glass);
+        wall(project(0,.13),project(1,.13),top-.05,top+.10,0x76756e);
+        wall(project(0,.11),project(1,.11),low-.18,low,0xdbd0be);
+        for(let j=1;j<bayCount*2;j++){
+          const u=j/(bayCount*2),half=.043/length;
+          wall(project(u-half,.12),project(u+half,.12),low,top,0xc4bdb2);
+        }
+      }
+      for(let j=0;j<bayCount;j++){
+        const u=(j+.12)/bayCount,half=.11/length;
+        wall(project(u-half,.17),project(u+half,.17),canopy+.63,height,0x968f84);
+      }
+      continue;
     }
     if(style==='hall'){
       for(const y of [6.2,8.45,9.85])wall(project(0),project(1),y,y+.13,y<8?0x989687:0x8e9788);

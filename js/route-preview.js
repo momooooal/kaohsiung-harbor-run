@@ -308,10 +308,6 @@ export function mountPreview(data,route,sectionId){
     if(first)d=origin;
     else if(last)d=mainLengths.at(-1);
     else if(harbor&&id==="exhibition")d=nearestDistance(main,mainLengths,project([22.60762,120.2998196]));
-    // The public card locates the Love River district. The walking visit is
-    // on the east-bank approach before turning onto Minsheng Road.
-    else if(route.variantId==='central-52'&&id==='love')
-      d=nearestDistance(main,mainLengths,project(waterfrontStarts['hedong-minsheng'].coordinates));
     else if(route.variantId==='central-52'&&id==='central')d=nearestDistance(main,mainLengths,project([22.6255052,120.2977959]));
     else if(heart&&id==='vision')d=forkDistance;
     else if(heart){

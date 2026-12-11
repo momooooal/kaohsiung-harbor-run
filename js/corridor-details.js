@@ -5,6 +5,7 @@ import {xinguangStreetShops} from './xinguang-frontage.js';
 import {binhaiHarborStop} from './binhai-harbor-stop.js';
 import {binhaiQuayPavilion} from './binhai-east-frontage.js';
 import {urbanSpotlight} from './urban-spotlight.js';
+import {minshengArchedFrontage} from './minsheng-arched-frontage.js';
 import {sanduoWaitingArea} from './sanduo-bus-stop.js';
 import {decathlonFence} from './decathlon-forecourt.js';
 
@@ -16,6 +17,7 @@ export function corridorDetails({nearby,key,group,points,beam,panel,slab,P}){
   binhaiHarborStop({nearby,key,beam,panel,slab,P});
   binhaiQuayPavilion({nearby,key,beam,panel,slab,P});
   urbanSpotlight({nearby,key,group,panel,beam,P});
+  minshengArchedFrontage({nearby,key,panel,beam,P,slab});
   // Chenggong Bridge (OSM area 432381353). The pair of light-rail tracks
   // crosses a separate deck to its west. The photographed pavement and
   // railing follow the traffic bridge, including the eastern running line.
