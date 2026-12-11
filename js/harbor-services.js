@@ -37,7 +37,7 @@ export function mobilityTip(mode, place, metres) {
   return mode === 'run' ? '經過路口或輕軌平交道時放慢腳步，依號誌穿越。' : '沿步道健走，經過街口請沿行穿線通過。';
 }
 
-export function harborServices(data, route, project, scene, stage, focusStage) {
+export function harborServices(data, route, project, scene, stage, focusStage, enterStation) {
   const host = document.getElementById('nearby-services'), dialog = document.getElementById('service-visit');
   const menu = dialog.querySelector('.visit-actions'), reply = dialog.querySelector('.visit-reply');
   const tips = document.getElementById('mobility-tip');
@@ -69,7 +69,7 @@ export function harborServices(data, route, project, scene, stage, focusStage) {
   const escBoard = () => {dialog.close();};
   dialog.querySelector('.visit-close').onclick = escBoard;
   dialog.onclose = () => focusStage();
-  let nearby = [], signature = '', priorTip = '';
+  let nearby = [], signature = '', priorTip = '',currentMode;
   function visit(place) {
     if (!nearby.includes(place)) return;
     const {p,resource,services,name} = place;
@@ -88,6 +88,19 @@ export function harborServices(data, route, project, scene, stage, focusStage) {
           const note=/[。！？]$/.test(s.publicNote)?s.publicNote:s.publicNote+'。';
           reply.textContent=[note,resource.display?.condition||s.restrictions].filter(Boolean).join(' ');
         }else reply.textContent=[condition,s.type==='water' ? '是否需消費、是否收費，請以現場答覆為準。' : resource.display?.fee].filter(Boolean).join(' ');
+        if(p.poiId==='kaixuan'&&s.type==='toilet'&&enterStation){
+          if(currentMode==='wheelchair'){
+            reply.append(' 無階進站請使用 1 號出口的地面電梯。');
+          }else{
+            const walk=document.createElement('button');
+            walk.type='button';walk.className='btn dark';walk.textContent='步行進站找廁所';
+            walk.onclick=()=>{
+              if(enterStation())dialog.close();
+              else reply.textContent='請沿人行道靠近凱旋站 1 號或 3 號出口，從站前步行進入。';
+            };
+            reply.append(document.createElement('br'),walk);
+          }
+        }
       };
       b.onclick = respond; menu.append(b);
     }
@@ -99,6 +112,7 @@ export function harborServices(data, route, project, scene, stage, focusStage) {
     if (!dialog.open) dialog.showModal();
   }
   function update(position,mode,closest,camera) {
+    currentMode=mode;
     const available=[];
     for (const place of places) {
       const distance=place.point.distanceTo(position);
@@ -134,7 +148,12 @@ export function harborServices(data, route, project, scene, stage, focusStage) {
     const hit=ray.intersectObjects(nearby.map(p=>p.marker))[0];
     if(hit)visit(nearby.find(p=>p.marker===hit.object));
   }
-  return {update,pick,dispose(){
+  function setVisiting(inside){
+    host.hidden=inside;tips.hidden=inside;
+    if(inside)for(const place of places)place.marker.visible=false;
+  }
+  return {update,pick,setVisiting,dispose(){
+    host.hidden=false;tips.hidden=false;
     dialog.onclose=null;if(dialog.open)dialog.close();host.replaceChildren();
     for(const p of places)scene.remove(p.marker);
     for(const material of materials.values()){material.map.dispose();material.dispose();}

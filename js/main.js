@@ -2,7 +2,7 @@ import {contactPage,mountContact} from './contact.js?v=managed-4';
 import {publicRoutes} from './public-routes.js';
 import {aboutPage,mountAbout} from './about.js';
 import {communityPage,mountCivic} from './civic.js?v=participate-20261207';
-import {previewPage,mountPreview} from './route-preview.js?v=heart-shop-3d';
+import {previewPage,mountPreview} from './route-preview.js?v=r6-walk-20261211';
 let catalog;
 import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=harbor-card-20261209-8';
 import { friendlyDirectory } from './friendly-directory.js';
@@ -153,6 +153,12 @@ function render() {
     document.querySelector('#mission-list').innerHTML='<li>從哈瑪星出發，沿紅線走訪港灣。</li><li>在去程末端觀察折返方向。</li><li>全程模式沿回程路徑返回哈瑪星。</li>';
     document.querySelector('.game-help').textContent='點選畫面後用 WASD 或方向鍵移動及轉向，手機可按住方向鍵。按 E 或「觀察」可觀看鄰近地標全景，再按一次或前進即可返回。';
     document.querySelector('.game-shell').before(friendlyDirectory());
+    if(entrance?.code==='R6'&&[1,3].includes(entrance.number)){
+      const walk=document.createElement('a');walk.className='btn dark';
+      walk.href='#/explore/run/harbor-108/from/kaixuan-exit-'+entrance.number;
+      walk.textContent='從 '+entrance.number+' 號出口步行找廁所';
+      document.querySelector('.game-help').after(walk);
+    }
     dispose = ride(path.endsWith('/short'),path.endsWith('/walk'),midLeg ? Number(midLeg[1])-1 : null,entrance);
   }
 

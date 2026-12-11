@@ -96,7 +96,11 @@ export function stationEntrance(parent,exit,placed=true,finishes=stationFinishes
   const root=new THREE.Group(),w=exit.width,len=exit.length,front=len/2;
   if(placed){root.position.set(exit.center[0],0,exit.center[1]);root.rotation.y=Math.PI-exit.front*Math.PI/180}
   parent.add(root);
-  const boxGeo=new THREE.BoxGeometry(),postGeo=new THREE.CylinderGeometry(1,1,1,12),matrices=new Map();
+  const boxGeo=new THREE.BoxGeometry(),postGeo=new THREE.CylinderGeometry(1,1,1,12),exteriorParts=new Map();
+  const replaceable=placed && (exit.id==='R6-3'||exit.id==='R6-1') ? new THREE.Group() : null;
+  const stairParts=replaceable ? new Map() : exteriorParts;
+  if(replaceable){replaceable.userData.r6PreviewStairs=true;root.add(replaceable);}
+  let matrices=exteriorParts,target=root;
   const dummy=new THREE.Object3D(),up=new THREE.Vector3(0,1,0);
   function store(geometry,color){dummy.updateMatrix();if(!matrices.has(geometry))matrices.set(geometry,[]);matrices.get(geometry).push([dummy.matrix.clone(),color])}
   function box(x,y,z,width,height,depth,color,rx=0,ry=0,rz=0){
@@ -115,7 +119,7 @@ export function stationEntrance(parent,exit,placed=true,finishes=stationFinishes
       const a=rows[r-1][i-1],b=rows[r-1][i],c=rows[r][i-1],d=rows[r][i];positions.push(...a,...c,...b,...b,...c,...d);
     }
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.computeVertexNormals();
-    const m=new THREE.Mesh(g,finish??new THREE.MeshStandardMaterial({color:new THREE.Color(colour).convertSRGBToLinear(),side:THREE.DoubleSide,roughness:.7}));m.castShadow=m.receiveShadow=true;root.add(m);
+    const m=new THREE.Mesh(g,finish??new THREE.MeshStandardMaterial({color:new THREE.Color(colour).convertSRGBToLinear(),side:THREE.DoubleSide,roughness:.7}));m.castShadow=m.receiveShadow=true;target.add(m);
   }
   const nameplate=stationNameplate(exit),pylon=streetPylon(exit);
   const aperture=Math.min(w-1.18,8.5),mouth=front-1,height=exit.code==='O1'?.64:.32;
@@ -125,6 +129,7 @@ export function stationEntrance(parent,exit,placed=true,finishes=stationFinishes
     box(side*(aperture/2+edge/2),height/2-.02,0,edge,height,len+1,ink.stone);
     box(side*(aperture/2+.12),-.68,0,.23,2.8,len,0x75786e);
   }
+  matrices=stairParts;target=replaceable||root;
   const count=26,run=(len-2)/count;
   for(let i=0;i<count;i++){
     const top=height-i*.16,z=mouth-(i+.5)*run;
@@ -151,6 +156,7 @@ export function stationEntrance(parent,exit,placed=true,finishes=stationFinishes
     }
     shell(rows,i%2?0xb4ada1:0xbfb7ab);shell([rows[1],rows[1].map(([x,v,z])=>[x,v-height/4,z])],0x88867d);
   }
+  matrices=exteriorParts;target=root;
   if(redLine){
     // Long green glazing under a tapered white metal shell. R7 has external
     // V-braces with round bronze joints; R6 has solid angled end plates.
@@ -249,10 +255,12 @@ export function stationEntrance(parent,exit,placed=true,finishes=stationFinishes
     });
     face(w/2+14-2.69,4.03,-1,6.35,1.15,pool,-Math.PI/2);
   }
-  for(const [geometry,parts] of matrices){
+  const batches=[[root,exteriorParts]];
+  if(replaceable)batches.push([replaceable,stairParts]);
+  for(const [parent,partsByShape] of batches)for(const [geometry,parts] of partsByShape){
     const mesh=new THREE.InstancedMesh(geometry,new THREE.MeshStandardMaterial({roughness:.72}),parts.length);
     parts.forEach(([matrix,colour],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,new THREE.Color(colour).convertSRGBToLinear())});
-    mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;root.add(mesh);
+    mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;parent.add(mesh);
   }
   return root;
 }

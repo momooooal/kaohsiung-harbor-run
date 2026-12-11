@@ -17,6 +17,8 @@ import streets from '../data/route-streets.js';
 import {assemblePreviewLane} from '../js/preview-lane.js';
 import {shidaiCrossingPaint} from '../js/shidai-crossings.js';
 import {stationWestCross,toExitThree,toExitOne,kaixuanRoadCrossing,toNorthPlatform} from '../data/kaixuan-station-walk.js';
+import {sampleR6Walk,r6WalkLength,r6RestroomAt} from '../data/r6-public-walk.js';
+import {stationPortals} from '../js/r6-station-visit.js';
 import {panhuaApproach,panhuaWall} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 const scenePoint=([x,z])=>new THREE.Vector3(x,0,z);
@@ -110,6 +112,19 @@ try{
       // Exercise the production lane and the rendered stripes. The geographic
       // card and its access records still refer to the original edge IDs.
       const lane=assemblePreviewLane(harborCourse,r.routeId,project,previewClearance[r.routeId].edges);
+      const portals=stationPortals(harborCourse.coordinates,i=>lane.fullLengths[lane.laneIndices[lane.rawIndices[i]]]);
+      assert.deepEqual([...portals].sort((a,b)=>a.at-b.at).map(p=>[p.exit,p.pass]),[[3,0],[1,0],[1,1],[3,1]]);
+      for(const [at,exit] of [[0,toExitThree.at(-1)],[r6WalkLength,toExitOne.at(-1)]]){
+        const p=sampleR6Walk(at),surface=project(exit);
+        assert(Math.hypot(p.x-surface.x,p.z-surface.z)<.01 && p.y===0);
+      }
+      const restroom=sampleR6Walk(r6RestroomAt);assert(restroom.indoor&&restroom.label.includes('廁所'));
+      for(let at=.125;at<r6WalkLength;at+=.125){
+        const a=sampleR6Walk(at-.125),b=sampleR6Walk(at);
+        assert(Math.hypot(a.x-b.x,a.z-b.z)<.126&&Math.abs(a.y-b.y)<.22,'凱旋站步行須接續前一踏面');
+        const edge=sampleR6Walk(at,10);
+        assert(Math.abs(Math.hypot(edge.x-b.x,edge.z-b.z)-b.halfWidth)<.001);
+      }
       for(const crossing of [firstCross,secondCross]){
         const original=crossing.map(project);
         const first=harborCourse.coordinates.findIndex(p=>match(p,crossing[0]));

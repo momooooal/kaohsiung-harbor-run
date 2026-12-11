@@ -6,7 +6,7 @@ import {restroomApproachFloor} from './panhua-restroom.js';
 import {clipHarborStationTerrain} from './station-entrance.js';
 import {harborStartSurface} from './harbor-start-surface.js';
 import {previewCourse, nearestDistance, clearanceGeometry} from './preview-course.js';
-import {harborServices, endpointActions} from './harbor-services.js?v=heart-shop-3d';
+import {harborServices, endpointActions} from './harbor-services.js?v=r6-walk';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {assemblePreviewLane} from './preview-lane.js';
 import {bindRouteDecks,deckHeight} from './route-decks.js';
@@ -131,12 +131,19 @@ export function mountPreview(data,route,sectionId){
  }
  let course=previewCourse(route);
  const harbor=route.variantId==='harbor-108',hasSpur=course.fork!==undefined;
+ if(harbor&&!sectionId){
+   const stationLink=document.createElement('a');
+   stationLink.href='#/explore/run/harbor-108/from/kaixuan-exit-3';
+   stationLink.textContent='從凱旋站 3 號出口步行到廁所';
+   el('preview-error').before('　',stationLink);
+ }
  let audit;
  let cleanup=()=>{};
  el('preview-start').onclick=async e=>{
   if(e.currentTarget.disabled)return;
-  const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight;try{
+  const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight,stationModule;try{
     audit=await loadAudit(route.variantId);
+    if(harbor)stationModule=await import('./r6-station-visit.js');
     if(nearbyScene)course=previewCourse({...route,geometry:audit.route.geometry});
     if(route.variantId==='heart-5')({lookoutHeight}=await import('./heart-bridge.js'));
     const entry=(await import('../data/preview-clearance.js')).default[nearbyScene?'central-scenery':route.variantId];
@@ -223,7 +230,40 @@ export function mountPreview(data,route,sectionId){
   let spurEnabled=harbor;
   const spur=el('preview-spur');
   points=harbor?full:main;lengths=harbor?fullLengths:mainLengths;total=lengths.at(-1);
-  const services=audit?harborServices(data,route,project,scene,stage,()=>{keys.clear();stage.focus({preventScroll:true});}):null;
+  let station=null,enterButton=null,previousMode=null;
+  const portals=stationModule?.stationPortals(raw,i=>fullLengths[laneIndices[rawIndices[i]]])??[];
+  const services=audit?harborServices(data,route,project,scene,stage,()=>{keys.clear();stage.focus({preventScroll:true});},harbor?enterStation:null):null;
+  if(harbor){
+    station=stationModule.stationVisit({scene,portals,streetPose:poseAt,updateStreet:p=>{
+      mapped.update(p);structures.update(p);city?.center(p.x,p.z);skyDome.position.copy(p);
+      ground.position.x=p.x;ground.position.z=p.z;grass.offset.set(p.x*90/620,-p.z*90/620);
+    },mini,status:el('preview-position'),access:el('preview-access'),finish:(at,streetDirection)=>{
+      const forward=streetDirection>0&&keys.has('w');
+      restoreStreet();relocate(at);
+      if(streetDirection)facingSign=streetDirection;
+      if(forward)keys.add('w');
+      stage.focus({preventScroll:true});
+    }});
+    enterButton=document.createElement('button');enterButton.type='button';enterButton.id='r6-enter';
+    enterButton.className='btn dark';enterButton.hidden=true;enterButton.onclick=enterStation;
+    el('nearby-services').before(enterButton);
+  }
+  function restoreStreet(){
+    if(previousMode===null)return;
+    station.stop();setMode(previousMode);previousMode=null;
+    el('preview-mode').disabled=false;el('preview-travel').disabled=false;guides.disabled=false;
+    services?.setVisiting(false);
+  }
+  function enterStation(){
+    if(!station||station.active||mode==='wheelchair')return false;
+    const portal=station.nearest(distance);
+    if(!portal||Math.abs(portal.at-distance)>85)return false;
+    station.begin(portal,distance,offset);previousMode=mode;setMode('walk');
+    el('preview-mode').disabled=true;el('preview-travel').disabled=true;guides.disabled=true;
+    services?.setVisiting(true);enterButton.hidden=true;
+    keys.clear();look=pitch=0;dirty=true;stage.focus({preventScroll:true});
+    return true;
+  }
   function useSpur(enabled){
     if(!hasSpur||enabled===spurEnabled)return;
     const onMain=distance>lengths[forkIndex];
@@ -287,6 +327,9 @@ export function mountPreview(data,route,sectionId){
   const startSurface=harbor?harborStartSurface(scene,points,lengths,origin,stopDistances.get('decathlon')):null;
   if(heart)add('vision-north-bank','河西一路北岸（願景橋延伸）',fullLengths[at('north')],undefined,true);
   if(harbor){
+    for(const p of portals.filter(p=>p.pass===0)){
+      add('kaixuan-exit-'+p.exit,'凱旋站 '+p.exit+' 號出口・步行往廁所',p.at,undefined,true);
+    }
     add('shihjia-approach','獅甲站外（起點前延伸）',0);
     const turn=at('gym'),outbound=full.slice(forkIndex,turn+1);
     const forecourt=nearestDistance(outbound,fullLengths.slice(forkIndex,turn+1),project([22.6105965,120.3013309]));
@@ -327,6 +370,7 @@ export function mountPreview(data,route,sectionId){
   function depart(id){
     const visit=byId.get(id);
     if(!visit)return;
+    restoreStreet();
     if(visit.branch)useSpur(true);
     relocate(visit.branch||!spurEnabled?visit.d:fullStation(visit.d),visit.bearing);
     destination.value=id;
@@ -351,9 +395,16 @@ export function mountPreview(data,route,sectionId){
   quality.onchange=sunlight;sunlight();
   function pause(value){paused=value;keys.clear();drag=null;dirty=true;el('preview-pause').textContent=paused?'繼續':'暫停';}
   const access=transitLinks(audit);access.hidden=true;el('preview-access').after(access);
-  el('preview-mode').value=mode;el('preview-travel').selectedIndex=0;
+  el('preview-mode').value=mode;el('preview-mode').disabled=false;el('preview-travel').disabled=false;
+  guides.disabled=false;el('preview-travel').selectedIndex=0;
   el('preview-camera').textContent='切換至第三人稱';pause(false);
-  el('preview-mode').onchange=e=>{avatar.dispose();mode=e.target.value;access.hidden=!['wheelchair','cane'].includes(mode);avatar=routeActor(mode);scene.add(avatar.root);avatar.root.traverse(o=>{if(o.isMesh)o.castShadow=quality.value==='on';});dirty=true;};
+  function setMode(value){
+    el('preview-mode').value=value;
+    if(mode===value)return;
+    avatar.dispose();mode=value;access.hidden=!['wheelchair','cane'].includes(mode);
+    avatar=routeActor(mode);scene.add(avatar.root);avatar.root.traverse(o=>{if(o.isMesh)o.castShadow=quality.value==='on';});dirty=true;
+  }
+  el('preview-mode').onchange=e=>setMode(e.target.value);
   el('preview-camera').onclick=e=>{third=!third;updateLens();dirty=true;e.currentTarget.textContent=third?'切換至第一人稱':'切換至第三人稱';};
   el('preview-camera').onpointerdown=e=>{if(document.activeElement===stage)e.preventDefault();};
   el('preview-reset').onclick=()=>depart(route.stopIds[0]);
@@ -387,7 +438,7 @@ export function mountPreview(data,route,sectionId){
     drag.moved+=Math.hypot(e.clientX-drag.x,e.clientY-drag.y);look-=(e.clientX-drag.x)*.006;pitch=clamp(pitch+(e.clientY-drag.y)*.004,-.60,.55);
     drag.x=e.clientX;drag.y=e.clientY;dirty=true;
   },opt);
-  stage.addEventListener('pointerup',e=>{if(drag?.id===e.pointerId&&drag.moved<6)services?.pick(e,camera);},opt);
+  stage.addEventListener('pointerup',e=>{if(!station?.active&&drag?.id===e.pointerId&&drag.moved<6)services?.pick(e,camera);},opt);
   stage.addEventListener('lostpointercapture',()=>{drag=null;},opt);
   el('preview-controls').addEventListener('pointercancel',()=>{keys.clear();drag=null;},opt);
   document.querySelectorAll('[data-move]').forEach(b=>{
@@ -415,6 +466,9 @@ export function mountPreview(data,route,sectionId){
     const dt=paused?0:Math.min(.06,(now-last)/1000);last=now;
     if(paused&&!dirty)return;dirty=false;
     const input=Number(keys.has('w'))-Number(keys.has('s'));
+    if(station?.active){
+      station.render({dt,input,turn:Number(keys.has('d'))-Number(keys.has('a')),look,pitch,third,avatar,camera,renderer});return;
+    }
     // Sample just inside the next directed edge so reversing at its first
     // vertex also selects the correct walking speed and posture.
     const speedSegment=segments[toFull(sample(distance+input*Math.cos(yaw)*.01).index)];
@@ -526,6 +580,15 @@ export function mountPreview(data,route,sectionId){
     const closest=nearest(p);
     if(spur)spur.disabled=spurEnabled&&distance>fullLengths[forkIndex]+.01&&distance<fullLengths[joinIndex]-.01;
     services?.update(p,mode,closest,camera);
+    if(station){
+      const nearestExit=station.nearest(distance);
+      enterButton.hidden=!nearestExit||Math.abs(nearestExit.at-distance)>22;
+      if(!enterButton.hidden){
+        enterButton.disabled=mode==='wheelchair';
+        const label=enterButton.disabled?'無階進站請循 1 號出口電梯':'從 '+nearestExit.exit+' 號出口走樓梯往廁所';
+        if(enterButton.textContent!==label)enterButton.textContent=label;
+      }
+    }
     const pct=distance>=total-.01?100:Math.floor(Math.max(0,distance-origin)/(total-origin)*100);
     const selected=byId.get(destination.value);
     const nearby=selected&&Math.abs(distance-(selected.branch||!spurEnabled?selected.d:fullStation(selected.d)))<2&&(!selected.branch||spurEnabled);
@@ -534,7 +597,7 @@ export function mountPreview(data,route,sectionId){
     el('preview-position').textContent=(nearby?selected.label:distance<origin?'獅甲站外延伸段':spur?.disabled?(harbor?'展覽館・泓荒之力支線':'願景橋東側・過橋延伸'):closest.name+'附近')+' · '+pct+'%';
     renderer.render(scene,camera);
   }
-  cleanup=()=>{if(!active)return;active=false;cancelAnimationFrame(frame);observer.disconnect();controller.abort();keys.clear();services?.dispose();for(const mesh of chunks.values())mesh.dispose?.();chunks.clear();sun.shadow.map?.dispose();avatar.dispose();city?.dispose();skyDome.geometry.dispose();skyDome.material.dispose();mapped.dispose();structures.dispose();grass.dispose();box.dispose();guide.dispose();land.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
+  cleanup=()=>{if(!active)return;active=false;cancelAnimationFrame(frame);observer.disconnect();controller.abort();keys.clear();station?.stop();enterButton?.remove();access.remove();services?.dispose();for(const mesh of chunks.values())mesh.dispose?.();chunks.clear();sun.shadow.map?.dispose();avatar.dispose();city?.dispose();skyDome.geometry.dispose();skyDome.material.dispose();mapped.dispose();structures.dispose();grass.dispose();box.dispose();guide.dispose();land.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
   renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();cleanup();retry();},opt);
   tick(performance.now());
  };
