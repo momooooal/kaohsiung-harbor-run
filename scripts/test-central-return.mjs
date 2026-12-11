@@ -9,6 +9,7 @@ import {parkWestWalk} from '../data/central-return-walk.js';
 import {bankExit,minshengCross,hedongWalk} from '../data/hedong-bank.js';
 import {terminalApproach,terminalToQuay} from '../data/central-terminal-walk.js';
 import {terminalC9Frontage,terminalRoofKeys} from '../js/terminal-c9-frontage.js';
+import {museumEntranceVisit,museumPoint,museumSteps} from '../data/literature-entrance.js';
 import landmarks from '../data/preview-landmarks.js';
 
 const read=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8');
@@ -56,4 +57,20 @@ const bridge=course.coordinates.slice(turn-3,turn+4).map(project);
 for(let i=1;i<bridge.length;i++)assert.ok(kaohsiungSideDeck(bridge[i-1],bridge[i]),'both directions meet the bridge deck');
 const poseAt=i=>full[laneIndices[rawIndices[i]]];
 assert.ok(poseAt(turn-3).distanceTo(poseAt(turn+3))<.01,'bridge returns to its own landing');
+const museumLane=museumEntranceVisit.walk.geometry[0].coordinates.map(project);
+const stepsAt=v=>{const [x,z]=museumPoint(0,v);return {x,z};};
+const {front,tread,lower,upper,count}=museumSteps;
+const kerb=stepsAt(front-.6),top=stepsAt(front+tread*count+.7);
+for(const mode of ['bike','wheelchair']){
+  for(const [a,b] of [[kerb,top],[top,kerb]])assert.ok(museumEntranceVisit.stairsBetween(a,b,mode));
+  assert.ok(!museumEntranceVisit.canStand(stepsAt(front+.2),mode));
+  assert.ok(museumEntranceVisit.canStand(museumLane[0],mode));
+  assert.ok(museumEntranceVisit.canStand(museumLane.at(-1),mode));
+}
+for(const mode of ['run','walk','cane'])assert.ok(!museumEntranceVisit.stairsBetween(kerb,top,mode));
+for(let i=0;i<count;i++){
+  const {x,z}=stepsAt(front+tread*(i+.5));
+  assert.ok(Math.abs(museumEntranceVisit.floor(x,z)-(lower+(i+1)*(upper-lower)/count))<.001);
+}
+assert.ok(!course.legIds.includes('museum-north-court'),'optional entrance walk stays separate from the loop');
 console.log('Central loop: library closure, full park bends, boarding bay clearance and both bridge ramps PASS');
