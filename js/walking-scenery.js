@@ -8,6 +8,7 @@ import {isLibraryFrontageRow} from './library-boulevard.js';
 import {isGymMedianRow} from './gym-approach-ground.js';
 import {xinguangTreeRow} from './xinguang-frontage.js';
 import {linhaiPoint} from './linhai-street.js';
+import {whaleRailJoin} from './whale-light-rail.js';
 import {stationStreetFurniture} from './kaixuan-road-fork.js';
 
 // Public way geometry is in the same east/south metre grid as walking-legs.
@@ -131,6 +132,9 @@ export function walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings=false}
   }
   for(const rail of env.rails){
     trace(rail,(x,z,dx,dz,l)=>{
+      // In the recommendation scene corridorDetails owns this whole link,
+      // including both approaches to the fitted four-rail timber crossings.
+      if(sharedCrossings&&whaleRailJoin([x,z],[x+dx*l,z+dz*l]))return;
       for(const sign of [-1,1]){
         const X=x+sign*dz*.71,Z=z-sign*dx*.71;
         ribbon([X,Z],[X+dx*l,Z+dz*l],.12,.069,tint(0x646561));

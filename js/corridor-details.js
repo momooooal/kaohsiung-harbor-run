@@ -8,16 +8,18 @@ import {urbanSpotlight} from './urban-spotlight.js';
 import {minshengArchedFrontage} from './minsheng-arched-frontage.js';
 import {sanduoWaitingArea} from './sanduo-bus-stop.js';
 import {decathlonFence} from './decathlon-forecourt.js';
+import {whaleGrassReserve,whaleRailJoin} from './whale-light-rail.js';
 
 // Source geometry stays in the same east/south metre grid as the route.
 // Physical fixtures retain their mapped position when a guide overlaps them.
-export function corridorDetails({nearby,key,group,points,beam,panel,slab,P}){
+export function corridorDetails({nearby,key,group,points,beam,panel,slab,P,tree}){
   libraryBoulevard({nearby,key,beam,panel,P});
   xinguangStreetShops({nearby,key,beam,panel,P});
   binhaiHarborStop({nearby,key,beam,panel,slab,P});
   binhaiQuayPavilion({nearby,key,beam,panel,slab,P});
   urbanSpotlight({nearby,key,group,panel,beam,P});
   minshengArchedFrontage({nearby,key,panel,beam,P,slab});
+  if(nearby.has(key(224,-532)))whaleGrassReserve({panel,beam,P,tree});
   // Chenggong Bridge (OSM area 432381353). The pair of light-rail tracks
   // crosses a separate deck to its west. The photographed pavement and
   // railing follow the traffic bridge, including the eastern running line.
@@ -97,6 +99,19 @@ export function corridorDetails({nearby,key,group,points,beam,panel,slab,P}){
       if(len<.05)continue;
       const at=(d,offset=0)=>[a[0]+(dx*d-dz*offset)/len,a[1]+(dz*d+dx*offset)/len];
       if(kind==='track'){
+        const outside=(id==='w224342035'||id==='w435657359')&&whaleRailJoin(a,b);
+        if(outside){
+          for(const [left,right] of outside){
+            panel(left,right,.077,.014,2.45,0x91a16b);
+            const len=Math.hypot(right[0]-left[0],right[1]-left[1]);
+            const normal=[(left[1]-right[1])/len,(right[0]-left[0])/len];
+            for(const rail of [-.7175,.7175]){
+              const edge=p=>[p[0]+rail*normal[0],p[1]+rail*normal[1]];
+              panel(edge(left),edge(right),.115,.034,.066,0x757876);
+            }
+          }
+          continue;
+        }
         penglaiGrassTrack(id,a,b,panel);
         // Grass track is visible beside the Linhai waterfront in the Nov 2025
         // tram-side panoramas. Keep road crossings and unobserved track bare.

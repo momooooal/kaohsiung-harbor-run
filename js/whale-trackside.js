@@ -58,37 +58,8 @@ export function whaleWalkEdge({key,nearby,panel,beam,P,tree,group}){
     for(const h of [.58,1.25])beam(P(p,h),P(q,h),.030,0xcdd1ca);
     for(let k=0;k<8;k++){const s=mix(p,q,k/8);beam(P(s,.50),P(s,1.25),k?.018:.033,0xcdd1ca);}
   }
-  // Wood-panel crossings meet two distinct mapped footpaths on the street
-  // side (782670998, 782671000). The runner stays west of both LRT tracks.
-  for(const [end,next] of [
-    [[22.6148175,120.2922354],[22.6147924,120.2922941]],
-    [[22.6146271,120.2921344],[22.6145982,120.2921951]]
-  ]){
-    const x=(end[1]-120.29)*102820,z=(22.61-end[0])*110750;
-    const dx=(next[1]-end[1])*102820,dz=(end[0]-next[0])*110750,len=Math.hypot(dx,dz);
-    const board=(d,s)=>[x+(dx*d-dz*s)/len,z+(dz*d+dx*s)/len];
-    for(let d=-6.9;d<=.2;d+=.25)panel(board(d,-1.05),board(d,1.05),.092,.014,.234,0x99846c);
-    if(end[0]===22.6148175){
-      // June 2026, from Haibian Road looking west (bYKDpCA2aDVBlC7WURRKzg).
-      // Delineators mark the ends of the timber crossing. They do not run
-      // down the promenade or span the track flangeways.
-      for(const edge of [-7.10,.38]){
-        for(const side of [-1,1]){
-          for(const lateral of [1.10,1.77,2.44]){
-            const foot=board(edge,side*lateral);
-            beam(P(foot,.075),P(foot,.81),.046,0xc6a366);
-            for(const h of [.43,.66])beam(P(foot,h),P(foot,h+.058),.048,0xe6e2cf);
-          }
-        }
-      }
-      // The open lawn and trees are behind the promenade's retaining rail.
-      // Keep the transverse landing clear; the tree crowns are outside both
-      // the east-side street and the running corridor.
-      for(const [longitudinal,lateral,size] of [[-17.4,-10.2,1.04],[-19.7,1.4,.91],[-18.2,13.8,1.10]]){
-        tree(...board(longitudinal,lateral),size,1.13);
-      }
-    }
-  }
+  // The two timber walks, grass reserve and rail slots share one alignment
+  // in whale-light-rail.js, separately from the paved promenade.
   // Terrace west of the running line. Leave the mapped transverse entries at
   // the first two intervening vertices clear. See the west-facing panoramas.
   const west=d=>-2.4-2.5*Math.sin(Math.PI*d/distances.at(-1))**2;

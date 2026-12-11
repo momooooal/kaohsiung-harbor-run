@@ -8,6 +8,16 @@ export const steelTowerKey='1235,587';
 const center=[1229.75,561.85],axis=[.94264,-.33380];
 const at=(u,v)=>[center[0]+axis[0]*u-axis[1]*v,center[1]+axis[1]*u+axis[0]*v];
 const field=[[1368.7,895],[1308.7,913.6],[1343.5,1009.4],[1348.6,1016],[1355.3,1018.2],[1434.8,992.2],[1407.6,917.4],[1406.2,913.4],[1398,911.7],[1393.7,909.6],[1386.5,909.8],[1382.7,900],[1377.9,899.8]];
+// East curb of Chenggong between the CSC junction and the exhibition crossing.
+// Crown groups traced on NLSC PHOTO2; October 2024 and June 2026 road views
+// place the mature trees on the traffic side of the pedestrian tread. The
+// parcel behind them changed between views, so it is not enclosed here.
+const exhibitionApproachTrees=[
+  [1109.5,397.3,1.05],[1112.7,406.6,.92],
+  [1116.4,417,1.1],[1121.3,430.3,1],[1125.1,441.3,1.1],
+  [1128.8,451.4,1.04],[1133.9,464.2,1.15],[1137.3,473.2,.95],
+  [1141.6,485.1,1.06],[1144.5,494.3,.9]
+];
 const arcadeFronts=[[[1290.8,885.7],[1281.5,860.3]],[[1279.4,854.4],[1269.8,827.7]]];
 const cornerFront=[[1316.2,885.4],[1298.6,891.1],[1293.8,890],[1292.1,888.2],[1290.8,885.7]];
 const cornerFaces=cornerFront.slice(1).map((b,i)=>[cornerFront[i],b]);
@@ -23,6 +33,12 @@ export function chenggongApartmentHeight(first){
 
 export function chenggongFrontage({nearby,key,group,slab,panel,beam,P,tree}){
   chenggongC6({nearby,key,group,slab,panel,beam,P,tree});
+  for(const [x,z,crown] of exhibitionApproachTrees){
+    if(!nearby.has(key(x,z)))continue;
+    // The sprite's trunk meets the ground at 45% of its image width.
+    tree(x,z,crown,1.22,0,.45);
+    beam(P([x,z],.08),P([x,z],1.7*crown),.115*crown,0x614e3b);
+  }
   if(nearby.has(key(...field[1]))){
     slab([...field,field[0]],.04,0x769965);
     // The brick-red infield occupies the south-west corner, not the entire

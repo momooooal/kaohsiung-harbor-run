@@ -1,6 +1,7 @@
 // East/south metres. The three existing OSM outlines are retained. At the
 // fourth corner the rounded street edge is approximated from the PHOTO2 roof
 // and the April 2024 and June 2026 street-level views. See DATA-SOURCES.
+import {midblockProfile,midblockFace,midblockPlanting} from './zhongshan-midblock.js';
 export const siweiNortheast=[[1377.1,-836.9],[1405.3,-846.7],[1416.3,-818.2],[1394.8,-810.6],[1389.3,-811.1],[1386.5,-812.2],[1384.3,-815.5],[1383.2,-819.3]];
 const profiles=new Map([
   ['1410,-732',{name:'中山金融大廈轉角騎樓',style:'tan',height:37,levels:10,front:[2,3,4,5,6,7,8,9],body:0xb5a282,glass:0x676258,fascia:0x2389ad,pier:0xc2b79d}],
@@ -18,7 +19,7 @@ const lingya={name:'中山二路與苓雅二路轉角騎樓',style:'ribbon',heig
   front:[0,1,2],body:0xbaaea2,glass:0x627170,fascia:0xe2ded2,pier:0xbaab9f};
 export function commercialCornerProfile(ring){
   if(ring[0][0]===1267.2&&ring[0][1]===-909.7)return lingya;
-  return siweiProfile(ring);
+  return siweiProfile(ring)??midblockProfile(ring);
 }
 
 export function siweiCorner(ring,profile){
@@ -73,6 +74,10 @@ export function siweiCorner(ring,profile){
         }
       }
     }
+    if(style==='bank'||style==='noodle'){
+      if(street)midblockFace(profile,length,project,wall);
+      continue;
+    }
     if(style==='ribbon'){
       if(!street)continue;
       // Cream projecting corner fascia meets a lower blue awning on the
@@ -126,6 +131,7 @@ export function siweiCorner(ring,profile){
 }
 
 export function siweiIslands({nearby,key,panel,tree,beam,P}){
+  midblockPlanting({nearby,key,panel,tree});
   if(!nearby.has(key(1375,-770)))return;
   // Low planted medians separate outer service lanes from through traffic.
   // Stop before the existing zebra crossings. These are not crossing refuges.

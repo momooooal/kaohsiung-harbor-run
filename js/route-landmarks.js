@@ -113,10 +113,10 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
   const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
   const foliage=surfaceTexture('tree.png');
   const leaves=new THREE.SpriteMaterial({map:foliage,transparent:true,alphaTest:.18,depthWrite:false});
-  function tree(x,z,scale=1,width=1,ground=0){
+  function tree(x,z,scale=1,width=1,ground=0,trunkAnchor=.5){
     if(!nearby.has(key(x,z)))return;
     const height=(6.6+Math.abs(Math.round(x+z))%3)*scale;
-    const tree=new THREE.Sprite(leaves);tree.position.set(x,ground+height/2,z);tree.scale.set(height*.87*width,height,1);group(x,z).add(tree);
+    const tree=new THREE.Sprite(leaves);tree.center.x=trunkAnchor;tree.position.set(x,ground+height/2,z);tree.scale.set(height*.87*width,height,1);group(x,z).add(tree);
   }
   shihjiaSchool({nearby,key,group,panel,beam,P,slab});
   if(!precinctOnly){
@@ -315,7 +315,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
       }
     }
   }
-  if(!precinctOnly)corridorDetails({nearby,key,group,points,beam,panel,slab,P});
+  if(!precinctOnly)corridorDetails({nearby,key,group,points,beam,panel,slab,P,tree});
   cityStreetDetails({nearby,key,panel,beam,tree,P});
   drawBridgeSignalCorners({nearby,key,panel,beam,P});
   const releaseWalks=waterfrontWalks({nearby,key,group,panel,beam,P,tree});

@@ -1,6 +1,7 @@
 import streets from '../data/route-streets.js';
 import {surfaceTexture} from './daylight.js';
 import {trackside,isWhaleWalk} from './whale-trackside.js';
+import {whaleReserveGround,whaleWalkVerge} from './whale-light-rail.js';
 import {whaleParkingGround} from './whale-parking-landing.js';
 import {dayiParkSurface} from './love-pier-viaduct.js';
 import dividedStreets from '../data/divided-streets.js';
@@ -76,6 +77,18 @@ export function streetGround(parent,points){
   };
   finish('wood','wood_planks_grey.jpg',0xb4aaa0);
   finish('grass','aerial_grass_rock.jpg',0xbdc99d);
+  if(near.has(key(224,-532))){
+    for(const [name,color] of [['quayTurf',0x758a4c],['quayTurfRail',0x7a8b54]]){
+      const turf=materials.get('grass').clone();
+      turf.color.setHex(color).convertSRGBToLinear();
+      turf.onBeforeCompile=shader=>{
+        shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+          float lawnGrain=dot(diffuseColor.rgb/max(diffuse,vec3(.001)),vec3(.24,.66,.10));
+          diffuseColor.rgb=diffuse*(.74+.70*clamp(lawnGrain,0.,1.));`);
+      };
+      materials.set(name,turf);
+    }
+  }
   if(near.has(key(1881,507))){
     finish('campusAthletics','aerial_grass_rock.jpg',0xffffff);
     campusTrackMaterial(materials.get('campusAthletics'));
@@ -242,6 +255,7 @@ export function streetGround(parent,points){
   if(near.has(key(1881,507)))campusTrackGround(quad);
   if(near.has(key(2115,755)))oppositeGround(quad,strip);
   if(near.has(key(1299,1008)))c6Ground(strip,quad);
+  if(near.has(key(224,-532)))whaleReserveGround(quad);
   if(near.has(key(2445,1300))||near.has(key(1936,1481)))kaixuanLinkGround(quad,strip);
   if(near.has(key(1710,1534)))dreamTimesGround(quad,strip);
   if(near.has(key(2010,696))||near.has(key(2372,1190)))shihjiaStreetGround(quad,strip);
@@ -282,7 +296,10 @@ export function streetGround(parent,points){
     if(kind==='road'&&penglaiCarriageway(p,strip,w,n))continue;
     if(isWhaleWalk(p)){
       whaleParkingGround(trackside.at,quad);
-      strip(trackside.approach,trackside.apronWidth.map(extra=>w+extra),trackside.approachSurface,.069);
+      const widths=trackside.apronWidth.map(extra=>w+extra);
+      strip(trackside.approach,widths,trackside.approachSurface,.069);
+      whaleWalkVerge(trackside.approach,widths,quad);
+      whaleWalkVerge(trackside.middle,w,quad);
       strip(trackside.middle,w,'quayHex',.069);strip(trackside.after,w,'path',.069);continue;
     }
     // The simplified basemap uses its six-metre tertiary-road default here.
