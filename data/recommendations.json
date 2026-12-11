@@ -11080,12 +11080,33 @@
           "runnerAccessConfirmed": true,
           "accessEvidenceType": "project-owner-correction",
           "publicNote": "免費。進門左手邊就有，不用進賣場。"
+        },
+        {
+          "type": "water",
+          "publicLabel": "補水",
+          "evidence": [
+            {
+              "kind": "project-owner-correction",
+              "checkedAt": "2026-12-11",
+              "note": "網站維護者提供：迪卡儂亞灣店可自行補水，無須先詢問店員。"
+            }
+          ],
+          "status": "documented",
+          "fee": null,
+          "hours": null,
+          "purchaseRequired": null,
+          "restrictions": "可自行補水，無須先詢問店員。",
+          "operator": "迪卡儂高雄亞灣店",
+          "lastCheckedAt": "2026-12-11",
+          "runnerAccessConfirmed": true,
+          "accessEvidenceType": "project-owner-correction",
+          "publicNote": "可自行補水，無須先詢問店員。"
         }
       ],
-      "verificationNote": "廁所位置與免費使用條件由網站維護者於 2026-11-27 提供。",
+      "verificationNote": "廁所位置與免費使用條件由網站維護者於 2026-11-27 提供；補水及無須先詢問店員的使用條件由網站維護者於 2026-12-11 補充。",
       "display": {
         "entrance": "從中華五路東側人行道轉入店前廣場，走向迪卡儂南面入口。",
-        "condition": "不用進賣場，也不需事先詢問。",
+        "condition": "廁所不用進賣場；補水可自行使用，無須先詢問店員。",
         "hours": "每日 10:00–22:00",
         "fee": "廁所免費，不需消費。"
       }

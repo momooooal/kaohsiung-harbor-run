@@ -6,7 +6,7 @@ import {applyFriendlyMapHeartGeometry} from './friendly-map-heart-geometry.js?v=
 import {stationLockers,lockerSizes} from '../data/station-lockers.js';
 import {createRouteMap} from './leaflet-route-map.js?v=harbor-card-20261209-8';
 import {defaultResourceTypes,extraResourceTypes,resourcesForSelection,toggleResourceType} from './resource-selection.js';
-export const recommendationsUrl=new URL('../data/recommendations.json?v=harbor-card-20261209-8',import.meta.url);
+export const recommendationsUrl=new URL('../data/recommendations.json?v=decathlon-water-20261211',import.meta.url);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const routeLink=id=>'#/run/'+encodeURIComponent(id);
 export function mapsUrl(poi,directions=false){
