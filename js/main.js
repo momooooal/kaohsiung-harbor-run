@@ -136,7 +136,7 @@ function render() {
   const recommendedId=path.startsWith('/run/')?path.slice(5):null;
   const routeId = path.startsWith('/routes/') ? path.slice('/routes/'.length) : null;
   const extraRoute = routeId && routeId !== 'bay' ? data.routes.find(item => item.id === routeId && item.status === 'verified' && item.published && item.verifiedAt) : null;
-  app.innerHTML = shell(path, preview ? previewPage(catalog,chosen) : recommendedId ? recommendationsPage() : pages[path] ? pages[path]() : extraRoute ? genericRoutePage(extraRoute) : `${intro('404', '找不到這個頁面', '請回首頁繼續探索。')}<div class="wrap page-body"><a class="btn dark" href="#/">返回首頁</a></div>`);
+  app.innerHTML = shell(path, preview ? previewPage(catalog,chosen,sectionLink?.[2]) : recommendedId ? recommendationsPage() : pages[path] ? pages[path]() : extraRoute ? genericRoutePage(extraRoute) : `${intro('404', '找不到這個頁面', '請回首頁繼續探索。')}<div class="wrap page-body"><a class="btn dark" href="#/">返回首頁</a></div>`);
   const toggle = document.getElementById('menu-toggle');
   toggle.addEventListener('click', () => { const nav = document.getElementById('nav-links'); const open = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', String(open)); toggle.setAttribute('aria-label', open ? '關閉選單' : '開啟選單'); });
   document.querySelectorAll('#nav-links a').forEach(a => a.addEventListener('click', () => { document.getElementById('nav-links').classList.remove('open'); toggle.setAttribute('aria-expanded','false'); }));

@@ -6,6 +6,7 @@ import {restroomApproachFloor} from './panhua-restroom.js';
 import {clipHarborStationTerrain} from './station-entrance.js';
 import {harborStartSurface} from './harbor-start-surface.js';
 import {previewCourse, nearestDistance, clearanceGeometry} from './preview-course.js';
+import {c9Stops,c9Walk,c9WalkingAdvice,c9SurfaceHeight} from './c9-passenger-walk.js';
 import {harborServices, endpointActions} from './harbor-services.js?v=r6-walk';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {assemblePreviewLane} from './preview-lane.js';
@@ -19,11 +20,16 @@ import {corridorCollisions} from './route-collision.js';
 import {daylightSky,surfaceTexture} from './daylight.js';
 import {MODES} from './explore.js';
 
-export function previewPage(data,route){
- const harbor=route.variantId==='harbor-108';
+const hasC9=id=>id==='central-52'||id==='harbor-108';
+export function previewPage(data,route,sectionId){
+ const terminalVisit=hasC9(route.variantId)&&sectionId==='c9-entrance';
+ const harbor=route.variantId==='harbor-108'&&!terminalVisit;
  const visitPanel=['central-52','heart-5','harbor-108'].includes(route.variantId)?`<div id="nearby-services" class="run-actions"></div><p id="mobility-tip"></p><dialog id="service-visit" aria-labelledby="visit-title"><h3 id="visit-title"></h3><p class="visit-entrance"></p><p class="visit-hours"></p><div class="visit-actions run-actions"></div><p class="visit-reply" role="status"></p><div class="run-actions"><a target="_blank" rel="noopener">查看地點資訊 ↗</a><button class="visit-close btn dark">回到路線</button></div></dialog>`:'';
  const names=new Map(data.pois.map(p=>[p.poiId,p.name]));
- return `<section class="wrap page-body"><h1>3D 路線探索</h1><label>選擇路線 <select id="preview-route">${data.routes.map(r=>`<option value="${r.variantId}" ${r===route?'selected':''}>${r.name}</option>`).join('')}</select></label><h2>${route.name}</h2><p>${route.display.journey} · ${route.display.description}</p><p>場景供路線預覽，實際通行請依現場指示。騎乘與無障礙條件請在出發前確認。</p><button class="btn dark" id="preview-start">開始探索</button> <a href="#/run/${route.variantId}">查看路線與資源</a><div class="run-actions">${endpointActions(data,route)}</div><output id="preview-error" role="status"></output><section id="preview-controls" hidden><div class="run-actions"><label>移動方式 <select id="preview-mode">${Object.entries(MODES).map(([id,m])=>`<option value="${id}">${m.name}</option>`).join('')}</select></label><select aria-label="探索方式" id="preview-travel"><option>路線導覽</option><option>自由探索</option></select><button id="preview-camera">切換至第三人稱</button><button id="preview-pause">暫停</button><label>前往沿途地點 <select id="preview-stop"><option value="">選擇地點</option></select></label>${harbor?'':route.variantId==='heart-5'?'<label><input id="preview-spur" type="checkbox"> 延伸探索：過願景橋至北岸再返回</label>':''}<label>陰影 <select id="preview-quality"><option value="near">近景日照</option><option value="on">細緻</option><option value="off">關閉陰影</option></select></label><label><input type="checkbox" id="preview-guides"> 顯示地面導引</label><button id="preview-reset">回到起點</button></div>${harbor?'<p>↑ 順跑、↓ 逆跑。可從任一沿途地點出發，在店家或車站附近點「互動」。</p>':''}<div id="preview-stage"  tabindex="0" aria-label="可用方向鍵移動的路線場景"><canvas id="preview-mini" width="150" height="110" aria-label="路徑與面向"></canvas></div><div class="run-actions" aria-label="移動控制">${['←','↑','↓','→'].map((t,i)=>`<button class="btn outline" data-move="${['a','w','s','d'][i]}">${t}</button>`).join('')}</div>${visitPanel}<p id="preview-access"></p><output id="preview-position"></output><small> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://github.com/momooooal/kaohsiung-harbor-run/blob/main/DATA-SOURCES.md">場景素材署名</a></small></section><h2>沿途經過</h2><p>${route.stopIds.map(id=>names.get(id)).join(' → ')}</p></section>`;
+ const heading=terminalVisit?'C9 月台至旅運中心門廳':route.name;
+ const summary=terminalVisit?'從月台東南端跨軌，穿過落客區行穿線，走到一樓門廳外。':route.display.journey+' · '+route.display.description;
+ const itinerary=terminalVisit?c9Stops.map(p=>p.name):route.stopIds.map(id=>names.get(id));
+ return `<section class="wrap page-body"><h1>3D 路線探索</h1><label>選擇路線 <select id="preview-route">${data.routes.map(r=>`<option value="${r.variantId}" ${r===route?'selected':''}>${r.name}</option>`).join('')}</select></label><h2>${heading}</h2><p>${summary}</p><p>場景供路線預覽，實際通行請依現場指示。騎乘與無障礙條件請在出發前確認。</p><button class="btn dark" id="preview-start">開始探索</button> <a href="#/run/${route.variantId}">查看路線與資源</a><div class="run-actions">${terminalVisit?'':endpointActions(data,route)}</div><output id="preview-error" role="status"></output><section id="preview-controls" hidden><div class="run-actions"><label>移動方式 <select id="preview-mode">${Object.entries(MODES).map(([id,m])=>`<option value="${id}">${m.name}</option>`).join('')}</select></label><select aria-label="探索方式" id="preview-travel"><option>路線導覽</option><option>自由探索</option></select><button id="preview-camera">切換至第三人稱</button><button id="preview-pause">暫停</button><label>前往沿途地點 <select id="preview-stop"><option value="">選擇地點</option></select></label>${harbor?'':route.variantId==='heart-5'?'<label><input id="preview-spur" type="checkbox"> 延伸探索：過願景橋至北岸再返回</label>':''}<label>陰影 <select id="preview-quality"><option value="near">近景日照</option><option value="on">細緻</option><option value="off">關閉陰影</option></select></label><label><input type="checkbox" id="preview-guides"> 顯示地面導引</label><button id="preview-reset">回到起點</button></div>${harbor?'<p>↑ 順跑、↓ 逆跑。可從任一沿途地點出發，在店家或車站附近點「互動」。</p>':''}<div id="preview-stage"  tabindex="0" aria-label="可用方向鍵移動的路線場景"><canvas id="preview-mini" width="150" height="110" aria-label="路徑與面向"></canvas></div><div class="run-actions" aria-label="移動控制">${['←','↑','↓','→'].map((t,i)=>`<button class="btn outline" data-move="${['a','w','s','d'][i]}">${t}</button>`).join('')}</div>${visitPanel}<p id="preview-access"></p><output id="preview-position"></output><small> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://github.com/momooooal/kaohsiung-harbor-run/blob/main/DATA-SOURCES.md">場景素材署名</a></small></section><h2>沿途經過</h2><p>${itinerary.join(' → ')}</p></section>`;
 }
 
 const waterfrontStarts={
@@ -115,6 +121,16 @@ const waterfrontStarts={
 export function mountPreview(data,route,sectionId){
  const el=id=>document.getElementById(id);
  el('preview-route').onchange=e=>location.hash='/explore/run/'+e.target.value;
+ const home=route.variantId,terminalVisit=hasC9(home)&&sectionId==='c9-entrance';
+ if(hasC9(home)){
+   const link=document.createElement('a');
+   link.href='#/explore/run/'+home+'/from/'+(terminalVisit?(home==='central-52'?'terminal':'terminal-walk'):'c9-entrance');
+   link.textContent=terminalVisit?'回到跑步路線':'從輕軌 C9 月台步行到旅運中心門廳';
+   const row=document.createElement('p');row.append(link);el('preview-start').before(row);
+ }
+ if(terminalVisit){
+   route=c9Walk;data={...data,pois:[...data.pois,...c9Stops]};
+ }
  const nearbyScene=route.variantId==='central-52'&&['central-park-lake','urban-spotlight','terminal-ground-central','terminal-ground-north'].includes(sectionId);
  if(route.variantId==='central-52'){
    const links=document.createElement('p');
@@ -175,6 +191,7 @@ export function mountPreview(data,route,sectionId){
   }
   const toFull=i=>hasSpur&&!spurEnabled&&i>=forkIndex?i+joinIndex-forkIndex:i;
   function floorAt(index,p){
+    if(terminalVisit)return c9SurfaceHeight(p.x,p.z)-.14;
     const deck=deckEdges[toFull(index)];
     return deck?deckHeight(deck,p.x,p.z):(visionLandings[toFull(index)]?.(p)?.offset??terraceEdges[toFull(index)]?.height(p.x,p.z)??lookoutHeight?.(p.x,p.z)??0);
   }
@@ -224,7 +241,7 @@ export function mountPreview(data,route,sectionId){
   const mini=el('preview-mini').getContext('2d'),bounds=new THREE.Box3().setFromPoints(points);
   const scale=Math.min(134/(bounds.max.x-bounds.min.x||1),94/(bounds.max.z-bounds.min.z||1));
   const flat=p=>[75+(p.x-(bounds.min.x+bounds.max.x)/2)*scale,55+(p.z-(bounds.min.z+bounds.max.z)/2)*scale];
-  let mode='run',avatar=routeActor(mode),distance=origin,offset=0,yaw=0,facingSign=1,third=false,paused=false;
+  let mode=terminalVisit?'walk':'run',avatar=routeActor(mode),distance=origin,offset=0,yaw=0,facingSign=1,third=false,paused=false;
   let last=0,frame,dirty=true,phase=0,inStride=false,look=0,pitch=0,drag=null,lastHeading=null,active=true;
 
   let spurEnabled=harbor;
@@ -233,6 +250,7 @@ export function mountPreview(data,route,sectionId){
   let station=null,enterButton=null,previousMode=null;
   const portals=stationModule?.stationPortals(raw,i=>fullLengths[laneIndices[rawIndices[i]]])??[];
   const services=audit?harborServices(data,route,project,scene,stage,()=>{keys.clear();stage.focus({preventScroll:true});},harbor?enterStation:null):null;
+  if(terminalVisit)el('preview-access').textContent=c9WalkingAdvice(mode);
   if(harbor){
     station=stationModule.stationVisit({scene,portals,streetPose:poseAt,updateStreet:p=>{
       mapped.update(p);structures.update(p);city?.center(p.x,p.z);skyDome.position.copy(p);
@@ -397,6 +415,7 @@ export function mountPreview(data,route,sectionId){
   function setMode(value){
     el('preview-mode').value=value;
     if(mode===value)return;
+    if(terminalVisit)el('preview-access').textContent=c9WalkingAdvice(value);
     avatar.dispose();mode=value;access.hidden=!['wheelchair','cane'].includes(mode);
     avatar=routeActor(mode);scene.add(avatar.root);avatar.root.traverse(o=>{if(o.isMesh)o.castShadow=quality.value==='on';});dirty=true;
   }
@@ -468,7 +487,7 @@ export function mountPreview(data,route,sectionId){
     // Sample just inside the next directed edge so reversing at its first
     // vertex also selects the correct walking speed and posture.
     const speedSegment=segments[toFull(sample(distance+input*Math.cos(yaw)*.01).index)];
-    const pushing=mode==='bike'&&speedSegment?.modes.bike.status==='dismount';
+    const pushing=mode==='bike'&&(terminalVisit||speedSegment?.modes.bike.status==='dismount');
     const move=input*MODES[pushing?'walk':mode].speed*dt;
     const turn=Number(keys.has('d'))-Number(keys.has('a')),free=el('preview-travel').selectedIndex===1;
     if(free)yaw+=turn*dt*MODES[mode].turn;
@@ -503,7 +522,8 @@ export function mountPreview(data,route,sectionId){
       const out=el('preview-access');if(out.textContent!==msg)out.textContent=msg;
     }
     const previousOffset=offset;
-    const side=clamp(offset+(free?move*Math.sin(yaw):turn*dt*2),free?-3.5:-2.1,free?3.5:2.1);
+    const sideLimit=terminalVisit ? .8 : free ? 3.5 : 2.1;
+    const side=clamp(offset+(free?move*Math.sin(yaw):turn*dt*2),-sideLimit,sideLimit);
     let pose=poseAt(next,side),walked=next-distance;
     if(walked||side!==offset){
       const old=poseAt(distance,offset);
@@ -547,10 +567,10 @@ export function mountPreview(data,route,sectionId){
     const sole=restingContactY(mode);
     const streetFloor=startSurface?.(p,tangent)??restroomApproachFloor(p.x,p.z);
     const streetOffset=streetFloor?(streetFloor.level-p.y-.14-sole)*streetFloor.weight:0;
-    const groundOffset=streetOffset+showcaseContact(p.x,p.z,sole);
+    const groundOffset=terminalVisit?-sole:streetOffset+showcaseContact(p.x,p.z,sole);
     avatar.root.position.copy(p);avatar.root.position.y+=.14+visionContactAdjustment(p.x,p.z,mode,visionLandings[toFull(index)]?.(p))+groundOffset;avatar.root.rotation.y=lastHeading+Math.PI;avatar.root.visible=third;
     const step=free?Math.sign(move)*Math.hypot(walked,offset-previousOffset):walked;
-    const walkingBike=mode==='bike'&&segments[toFull(index)]?.modes.bike.status==='dismount';
+    const walkingBike=mode==='bike'&&(terminalVisit||segments[toFull(index)]?.modes.bike.status==='dismount');
     const walkingHeight=walkingBike&&streetFloor?(sole-restingContactY('walk'))*streetFloor.weight:0;
     phase+=Math.abs(step);if(!paused)inStride=Math.abs(step)>.0001;avatar.pose(phase,inStride,walkingBike,walkingHeight);
     if(!drag&&inStride&&!free)look*=Math.exp(-dt*2.2);

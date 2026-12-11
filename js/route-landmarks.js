@@ -2,6 +2,7 @@ import {corridorDetails} from './corridor-details.js';
 import {fixedModelBounds} from './fixed-model-bounds.js';
 import {cityStreetDetails} from './city-street-details.js';
 import {terminalC9Frontage,haibianArcade,haibianArcadeKey} from './terminal-c9-frontage.js';
+import {c9LobbyFront} from './c9-lobby-front.js';
 import {isShizhongJunctionSignal} from './shizhong-junction.js';
 import {bridgeSignalApproach,drawBridgeSignalCorners} from './kaohsiung-bridge-crossings.js';
 import {drawKaohsiungTrafficDeck} from './kaohsiung-bridge-deck.js';
@@ -125,6 +126,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     literatureForecourt({nearby,key,group});
     changshengParkEdge({nearby,key,panel,tree});
     terminalC9Frontage({nearby,key,panel,beam,P,tree,slab});
+    if(nearby.has(key(370,-163)))c9LobbyFront({panel,beam,P,slab,tree});
     haibianArcade({nearby,key,panel,slab});
     decathlonForecourt({nearby,key,group,panel,slab,beam,P,tree});
     kaixuanLinkStructures({nearby,key,group,panel,beam,P,tree,slab});

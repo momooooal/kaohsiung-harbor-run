@@ -31,6 +31,18 @@ export function terminalC9Frontage({nearby,key,panel,beam,P,tree,slab}) {
     for(let j=0;j<ring.length;j++)panel(ring[j],ring[(j+1)%ring.length],.19,.3,.09,0x878b88);
     slab([...roof,roof[0]],top,0xe8e6dd);
     for(let j=0;j<roof.length;j++)panel(roof[j],roof[(j+1)%roof.length],top-.09,.18,.12,0xb5bebd);
+    // The outer swept white cheek and blue-grey diagonal fins face the
+    // street on the inland platform, away from the boarding edge.
+    const street=i===1;
+    const edge=street?[roof[0],roof[3]]:[roof[1],roof[2]];
+    for(let j=0;j<14;j++){
+      const t=(j+.5)/14;
+      panel(mix(...edge,.24-.20*t),mix(...edge,.68+.24*t),base+(top-base)*t,(top-base)/14+.003,.13,0xe4e5e0);
+    }
+    for(const u of [.06,.11,.17,.78,.84,.90]){
+      const shift=u<.5?-.16:.11;
+      beam(P(mix(...edge,u),base+.04),P(mix(...edge,Math.max(0,Math.min(1,u+shift))),top-.1),.075,0x748d98);
+    }
     // Leave the platform edge and both ends open. The support pairs lean
     // outwards under the light roof as seen from the opposite sidewalk.
     for(const t of [.09,.48,.91]){
