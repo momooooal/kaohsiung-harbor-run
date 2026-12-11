@@ -37,6 +37,15 @@ export function urbanSpotlight({nearby,key,group,panel,beam,P}){
       rail(a,b,1.0,1.57,2.01,.17,ink);
       rail(a+.11,b-.11,1.103,1.58,1.70,.036,colors[index*2+bay]);
       rail(a+.11,b-.11,.90,1.58,1.70,.035,0xafa99c);
+      // Park-side cases stand on short legs. These backlit frames are
+      // visible from the park path (2015-11) and in profile from Wufu
+      // (2026-06); their changing advertisements aren't modelled.
+      rail(a,b,.87,.55,.10,.12,0x626a68);
+      rail(a,b,.87,2.49,.12,.12,ink);
+      for(const u of [a+.07,b-.07]){
+        rail(u-.045,u+.045,.87,1.52,1.90,.10,ink);
+        rail(u-.065,u+.065,.96,.32,.42,.14,metal);
+      }
       rail(a,b,1.16,2.52,.16,.09,0x343b38);
       for(const p of [a+.66,b-.66])
         beam(P(at(p,2.27),.11),P(at(p,2.27),.49),.073,ink);

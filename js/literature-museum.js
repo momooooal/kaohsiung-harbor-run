@@ -93,7 +93,31 @@ export function literatureMuseum(ring, height) {
       }
     }
   }
-  for(const [a,b,n] of [[0,1,3],[1,2,2],[5,6,2],[6,7,3],[7,8,2],[8,9,1],[9,11,3],[11,12,1],[12,0,2]])elevation(plan[a],plan[b],n);
+  for(const [a,b,n] of [[0,1,3],[1,2,2],[5,6,2],[6,7,3],[7,8,2],[8,9,1],[11,12,1],[12,0,2]])elevation(plan[a],plan[b],n);
+  // Park side, 2015-11 jyZNNdm3BU4tZbgjYlNn9A: a shuttered loading
+  // opening below the three upper bays. The venue identifies this as its
+  // rear load-in. Its public access and threshold are not established.
+  const rear=(plan[9][1]+plan[11][1])/2;
+  const rearCentre=(plan[9][0]+plan[11][0])/2;
+  const back=(a,b,lo,hi,out,color)=>wall([rearCentre+a,rear+out],[rearCentre+b,rear+out],lo,hi,color);
+  for(const s of [-4.5,0,4.5]){
+    back(s-1.25,s+1.25,5.12,7.58,.115,seam);
+    back(s-1.12,s+1.12,5.24,7.48,.14,glass);
+    back(s-.036,s+.036,5.24,7.48,.16,mullion);
+    if(s!==0){
+      back(s-.95,s+.95,1.18,3.18,.14,glass);
+      for(const y of [1.52,2.12,2.73])back(s-.95,s+.95,y,y+.05,.16,mullion);
+    }
+  }
+  back(-2.16,2.16,.16,3.66,.19,seam);
+  back(-1.88,1.88,.36,3.29,.21,0x747974);
+  for(let y=.38;y<3.28;y+=.19)back(-1.88,1.88,y,y+.026,.23,0x606665);
+  // A paved approach with pale longitudinal bands is visible in the park
+  // panorama. Retain the closed wall and leave it out of all walking paths.
+  for(const [left,right,color] of [[-2.2,-1.92,0xc4c0b4],[-1.92,1.92,0xaba599],[1.92,2.2,0xc4c0b4]]){
+    quad(world([rearCentre+left,rear+.22],.36),world([rearCentre+right,rear+.22],.36),
+      world([rearCentre+right,rear+10.5],.13),world([rearCentre+left,rear+10.5],.13),color);
+  }
   // Model the threshold as a closed visual surface; neither collision nor
   // the geographic route gains an entrance through the building.
   const portal=(s,t,y,h,d,tone)=>wall([s,d],[t,d],y,h,tone);

@@ -85,7 +85,6 @@ const waterfrontStarts={
   'sanduo-return':{route:'central-52',name:'三多商圈・返回總館',coordinates:[22.61298,120.30468052],travelBearing:160,bearing:160},
   'changsheng':{route:'central-52',name:'長生里・中華三路回程',coordinates:[22.62400737,120.29816694],bearing:160},
   'central-park-lake':{route:'central-52',name:'中央公園景觀湖畔',coordinates:[22.625439,120.298766],bearing:205},
-  'urban-spotlight':{route:'central-52',name:'城市光廊・五福路候車區',coordinates:[22.62313,120.30017],travelBearing:46,bearing:114},
   'wufu-boarding-walk':{route:'central-52',name:'五福三路・候車亭後方步道',coordinates:[22.6231244,120.3003541],travelBearing:71,bearing:161},
   'library-boulevard':{route:'central-52',name:'新光路總館前庭與公車站',coordinates:[22.610480,120.300945],bearing:250},
   'xinguang-shops':{route:'central-52',name:'新光路回程街角',coordinates:[22.6116431,120.3044630],bearing:240},
@@ -121,7 +120,7 @@ export function mountPreview(data,route,sectionId){
  const el=id=>document.getElementById(id);
  el('preview-route').onchange=e=>location.hash='/explore/run/'+e.target.value;
  const home=route.variantId;
- const nearbyScene=route.variantId==='central-52'&&['central-park-lake','urban-spotlight'].includes(sectionId);
+ const nearbyScene=route.variantId==='central-52'&&sectionId==='central-park-lake';
  if(route.variantId==='central-52'){
    const links=document.createElement('p');
    if(nearbyScene){
@@ -129,7 +128,7 @@ export function mountPreview(data,route,sectionId){
      const back=document.createElement('a');back.href='#/explore/run/central-52';back.textContent='返回正式環線';links.append(back);
    }else{
      links.textContent='探索路線旁的街景　';
-     for(const id of ['central-park-lake','urban-spotlight']){
+     for(const id of ['central-park-lake','wufu-boarding-walk']){
        const a=document.createElement('a');a.href='#/explore/run/central-52/from/'+id;a.textContent=waterfrontStarts[id].name;links.append(a,'　');
      }
    }
@@ -654,7 +653,8 @@ export function mountPreview(data,route,sectionId){
     if(selected&&!nearby)destination.value='';
     el('preview-position').dataset.distance=distance.toFixed(2);
     const portal=station?.nearest(distance);
-    const locationName=portal&&Math.abs(portal.at-distance)<24?'凱旋站 '+portal.exit+' 號出口附近':closest.name+'附近';
+    const localWalk=walks.find(w=>w.join.distanceToSquared(p)<34*34);
+    const locationName=portal&&Math.abs(portal.at-distance)<24?'凱旋站 '+portal.exit+' 號出口附近':(localWalk?.joinLabel??closest.name)+'附近';
     el('preview-position').textContent=(nearby?selected.label:distance<origin?'獅甲站外延伸段':spur?.disabled?(harbor?'展覽館・泓荒之力支線':'願景橋東側・過橋延伸'):locationName)+' · '+pct+'%';
     renderer.render(scene,camera);
   }

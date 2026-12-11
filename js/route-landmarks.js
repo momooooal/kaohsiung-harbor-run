@@ -321,7 +321,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
   }
   if(!precinctOnly)corridorDetails({nearby,key,group,points,beam,panel,slab,P,tree});
   cityStreetDetails({nearby,key,panel,beam,tree,P});
-  drawBridgeSignalCorners({nearby,key,panel,beam,P});
+  drawBridgeSignalCorners({nearby,key,panel,beam,P,group});
   const releaseWalks=waterfrontWalks({nearby,key,group,panel,beam,P,tree});
   const color=new THREE.Color();
   for(const {g,shape,rows} of batches.values()){

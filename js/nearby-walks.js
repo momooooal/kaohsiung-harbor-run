@@ -26,7 +26,8 @@ export function nearbyWalks(route,project){
   return walks;
 }
 export function serviceEntryLink(route,poi){
-  if(poi==='terminal'&&['central-52','harbor-108'].includes(route))return ['入口導引','帶我到入口','terminal'];
+  if(['terminal','central-lrt-c9','harbor-lrt-c9'].includes(poi)&&['central-52','harbor-108'].includes(route))
+    return ['入口導引','帶我到入口','terminal'];
   if(poi==='kaixuan'&&route==='harbor-108')return ['廁所服務','帶我到廁所','kaixuan-exit-3'];
   if(poi==='literature'&&route==='central-52')return ['入口導引','帶我到正門','literature'];
 }

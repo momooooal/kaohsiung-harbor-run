@@ -18,13 +18,20 @@ const coordinates=path.map(geo);
 export const c9Stops=[[0,'c9-platform','C9 月台東南端'],[5,'c9-rail','輕軌行人穿越處'],
   [11,'c9-drive','落客區行穿線'],[17,'c9-doors','旅運中心一樓門廳外']].map(([i,poiId,name])=>({poiId,name,coordinates:coordinates[i]}));
 export const c9Walk={variantId:'c9-entrance',stopIds:c9Stops.map(s=>s.poiId),geometry:[{segmentId:'c9-passenger-walk',coordinates}]};
+// Visual surface transitions at the two mapped platform ends, in scene metres.
+// The slope is not a field measurement.
+export const c9NorthLanding={foot:-61.5,top:-54,inside:-5.45,outside:-8.68};
+export function c9PlatformLift(u){
+  const {foot,top}=c9NorthLanding;
+  return .20*Math.max(0,Math.min(1,(u-foot)/(top-foot),(7-u)/7));
+}
 export function c9SurfaceHeight(x,z){
   const [u,v]=c9Frame(x,z);
-  if(v<-5&&v>-9)return .14+.20*Math.max(0,Math.min(1,(7-u)/7));
+  if(v<-5&&v>-9)return .14+c9PlatformLift(u);
   return .14;
 }
 export function c9WalkingAdvice(mode){
-  if(mode==='wheelchair')return '跨軌口與落客區兩端的緣石高差、坡度及淨寬尚未量測。';
+  if(mode==='wheelchair')return '跨軌口、落客區緣石及門廳門檻的高差尚未量測。坡度與淨寬請先向旅運中心確認。';
   if(mode==='cane')return '跨軌時留意軌槽，穿過落客區前留意緣石與來車。';
   if(mode==='bike')return '本段以牽行預覽。跨軌及進入落客區請依現場號誌與指示。';
   return '沿月台端的通道跨軌，再從落客區行穿線走向玻璃門。請留意列車及接送車輛。';

@@ -1,4 +1,4 @@
-import {c9Point as at} from './c9-passenger-walk.js';
+import {c9Point as at,c9Frame,c9PlatformLift,c9NorthLanding} from './c9-passenger-walk.js';
 import {surfaceTexture} from './daylight.js';
 
 const glassFace=u=>35.66-.175*u;
@@ -110,6 +110,17 @@ export function c9LobbyFront({slab,panel,beam,P,tree,group}){
   }
   const band=(a,b,y,h,d,c)=>panel(at(...a),at(...b),y,h,d,c);
   const finish=0xb3aaa0,stone=0xb0aaa1,metal=0xb6c0c0,glass=0x35444b;
+  // June 2026, looking across Haibian Road (KzdK20cbUlN1NE6dlRMq0w).
+  // The zebra reaches a paved landing beyond the ends of the platform rails.
+  const {foot:rampStart,top,inside,outside}=c9NorthLanding;
+  patch([[-67,-10.8],[rampStart,-10.8],[rampStart,-.25],[-67,-.25]],.14,0xb99a83);
+  patch([[rampStart,outside],[top,outside],[top,inside],[rampStart,inside]],.14,0xaaaba5,
+    p=>c9PlatformLift(c9Frame(...p)[0]));
+  for(const v of [inside+.09,outside-.09]){
+    const rail=(u,h)=>P(at(u,v),.14+c9PlatformLift(u)+h);
+    for(const u of [rampStart+.25,rampStart+3.55,top-.21])beam(rail(u,0),rail(u,.92),.033,metal);
+    beam(rail(rampStart+.25,.92),rail(top-.21,.92),.041,metal);
+  }
   // Level crossing beyond the two platform ramps, aligned with the visible
   // break in the grass-track reserve. Retain the flangeway through the deck.
   for(const [low,high] of [[-10.5,-5.45],[.0,3.2]]){
@@ -149,6 +160,26 @@ export function c9LobbyFront({slab,panel,beam,P,tree,group}){
     [6,11.7,24.4,34.1],[21,8.7,21.2,31.9],[38,7.9,18.9,27.5],[55,7.9,17.0,25.0]];
   const hall=group(...at(6,25));
   porticoFinishes(hall,bays);lowerMetalWing(hall);dropOffMarkers(hall,band);
+  // Suspended across the covered apron beside the doors, March 2024
+  // (CIHM0ogKEICAgIC91o7lJQ). One legible face looks southeast.
+  const signU=24.8,signV=25.9;
+  for(const v of [signV-1.43,signV+1.43])
+    beam(P(at(signU,v),3.83),P(at(signU,v),5.08),.034,0x383c3c);
+  band([signU,signV-1.85],[signU,signV+1.85],3.34,.99,.14,0x303636);
+  const board=document.createElement('canvas');board.width=768;board.height=192;
+  const ctx=board.getContext('2d');
+  ctx.fillStyle='#343939';ctx.fillRect(0,0,768,192);
+  ctx.fillStyle='#f4f3ea';ctx.font='bold 44px sans-serif';
+  ctx.fillText('← 大客車臨停區',22,62);
+  ctx.font='23px sans-serif';ctx.fillText('Bus Temporary Parking Area',77,93);
+  ctx.font='32px sans-serif';ctx.fillText('小客車接送　B1、B2 停車場',78,155);
+  const ink=new THREE.CanvasTexture(board);ink.encoding=THREE.sRGBEncoding;
+  const print=new THREE.MeshLambertMaterial({map:ink});
+  print.addEventListener('dispose',()=>ink.dispose());
+  const faceplate=new THREE.Mesh(new THREE.PlaneGeometry(3.66,.95),print);
+  const [bx,bz]=at(signU+.078,signV);
+  faceplate.position.set(bx,3.34,bz);faceplate.rotation.y=Math.atan2(.89951,.4369);
+  hall.add(faceplate);
   for(let i=1;i<bays.length;i++){
     const [a,far,near]=bays[i-1],[b,f,n]=bays[i];
     patch([[a,far],[b,f],[b,n],[a,near]],.092,0x727573);

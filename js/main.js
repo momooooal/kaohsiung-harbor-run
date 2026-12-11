@@ -2,7 +2,7 @@ import {contactPage,mountContact} from './contact.js?v=managed-4';
 import {publicRoutes} from './public-routes.js';
 import {aboutPage,mountAbout} from './about.js';
 import {communityPage,mountCivic} from './civic.js?v=participate-20261207';
-import {previewPage,mountPreview} from './route-preview.js?v=service-walks-1';
+import {previewPage,mountPreview} from './route-preview.js?v=service-walks-2';
 let catalog;
 import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=service-walks-1';
 import { friendlyDirectory } from './friendly-directory.js';
@@ -129,6 +129,10 @@ function render() {
   if(old||station){
     requested=old?'/explore/run/'+old[1]+'/from/access-'+(old[2]==='museum-front-steps'?'literature':'terminal'):
       '/explore/run/harbor-108/from/kaixuan-exit-'+station[1];
+    history.replaceState(history.state,'','#'+requested);
+  }
+  if(requested==='/explore/run/central-52/from/urban-spotlight'){
+    requested='/explore/run/central-52/from/wufu-boarding-walk';
     history.replaceState(history.state,'','#'+requested);
   }
   const midLeg = requested.match(/^\/explore\/walk\/mid\/([1-9])$/);

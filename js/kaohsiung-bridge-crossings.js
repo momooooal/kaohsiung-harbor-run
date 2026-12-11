@@ -42,7 +42,7 @@ export function bridgeLandingPaving(line,width,strip,quad){
 
 const signalApproaches=new Set(['73.7,-1176.4','98.5,-1157.7','96.4,-1205.1','121.5,-1188.4']);
 export const bridgeSignalApproach=p=>signalApproaches.has(p.join());
-export function drawBridgeSignalCorners({nearby,key,beam,panel,P}){
+export function drawBridgeSignalCorners({nearby,key,beam,panel,P,group}){
   if(!nearby.has(key(97,-1181)))return;
   // Two bank-side kerbs seen from both ends of the bridge ramp. The four
   // centreline nodes denote controlled approaches, not poles in the street.
@@ -53,6 +53,24 @@ export function drawBridgeSignalCorners({nearby,key,beam,panel,P}){
     beam(P(top,5.75),P(tip,5.7),.073,0x8f9894);
     panel([x,z-direction*4.2],tip,5.42,.32,.29,0x404845);
     // Smaller pedestrian housing faces across the perpendicular crossing.
-    panel([x+.04,z+.12],[x+.35,z+.12],2.76,.49,.22,0x424745);
+    if(direction<0)panel([x+.04,z+.12],[x+.35,z+.12],2.76,.49,.22,0x424745);
   }
+  // S7TU3asFD95Uh0q3h8ZYKQ looks along the south bridge walk. The
+  // pedestrian head is on its own striped post beside the granite stone.
+  const foot=[76.85,-1170.04];
+  beam(P(foot,.14),P(foot,3.64),.093,0x989f9e);
+  beam(P(foot,.14),P(foot,.36),.15,0x888e8b);
+  panel([76.81,-1169.84],[76.85,-1169.50],2.88,.72,.2,0x384140);
+  const stripe=document.createElement('canvas');stripe.width=96;stripe.height=128;
+  const ctx=stripe.getContext('2d');ctx.fillStyle='#d7a63d';ctx.fillRect(0,0,96,128);ctx.fillStyle='#252929';
+  for(let y=-64;y<192;y+=32){
+    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(96,y-32);ctx.lineTo(96,y-16);ctx.lineTo(0,y+16);ctx.fill();
+  }
+  const texture=new THREE.CanvasTexture(stripe);texture.encoding=THREE.sRGBEncoding;
+  const wrap=new THREE.MeshLambertMaterial({map:texture});wrap.addEventListener('dispose',()=>texture.dispose());
+  const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.096,.096,1.14,12),wrap);
+  sleeve.position.set(foot[0],1.40,foot[1]);group(...foot).add(sleeve);
+  const post=[77.6,-1169.55];
+  beam(P(post,.14),P(post,.86),.135,0x9d988e);
+  beam(P(post,.61),P(post,.72),.137,0xe1dfd5);
 }

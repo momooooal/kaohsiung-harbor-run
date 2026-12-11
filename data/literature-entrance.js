@@ -49,7 +49,7 @@ export const museumEntranceVisit={
   stops,walk:{variantId:'museum-front-steps',stopIds:stops.map(s=>s.poiId),geometry:[{segmentId:'museum-north-court',coordinates}]},
   floor,stairsBetween,canStand:(p,mode)=>!wheeled(mode)||!onStair(p.x,p.z),
   advice(mode){
-    if(mode==='wheelchair')return '這個入口有三階，輪椅可到階梯前。無階進館方式請先洽館方。';
+    if(mode==='wheelchair')return '這個入口有三階，輪椅可到階梯前。無階進館方式請先洽文學館 07-261-1706。';
     if(mode==='bike')return '館前人行道請牽行。前庭有三階，自行車請在階梯前折返。';
     if(mode==='cane')return '從人行道到前庭有三階，請留意階緣與門前高差。扶手與無階入口仍需向館方確認。';
     return '從民生二路側上三階，穿過前庭，前方玻璃門是文學館正門。';
