@@ -23,6 +23,7 @@ import {penglaiSurface,penglaiCarriageway} from './penglai-walk.js';
 import {ferryMarketPaving,ferryMarketKerbs} from '../data/ferry-market-paving.js';
 import pedestrianAreas from '../data/pedestrian-areas.js';
 import {minshengSouthAprons} from '../data/minsheng-south-aprons.js';
+import {terminalPaving} from '../data/central-terminal-paving.js';
 import {hedongFrontApron} from '../data/hedong-bank.js';
 import {raisedTerraceWay,westLakeFanFinish,westLakePlaza} from './west-lake-terrace.js';
 import {westShoreSurface} from './west-lake-shore.js';
@@ -392,7 +393,7 @@ export function streetGround(parent,points){
     retailSidewalk:'retailSidewalk',shidaiPavers:'shidaiPavers',shidaiWestPavers:'shidaiWestPavers',retailConcrete:'retailConcrete',dreamAvenue:'dreamAvenue',mallPlaza:'mallPlaza',painted_walk:'paintedWalk',grass:'grass',paving_stones:'slabs'};
   // Independently surveyed ground polygons. Street strips, paint and the
   // fine promenade surface keep their own shapes above the plaza background.
-  for(const {id,ring,use,surface,grade} of [...pedestrianAreas,...minshengSouthAprons,hedongFrontApron,westLakePlaza,...ferryMarketPaving,...kaixuanPaving,...retailPaving,...dreamAvenuePaving,dreamBusWalk,...mallForecourtPaving,...shihjiaPaving,...xinguangLandings]){
+  for(const {id,ring,use,surface,grade} of [...pedestrianAreas,...minshengSouthAprons,...terminalPaving,hedongFrontApron,westLakePlaza,...ferryMarketPaving,...kaixuanPaving,...retailPaving,...dreamAvenuePaving,dreamBusWalk,...mallForecourtPaving,...shihjiaPaving,...xinguangLandings]){
     if(!ring.some(([x,z])=>near.has(key(x,z))))continue;
     const island=use==='traffic_island',h=grade??(island?.062:id.startsWith('shihjia-')?.074:use==='sidewalk'?.067:.045);
     const contour=ring.map(([x,z])=>new THREE.Vector2(x,z));

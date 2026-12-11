@@ -1,5 +1,6 @@
 import {centralReturnSections} from '../data/central-return-walk.js';
 import {centralRiverSections} from '../data/central-river-walk.js';
+import {centralTerminalSections} from '../data/central-terminal-walk.js';
 import {nearestDistance,stationsAlong} from './preview-course.js';
 
 // Keep original leg/stop indices while retaining every mapped sidewalk bend
@@ -9,7 +10,7 @@ export function centralReturnLane(course,project) {
   if (course.version!=='central-google-walk-20261209') return mapped;
   const indexOf = (target,from) => course.coordinates.findIndex((p,i)=>
     i>=from && p[0]===target[0] && p[1]===target[1]);
-  for (const {from,to,walk,after} of [...centralRiverSections,...centralReturnSections]) {
+  for (const {from,to,walk,after} of [...centralTerminalSections,...centralRiverSections,...centralReturnSections]) {
     const first=indexOf(from,after?indexOf(after,0)+1:0),last=indexOf(to,first+1);
     if(first<0 || last<0) continue;
     const line=walk.map(project),lengths=stationsAlong(line);

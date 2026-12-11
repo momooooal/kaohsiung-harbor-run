@@ -19,7 +19,12 @@ export function assemblePreviewLane(course, routeId, project, clearance) {
     const point = index<course.start ? stationWalkingPoint(routeId,projected) : projected;
     if (!centerline.length || point.distanceTo(centerline.at(-1)) > .05) centerline.push(point);
     rawIndices.push(centerline.length - 1);
-    if(parkWalk.has(index))walkingVertices.set(centerline.length-1,parkWalk.get(index));
+    if(parkWalk.has(index)){
+      // The itinerary repeats the C9 stop coordinate at its leg boundary.
+      // Preserve intermediate sidewalk/crossing vertices up to that stop.
+      const key=centerline.length-1;
+      walkingVertices.set(key,[...(walkingVertices.get(key)||[]),...parkWalk.get(index)]);
+    }
     if(routeId==='harbor-108'){
       const crossing=shidaiPedestrianLane(pair)??(exhibition<0?null:exhibitionPedestrianLane(pair,index<exhibition));
       if(crossing)crossingLanes.set(centerline.length-1,crossing);

@@ -7,6 +7,7 @@ import {centralReturnLane} from '../js/central-return-lane.js';
 import {kaohsiungSideDeck} from '../js/kaohsiung-bridge-deck.js';
 import {parkWestWalk} from '../data/central-return-walk.js';
 import {bankExit,minshengCross,hedongWalk} from '../data/hedong-bank.js';
+import {terminalApproach,terminalToQuay} from '../data/central-terminal-walk.js';
 
 const read=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8');
 const scope=vm.createContext({});
@@ -30,6 +31,13 @@ for(const p of parkWestWalk){
 for(const p of [...hedongWalk,...bankExit,...minshengCross]){
   const {x,z}=project(p);assert.ok(closest(x,z)<.02,'river crossing landings and the east bank stay connected');
 }
+for(const p of [...terminalApproach,...terminalToQuay]){
+  const {x,z}=project(p);assert.ok(closest(x,z)<.025,'ground sidewalks connect both C9 legs to the river path');
+}
+const terminalGate=course.coordinates.findIndex(([lat,lon])=>lat===22.6115598&&lon===120.2937339);
+assert.ok(terminalGate>0);
+assert.equal(rawIndices[terminalGate],rawIndices[terminalGate+1],'same stop at C9');
+assert.ok(closest(415.8,-57)>10,'avoid the elevated terminal service driveway');
 for(const [x,z] of [[1017.2,-1430.6],[1024.3,-1439],[1032.1,-1441.5],[1038.8,-1444.1],[1050.5,-1442.8]])
   assert.ok(closest(x,z)>1.2,'pass on open paving behind the lights, benches and palm');
 const turn=course.coordinates.findIndex(([lat,lon])=>lat===22.6205524&&lon===120.2899223);
