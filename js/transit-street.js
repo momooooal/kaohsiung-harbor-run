@@ -50,7 +50,31 @@ export function lightRailStreet(code,root,length=39,platforms=null,hasMappedShel
         box(x+s*.59,deck+.20,offset+d,.15,.42,1.52,0x8c9288);
       }
     }
-    for(let i=0;!hasMappedShelter&&!(code==='C3'&&platforms)&&i<5;i++){
+    const c8Waterfront=code==='C8'&&platforms&&s>0;
+    if(c8Waterfront){
+      // The walk from Xinguang crosses at the end of the platforms. The
+      // white pickets and shelter are on the OUTER edge of this platform,
+      // leaving the paved end approach and the track crossing open.
+      const outer=x+s*1.51,half=len/2,roofHalf=half-6.5;
+      box(x,deck+3.29,offset,3.7,.14,roofHalf*2,0xd5dbce);
+      box(x-s*1.80,deck+3.22,offset,.11,.20,roofHalf*2,0x819a80);
+      for(let i=0;i<=5;i++){
+        const z=offset-roofHalf+2*roofHalf*i/5;
+        box(outer,deck+1.62,z,.16,3.24,.23,0xe0e2d7);
+        box(x,deck+3.10,z,3.62,.24,.23,0xd9ded3);
+      }
+      for(const end of [-1,1]){
+        const first=roofHalf-1.6,last=half-1.2,span=last-first;
+        const middle=offset+end*(first+last)/2;
+        for(const y of [.22,.98])box(outer,deck+y,middle,.085,.066,span,0xe6e6d9);
+        const posts=Math.ceil(span/.27);
+        for(let i=0;i<=posts;i++){
+          const z=offset+end*(first+i*span/posts);
+          box(outer,deck+.58,z,.049,.80,.049,0xe2e3d7);
+        }
+      }
+    }
+    for(let i=0;!hasMappedShelter&&!(code==='C3'&&platforms)&&!c8Waterfront&&i<5;i++){
       const z=offset+(i-2)*len*.17;
       box(x+.52*s,deck+roofHeight/2,z,.18,roofHeight,.19,0x909e95);
       box(x,deck+roofHeight-.23,z,3.5,.17,.22,0x9ea99f);

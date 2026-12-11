@@ -34,6 +34,7 @@ import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {guyuanCorner,guyuanRearKey} from './guyuan-corner.js';
 import {sanduoStationFootprint,sanduoStationShell} from './sanduo-station-shell.js';
 import {gymShopfront} from './gym-shopfront.js';
+import {gymMedianTree} from './gym-approach-ground.js';
 import {decathlonForecourt,retailBuildingKeys,retailMedianPalm} from './decathlon-forecourt.js';
 import {drawVisionBridge} from './vision-bridge.js';
 import {xintianCornerScreen} from './xintian-corner.js';
@@ -46,6 +47,7 @@ import {oppositeFrontage} from './shihjia-opposite-frontage.js';
 import {zhengqinParkingEdge} from './zhengqin-school-corner.js';
 import {shihjiaSchool,shihjiaSchoolFootprints} from './shihjia-school.js';
 import {literatureForecourt} from './literature-forecourt.js';
+import {changshengParkEdge} from './changsheng-park-edge.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
 // pier spacing and architectural profiles are visual interpretations in metres.
@@ -119,6 +121,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     sanduoStationShell({nearby,key,panel,beam,P});
     gymShopfront({nearby,key,group,panel});
     literatureForecourt({nearby,key,group});
+    changshengParkEdge({nearby,key,panel,tree});
     decathlonForecourt({nearby,key,group,panel,slab,beam,P,tree});
     kaixuanLinkStructures({nearby,key,group,panel,beam,P,tree,slab});
     dreamTimesStructures({nearby,key,group,panel,beam,P,tree});
@@ -280,7 +283,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
           let p=mix(a,b,next/len);
           if(libraryRow)p=libraryTreePosition(line[0],p);
           if(xinguangRow)p=xinguangTreePosition(xinguangRow,p);
-          if(!retailMedianPalm(line[0],p))tree(...p);
+          if(!retailMedianPalm(line[0],p))tree(...gymMedianTree(line[0],p));
           next+=8.5;
         }next-=len;}
     }

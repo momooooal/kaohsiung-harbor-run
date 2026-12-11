@@ -5,6 +5,7 @@ import {daylightSky,surfaceTexture} from './daylight.js';
 import {stationApproach} from './station-entrance.js';
 import {hasMappedCrossing} from './road-ownership.js';
 import {isLibraryFrontageRow} from './library-boulevard.js';
+import {isGymMedianRow} from './gym-approach-ground.js';
 import {xinguangTreeRow} from './xinguang-frontage.js';
 import {linhaiPoint} from './linhai-street.js';
 import {stationStreetFurniture} from './kaixuan-road-fork.js';
@@ -124,7 +125,7 @@ export function walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings=false}
   }
   for(const [x,z] of env.trees)tree(x,z,5.7);
   for(const line of env.rows){
-    if(sharedCrossings&&(isLibraryFrontageRow(line[0])||xinguangTreeRow(line[0])))continue; // The route layer owns these mapped rows.
+    if(sharedCrossings&&(isLibraryFrontageRow(line[0])||xinguangTreeRow(line[0])||isGymMedianRow(line[0])))continue; // The route layer owns these mapped rows.
     let next=0;
     trace(line,(x,z,dx,dz,l)=>{while(next<l){tree(x+dx*next,z+dz*next,5.4+.8*Math.cos(x+next));next+=7.4}next-=l});
   }

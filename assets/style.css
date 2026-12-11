@@ -1360,7 +1360,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,[tabindex]:focus-visib
 }
 
 /* Keep navigation in document flow so it cannot cover the route HUD while playing. */
-body:has(#game-stage) .site-header {
+body:has(#game-stage, #preview-controls:not([hidden])) .site-header {
   position: relative;
 }
 

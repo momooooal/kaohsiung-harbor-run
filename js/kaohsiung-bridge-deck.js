@@ -30,7 +30,10 @@ function innerLimit(sign,d){
 export function kaohsiungSideDeck(a,b){
   // The central loop turns farther along the same south-side pedestrian deck.
   const [entry,turn]=southeast;
-  const onWalk=v=>v.x>=west&&v.x<=east+1&&Math.abs(v.z-entry[1]-(v.x-entry[0])*(turn[1]-entry[1])/(turn[0]-entry[0]))<.21;
+  // The revised itinerary starts the ascending edge at the landing kerb,
+  // 1.18 m east of the deck outline. Include that ground end of the edge or
+  // the avatar remains at ground level for the first 34 m in both directions.
+  const onWalk=v=>v.x>=west&&v.x<=Math.max(east,entry[0])&&Math.abs(v.z-entry[1]-(v.x-entry[0])*(turn[1]-entry[1])/(turn[0]-entry[0]))<.21;
   if(!onWalk(a)||!onWalk(b))return null;
   const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len<.05)return null;
   return {span:{id:'683896241',width:3.3},a:[a.x,a.z],dx:dx/len,dz:dz/len,len,height:t=>sidewalkHeight(mix(a.x,b.x,t))};

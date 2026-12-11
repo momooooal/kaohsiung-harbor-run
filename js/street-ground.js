@@ -14,6 +14,9 @@ import {groundRoads} from './road-ownership.js';
 import {bridgeCrossingType,drawBridgeCycleStrip} from './kaohsiung-bridge-crossings.js';
 import {linhaiRoad} from './linhai-street.js';
 import {libraryCarriageway,isLibrarySidewalk,librarySidewalk,libraryCrossing,trimLibraryApproach} from './library-boulevard.js';
+import {parkEdgePaving} from './changsheng-park-edge.js';
+import {gymApproachGround} from './gym-approach-ground.js';
+import {exhibitionForecourt} from './exhibition-pedestrian-lane.js';
 import {xinguangPavers,xinguangSidewalk,xinguangZebra} from './xinguang-frontage.js';
 import {xinguangLandings} from '../data/xinguang-junction.js';
 import {penglaiSurface,penglaiCarriageway} from './penglai-walk.js';
@@ -234,6 +237,7 @@ export function streetGround(parent,points){
     }
   }
   if(near.has(key(1488,1551)))chenggongSouthGround(strip,quad);
+  if(near.has(key(988,232)))exhibitionForecourt(quad);
   if(near.has(key(1881,507)))campusTrackGround(quad);
   if(near.has(key(2115,755)))oppositeGround(quad,strip);
   if(near.has(key(1299,1008)))c6Ground(strip,quad);
@@ -262,6 +266,7 @@ export function streetGround(parent,points){
     }
     if(kind==='road'&&linhaiRoad(p,strip))continue;
     if(kind==='road'){
+      if(gymApproachGround(p,w,strip,quad))continue;
       const street=libraryCarriageway(p);
       if(street){strip(street.alignment,street.widths,'road',.050,n);continue;}
     }
@@ -315,6 +320,7 @@ export function streetGround(parent,points){
     // The November 2025 walking panorama follows the west sidewalk.
     // Split this mapped edge at
     // the limits of the observed paving; keep the driveway crossing clear.
+    if(kind==='path'&&parkEdgePaving(p,w,strip))continue;
     if(kind==='path'&&xintianCornerPaving(p,quad,strip,w))continue;
     const sidewalk=p.findIndex((v,i)=>v[0]===1169.5&&v[1]===-1286.7&&p[i+1]?.[0]===1118.8);
     if(kind==='path'&&sidewalk>=0){

@@ -77,10 +77,10 @@ const waterfrontStarts={
   'minsheng-arcades':{route:'central-52',name:'民生二路南側・沿街騎樓旁',coordinates:[22.6252398,120.2961],travelBearing:69,bearing:86},
   'minsheng-south-sidewalk':{route:'central-52',name:'民生二路南側・往文武二街',coordinates:[22.62527,120.29621],travelBearing:69,bearing:69},
   'literature-museum':{route:'central-52',name:'高雄文學館・民生二路館前',coordinates:[22.6255052,120.2977959],travelBearing:160,bearing:90},
-  'zhonghua-wufu':{route:'central-52',name:'中華三路接五福三路',coordinates:[22.622557,120.2991212],travelBearing:70,bearing:70},
-  'wufu-zhongshan':{route:'central-52',name:'五福三路接中山二路',coordinates:[22.6231704,120.3009587],travelBearing:160,bearing:160},
-  'sanduo-return':{route:'central-52',name:'三多商圈・返回總館',coordinates:[22.6130357,120.3048636],travelBearing:160,bearing:160},
-  'changsheng':{route:'central-52',name:'長生里・中華三路回程',coordinates:[22.6239756,120.2980751],bearing:160},
+  'zhonghua-wufu':{route:'central-52',name:'中華三路接五福三路',coordinates:[22.6226852,120.2991442],travelBearing:70,bearing:70},
+  'wufu-zhongshan':{route:'central-52',name:'五福三路接中山二路',coordinates:[22.6232,120.300729],travelBearing:160,bearing:160},
+  'sanduo-return':{route:'central-52',name:'三多商圈・返回總館',coordinates:[22.61298,120.30468052],travelBearing:160,bearing:160},
+  'changsheng':{route:'central-52',name:'長生里・中華三路回程',coordinates:[22.62400737,120.29816694],bearing:160},
   'central-park-lake':{route:'central-52',name:'中央公園景觀湖畔',coordinates:[22.625439,120.298766],bearing:205},
   'urban-spotlight':{route:'central-52',name:'城市光廊・五福路候車區',coordinates:[22.62313,120.30017],travelBearing:46,bearing:114},
   'library-boulevard':{route:'central-52',name:'新光路總館前庭與公車站',coordinates:[22.610480,120.300945],bearing:250},
@@ -115,7 +115,7 @@ const waterfrontStarts={
 export function mountPreview(data,route,sectionId){
  const el=id=>document.getElementById(id);
  el('preview-route').onchange=e=>location.hash='/explore/run/'+e.target.value;
- const nearbyScene=route.variantId==='central-52'&&['central-park-lake','urban-spotlight','hedong-east-bank','hedong-minsheng','terminal-ground-central','terminal-ground-north'].includes(sectionId);
+ const nearbyScene=route.variantId==='central-52'&&['central-park-lake','urban-spotlight','terminal-ground-central','terminal-ground-north'].includes(sectionId);
  if(route.variantId==='central-52'){
    const links=document.createElement('p');
    if(nearbyScene){

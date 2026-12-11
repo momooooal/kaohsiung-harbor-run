@@ -180,6 +180,37 @@ export function exhibitionHall({panel,beam,P,group,tree,mix}){
       }
     }
   }
+  // East Lobby: the flagstaffs are set back along the glazed frontage. The
+  // grass island and its low tubular fence sit south of the paved access,
+  // leaving the east-west approach to Chenggong Road open.
+  const flagBase=0xd2d1c4,aluminium=0xb9c4c3;
+  panel(site(229,18),site(229,56),.20,.27,1.21,flagBase);
+  for(let v=20;v<=54;v+=4.8){
+    const foot=site(229,v);
+    beam(P(foot,.28),P(foot,.56),.155,0x8f9a99);
+    beam(P(foot,.54),P(foot,7.7),.066,aluminium);
+    beam(P(foot,7.7),P(foot,9.1),.046,aluminium);
+    // Omit changing flags and their graphics; the regularly spaced masts
+    // remain visible from the approach as well as in the return view.
+  }
+  // South of the drive this island runs along the hall side of the mapped
+  // public footway. Anchor both edges to that footway, not to the roof axis:
+  // a transverse fence here would cut across the approach from the south.
+  const southWalk=[1025.2,257.8],southEnd=[1072.7,395.8];
+  const sx=southEnd[0]-southWalk[0],sz=southEnd[1]-southWalk[1],span=Math.hypot(sx,sz);
+  const inside=(along,inland)=>[southWalk[0]+(sx*along-sz*inland)/span,southWalk[1]+(sz*along+sx*inland)/span];
+  const island=[inside(8,3.2),inside(28,3.2),inside(28,8.5),inside(10,8.5)];
+  mesh.quad(...island.map(p=>xyz(p,.145)),0x7d8859);
+  const iron=0x566b54;
+  for(let k=0;k<island.length;k++){
+    const a=island[k],b=island[(k+1)%island.length];
+    const spans=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3.7);
+    for(let i=0;i<spans;i++){
+      const foot=mix(a,b,i/spans);
+      beam(P(foot,.14),P(foot,.79),.047,iron);
+    }
+    for(const h of [.43,.73])beam(P(a,h),P(b,h),.035,iron);
+  }
   // Approach from the park, along the mapped walk rather than through the play area.
   const approach=[[765.9,390.1],[768.2,373.5],[772.7,362.5],[778.3,349.9],[787.8,342.8],[795.3,341.4]];
   // Offset both sides of each turn by their shared bisector. Independent

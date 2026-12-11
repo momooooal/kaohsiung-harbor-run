@@ -112,6 +112,24 @@ try{
       // Exercise the production lane and the rendered stripes. The geographic
       // card and its access records still refer to the original edge IDs.
       const lane=assemblePreviewLane(harborCourse,r.routeId,project,previewClearance[r.routeId].edges);
+      // The exhibition's old source edge follows a motor lane north. Check
+      // the actual avatar vertices against the independently mapped pavement
+      // and north-arm crossing, including both rail interfaces.
+      const expoIndex=([lat,lon],after=-1)=>harborCourse.coordinates.findIndex((p,i)=>i>after&&p[0]===lat&&p[1]===lon);
+      const exhibitionStop=expoIndex([22.60762,120.2998196]);
+      const expoStart=expoIndex([22.6076723,120.2999705],exhibitionStop),expoEnd=expoIndex([22.608695,120.2999974],exhibitionStop);
+      assert(expoStart>=0&&expoEnd>expoStart);
+      const expoWalk=lane.full.slice(lane.laneIndices[lane.rawIndices[expoStart]],lane.laneIndices[lane.rawIndices[expoEnd]]+1);
+      const westFootway=streets.roads.find(([kind,,,,line])=>kind==='path'&&line[0][0]===1072.7&&line[0][1]===395.8)[4].slice(1,4);
+      const northCrossing=streets.crossings.find(line=>line[0][0]===1027.9&&line[0][1]===144.5);
+      const paved=[...westFootway,...northCrossing.slice(0,-1).reverse()].map(scenePoint);
+      for(const vertex of paved)assert(distanceToLine(vertex,expoWalk)<.08,'展館陸側應沿西側步道走到北側行穿線');
+      for(const vertex of expoWalk)assert(distanceToLine(vertex,paved)<.08,'人物不應切過成功二路車道或分隔設施');
+      const southStart=expoIndex([22.6065456,120.3007839]);
+      const incoming=lane.full.slice(lane.laneIndices[lane.rawIndices[southStart]],lane.laneIndices[lane.rawIndices[exhibitionStop-1]]+1);
+      const southCross=streets.crossings.find(line=>line[0][0]===1108.8&&line[0][1]===382.6);
+      for(const vertex of [...southCross,westFootway[0]].map(scenePoint))
+        assert(distanceToLine(vertex,incoming)<.08,'抵達東門前須先從南側行穿線橫越兩側車道及軌道');
       const portals=stationPortals(harborCourse.coordinates,i=>lane.fullLengths[lane.laneIndices[lane.rawIndices[i]]]);
       assert.deepEqual([...portals].sort((a,b)=>a.at-b.at).map(p=>[p.exit,p.pass]),[[3,0],[1,0],[1,1],[3,1]]);
       for(const [at,exit] of [[0,toExitThree.at(-1)],[r6WalkLength,toExitOne.at(-1)]]){

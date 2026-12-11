@@ -1,3 +1,5 @@
+import {gymMedianHedge} from './gym-approach-ground.js';
+
 // Sign centre triangulated from the two June 2026 Zhonghua 4th Road
 // panoramas in docs/gym-spur-surface-review.md. Local east/south metres.
 // The frontage position is approximate; routes still end at the sidewalk.
@@ -10,6 +12,7 @@ export function gymFrontEdge(a,b){
 
 export function gymShopfront({nearby,key,group,panel}){
   if(!nearby.has(key(1294,-279)))return;
+  gymMedianHedge(panel);
   const face=(from,to,depth,y,height,thickness,color)=>panel(at(from,depth),at(to,depth),y,height,thickness,color);
   const stone=0x4e4442,frame=0x343d3d,glass=0x546863;
   const bays=[[-3.3,3.3,stone],[3.3,7.25,0xd4d0c6],[7.25,13.6,0xb76c45]];

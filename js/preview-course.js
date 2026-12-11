@@ -8,7 +8,7 @@ export function previewCourse(route) {
   if (route.variantId === 'heart-5') return visionCourse(route.geometry);
   if (route.variantId === 'central-52') {
     const legs=centralGroundLegs(route.geometry);
-    return {coordinates:legs.flatMap(g=>g.coordinates),legIds:legs.flatMap(g=>g.coordinates.map(()=>g.segmentId)),clearanceGeometry:legs.map(g=>g.coordinates)};
+    return {coordinates:legs.flatMap(g=>g.coordinates),version:legs[0]?.courseVersion,legIds:legs.flatMap(g=>g.coordinates.map(()=>g.segmentId)),clearanceGeometry:legs.map(g=>g.coordinates)};
   }
   const original = route.geometry.flatMap(leg => leg.coordinates);
   if (route.variantId !== 'harbor-108') return {coordinates: original};
