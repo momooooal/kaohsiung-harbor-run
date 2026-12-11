@@ -221,7 +221,8 @@ export function mountPreview(data,route,sectionId){
   const fixed=new THREE.Group();scene.add(fixed);
   const structures=routeLandmarks(fixed,sceneryPoints);
   const ground=new THREE.Mesh(box,land);ground.scale.set(620,.8,620);ground.position.y=-.6;scene.add(ground);
-  const collisions=corridorCollisions(points);
+  const walks=nearbyWalks(home,project);
+  const collisions=corridorCollisions(points,walks.map(w=>[w.join,...w.points]));
   if(city)collisions.add(city.scene);
   collisions.add(fixed);
   const controller=new AbortController(),opt={signal:controller.signal},keys=new Set();
@@ -236,7 +237,6 @@ export function mountPreview(data,route,sectionId){
   points=harbor?full:main;lengths=harbor?fullLengths:mainLengths;total=lengths.at(-1);
   let station=null,previousMode=null;
   const clamp=THREE.MathUtils.clamp;
-  const walks=nearbyWalks(home,project);
   const portals=stationModule?.stationPortals(raw,i=>fullLengths[laneIndices[rawIndices[i]]])??[];
   const services=audit?harborServices(data,route,project,scene,stage,()=>{keys.clear();stage.focus({preventScroll:true});},
     harbor?enterStation:null,walks,beginWalk,portals.map(p=>poseAt(p.at,0).p)):null;
@@ -302,12 +302,13 @@ export function mountPreview(data,route,sectionId){
     if(!portal||Math.abs(portal.at-distance)>85)return false;
     station.begin(portal,distance,offset);previousMode=mode;if(mode!=='cane')setMode('walk');
     el('preview-mode').disabled=true;el('preview-travel').disabled=true;guides.disabled=true;
+    if(spur)spur.disabled=true;
     services?.setVisiting(true);
     keys.clear();look=pitch=0;dirty=true;stage.focus({preventScroll:true});
     return true;
   }
   function useSpur(enabled){
-    if(!hasSpur||enabled===spurEnabled)return;
+    if(!hasSpur||visit||station?.active||enabled===spurEnabled)return;
     const onMain=distance>lengths[forkIndex];
     if(onMain&&!enabled&&distance<fullLengths[joinIndex])distance=mainLengths[forkIndex];
     else if(onMain)distance+=enabled?fullLengths[joinIndex]-mainLengths[forkIndex]:mainLengths[forkIndex]-fullLengths[joinIndex];

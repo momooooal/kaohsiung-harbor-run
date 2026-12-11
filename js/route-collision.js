@@ -1,10 +1,10 @@
 // Broad phase restricted to the playable corridor. Large merged street meshes
 // get triangle-level cells; instanced street furniture keeps its local bounds.
-export function corridorCollisions(points) {
+export function corridorCollisions(points, approaches=[]) {
   const size=12, allowed=new Set(), cells=new Map();
   const key=(x,z)=>x+','+z,cell=n=>Math.floor(n/size);
-  for(let i=1;i<points.length;i++){
-    const a=points[i-1],b=points[i],steps=Math.max(1,Math.ceil(a.distanceTo(b)/6));
+  for(const path of [points,...approaches])for(let i=1;i<path.length;i++){
+    const a=path[i-1],b=path[i],steps=Math.max(1,Math.ceil(a.distanceTo(b)/6));
     for(let j=0;j<=steps;j++){const x=cell(THREE.MathUtils.lerp(a.x,b.x,j/steps)),z=cell(THREE.MathUtils.lerp(a.z,b.z,j/steps));
       for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)allowed.add(key(x+dx,z+dz));}
   }

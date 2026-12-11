@@ -4,6 +4,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { publicItems } from '../js/data.js';
+import { corridorCollisions } from '../js/route-collision.js';
+import { nearbyWalks, serviceEntryLink } from '../js/nearby-walks.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const exports = {};
@@ -13,6 +15,20 @@ globalThis.THREE = exports;
 const { MODES, makeActor, makeWorld, stepMovement } = await import('../js/explore.js');
 
 assert.equal(exports.REVISION, '128');
+const project=([lat,lon])=>new THREE.Vector3((lon-120.29)*102820,0,(22.61-lat)*110750);
+const terminal=route=>nearbyWalks(route,project).find(w=>w.id==='terminal');
+const harborEntry=terminal('harbor-108'),centralEntry=terminal('central-52');
+assert.ok(harborEntry.join.distanceTo(centralEntry.join)>15);
+assert.ok(harborEntry.points.at(-1).equals(centralEntry.points.at(-1)));
+assert.deepEqual(serviceEntryLink('central-52','central-lrt-c9'),serviceEntryLink('central-52','terminal'));
+// A post beside the service destination must collide even when the running
+// route itself never enters that part of the scene.
+const v=(x,z)=>new THREE.Vector3(x,.6,z);
+const accessCollision=corridorCollisions([v(0,0),v(5,0)],[[v(100,0),v(110,0)]]);
+const post=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial());
+post.position.copy(v(105,0));accessCollision.add(post);
+assert.ok(Number.isFinite(accessCollision.distance(v(103,0),v(107,0),0,true)));
+assert.equal(accessCollision.distance(v(103,1),v(107,1),0,true),Infinity);
 const scene = new THREE.Scene();
 makeWorld(scene);
 assert.ok(scene.children.length > 50, '3D 場景應包含地面、港灣、街景與任務節點');
