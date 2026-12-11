@@ -51,7 +51,38 @@ export function whaleRailJoin(a,b){
   return [[ordered[0],at(start,centre)],[at(end,centre),ordered[1]]];
 }
 
-export function whaleGrassReserve({panel,beam,P,tree}){
+function crossingNotice(group,beam,P,panel){
+  // Looking east from walking panorama 14wUvKZo9hDponyBMoUrhg,
+  // November 2025: a two-column yellow notice faces the promenade.
+  const d=length-2.42,s=-halfWidth-.22,p=at(d,s);
+  beam(P(p,.07),P(p,2.32),.045,0x97a09a);
+  beam(P(p,.08),P(p,.49),.047,0x464944);
+  panel(at(d-.225,s),at(d+.225,s),1.69,.76,.048,0x514d41);
+  const canvas=document.createElement('canvas');canvas.width=160;canvas.height=256;
+  const ctx=canvas.getContext('2d');
+  if(ctx){
+    ctx.fillStyle='#e5aa38';ctx.fillRect(0,0,160,256);
+    ctx.fillStyle='#252826';ctx.font='bold 41px "Microsoft JhengHei", sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    for(const [column,x] of [['請勿停留於',115],['輕軌軌道區',45]]){
+      Array.from(column).forEach((c,i)=>ctx.fillText(c,x,30+48*i));
+    }
+    const map=new THREE.CanvasTexture(canvas);map.encoding=THREE.sRGBEncoding;
+    const surface=new THREE.MeshLambertMaterial({map});
+    surface.addEventListener('dispose',()=>map.dispose());
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(.423,.733),surface);
+    const face=at(d,s-.026),out=at(d,s-1);
+    sign.position.set(face[0],1.69,face[1]);sign.lookAt(out[0],1.69,out[1]);group(...p).add(sign);
+  }
+  // Rounded steel hoop on the city-side landing, next to the open passage.
+  const a=at(length+1.10,halfWidth+.38),b=at(length+2.31,halfWidth+.38);
+  beam(P(a,.09),P(a,.85),.033,0x767c75);beam(P(b,.09),P(b,.85),.033,0x767c75);
+  const left=at(length+1.20,halfWidth+.38),right=at(length+2.21,halfWidth+.38);
+  beam(P(a,.85),P(left,.95),.033,0x767c75);beam(P(left,.95),P(right,.95),.033,0x767c75);
+  beam(P(right,.95),P(b,.85),.033,0x767c75);
+}
+
+export function whaleGrassReserve({panel,beam,P,tree,group}){
   // A single ground surface spans both tracks, with continuous steel rails
   // and a separate street-side pavement. Boards stop short of the rail slots.
   const halfCrossing=2.02;
@@ -77,11 +108,14 @@ export function whaleGrassReserve({panel,beam,P,tree}){
     for(const land of [-halfWidth-.28,halfWidth+.28]){
       for(const offset of [1.12,1.76,2.4]){
         const foot=at(length+side*offset,land);
+        if(land>0&&side>0)continue; // The steel hoop occupies this side.
+        if(land<0&&side<0&&offset===2.4)continue; // The notice occupies this post.
         beam(P(foot,.075),P(foot,.81),.046,0xc6a366);
         for(const h of [.43,.66])beam(P(foot,h),P(foot,h+.058),.048,0xe6e2cf);
       }
     }
   }
+  crossingNotice(group,beam,P,panel);
   // Trees in the setback lawn across the promenade. Leave the transverse
   // path and both timber landings unobstructed.
   for(const [d,s,size] of [[length-11,-13.2,1.04],[length+1,-16,.91],[length+14,-14.2,1.10]]){

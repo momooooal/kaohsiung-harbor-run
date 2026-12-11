@@ -19,7 +19,7 @@ export function corridorDetails({nearby,key,group,points,beam,panel,slab,P,tree}
   binhaiQuayPavilion({nearby,key,beam,panel,slab,P});
   urbanSpotlight({nearby,key,group,panel,beam,P});
   minshengArchedFrontage({nearby,key,panel,beam,P,slab});
-  if(nearby.has(key(224,-532)))whaleGrassReserve({panel,beam,P,tree});
+  if(nearby.has(key(224,-532)))whaleGrassReserve({panel,beam,P,tree,group});
   // Chenggong Bridge (OSM area 432381353). The pair of light-rail tracks
   // crosses a separate deck to its west. The photographed pavement and
   // railing follow the traffic bridge, including the eastern running line.
