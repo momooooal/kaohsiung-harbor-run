@@ -1,8 +1,110 @@
 import {c9Point as at} from './c9-passenger-walk.js';
+import {surfaceTexture} from './daylight.js';
+
+const glassFace=u=>35.66-.175*u;
+
+// March 2024 ground-level views CIHM0ogKEICAgIC91s6cYQ and
+// CIHM0ogKEICAgIC91o7TOg. Keep the chamber under the vehicle deck
+// distinct from the outdoor platform. The joints and lamp spacing are approximate.
+function porticoFinishes(parent,bays){
+  const granite=surfaceTexture('concrete_pavement_02.jpg');
+  const sheet=document.createElement('canvas');sheet.width=sheet.height=256;
+  const ctx=sheet.getContext('2d');
+  ctx.fillStyle='#bfc1c2';ctx.fillRect(0,0,256,256);
+  for(let row=0;row<8;row++){
+    const y=32*row;
+    ctx.fillStyle='#7c8184';ctx.fillRect(0,y,256,2);
+    ctx.fillStyle='#cbcdce';ctx.fillRect(0,y+2,256,1);
+    ctx.fillStyle='#909597';ctx.fillRect(row%2?128:0,y+3,1,29);
+  }
+  const lining=new THREE.CanvasTexture(sheet);lining.encoding=THREE.sRGBEncoding;
+  for(const [underside,map] of [[false,granite],[true,lining]]){
+    map.wrapS=map.wrapT=THREE.RepeatWrapping;map.anisotropy=4;
+    const pos=[],uv=[],index=[];
+    for(let i=0;i<bays.length;i++){
+      const [u,far,curb,wall]=bays[i];
+      // Each bay uses the same UV frame as its neighbours through the bend.
+      for(const v of [underside?far-1.8:curb,Math.max(wall+1.25,glassFace(u)+.18)]){
+        const [x,z]=at(u,v);pos.push(x,underside?5.08:.143,z);
+        uv.push(u/(underside?4.8:3.6),v/(underside?1.95:2.1));
+      }
+      if(i){const a=2*i-2;index.push(a,a+1,a+2,a+2,a+1,a+3);}
+    }
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    geometry.setIndex(index);geometry.computeVertexNormals();
+    const material=new THREE.MeshLambertMaterial({map,side:underside?THREE.BackSide:THREE.FrontSide});
+    if(!underside)material.onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        float stoneTone=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+        diffuseColor.rgb=(.085+stoneTone*.95)*vec3(.93,.97,1.0);`);
+    };
+    material.addEventListener('dispose',()=>map.dispose());
+    const mesh=new THREE.Mesh(geometry,material);mesh.receiveShadow=true;parent.add(mesh);
+  }
+}
+
+// The low end of the silver shell is northwest of the doors. It dips to
+// the paving there and rises again beside the glazing. The upper storeys
+// already belong to terminalEnvelope. Model only the visible part below.
+function lowerMetalWing(parent){
+  const sections=[[-32,43.9,2.75],[-28,42.2,1.37],[-24,40.8,.55],[-20,39.52,.28],
+    [-16,38.32,.25],[-12,37.25,.24],[-8,36.22,.31],[-4,35.36,.55],
+    [0,34.60,1.04],[4,33.94,1.98],[8,33.31,3.36],[12,32.67,4.97]];
+  const pos=[],colors=[],tone=new THREE.Color();
+  function face(a,b,c,d,ink){
+    tone.setHex(ink).convertSRGBToLinear();
+    for(const [u,v,y] of [a,b,c,a,c,d]){
+      const [x,z]=at(u,v);pos.push(x,y,z);colors.push(tone.r,tone.g,tone.b);
+    }
+  }
+  const point=([u,v,base],t,inset=0)=>[u,v+.36*(1-t)*(1-t)+inset,base+(5.12-base)*t];
+  for(let i=1;i<sections.length;i++){
+    const a=sections[i-1],b=sections[i];
+    face(point(a,0,.13),point(b,0,.13),point(b,1,.13),point(a,1,.13),0x313d44);
+    face(point(a,0),point(a,0,1.2),point(b,0,1.2),point(b,0),0x596267);
+    for(const [lo,hi,ink] of [[0,.223,0x7d888e],[.23,.456,0x929ba0],
+      [.463,.684,0xa2aaae],[.748,.856,0xb3bbbe],[.916,1,0xbbc3c7]]){
+      face(point(a,lo),point(b,lo),point(b,hi),point(a,hi),ink);
+    }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  geometry.computeVertexNormals();
+  parent.add(new THREE.Mesh(geometry,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})));
+}
+
+function dropOffMarkers(parent,band){
+  // The ground-level March 2024 approach (CIHM0ogKEICAgIC91o6pHA)
+  // shows slender grey markers between the taxi kerb and the shelter piers.
+  const canvas=document.createElement('canvas');canvas.width=128;canvas.height=256;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#666e70';ctx.fillRect(0,0,128,256);
+  ctx.fillStyle='#f0f1e9';ctx.textBaseline='middle';ctx.textAlign='center';
+  ctx.font='bold 45px "Microsoft JhengHei",sans-serif';
+  [...'下客區'].forEach((letter,i)=>ctx.fillText(letter,64,62+i*54));
+  const texture=new THREE.CanvasTexture(canvas);texture.encoding=THREE.sRGBEncoding;
+  const painting=new THREE.MeshLambertMaterial({map:texture});
+  painting.addEventListener('dispose',()=>texture.dispose());
+  const positions=[],uv=[],indices=[];
+  for(const [u,v] of [[8.8,24.24],[44,18.73]]){
+    band([u,v-.26],[u,v+.26],.90,1.49,.16,0x626a6c);
+    const start=positions.length/3;
+    const left=at(u+.092,v+.245),right=at(u+.092,v-.245);
+    for(const [[x,z],y] of [[left,.20],[right,.20],[right,1.58],[left,1.58]])positions.push(x,y,z);
+    uv.push(0,0,1,0,1,1,0,1);
+    indices.push(start,start+1,start+2,start,start+2,start+3);
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geometry.setIndex(indices);geometry.computeVertexNormals();
+  parent.add(new THREE.Mesh(geometry,painting));
+}
 
 // Ground only; the white structure overhead carries the vehicle deck.
 // Keep the hall doors closed at the end of the visit.
-export function c9LobbyFront({slab,panel,beam,P,tree}){
+export function c9LobbyFront({slab,panel,beam,P,tree,group}){
   function patch(corners,y,color,profile){
     const ring=corners.map(p=>at(...p));slab([...ring,ring[0]],y,color,profile);
   }
@@ -45,10 +147,16 @@ export function c9LobbyFront({slab,panel,beam,P,tree}){
   // connect on the same level. No connecting strip crosses the planted ends.
   const bays=[[-40,25.9,36.2,46.8],[-24,19.9,31.6,40.7],[-8,15.7,28.3,35.7],
     [6,11.7,24.4,34.1],[21,8.7,21.2,31.9],[38,7.9,18.9,27.5],[55,7.9,17.0,25.0]];
+  const hall=group(...at(6,25));
+  porticoFinishes(hall,bays);lowerMetalWing(hall);dropOffMarkers(hall,band);
   for(let i=1;i<bays.length;i++){
-    const [a,far,near,wall]=bays[i-1],[b,f,n,w]=bays[i];
+    const [a,far,near]=bays[i-1],[b,f,n]=bays[i];
     patch([[a,far],[b,f],[b,n],[a,near]],.092,0x727573);
-    patch([[a,near],[b,n],[b,w],[a,wall]],.143,stone);
+    for(const t of [.24,.76]){
+      const light=at(a+(b-a)*t,near+(n-near)*t+2.5);
+      beam(P(light,5.005),P(light,5.075),.125,0x777f83);
+      beam(P(light,4.990),P(light,5.019),.090,0xeeeada);
+    }
     band([a,near],[b,n],.135,.019,.12,0xdfb34c);
     if(a!==-8)band([a+.6,(near+far)/2],[a+3.2,(near+far)/2-.52],.099,.009,.12,0xe5e2d8);
     const corners=[[a,far-2.3],[b,f-2.3],[b,n+1.7],[a,near+1.7]];
@@ -68,8 +176,7 @@ export function c9LobbyFront({slab,panel,beam,P,tree}){
   }
   // The glass entrance and round silver column are visible on the hall side
   // of the covered grey forecourt. Recess the doors behind the walking end.
-  const facade=u=>35.66-.175*u;
-  const face=(a,b,y,h,d,color,offset=0)=>band([a,facade(a)+offset],[b,facade(b)+offset],y,h,d,color);
+  const face=(a,b,y,h,d,color,offset=0)=>band([a,glassFace(a)+offset],[b,glassFace(b)+offset],y,h,d,color);
   for(let u=3;u<53;u+=2.5){
     face(u,u+2.5,2.21,4.22,.095,glass);
     face(u,u+.066,2.19,4.14,.12,metal,-.08);
@@ -86,6 +193,6 @@ export function c9LobbyFront({slab,panel,beam,P,tree}){
     face(u+.10,u+2.32,1.36,.045,.06,0xb6bfbc,-.14);
     face(u-.2,u+2.6,3.08,.065,.35,0xefead7,-.25);
   }
-  beam(P(at(12.8,facade(12.8)-.28),.14),P(at(12.8,facade(12.8)-.28),5.25),.85,0xaab0ae);
+  beam(P(at(12.8,glassFace(12.8)-.28),.14),P(at(12.8,glassFace(12.8)-.28),5.25),.85,0xaab0ae);
   face(3,33,4.48,.24,1.22,0x9da6a5);
 }

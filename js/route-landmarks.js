@@ -128,7 +128,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     zhongshanShopHouses({nearby,key,group});
     changshengParkEdge({nearby,key,panel,tree});
     terminalC9Frontage({nearby,key,panel,beam,P,tree,slab});
-    if(nearby.has(key(370,-163)))c9LobbyFront({panel,beam,P,slab,tree});
+    if(nearby.has(key(370,-163)))c9LobbyFront({panel,beam,P,slab,tree,group});
     haibianArcade({nearby,key,panel,slab});
     decathlonForecourt({nearby,key,group,panel,slab,beam,P,tree});
     kaixuanLinkStructures({nearby,key,group,panel,beam,P,tree,slab});
