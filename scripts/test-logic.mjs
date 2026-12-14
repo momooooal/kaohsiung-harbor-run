@@ -6,6 +6,8 @@ import vm from 'node:vm';
 import { publicItems } from '../js/data.js';
 import { corridorCollisions } from '../js/route-collision.js';
 import { nearbyWalks, serviceEntryLink } from '../js/nearby-walks.js';
+import {r9World,r9Local,gateS,gateX,hallPath,walkToLift,walkToRide,downPath,
+  walkLine,treadY,stairY,rightUp,landing,inclineLength,rise} from '../data/r9-concourse.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const exports = {};
@@ -30,6 +32,30 @@ post.position.copy(v(105,0));accessCollision.add(post);
 assert.ok(Number.isFinite(accessCollision.distance(v(103,0),v(107,0),0,true)));
 assert.equal(accessCollision.distance(v(103,1),v(107,1),0,true),Infinity);
 const scene = new THREE.Scene();
+// Both approaches must pass the open lane and remain separate at Exit 1.
+const courtWalk=walkLine([...hallPath,...walkToRide]);
+const liftWalk=walkLine([...hallPath,...walkToLift]);
+for(const path of [courtWalk,liftWalk]){
+  const gate=path.at(gateS-hallPath[0][1],1);
+  assert.equal(gate.x,gateX);
+  assert.equal(gate.width,0);
+  for(let d=0;d<path.length;d+=.15){
+    const {x,s}=path.at(d);
+    const p=r9World(x,s);
+    const [across,along]=r9Local([p.x,p.z]);
+    assert.ok(Math.hypot(x-across,s-along)<1e-6);
+    if(path===liftWalk)assert.ok(s<=-12,'輪椅不得進入電扶梯或樓梯');
+  }
+}
+assert.equal(courtWalk.at(courtWalk.length).x,rightUp);
+assert.deepEqual(downPath[0],[rightUp,landing,0]);
+assert.equal(treadY(landing),stairY(landing));
+assert.equal(stairY(downPath.at(-1)[1]),0);
+assert.equal(treadY(inclineLength),rise);
+for(let s=-.5;s<landing;s+=.02){
+  assert.ok(treadY(s+.02)>=treadY(s)&&treadY(s+.02)-treadY(s)<.02);
+  assert.ok(stairY(s+.02)>=stairY(s)&&stairY(s+.02)-stairY(s)<.18);
+}
 makeWorld(scene);
 assert.ok(scene.children.length > 50, '3D 場景應包含地面、港灣、街景與任務節點');
 

@@ -1,0 +1,69 @@
+// Local x is right facing Exit 1, s increases towards the park. The mean
+// axis of OSM ways 683356245/251 runs west and slightly north. Dimensions
+// and relative levels are visual estimates, not an accessibility survey.
+const foot=[1088.3,-1652.05],head=[1069.95,-1654.65];
+export const r9Azimuth=Math.atan2(foot[0]-head[0],foot[1]-head[1]);
+const east=Math.cos(r9Azimuth),north=Math.sin(r9Azimuth);
+export const inclineLength=Math.hypot(head[0]-foot[0],head[1]-foot[1]);
+export const rise=9.2;
+export const b1=.08-rise;
+export const rightUp=4.38,stairCentre=6.77;
+export const gateX=-7.6,gateS=-37;
+export const pitch=.38;
+export const lastFilmed=12.5; // mid-ascent reference only; not the measured camera location
+export const landing=inclineLength+2.05;
+
+export function r9World(x,s,h=0){
+  return {x:foot[0]+east*x-north*s,y:b1+h,z:foot[1]-north*x-east*s};
+}
+export function r9Local([x,z]){
+  return [(x-foot[0])*east-(z-foot[1])*north,-(x-foot[0])*north-(z-foot[1])*east];
+}
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+export const treadY=s=>rise*clamp((s-.91)/(inclineLength-1.82),0,1);
+export const flights=4,steps=14,rest=1.08;
+export const run=(inclineLength-(flights-1)*rest)/flights;
+export function stairY(s){
+  const i=clamp(Math.floor(s/(run+rest)),0,flights-1);
+  const step=clamp(Math.floor((s-i*(run+rest))*steps/run)+1,0,steps);
+  return (i+step/steps)*rise/flights;
+}
+
+// Each point carries the usable half-width for lateral steering on the
+// guided walk. The return from the shop looks back through the same opening.
+export const hallPath=[
+  [gateX,-45.4,1.18],[gateX,-39.6,.68],[gateX,-38.42,0],[gateX,-35.55,0],
+  [gateX,-34.7,.54],[-8.1,-33.84,.76],[-9.2,-33.28,.88],
+  [-11.55,-33.17,.63],[-14.8,-33.17,.61],[-18.9,-33.17,.72],
+  [-20.32,-32.91,.49],[-20.83,-32.42,.32],[-20.91,-31.82,.31],
+  [-20.47,-31.2,.4],[-19.4,-30.94,.65],[-14.8,-31.08,.56],
+  [-10.85,-31.08,.64],[-8.2,-30.3,.8],[-6.65,-29.05,.85],
+  [-5.2,-26.3,1.1],[-3,-23,1.5],[-.9,-20.15,1.65],[1.75,-17,1.8]
+];
+export const walkToLift=[[7.8,-14.7,1.2],[11.75,-13.65,.84],[12.42,-13.15,.5],[12.6,-12,.42]];
+export const walkToRide=[[3.5,-13.1,1.6],[4.36,-8.5,1.22],[rightUp,-4,.96],[rightUp,-1.66,.28],[rightUp,-.55,0]];
+export const downPath=[
+  [rightUp,landing,0],[rightUp+.4,landing+.46,.16],[stairCentre-.5,landing+.46,.18],
+  [stairCentre,landing,.18],[stairCentre,inclineLength,.35],[stairCentre,0,.35],
+  [stairCentre,-1.27,.42],[stairCentre-.7,-2.2,.4],[rightUp,-3.21,0]
+];
+
+export function walkLine(vertices){
+  const distances=[0];
+  for(let i=1;i<vertices.length;i++){
+    const [x,s]=vertices[i],prev=vertices[i-1];
+    distances.push(distances[i-1]+Math.hypot(x-prev[0],s-prev[1]));
+  }
+  const length=distances.at(-1);
+  function at(d,side=0){
+    d=clamp(d,0,length);
+    let i=1;
+    while(i<vertices.length-1&&distances[i]<d)i++;
+    const [x,s,w]=vertices[i-1],[xx,ss,ww]=vertices[i];
+    const len=distances[i]-distances[i-1],u=(d-distances[i-1])/len;
+    const dx=(xx-x)/len,ds=(ss-s)/len,width=w+(ww-w)*u;
+    const t=clamp(side,-width,width);
+    return {x:x+dx*len*u+ds*t,s:s+ds*len*u-dx*t,dx,ds,width,side:t};
+  }
+  return {at,length};
+}

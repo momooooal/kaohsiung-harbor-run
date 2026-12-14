@@ -78,7 +78,7 @@ for(const ring of penglaiShelters)restoredFootprints.add(ring[0].map(Math.round)
 restoredFootprints.add(parkShowcase[0].map(Math.round).join());
 for(const key of restroomShellKeys)restoredFootprints.add(key);
 for(const id of linhaiFootprints)restoredFootprints.add(id);
-export function routeLandmarks(parent,points,precinctOnly=false) {
+export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false) {
   const box=new THREE.BoxGeometry(),round=new THREE.CylinderGeometry(1,1,1,10);
   const material=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});
   const batches=new Map(),groups=new Map(),dummy=new THREE.Object3D(),axis=new THREE.Vector3(0,1,0);
@@ -241,6 +241,7 @@ export function routeLandmarks(parent,points,precinctOnly=false) {
     if(f.coral.some(p=>nearby.has(key(...p))))coralFrontage(f.coral,facade);
     if(f.terminal.some(p=>nearby.has(key(...p))))terminalEnvelope(f.terminal,facade,streets.roads,points);
     for(const id of ['music','centralMrt','r13East','r13West']){
+      if(id==='centralMrt'&&hasR9Model)continue; // Same surveyed outline, modelled by r9-exit.
       const line=f[id];if(!line.some(p=>nearby.has(key(...p))))continue;
       const xs=line.map(p=>p[0]),min=Math.min(...xs),span=Math.max(1,Math.max(...xs)-min);
       const height=p=>{

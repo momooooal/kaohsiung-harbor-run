@@ -37,7 +37,7 @@ export function mobilityTip(mode, place, metres) {
   return mode === 'run' ? '經過路口或輕軌平交道時放慢腳步，依號誌穿越。' : '沿步道健走，經過街口請沿行穿線通過。';
 }
 
-export function harborServices(data, route, project, scene, stage, focusStage, enterStation, walks=[], beginWalk, portals=[]) {
+export function harborServices(data, route, project, scene, stage, focusStage, enterStation, walks=[], beginWalk, portals=[], viewConcourse) {
   const host = document.getElementById('nearby-services'), dialog = document.getElementById('service-visit');
   const menu = dialog.querySelector('.visit-actions'), reply = dialog.querySelector('.visit-reply');
   const tips = document.getElementById('mobility-tip');
@@ -76,7 +76,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
   dialog.onclose = () => focusStage();
   let nearby = [], signature = '', priorTip = '',currentMode;
   function visit(place) {
-    if (!nearby.includes(place)) return;
+    if (!nearby.includes(place)&&!(viewConcourse&&place.p.poiId==='r9')) return;
     const {p,resource,services,name} = place;
     dialog.querySelector('h3').textContent = name;
     const entrance=resource.display?.entrance || p.address || '';
@@ -115,6 +115,15 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     link.hidden=!url;
     if(url){link.href=url;link.textContent=(target?.infoUrl?'查看地點資訊':p.publicGuide.label)+' ↗';}
     menu.firstChild?.click();
+    if(p.poiId==='r9'&&viewConcourse){
+      const panel=document.createElement('details'),summary=document.createElement('summary');
+      const intro=document.createElement('p'),button=document.createElement('button');
+      summary.textContent='1 號出口與穿堂';
+      intro.textContent='從 B1 付費區的畫作旁開始。離開站內探索時，會回到目前的跑線位置。';
+      button.type='button';button.className='btn dark';button.textContent='查看站內';
+      button.onclick=()=>{viewConcourse();dialog.close();};
+      panel.append(summary,intro,button);menu.after(panel);
+    }
     if(place.walk){
       const details=document.createElement('details'),heading=document.createElement('summary');
       const explanation=document.createElement('p'),go=document.createElement('button');
@@ -132,6 +141,8 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     for (const place of places) {
       const anchor=place.doors.reduce((best,door)=>door.distanceToSquared(position)<best.distanceToSquared(position)?door:best,place.point);
       const distance=anchor.distanceTo(position);
+      // Show the station card at Wufu, keeping the marker at the station.
+      const isParkStation=viewConcourse&&place.p.poiId==='r9';
       const radius=place.interactionRadius ?? 52;
       const entranceRange=place.doors.length?Math.max(24,radius):radius;
       place.marker.position.set(anchor.x,anchor.y+2.7,anchor.z);
@@ -141,7 +152,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
         const size=Math.min(1.7,place.marker.position.distanceTo(camera.position)*.063);
         place.marker.scale.set(size,size,1);
       }
-      if (distance < entranceRange) available.push({place,distance});
+      if (distance < entranceRange || (isParkStation&&distance<211)) available.push({place,distance});
     }
     available.sort((a,b)=>a.distance-b.distance);
     nearby=available.map(a=>a.place);
@@ -170,7 +181,11 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     host.hidden=inside;tips.hidden=inside;
     if(inside)for(const place of places)place.marker.visible=false;
   }
-  return {update,pick,setVisiting,dispose(){
+  function openStationCard(){
+    const place=places.find(item=>item.p.poiId==='r9');
+    if(place)visit(place);
+  }
+  return {update,pick,setVisiting,openStationCard,dispose(){
     host.hidden=false;tips.hidden=false;
     dialog.onclose=null;if(dialog.open)dialog.close();host.replaceChildren();
     for(const p of places)scene.remove(p.marker);

@@ -1,0 +1,228 @@
+import {b1,gateX,gateS,hallPath,walkToRide,walkToLift,downPath,walkLine,stairY,treadY,
+  r9World,r9Azimuth,landing,rightUp,inclineLength,rise} from '../data/r9-concourse.js';
+import {stationModel} from './r9-model.js';
+import {concourse} from './r9-hall.js';
+import {canopy,exitCourt} from './r9-exit.js';
+import {MODES} from './explore.js';
+import {restingContactY} from './route-actor.js';
+
+const approach=walkLine([...hallPath,...walkToRide]);
+const lift=walkLine([...hallPath,...walkToLift]);
+const descent=walkLine(downPath);
+const fareAt=gateS-hallPath[0][1];
+const clip=THREE.MathUtils.clamp;
+const hallEnd=approach.length-(downPath.at(-1)[1]*-1+walkToRide.at(-1)[1]);
+
+export function centralParkVisit({scene,stage,camera,mini,status,access,sky,finish,focus,resetLook,signal,loadPark}){
+  const roof=stationModel(scene);
+  canopy(roof);roof.finish();
+  roof.group.traverse(o=>o.layers.enable(0));
+  const light=new THREE.HemisphereLight(0xfffcf4,0xb1b8c2,1.06);
+  const sun=new THREE.DirectionalLight(0xfff6dd,.46);sun.position.set(28,32,11);
+  for(const lamp of [sun,light]){lamp.layers.set(1);scene.add(lamp);}
+  sky.layers.enable(1);
+  const ui=document.createElement('div');
+  ui.className='r9-controls';ui.hidden=true;
+  ui.innerHTML='<div><span></span><button type="button">回到跑線</button></div><button type="button" class="r9-action"></button>';
+  const label=ui.querySelector('span'),back=ui.querySelector('button'),action=ui.lastElementChild;
+  action.hidden=true;stage.append(ui);
+  let model,gate,escalator,player,path,phase,at,offset,heading,sign,stride;
+  let enabled=false,open=0,requested=false,eye,manualLook=0,returningToGate=false;
+  function stop(){
+    if(!enabled)return;
+    enabled=false;
+    camera.layers.set(0);
+    player?.traverse(o=>o.layers.set(0));player=null;
+    model.dispose();model=gate=escalator=null;
+    for(const key of ['stationDistance','level','r9','r9S','r9Height'])delete status.dataset[key];
+    ui.hidden=action.hidden=true;mini.canvas.setAttribute('aria-label','路徑與面向');
+    access.textContent='';
+  }
+  function leave(){stop();finish();}
+  function begin(wheelchair){
+    const park=r9World(rightUp,landing,rise);
+    loadPark(new THREE.Vector3(park.x,park.y,park.z));
+    model=stationModel(scene);
+    gate=concourse(model);
+    escalator=exitCourt(model);model.finish();
+    roof.group.visible=true;
+    enabled=true;camera.layers.set(1);
+    path=wheelchair?lift:approach;
+    phase='hall';at=offset=stride=open=0;requested=false;returningToGate=false;
+    sign=1;heading=0;manualLook=1.29;eye=0;
+    mini.canvas.setAttribute('aria-label','中央公園站穿堂、驗票口及 1 號出口');
+    ui.hidden=false;
+  }
+  function choose(){
+    if(!enabled||action.hidden)return;
+    if(phase==='top'){
+      phase='stairs';at=0;offset=0;
+    }else if(phase==='board'){
+      phase='ride';at=walkToRide.at(-1)[1];offset=0;sign=1;
+    }else if(phase==='hall'){
+      requested=true;
+    }
+    action.hidden=true;resetLook();focus();
+  }
+  back.onclick=leave;action.onclick=choose;
+  for(const event of ['pointerdown','pointerup','pointermove'])ui.addEventListener(event,e=>e.stopPropagation());
+  stage.addEventListener('keydown',event=>{
+    if(!enabled||event.target!==stage||event.repeat)return;
+    if(event.key==='Enter'||event.key===' '){event.preventDefault();choose();}
+  },{signal});
+  const miniPoint=(x,s)=>[81+x*1.49,35-s*1.39];
+  function map(p,theta){
+    mini.clearRect(0,0,150,110);
+    mini.beginPath();
+    const line=[...hallPath,...(path===lift?walkToLift:walkToRide)];
+    if(path!==lift)line.push([rightUp,landing],...downPath);
+    line.forEach(([x,s],i)=>mini[i?'lineTo':'moveTo'](...miniPoint(x,s)));
+    mini.strokeStyle='#136958';mini.lineWidth=1.8;mini.stroke();
+    mini.fillStyle='#164240';mini.font='bold 12px sans-serif';
+    mini.fillText('閘門',80,94);mini.fillText('1 號出口',23,15);
+    mini.fillText('電梯',107,56);
+    mini.save();mini.translate(...miniPoint(p.x,p.s));mini.rotate(theta);
+    mini.beginPath();mini.moveTo(0,-6);mini.lineTo(-4,4);mini.lineTo(4,4);mini.closePath();
+    mini.fillStyle='#bc4714';mini.fill();mini.restore();
+  }
+  function advance(dt,input,turn){
+    let motion=0;
+    if(phase==='ride'){
+      // Once on the escalator, stay on one tread. Pausing also stops the belt.
+      at=Math.min(landing,at+dt*.62);
+      if(at>=landing)phase='top';
+    }else if(phase==='stairs'){
+      const next=clip(at+input*dt*1.42,0,descent.length);
+      motion=next-at;at=next;
+      if(at>=descent.length){
+        phase='hall';at=hallEnd;sign=-1;offset=0;
+        // On reaching the lower landing, guide the user back with ↑.
+        returningToGate=true;
+      }
+    }else if(phase==='hall'||phase==='board'){
+      const follow=returningToGate?-input:input;
+      if(phase==='board'&&follow<0)phase='hall';
+      let next=clip(at+follow*dt*1.85,0,path.length);
+      if(requested){
+        open=Math.min(1,open+dt*2.2);
+        if(Math.abs(at-fareAt)>2.1){requested=false;}
+      }else open=Math.max(0,open-dt*3.5);
+      if(open<1){
+        if(at<fareAt)next=Math.min(fareAt-1.42,next);
+        else next=Math.max(fareAt+1.42,next);
+      }
+      gate(open);
+      const axis=path.at(next,offset+turn*(follow?Math.sign(follow):sign)*dt*1.1);
+      const r=path===lift?.385:.278;
+      const isBlocked=q=>model.blocked(q.x,q.s,0,r)||roof.blocked(q.x,q.s,0,r);
+      if(!isBlocked(axis))offset=axis.side;
+      else if(!isBlocked(path.at(next,0)))offset=0;
+      else next=at;
+      motion=next-at;at=next;
+      if(at>=path.length&&path===approach)phase='board';
+    }
+    if(motion)sign=Math.sign(motion);
+    stride+=Math.abs(motion);
+    return motion;
+  }
+  function pose(){
+    if(phase==='ride'||phase==='top'){
+      escalator(at);
+      return {x:rightUp,s:at,h:treadY(at),ds:1,dx:0};
+    }
+    if(phase==='stairs'){
+      const p=descent.at(at);
+      return {...p,h:stairY(p.s)};
+    }
+    return {...path.at(at,offset),h:0};
+  }
+  function describe(p){
+    const fareStop=phase==='hall'&&Math.abs(Math.abs(at-fareAt)-1.42)<.025&&!requested;
+    let button='',hint='',name;
+    if(phase==='top'){
+      name='1 號出口 · 上端平台';button='走旁側樓梯下樓';
+      hint='可走旁側樓梯回穿堂，或回到原跑線位置。';
+    }else if(phase==='ride'){
+      name='1 號出口 · 上行電扶梯';hint='自動上行中，可拖曳環視。';
+    }else if(phase==='stairs'){
+      name='1 號出口 · 固定樓梯';hint='按 ↑ 沿樓梯回到穿堂。';
+    }else if(phase==='board'){
+      name='1 號出口 · 右側';button='搭上行電扶梯';hint='按下按鈕或 Enter 搭乘。';
+    }else if(path===lift&&at>=path.length-.02){
+      name='1 號出口 · 電梯前';hint='電梯門口高差及出站銜接待確認。按 ↓ 原路返回。';
+    }else if(fareStop){
+      name='驗票口';button=at<fareAt?'模擬驗票出站':'模擬驗票進站';
+      hint='點選模擬驗票或按 Enter 開閘，再繼續前進。';
+    }else if(at<fareAt-1.4){
+      name='B1 · 付費區';hint='按 ↑ 前往驗票口，拖曳可環視。';
+    }else if(at<fareAt+1.4)name='驗票口';
+    else if(p.x<-11.3)name='B1 · 商店通道';
+    else if(p.s<-23.6)name='B1 · 閘門外';
+    else name=path===lift?'1 號出口 · 往電梯':'1 號出口 · 開放廣場';
+    if(label.textContent!==name)label.textContent=name;
+    action.hidden=!button;
+    if(button&&action.textContent!==button)action.textContent=button;
+    const note=hint||(returningToGate?'按 ↑ 往回走，按 ↓ 轉向出口。':'按 ↑ 前進、↓ 回走，可拖曳環視。');
+    if(access.textContent!==note)access.textContent=note;
+    const title='中央公園站 · '+name;
+    if(status.textContent!==title)status.textContent=title;
+    status.dataset.level=p.h>=rise-.01?'1F':p.h>.01?'樓層間':'B1';
+    status.dataset.stationDistance=at.toFixed(2);status.dataset.r9=phase;
+    status.dataset.r9S=p.s.toFixed(2);status.dataset.r9Height=(p.h+b1).toFixed(3);
+  }
+  function render({dt,input,turn,look,pitch,third,avatar,renderer,mode}){
+    const motion=advance(dt,input,turn),p=pose();
+    if(motion)manualLook*=Math.exp(-dt*3.6);
+    const targetAngle=Math.atan2(p.dx*sign,p.ds*sign);
+    const delta=targetAngle-heading;
+    heading+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*10));
+    if(!player){
+      player=avatar.root;player.traverse(o=>o.layers.set(1));
+    }
+    const point=r9World(p.x,p.s,p.h);
+    player.position.set(point.x,point.y-restingContactY(mode),point.z);
+    player.rotation.y=r9Azimuth-heading;player.visible=third;
+    avatar.pose(stride,!!motion);
+    const gaze=heading-look+manualLook;
+    const dx=Math.sin(gaze),ds=Math.cos(gaze);
+    eye+= (p.h-eye)*(1-Math.exp(-dt*18));
+    if(third){
+      const target={x:p.x,s:p.s,h:eye+(mode==='wheelchair'?1.04:1.23)};
+      const incline=phase==='ride'?-.38:phase==='stairs'&&p.s>0&&p.s<inclineLength?.41*sign:0;
+      const dy=.27+incline+pitch*.46;
+      let range=Math.min(2.63,model.cameraRange(target,-dx,-ds,dy,2.63),roof.cameraRange(target,-dx,-ds,dy,2.63));
+      if(phase==='ride'||phase==='stairs')range=Math.min(range,.9/Math.max(.01,Math.abs(dx)));
+      player.visible=range>.65;
+      const behind=r9World(p.x-dx*range,p.s-ds*range,target.h+dy*range);
+      camera.position.set(behind.x,behind.y,behind.z);
+      const centre=r9World(p.x,p.s,target.h);
+      camera.lookAt(centre.x,centre.y,centre.z);
+    }else{
+      const toCourt=clip((p.s+26)/10,0,1)*clip((inclineLength-p.s)/6,0,1);
+      const angle=phase==='stairs'&&p.s>0&&p.s<inclineLength?-.35*sign:
+        (phase==='ride'?.36:.245)*toCourt*Math.max(0,ds);
+      camera.position.set(point.x,b1+eye+MODES[mode].eye,point.z);
+      const aim=r9World(p.x+dx,p.s+ds,eye+MODES[mode].eye+Math.tan(pitch+angle-.035));
+      camera.lookAt(aim.x,aim.y,aim.z);
+    }
+    const outdoor=clip((p.s+28)/10,0,1);
+    light.intensity=.75+.03*outdoor;sun.intensity=.18+.81*outdoor;
+    sky.position.copy(player.position);
+    map(p,gaze);describe(p);
+    if(camera.position.y<.18){renderer.render(scene,camera);return;}
+    // The original park is the backdrop above the rim. Draw the cutaway
+    // over it so the city's terrain never covers the stairwell below grade.
+    const background=scene.background,clear=renderer.autoClear;
+    camera.layers.set(0);
+    renderer.render(scene,camera);
+    camera.layers.set(1);sky.visible=false;
+    scene.background=null;renderer.autoClear=false;
+    renderer.clearDepth();
+    renderer.render(scene,camera);
+    renderer.autoClear=clear;scene.background=background;sky.visible=true;
+  }
+  return {begin,render,stop,get active(){return enabled;},
+    updateStreetModel(p){roof.group.visible=Math.hypot(p.x-roof.group.position.x,p.z-roof.group.position.z)<360;},
+    dispose(){stop();ui.remove();roof.dispose();scene.remove(light,sun);sky.layers.disable(1);}
+  };
+}
