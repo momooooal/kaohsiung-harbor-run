@@ -4,7 +4,7 @@ import {aboutPage,mountAbout} from './about.js';
 import {communityPage,mountCivic} from './civic.js?v=participate-20261207';
 import {previewPage,mountPreview} from './route-preview.js?v=walk-position-1';
 let catalog;
-import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=gpx-1214';
+import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=gpx-tabs-1215';
 import {gpxPage,mountGpx} from './gpx.js';
 import { friendlyDirectory } from './friendly-directory.js';
 import {notesSection} from './field-notes.js';
