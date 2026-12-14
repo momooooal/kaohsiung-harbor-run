@@ -1,8 +1,8 @@
-import {b1,gateS,hallPath,walkToRide,walkToLift,downPath,walkLine,treadY,
-  r9World,r9Azimuth,landing,rightUp,inclineLength,rise} from '../data/r9-concourse.js';
+import {b1,gateS,hallPath,toiletDoor,walkToRide,walkToLift,downPath,walkLine,treadY,
+  r9World,r9Azimuth,landing,rightUp,inclineLength,rise} from '../data/r9-concourse.js?v=r9-4';
 import {stairPose} from './r9-stair-pose.js';
 import {stationModel} from './r9-model.js?v=r9-2';
-import {concourse} from './r9-hall.js?v=r9-2';
+import {concourse} from './r9-hall.js?v=r9-4';
 import {canopy,exitCourt} from './r9-exit.js?v=r9-2';
 import {MODES} from './explore.js';
 import {restingContactY} from './route-actor.js?v=r9-3';
@@ -11,6 +11,7 @@ const approach=walkLine([...hallPath,...walkToRide]);
 const lift=walkLine([...hallPath,...walkToLift]);
 const descent=walkLine(downPath);
 const fareAt=gateS-hallPath[0][1];
+const toiletAt=walkLine(hallPath.slice(0,hallPath.indexOf(toiletDoor)+1)).length;
 const clip=THREE.MathUtils.clamp;
 const hallEnd=approach.length-(walkToRide.at(-1)[1]-downPath.at(-1)[1]);
 
@@ -90,7 +91,7 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     mini.strokeStyle='#136958';mini.lineWidth=1.8;mini.stroke();
     mini.fillStyle='#164240';mini.font='bold 12px sans-serif';
     mini.fillText('閘門',80,94);mini.fillText('1 號出口',23,15);
-    mini.fillText('電梯',107,56);
+    mini.fillText('電梯',107,56);mini.fillText('廁所',11,78);
     mini.save();mini.translate(...miniPoint(p.x,p.s));mini.rotate(theta);
     mini.beginPath();mini.moveTo(0,-6);mini.lineTo(-4,4);mini.lineTo(4,4);mini.closePath();
     mini.fillStyle='#bc4714';mini.fill();mini.restore();
@@ -116,7 +117,9 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     }else if(phase==='hall'||phase==='board'){
       const follow=returningToGate?-input:input;
       if(phase==='board'&&follow<0)phase='hall';
-      let next=clip(at+follow*dt*1.85,0,path.length);
+      // Give the turn at the narrow restroom recess a walking pace.
+      const speed=.48+1.37*THREE.MathUtils.smoothstep(Math.abs(at-toiletAt),1.5,3.9);
+      let next=clip(at+follow*dt*speed,0,path.length);
       if(requested){
         open=Math.min(1,open+dt*2.2);
         if(Math.abs(at-fareAt)>2.1){requested=false;}
@@ -173,7 +176,12 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     }else if(at<fareAt-1.4){
       name='B1 · 付費區';hint=returningToGate?'按 ↑ 回到畫作旁，按 ↓ 轉向閘門。':'按 ↑ 前往驗票口，拖曳可環視。';
     }else if(at<fareAt+1.4)name='驗票口';
-    else if(p.x<-11.3)name='B1 · 商店通道';
+    else if(p.x<-26.45&&p.s>-30.5){
+      name='B1 · 廁所入口';hint='沿商店前方回到穿堂，再往 1 號出口。';
+    }else if(p.x<-11.3){
+      name='B1 · 商店通道';
+      if(p.ds>0&&p.dx<0)hint='面向聯邦銀行 ATM，右邊是廁所入口。';
+    }
     else if(p.s<-23.6)name='B1 · 閘門外';
     else name=path===lift?'1 號出口 · 往電梯':'1 號出口 · 開放廣場';
     if(label.textContent!==name)label.textContent=name;

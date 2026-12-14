@@ -121,7 +121,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       panel.className='station-preview';
       summary.textContent='1 號出口與穿堂';
       const wheel=document.getElementById('preview-mode').value==='wheelchair';
-      intro.textContent='從 B1 畫作旁出發，模擬驗票後'+(wheel?'前往玻璃電梯前。':'可搭右側電扶梯上樓。')+'選「回到跑線」可繼續原來的行程。';
+      intro.textContent='從 B1 畫作旁出發，模擬驗票出站。往左經過商店，廁所在聯邦銀行 ATM 右側。'+(wheel?'接著前往玻璃電梯前。':'再往 1 號出口，搭右側電扶梯上樓。');
       button.type='button';button.className='btn dark';button.textContent='查看站內';
       button.onclick=()=>{viewConcourse();dialog.close();};
       panel.append(summary,intro,button);reply.after(panel);

@@ -1,4 +1,4 @@
-import {gateX,gateS} from '../data/r9-concourse.js';
+import {gateX,gateS} from '../data/r9-concourse.js?v=r9-4';
 
 const steel=0xa3adb2,glass=0x92cfcf,grout=0x606061,panel=0xe4e3dd;
 const leftFace=-Math.PI/2,rightFace=Math.PI/2;
@@ -182,7 +182,8 @@ export function concourse(m){
   }
   board(-7.96,-38.88,2.83,5.14,'中央公園 · 城市光廊    出口 1 ↑','Central Park · Urban Spotlight      EXIT 1');
   sign(-7.96,-38.789,2.83,5.10,.515,'↑  往月台','Platforms',Math.PI);
-  board(-18.56,-32.1,2.86,4,'← 2 出口   新興高中','Exit 2    Sinsing Senior High School',rightFace);
+  board(-18.56,-32.1,2.86,4.65,'← 2 出口   新興高中      廁所 ↑','Exit 2    Sinsing Senior High School       Toilets',rightFace);
+  board(-11.04,-34.89,2.86,2.22,'← 廁所','Toilets');
   board(-4,-26.8,2.86,3.8,'↑ 1 出口   中央公園','EXIT 1    Central Park');
   // The machine on the left and shop on the right share the same corridor.
   const vend=(x,s,brand)=>{
@@ -210,7 +211,28 @@ export function concourse(m){
     box(-28.34,s,1.35,.05,.62,.43,0x86c7de,'glow');
   }
   sign(-28.41,-31.25,2.56,3.87,.55,'聯邦銀行   ATM','',rightFace,'#069fbd','#ffffff');
-  wall(-21,-27.78,16,true);
+  // R9 film 1, 00:56–01:00. Recess between the ATM and the glazed shop.
+  // Stop at the threshold. The film does not show the cubicles.
+  wall(-19.69,-27.78,13.38,true);
+  wall(-29.51,-27.78,.98,true);
+  for(const x of [-29.04,-26.37]){
+    wall(x,-26.66,3.65);
+    box(x,-28.77,1.44,.15,.18,2.88,steel,'metal',true);
+  }
+  wall(-27.7,-24.85,2.67,true);
+  // Bound the preview at the entrance, with a recessed, shadowed reveal.
+  box(-27.7,-24.72,1.53,2.46,.26,3.05,0x484a4a);
+  for(const x of [-28.91,-26.55])box(x,-26.62,1.37,.16,2.27,2.74,0xc7c3ba);
+  box(-27.7,-26.86,.009,2.3,3.7,.012,0x858078);
+  box(-27.7,-28.08,3.18,2.63,1.61,.67,panel,'stone',true);
+  box(-27.7,-28.94,2.78,2.38,.19,.44,0x333942,'metal');
+  sign(-27.7,-29.04,2.78,2.36,.42,'廁所    Toilets','',0,'#343b43','#ffffff');
+  box(-27.7,-26.73,3.43,1.7,.35,.08,0xfff4da,'glow');
+  wall(-29.22,-28.25,2.8);
+  sign(-29.10,-28.45,1.62,.59,.42,'廁所 →','Toilets',rightFace,'#f9f9f8','#25354d');
+  sign(-29.10,-28.45,1.97,.59,.28,'WC','',rightFace,'#245693','#ffffff');
+  sign(-27.63,-25.02,1.61,1.48,.46,'廁所    WC','',0,'#384555','#f7fafb');
+  for(const s of [-28.9,-28.84])box(-27.71,s,.005,2.53,.028,.009,steel);
   for(let i=0;i<21;i++)box(-15.95,-28.15,.17+i*.126,4.79,.15,.119,0x94928d,'metal',true);
   for(let j=0;j<5;j++){
     const x=-19.63-j*1.43;
