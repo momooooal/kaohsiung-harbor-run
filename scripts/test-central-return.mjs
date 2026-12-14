@@ -12,6 +12,7 @@ import {cycleTime,cabinPose,stepFree,liftMarks,liftRise,wufuJoin,cornerY} from '
 import {stationModel} from '../js/r9-model.js';
 import {liftApron} from '../js/r9-lift.js';
 import {theatre,theatreKey,palmRows,parkCrossing,paintedCrossing,curbInset} from '../js/r9-park-features.js';
+import {default as mappedRoads} from '../data/route-streets.js';
 import {bankExit,minshengCross,hedongWalk} from '../data/hedong-bank.js';
 import {terminalApproach,terminalToQuay} from '../data/central-terminal-walk.js';
 import {terminalC9Frontage,terminalRoofKeys} from '../js/terminal-c9-frontage.js';
@@ -95,6 +96,11 @@ assert.ok(Math.hypot(zebra.at(-1)[0]-curb[0],zebra.at(-1)[1]-curb[1])>curbInset,
   'crossing paint starts beyond the curb');
 assert.deepEqual(zebra.slice(0,-1),parkCrossing.slice(0,-1));
 assert.equal(paintedCrossing(parkWestWalk),parkWestWalk);
+const onWufu=mappedRoads.crossings.find(c=>Math.hypot(c[0][0]-wufuJoin[0],c[0][1]-wufuJoin[1])<.1);
+const onZhongshan=mappedRoads.crossings.find(c=>c.at(-1)[0]===1111.5&&c.at(-1)[1]===-1468.1);
+assert.deepEqual(paintedCrossing(onWufu)[0],[1104.2,-1458.3],'start at the kerb beyond the join');
+assert.deepEqual(paintedCrossing(onZhongshan).at(-1),[1116.8,-1468.5],'end before the curve');
+assert.deepEqual(onWufu[0],[1103.2,-1461.9],'map node on the path is unchanged');
 assert.ok(Math.abs(parkWalk.pose(marks.plaza).h+b1-plazaY)<1e-5);
 assert.ok(parkWalk.stepTops.every((t,i,a)=>i===0||t.h<a[i-1].h));
 for(let d=0;d<parkWalk.length;d+=.04){

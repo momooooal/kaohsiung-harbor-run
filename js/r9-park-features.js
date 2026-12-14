@@ -29,7 +29,14 @@ export const edgeLine=d=>apron.map(([x,z],i)=>{
   const k=d/Math.hypot(c-a,e-b);
   return [x+(b-e)*k,z+(c-a)*k];
 });
+// The two mapped ways at the NW corner of Wufu / Zhongshan include the
+// short links from the park path to the kerb. Leave the waiting area clear.
+// Street View 2026-06, iN0MH-s0SUcvHb7GUd_7rQ. Keep both ways intact.
+const acrossWufu=streets.crossings.find(l=>l[0][0]===1103.2&&l[0][1]===-1461.9&&l[1][1]===-1458.3);
+const acrossZhongshan=streets.crossings.find(l=>l.at(-1)[0]===1111.5&&l.at(-1)[1]===-1468.1&&l.at(-2)[0]===1116.8);
 export function paintedCrossing(line){
+  if(line&&line===acrossWufu)return line.slice(1);
+  if(line&&line===acrossZhongshan)return line.slice(0,-1);
   if(!parkCrossing||line!==parkCrossing)return line;
   const [x,z]=line.at(-1),[a,b]=line.at(-2);
   const k=(curbInset+.15)/Math.hypot(a-x,b-z);

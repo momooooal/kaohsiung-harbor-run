@@ -1,5 +1,5 @@
 import streets from '../data/route-streets.js';
-import {paintedCrossing,parkCrossing,curbInset,edgeLine} from './r9-park-features.js';
+import {paintedCrossing,parkCrossing,curbInset,edgeLine} from './r9-park-features.js?v=r9-8';
 import {surfaceTexture} from './daylight.js';
 import {trackside,isWhaleWalk} from './whale-trackside.js';
 import {whaleReserveGround,whaleWalkVerge} from './whale-light-rail.js';
