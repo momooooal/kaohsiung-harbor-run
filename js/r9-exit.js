@@ -1,5 +1,5 @@
 import survey from '../data/preview-landmarks.js';
-import {inclineLength as length,r9Local,rise,run,rest,flights,steps,stairCentre,stairY,rightUp,pitch,treadY} from '../data/r9-concourse.js?v=r9-5';
+import {liftTower as tower,inclineLength as length,r9Local,rise,run,rest,flights,steps,stairCentre,stairY,rightUp,pitch,treadY} from '../data/r9-concourse.js?v=r9-7';
 
 const metal=0xc0c7ca,hand=0x292d32,greenGlass=0x8dd7d4;
 const slope=Math.atan2(rise,length-1.82);
@@ -7,7 +7,7 @@ const slope=Math.atan2(rise,length-1.82);
 // The same roof, forked supports and glass tower face both the city and
 // the concourse. Cross sections follow the existing OSM canopy perimeter.
 export function canopy(m){
-  const {mesh,texture,beam,box,sign}=m;
+  const {mesh,texture,beam}=m;
   const ring=survey.features.centralMrt.line.map(r9Local);
   const levels=ring.map(p=>p[1]).sort((a,b)=>a-b);
   const min=levels[0],max=levels.at(-1);
@@ -61,34 +61,7 @@ export function canopy(m){
       }
     }
   }
-  // Facing out, the public lift is to the right, distinct from the
-  // purple platform lift inside the fare line.
-  const x=12.6,s=-9.3;
-  box(x,s,6.45,3.22,3.37,12.9,0x5b899e,'glass',true);
-  for(const dx of [-1.65,1.65])for(const ds of [-1.72,1.72])
-    box(x+dx,s+ds,6.5,.14,.14,13,metal,'metal',true);
-  for(let i=0;i<=6;i++){
-    const y=2.14*i;
-    for(const d of [-1,1]){
-      box(x,s+d*1.72,y,3.41,.11,.088,0x6d8290,'metal');
-      box(x+d*1.65,s,y,.11,3.57,.088,0x6d8290,'metal');
-    }
-  }
-  for(const d of [-1,1]){
-    for(const k of [1.05,1.19])beam([x+d*k,s+.33,.1],[x+d*k,s+.33,12.95],.029,0x313b41);
-    box(x+d*1.23,s,1.23,.09,2.48,2.46,0x7e949c,'metal');
-  }
-  box(x,s,2.5,2.58,2.53,.14,0x505a5d,'metal');
-  box(x,s,0,3.58,3.74,.09,0x626b6c);
-  for(const ds of [-1.7,1.7])for(const dx of [-.62,.62])
-    box(x+dx,s+ds,6.5,.07,.084,12.9,0x789099,'metal');
-  box(x,s,12.99,3.47,3.64,.16,0x889ba0,'metal');
-  box(x,s-1.76,1.26,2.05,.18,2.52,metal,'metal',true);
-  for(const dx of [-.43,.43]){
-    box(x+dx,s-1.872,1.14,.83,.04,2.27,0x899ba3,'metal');
-    box(x+dx,s-1.906,1.44,.53,.034,1.26,0x344d56,'glass');
-  }
-  sign(x,s-1.89,2.88,3.22,.72,'電梯   ↑ ↓    ♿','Elevator     1F',0,'#2762a3','#ffffff');
+
 }
 
 function planting(m){
@@ -110,7 +83,7 @@ function planting(m){
     const pos=[],uv=[],ix=[];
     function edge(s,t){
       const base=Math.max(0,Math.min(1,s/length)),x=8.53+Math.max(0,-s)*.44;
-      const inset=side===1?Math.max(0,1-Math.max(0,Math.abs(s+9.3)-2.1)/3)*3.16:0;
+      const inset=side===1?Math.max(0,1-Math.max(0,Math.abs(s-tower.s)-2.1)/3)*1.2:0;
       return [side*(x+t*(8.4-base*8.24)+inset*(1-t)),s,rise*(base+(1-base)*t)+.14];
     }
     let prior;

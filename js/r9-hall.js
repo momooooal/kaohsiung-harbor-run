@@ -1,4 +1,4 @@
-import {gateX,gateS} from '../data/r9-concourse.js?v=r9-5';
+import {gateX,gateS,liftTower} from '../data/r9-concourse.js?v=r9-7';
 
 const steel=0xa3adb2,glass=0x92cfcf,grout=0x606061,panel=0xe4e3dd;
 const leftFace=-Math.PI/2,rightFace=Math.PI/2;
@@ -15,7 +15,7 @@ function floorLight(x,s){
   const gate=shade(Math.abs(u-8.4)-5,Math.abs(s-gateS)-1);
   const shop=shade(Math.abs(x+22)-8,Math.abs(s+26)-3.15);
   const garden=shade(8.5-.44*s-u,0,1.48);
-  const tower=shade(Math.abs(x-12.6)-1.68,Math.abs(s+9.3)-1.8,1.3);
+  const tower=shade(Math.abs(x-liftTower.x)-1.68,Math.abs(s-liftTower.s)-1.8,1.3);
   const roof=THREE.MathUtils.smoothstep(s+.31*x,-10,-9);
   const sunlight=(1-day)*hall+day*(1.26-.65*roof);
   return sunlight*(1-.48*Math.max(edge,counter,pillar,gate,shop,tower,s>-24?garden:0,

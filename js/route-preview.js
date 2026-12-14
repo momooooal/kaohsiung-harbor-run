@@ -7,7 +7,7 @@ import {clipHarborStationTerrain} from './station-entrance.js';
 import {harborStartSurface} from './harbor-start-surface.js';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
 import {nearbyWalks} from './nearby-walks.js';
-import {harborServices, endpointActions} from './harbor-services.js?v=r9-5';
+import {harborServices, endpointActions} from './harbor-services.js?v=r9-7';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {assemblePreviewLane} from './preview-lane.js';
 import {bindRouteDecks,deckHeight} from './route-decks.js';
@@ -143,7 +143,7 @@ export function mountPreview(data,route,sectionId){
   const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight,stationModule;try{
     audit=await loadAudit(route.variantId);
     if(harbor)stationModule=await import('./r6-station-visit.js?v=service-entry-1');
-    if(home==='central-52')stationModule=await import('./r9-visit.js?v=r9-6');
+    if(home==='central-52')stationModule=await import('./r9-visit.js?v=r9-7');
     if(nearbyScene)course=previewCourse({...route,geometry:audit.route.geometry});
     if(route.variantId==='heart-5')({lookoutHeight}=await import('./heart-bridge.js'));
     const entry=(await import('../data/preview-clearance.js')).default[nearbyScene?'central-scenery':route.variantId];
@@ -252,14 +252,14 @@ export function mountPreview(data,route,sectionId){
         ground.position.x=p.x;ground.position.z=p.z;grass.offset.set(p.x*90/620,-p.z*90/620);
         for(const chunk of chunks.values())chunk.visible=false;
       },
-      finish:join=>{
+      finish:(join,stopId)=>{
         restoreStreet();
         if(join){
-          // This is already a vertex on the east pavement of Zhonghua.
+          // Both exits meet existing vertices before the crossing.
           // The indoor/park walk never enters the official distance table.
           const pos=new THREE.Vector3(join[0],0,join[1]);
           relocate(nearestDistance(points,lengths,pos));
-          destination.value='changsheng';
+          destination.value=stopId;
         }
         focusStage();
       },focus:focusStage,resetLook:()=>{look=pitch=0;dirty=true;}
@@ -644,7 +644,7 @@ export function mountPreview(data,route,sectionId){
     lastHeading+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-dt*13));
     const facing=new THREE.Vector3(Math.sin(lastHeading),0,Math.cos(lastHeading));
     const sole=restingContactY(mode);
-    const streetFloor=startSurface?.(p,tangent)??restroomApproachFloor(p.x,p.z);
+    const streetFloor=station?.streetContact?.(p)??startSurface?.(p,tangent)??restroomApproachFloor(p.x,p.z);
     const streetOffset=streetFloor?(streetFloor.level-p.y-.14-sole)*streetFloor.weight:0;
     const groundOffset=visit?-sole:streetOffset+showcaseContact(p.x,p.z,sole);
     avatar.root.position.copy(p);avatar.root.position.y+=.14+visionContactAdjustment(p.x,p.z,mode,visionLandings[toFull(index)]?.(p))+groundOffset;avatar.root.rotation.y=lastHeading+Math.PI;avatar.root.visible=third;
@@ -693,7 +693,7 @@ export function mountPreview(data,route,sectionId){
     }
     const pct=distance>=total-.01?100:Math.floor(Math.max(0,distance-origin)/(total-origin)*100);
     const selected=byId.get(destination.value);
-    const nearby=selected&&Math.abs(distance-(selected.branch||!spurEnabled?selected.d:fullStation(selected.d)))<2&&(!selected.branch||spurEnabled);
+    const nearby=selected&&Math.abs(distance-(selected.branch||!spurEnabled?selected.d:fullStation(selected.d)))<(selected.id==='r9'?13:2)&&(!selected.branch||spurEnabled);
     if(selected&&!nearby)destination.value='';
     el('preview-position').dataset.distance=distance.toFixed(2);
     const portal=station?.nearest?.(distance);

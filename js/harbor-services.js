@@ -121,7 +121,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       panel.className='station-preview';
       summary.textContent='穿堂廁所與 1 號出口';
       const wheel=document.getElementById('preview-mode').value==='wheelchair';
-      intro.textContent='模擬驗票出站後往左，廁所在聯邦銀行 ATM 右側。'+(wheel?'可走到玻璃電梯前。廣場有階梯，無階銜接尚未確認。':'從 1 號出口搭電扶梯，再下短階梯，穿過公園可接回中華三路。');
+      intro.textContent='模擬驗票出站後往左，廁所在聯邦銀行 ATM 右側。'+(wheel?'搭電梯到地面，出門左轉走北側坡道，再沿中山一路公園側接回五福路口。坡度、門檻及淨寬未量測。':'從 1 號出口搭電扶梯，再下短階梯，穿過公園可接回中華三路。');
       button.type='button';button.className='btn dark';button.textContent='查看站內';
       button.onclick=()=>{viewConcourse();dialog.close();};
       panel.append(summary,intro,button);reply.after(panel);

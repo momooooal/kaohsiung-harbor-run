@@ -1,3 +1,4 @@
+import {eastPromenade} from './r9-east-path.js?v=r9-7';
 import {stationModel} from './r9-model.js?v=r9-5';
 import {theatre,palmRows,parkCrossing,curbInset,edgeLine} from './r9-park-features.js';
 import {surfaceTexture} from './daylight.js';
@@ -294,6 +295,7 @@ export function parkGarden(scene){
       }
     }
   }
+  eastPromenade({m,strip,patch,granite,buff,grained,point,angle,part,beam,bar,solid,tree,shrub,shade,oval});
   // Project soft shade on the walking surface, even with real-time shadows
   // off. Combine the blotches into a single transparent draw.
   const v=[],uv=[],ids=[],alpha=[];

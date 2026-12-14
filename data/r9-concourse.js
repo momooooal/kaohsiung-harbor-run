@@ -44,7 +44,12 @@ export const hallPath=[
   [-10.85,-31.08,.64],[-8.2,-30.3,.8],[-6.65,-29.05,.85],
   [-5.2,-26.3,1.1],[-3,-23,1.5],[-.9,-20.15,1.65],[1.75,-17,1.8]
 ];
-export const walkToLift=[[7.8,-14.7,1.2],[11.75,-13.65,.84],[12.42,-13.15,.5],[12.6,-12,.42]];
+// B1 and the street face of the glass lift both open toward Zhongshan.
+export const liftTower={x:12.6,s:-20.35,door:1.72,lower:3.46,upper:3.83};
+export const walkToLift=[
+  [4.2,-17.64,.84],[6.85,-20.35,.78],[8.6,-22.54,.58],[10.32,-23.96,.42],
+  [11.96,-24.29,.15],[12.6,-24.19,0],[liftTower.x,liftTower.s-liftTower.lower,0]
+];
 export const walkToRide=[[3.5,-13.1,1.6],[4.36,-8.5,1.22],[rightUp,-4,.96],[rightUp,-1.66,.28],[rightUp,-.55,0]];
 export const downPath=[
   [rightUp,landing,0],[rightUp+.4,landing+.46,.16],[stairCentre-.5,landing+.46,.18],

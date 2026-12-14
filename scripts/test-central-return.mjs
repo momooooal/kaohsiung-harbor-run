@@ -7,7 +7,10 @@ import {centralReturnLane} from '../js/central-return-lane.js';
 import {kaohsiungSideDeck} from '../js/kaohsiung-bridge-deck.js';
 import {parkWestWalk} from '../data/central-return-walk.js';
 import {parkWalk,parkJoin,marks,slabs as steppingStones,world,slabTop} from '../data/r9-park-walk.js';
-import {rightUp,landing,b1,rise,plazaY,toiletDoor,hallPath} from '../data/r9-concourse.js';
+import {rightUp,landing,b1,rise,plazaY,toiletDoor,hallPath,walkToLift,liftTower} from '../data/r9-concourse.js';
+import {cycleTime,cabinPose,stepFree,liftMarks,liftRise,wufuJoin,cornerY} from '../data/r9-access.js';
+import {stationModel} from '../js/r9-model.js';
+import {liftApron} from '../js/r9-lift.js';
 import {theatre,theatreKey,palmRows,parkCrossing,paintedCrossing,curbInset} from '../js/r9-park-features.js';
 import {bankExit,minshengCross,hedongWalk} from '../data/hedong-bank.js';
 import {terminalApproach,terminalToQuay} from '../data/central-terminal-walk.js';
@@ -37,6 +40,46 @@ for(const p of parkWestWalk){
 // The station is optional. Check both ends against the actual exit and
 // adopted pavement, not the MRT point of interest or a route-card hotspot.
 assert.ok(hallPath.includes(toiletDoor));
+// The two R9 visits share the concourse but not the stairs or the join.
+const lowerDoor={x:walkToLift.at(-1)[0],s:walkToLift.at(-1)[1],h:0};
+const upperDoor=stepFree.pose(0);
+const gap3=(a,b)=>Math.hypot(a.x-b.x,a.s-b.s,a.h-b.h);
+for(const up of [true,false]){
+  let previous=cabinPose(0,up);
+  assert.ok(gap3(previous,up?lowerDoor:upperDoor)<1e-6);
+  for(let i=1;i<=cycleTime*60;i++){
+    const p=cabinPose(i/60,up);
+    assert.ok(gap3(previous,p)<.065,'continuous boarding, lift and exit');
+    assert.ok((p.h-previous.h)*(up?1:-1)>=0);
+    if(p.h>0&&p.h<liftRise){
+      assert.equal(p.s,liftTower.s);
+      assert.equal(p.lowerDoor+p.upperDoor,0,'doors closed during lift travel');
+    }
+    if(Math.abs(liftTower.s-p.s-liftTower.door)<.64)
+      assert.ok(p.lowerDoor+p.upperDoor>.99,'wheels cross an open door');
+    previous=p;
+  }
+  assert.ok(gap3(previous,up?upperDoor:lowerDoor)<1e-6);
+}
+const apronModel=stationModel(new THREE.Scene());
+apronModel.sign=()=>{};
+liftApron(apronModel);
+const pathWorld=d=>{const p=stepFree.pose(d);return world(p.x,p.s);};
+assert.ok(pathWorld(liftMarks.foot)[1]<pathWorld(liftMarks.top)[1]-15,'descend to the north');
+for(let d=0;d<stepFree.length;d+=.04){
+  const p=stepFree.pose(d),q=stepFree.pose(d+.04);
+  assert.ok(gap3(p,q)<.041&&q.h<=p.h+1e-7,'no stair or height snap on the east walk');
+  assert.ok(!apronModel.blocked(p.x,p.s,p.h,.51),'ramp rails clear the chair');
+  if(d>liftMarks.street){
+    const [e,n]=pathWorld(d);
+    assert.ok(e>1103&&e<1129&&n<=wufuJoin[1]+.001,'stay on the park side before Wufu');
+  }
+}
+apronModel.dispose();
+const [exitX,exitZ]=pathWorld(stepFree.length);
+assert.ok(Math.hypot(exitX-wufuJoin[0],exitZ-wufuJoin[1])<1e-6);
+assert.ok(closest(exitX,exitZ)<.02&&Math.abs(stepFree.pose(stepFree.length).h+b1-cornerY)<1e-6);
+assert.ok(closest(...pathWorld(0))>150,'the optional station is off the main course');
 const head=parkWalk.pose(0),toe=parkWalk.pose(parkWalk.length);
 assert.ok(Math.hypot(head.x-rightUp,head.s-landing,head.h-rise)<1e-5);
 assert.ok(closest(...parkJoin)<.02);
