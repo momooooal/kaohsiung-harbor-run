@@ -15,7 +15,7 @@ import {terraceEdge} from './west-lake-terrace.js';
 import {centralGroundLegs} from '../data/ground-passages.js';
 import {visionTurn} from './vision-course.js';
 
-import {routeActor,restingContactY} from './route-actor.js';
+import {routeActor,restingContactY} from './route-actor.js?v=r9-3';
 import {corridorCollisions} from './route-collision.js';
 import {daylightSky,surfaceTexture} from './daylight.js';
 import {MODES} from './explore.js';
@@ -143,7 +143,7 @@ export function mountPreview(data,route,sectionId){
   const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight,stationModule;try{
     audit=await loadAudit(route.variantId);
     if(harbor)stationModule=await import('./r6-station-visit.js?v=service-entry-1');
-    if(home==='central-52')stationModule=await import('./r9-visit.js?v=r9-2');
+    if(home==='central-52')stationModule=await import('./r9-visit.js?v=r9-3');
     if(nearbyScene)course=previewCourse({...route,geometry:audit.route.geometry});
     if(route.variantId==='heart-5')({lookoutHeight}=await import('./heart-bridge.js'));
     const entry=(await import('../data/preview-clearance.js')).default[nearbyScene?'central-scenery':route.variantId];

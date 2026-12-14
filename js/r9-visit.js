@@ -1,10 +1,11 @@
-import {b1,gateX,gateS,hallPath,walkToRide,walkToLift,downPath,walkLine,stairY,treadY,
+import {b1,gateS,hallPath,walkToRide,walkToLift,downPath,walkLine,treadY,
   r9World,r9Azimuth,landing,rightUp,inclineLength,rise} from '../data/r9-concourse.js';
+import {stairPose} from './r9-stair-pose.js';
 import {stationModel} from './r9-model.js?v=r9-2';
 import {concourse} from './r9-hall.js?v=r9-2';
 import {canopy,exitCourt} from './r9-exit.js?v=r9-2';
 import {MODES} from './explore.js';
-import {restingContactY} from './route-actor.js';
+import {restingContactY} from './route-actor.js?v=r9-3';
 
 const approach=walkLine([...hallPath,...walkToRide]);
 const lift=walkLine([...hallPath,...walkToLift]);
@@ -103,7 +104,9 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
       if(at<0||at>inclineLength)motion=at-last;
       if(at>=landing)phase='top';
     }else if(phase==='stairs'){
-      const next=clip(at+input*dt*1.42,0,descent.length);
+      const s=descent.at(at).s;
+      const flat=THREE.MathUtils.smoothstep(Math.max(-s,s-inclineLength),0,1);
+      const next=clip(at+input*dt*(.67+.75*flat),0,descent.length);
       motion=next-at;at=next;
       if(at>=descent.length){
         phase='hall';at=hallEnd;sign=-1;offset=0;
@@ -146,7 +149,7 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     }
     if(phase==='stairs'){
       const p=descent.at(at);
-      return {...p,h:stairY(p.s)};
+      return {...p,...stairPose(p.s)};
     }
     return {...path.at(at,offset),h:0};
   }
@@ -196,16 +199,22 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     const point=r9World(p.x,p.s,p.h);
     player.position.set(point.x,point.y-restingContactY(mode),point.z);
     player.rotation.y=r9Azimuth-heading;player.visible=third;
-    avatar.pose(stride,!!motion);
-    shadow.position.set(p.x,p.h+.026,-p.s);
+    const contact=p.foot?side=>{
+      const step=p.foot(side,!!motion);
+      return {height:step.h-p.h,z:(p.s-step.s)*Math.cos(heading)};
+    }:null;
+    avatar.pose(stride,!!motion,false,0,contact);
+    const support=p.foot?.(1,false);
+    shadow.position.set(p.x,(support?.h??p.h)+.026,-(support?.s??p.s));
     shadow.scale.y=phase==='ride'||phase==='stairs' ? .28 : 1;
     const gaze=heading-look+manualLook;
     const dx=Math.sin(gaze),ds=Math.cos(gaze);
     eye+= (p.h-eye)*(1-Math.exp(-dt*18));
+    const stairView=phase==='stairs'?THREE.MathUtils.smoothstep(Math.min(p.s,inclineLength-p.s),-.4,1):0;
     if(third){
       const target={x:p.x,s:p.s,h:eye+(mode==='wheelchair'?1.04:1.23)};
       const onSteps=phase==='stairs'&&p.s>0&&p.s<inclineLength;
-      const incline=phase==='ride'?-.38*clip((landing-at)/3,0,1):onSteps ? .41*sign : 0;
+      const incline=phase==='ride'?-.38*clip((landing-at)/3,0,1):.49*stairView*sign;
       const dy=.27+incline+pitch*.46;
       let range=Math.min(2.63,model.cameraRange(target,-dx,-ds,dy,2.63),roof.cameraRange(target,-dx,-ds,dy,2.63));
       if(phase==='ride'||onSteps){
@@ -219,8 +228,8 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
       camera.lookAt(centre.x,centre.y,centre.z);
     }else{
       const toCourt=clip((p.s+26)/10,0,1)*clip((inclineLength-p.s)/6,0,1);
-      const angle=phase==='stairs'&&p.s>0&&p.s<inclineLength?-.35*sign:
-        (phase==='ride'?.36:.245)*toCourt*Math.max(0,ds);
+      const angle=phase==='stairs' ? .35*stairView*ds :
+        (phase==='ride' ? .36 : .245)*toCourt*Math.max(0,ds);
       camera.position.set(point.x,b1+eye+MODES[mode].eye,point.z);
       const aim=r9World(p.x+dx,p.s+ds,eye+MODES[mode].eye+Math.tan(pitch+angle-.035));
       camera.lookAt(aim.x,aim.y,aim.z);

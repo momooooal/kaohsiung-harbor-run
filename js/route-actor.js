@@ -105,7 +105,7 @@ export function routeActor(mode) {
     const perpendicular=v(0,-edge.z,edge.y).normalize();
     return mid.addScaledVector(perpendicular,bend*Math.sqrt(Math.max(.0001,length*length-d*d/4)));
   }
-  function pose(travel,active,pushing=false,walkingHeight=0){
+  function pose(travel,active,pushing=false,walkingHeight=0,footContact=null){
     const run=mode==='run',bike=mode==='bike'&&!pushing,chair=mode==='wheelchair',assist=mode==='cane';
     if(mode==='bike'){
       person.scale.setScalar(pushing?1:.86);
@@ -127,6 +127,11 @@ export function routeActor(mode) {
       } else {
         const stride=run?.45:assist?.17:.32;
         foot=v(s*.15,.13+Math.max(0,wave)*(run?.31:.12),-wave*stride);
+        if(footContact){
+          const contact=footContact(s);
+          foot.y=.13+contact.height;
+          foot.z=contact.z+.035;
+        }
         hand=v(s*.32,run?1.14:assist&&s===1?.95:.89,run?-.40+wave*.26:assist&&s===1?-.24+wave*.10:wave*.25-.06);
       }
       if(pushing){
@@ -140,6 +145,7 @@ export function routeActor(mode) {
       link(l.upper,shoulder,elbow,.091);link(l.fore,elbow,hand,.066);
       l.shoe.position.copy(foot);l.shoe.position.z-=.035;l.hand.position.copy(hand);
       if(l.cane){const tip=v(hand.x+.09,.07+Math.max(0,wave)*.065,hand.z-.10-wave*.13);
+        if(footContact){tip.y=foot.y-.069;tip.z=foot.z-.035;}
         link(l.cane,hand,tip,.026);link(l.grip,hand.clone().add(v(0,0,.08)),hand.clone().add(v(0,0,-.08)),.038);}
     }
     for(const wheel of root.userData.wheels||[])wheel.rotation.z=-travel/wheel.geometry.parameters.radius;

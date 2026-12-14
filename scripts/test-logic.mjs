@@ -6,6 +6,7 @@ import vm from 'node:vm';
 import { publicItems } from '../js/data.js';
 import { corridorCollisions } from '../js/route-collision.js';
 import { nearbyWalks, serviceEntryLink } from '../js/nearby-walks.js';
+import {stairPose} from '../js/r9-stair-pose.js';
 import {r9World,r9Local,gateS,gateX,hallPath,walkToLift,walkToRide,downPath,
   walkLine,treadY,stairY,rightUp,landing,inclineLength,rise} from '../data/r9-concourse.js';
 
@@ -55,6 +56,13 @@ assert.equal(treadY(inclineLength),rise);
 for(let s=-.5;s<landing;s+=.02){
   assert.ok(treadY(s+.02)>=treadY(s)&&treadY(s+.02)-treadY(s)<.02);
   assert.ok(stairY(s+.02)>=stairY(s)&&stairY(s+.02)-stairY(s)<.18);
+  const step=stairPose(s);
+  assert.ok(Math.abs(stairPose(s+.02).h-step.h)<.02);
+  if(step.foot){
+    const feet=[step.foot(-1,true),step.foot(1,true)];
+    assert.ok(feet.some(f=>f.h===stairY(f.s)),'站內樓梯至少一腳落在實際踏面');
+    assert.ok(feet.every(f=>f.h>=stairY(f.s)),'移動時鞋底不可陷入台階');
+  }
 }
 makeWorld(scene);
 assert.ok(scene.children.length > 50, '3D 場景應包含地面、港灣、街景與任務節點');
