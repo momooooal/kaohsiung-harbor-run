@@ -86,7 +86,7 @@ function renderBusStops(poi){
  }).join('')+'</section>';
 }
 export function recommendationsPage(){return '<section id="run-app" class="wrap run-app" aria-busy="true"><p role="status">正在載入路線…</p></section>';}
-export function mountRecommendations(id,initialResources=false){
+export function mountRecommendations(id,initialResources=false,showResourceList=false){
  const host=document.getElementById('run-app');let stopped=false,map=null,selected=null,filter=initialResources?'toilet':'all',mapAttempt=0;const abort=new AbortController();
  const multipleServices=['harbor-108','central-52','heart-5'].includes(id);let serviceSelection=new Set(initialResources?['toilet']:defaultResourceTypes);
  const dispose=()=>{stopped=true;mapAttempt++;map?.destroy();abort.abort();};
@@ -110,7 +110,7 @@ export function mountRecommendations(id,initialResources=false){
  }
  d.routes=publicRoutes(d.routes);
  const pois=new Map(d.pois.map(p=>[p.poiId,p.stationCoordinates?{...p,coordinates:p.stationCoordinates}:p])),r=d.routes.find(r=>r.variantId===id),label=p=>pois.get(p)?.name||p;
- const routeCard=route=>`<article class="run-route-card"><img alt="" loading="lazy" src="${route.variantId==='harbor-108'?'assets/kaohsiung-pier.jpg':'assets/routes/photo-'+route.variantId+'.jpg'}"><div><h2>${esc(route.name)}</h2><p>${esc(route.display.description)}</p><a class="btn dark" href="${routeLink(route.variantId)}" aria-label="看路線：${esc(route.name)}">看路線</a></div></article>`;
+ const routeCard=route=>`<article class="run-route-card"><img alt="" loading="lazy" src="${route.variantId==='harbor-108'?'assets/kaohsiung-pier.jpg':'assets/routes/photo-'+route.variantId+'.jpg'}"><div><h2>${esc(route.name)}</h2><p>${esc(route.display.description)}</p>${route.variantId==='harbor-108'?'<div class="gpx-actions">':''}<a class="btn dark" href="${routeLink(route.variantId)}" aria-label="看路線：${esc(route.name)}">看路線</a>${route.variantId==='harbor-108'?'<a class="btn outline" href="#/gpx">下載實跑GPX</a></div>':''}</div></article>`;
  if(!r){document.title='友善地圖｜跑出你的高雄';host.innerHTML=`<div class="run-heading"><p class="breadcrumbs"><a href="#/">首頁</a> / 友善地圖</p><h1>友善地圖</h1><p>選一條喜歡的路線，準備出發。</p></div>${id?'<p role="status">找不到這條路線，請重新選擇。</p>':''}<div class="route-picks">${routeCard(d.routes[0])}</div><h2>其他路線</h2><div class="route-others">${d.routes.slice(1).map(routeCard).join('')}</div>`;host.removeAttribute('aria-busy');return;}
  document.title=r.name+'｜跑出你的高雄';host.dataset.routeId=r.variantId;const card=d.cards.find(c=>c.id===r.cardId),resources=groupResources(d,r,{includeOnRequest:true,includeVenueFacilities:multipleServices}),byResource=new Map(resources.map(x=>[x.poiId,x]));
  const serviceLabel=s=>s.publicLabel||d.serviceTypes[s.type];
@@ -125,7 +125,7 @@ export function mountRecommendations(id,initialResources=false){
  const filterButtons=(multipleServices?defaultResourceTypes:['all',...defaultResourceTypes]).map(t=>`<button type="button" data-filter="${t}" aria-pressed="${multipleServices?serviceSelection.has(t):t===filter}">${t==='all'?'全部':esc(d.serviceTypes[t])}</button>`).join('');
  const filterHint=multipleServices?'<small class="run-filter-hint">可複選；其他服務請點「更多」。</small>':'';
 
- host.innerHTML=`<div class="run-heading"><p class="breadcrumbs"><a href="#/map">友善地圖</a> / ${esc(r.name)}</p><h1>${esc(r.name)}</h1><p class="run-journey"><strong>${esc(r.display.distance)}</strong> · ${esc(r.display.journey)}</p><p>${esc(r.display.description)}</p><div class="run-actions">${external(mapsUrl(pois.get(r.stopIds[0]),true),'前往起點')}${external(mapsUrl(pois.get(r.stopIds.at(-1)),true),'前往終點')}<a class="btn outline" href="#/explore/run/${r.variantId}">3D 探索</a><button class="btn dark" id="run-share-open">分享</button></div></div>
+ host.innerHTML=`<div class="run-heading"><p class="breadcrumbs"><a href="#/map">友善地圖</a> / ${esc(r.name)}</p><h1>${esc(r.name)}</h1><p class="run-journey"><strong>${esc(r.display.distance)}</strong> · ${esc(r.display.journey)}</p><p>${esc(r.display.description)}</p><div class="run-actions">${external(mapsUrl(pois.get(r.stopIds[0]),true),'前往起點')}${external(mapsUrl(pois.get(r.stopIds.at(-1)),true),'前往終點')}<a class="btn outline" href="#/explore/run/${r.variantId}">3D 探索</a>${r.variantId==='harbor-108'?'<a class="btn dark" href="#/gpx">下載實跑GPX</a>':''}<button class="btn dark" id="run-share-open">分享</button></div></div>
  ${transitUnavailable?'<p role="status">公車與輕軌資訊暫時無法載入。<button type="button" id="run-services-retry" class="btn outline">重新載入</button></p>':''}
  <div class="run-switch"><label for="run-selector">換一條路線</label><select id="run-selector">${d.routes.map(a=>`<option value="${esc(a.variantId)}" ${a===r?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
  <div class="run-map-tools"><div class="run-filters" role="group" aria-label="資源篩選${multipleServices?'，可複選':''}">${filterButtons}<details><summary><span>更多</span>${multipleServices?'<span id="run-more-selected" aria-live="polite"></span>':''}</summary><div>${extraResourceTypes.map(t=>`<button type="button" data-filter="${t}" aria-pressed="false">${esc(d.serviceTypes[t])}</button>`).join('')}</div></details>${filterHint}</div><button class="btn outline" id="run-list-toggle" aria-pressed="false">查看清單</button></div>
@@ -201,6 +201,10 @@ export function mountRecommendations(id,initialResources=false){
    frame.addEventListener('click',e=>{if(suppressClick&&e.detail){e.stopPropagation();suppressClick=false;}},true);
  }
  host.querySelector('#run-list-toggle').onclick=e=>{const on=host.classList.toggle('run-list-only');e.target.textContent=on?'查看地圖':'查看清單';e.target.setAttribute('aria-pressed',String(on));if(!on)map?.resize();};
+ if(showResourceList){
+   host.querySelector('#run-list-toggle').click();
+   host.querySelector('#run-list').scrollIntoView({block:'start',behavior:'instant'});
+ }
  const share=host.querySelector('#run-share-dialog');host.querySelector('#run-share-open').onclick=()=>share.showModal();const canonical='https://momooooal.github.io/kaohsiung-harbor-run/'+routeLink(r.variantId);const shareMsg=t=>host.querySelector('#run-share-message').textContent=t;
  host.querySelector('#run-copy').onclick=async()=>{try{await navigator.clipboard.writeText(canonical);shareMsg('已複製連結。')}catch{shareMsg(canonical)}};
  host.querySelector('#run-share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:r.name,text:r.name+' · '+r.display.distance,url:canonical});else{await navigator.clipboard.writeText(canonical);shareMsg('已複製連結。')}}catch(e){shareMsg(e.name==='AbortError'?'已取消分享。':'請使用複製連結。')}};

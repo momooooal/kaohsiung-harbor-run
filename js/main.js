@@ -4,7 +4,8 @@ import {aboutPage,mountAbout} from './about.js';
 import {communityPage,mountCivic} from './civic.js?v=participate-20261207';
 import {previewPage,mountPreview} from './route-preview.js?v=walk-position-1';
 let catalog;
-import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=service-walks-1';
+import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=gpx-1214';
+import {gpxPage,mountGpx} from './gpx.js';
 import { friendlyDirectory } from './friendly-directory.js';
 import {notesSection} from './field-notes.js';
 import {reportMap,ride} from './report.js';
@@ -142,12 +143,13 @@ function render() {
   const retiredExperience=midLeg || ['/explore/walk','/explore/activity'].includes(requested);
   const contactSection=requested.match(/^\/contact\/(runner|shop)$/)?.[1];
   const path = contactSection?'/contact':retiredExperience ? '/explore' : sectionLink ? '/explore/run/'+sectionLink[1] : entrance ? '/explore' : requested;
-  const pages = { '/': home, '/map': recommendationsPage, '/map/resources': recommendationsPage, '/routes/bay': routePage, '/explore/film': filmPage, '/explore/activity': explorePage, '/explore/short': explorePage, '/explore/walk': explorePage, '/explore': explorePage, '/community': communityPage, '/about/contact': contactPage, '/contact': contactPage, '/about': aboutPage };
+  const pages = { '/': home, '/gpx': gpxPage, '/map': recommendationsPage, '/map/resources': recommendationsPage, '/routes/bay': routePage, '/explore/film': filmPage, '/explore/activity': explorePage, '/explore/short': explorePage, '/explore/walk': explorePage, '/explore': explorePage, '/community': communityPage, '/about/contact': contactPage, '/contact': contactPage, '/about': aboutPage };
   const previewId=path.startsWith('/explore/run/')?path.slice(13):null;const preview=!entrance&&(path==='/explore'||previewId);const chosen=catalog.routes.find(r=>r.variantId===previewId)||catalog.routes[0];
-  const recommendedId=path.startsWith('/run/')?path.slice(5):null;
+  const showHarborResources=path==='/run/harbor-108/resources';
+  const recommendedId=showHarborResources?'harbor-108':path.startsWith('/run/')?path.slice(5):null;
   const routeId = path.startsWith('/routes/') ? path.slice('/routes/'.length) : null;
   const extraRoute = routeId && routeId !== 'bay' ? data.routes.find(item => item.id === routeId && item.status === 'verified' && item.published && item.verifiedAt) : null;
-  app.innerHTML = shell(path, preview ? previewPage(catalog,chosen,sectionLink?.[2]) : recommendedId ? recommendationsPage() : pages[path] ? pages[path]() : extraRoute ? genericRoutePage(extraRoute) : `${intro('404', '找不到這個頁面', '請回首頁繼續探索。')}<div class="wrap page-body"><a class="btn dark" href="#/">返回首頁</a></div>`);
+  app.innerHTML = shell((path==='/gpx'||showHarborResources)?'/map':path, preview ? previewPage(catalog,chosen,sectionLink?.[2]) : recommendedId ? recommendationsPage() : pages[path] ? pages[path]() : extraRoute ? genericRoutePage(extraRoute) : `${intro('404', '找不到這個頁面', '請回首頁繼續探索。')}<div class="wrap page-body"><a class="btn dark" href="#/">返回首頁</a></div>`);
   const toggle = document.getElementById('menu-toggle');
   toggle.addEventListener('click', () => { const nav = document.getElementById('nav-links'); const open = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', String(open)); toggle.setAttribute('aria-label', open ? '關閉選單' : '開啟選單'); });
   document.querySelectorAll('#nav-links a').forEach(a => a.addEventListener('click', () => { document.getElementById('nav-links').classList.remove('open'); toggle.setAttribute('aria-expanded','false'); }));
@@ -156,7 +158,8 @@ function render() {
     const clearBase = dispose, clearReport = reportMap(data.routes.find(r=>r.id==='bay'));
     dispose = () => { clearBase(); clearReport(); };
   }
-  if(path==='/map'||path==='/map/resources'||recommendedId) dispose=mountRecommendations(recommendedId||(path==='/map/resources'?'harbor-108':null),path==='/map/resources');
+  if(path==='/map'||path==='/map/resources'||recommendedId) dispose=mountRecommendations(recommendedId||(path==='/map/resources'?'harbor-108':null),path==='/map/resources',showHarborResources);
+  if(path==='/gpx') dispose=mountGpx();
   if(preview)dispose=mountPreview(catalog,chosen,sectionLink?.[2]);
   const isGame=[...(entrance?['/explore']:[]),'/explore/activity','/explore/short','/explore/walk'].includes(path);
   if (isGame) {
