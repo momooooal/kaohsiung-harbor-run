@@ -151,7 +151,7 @@ export function mountPreview(data,route,sectionId){
     const entry=(await import('../data/preview-clearance.js')).default[nearbyScene?'central-scenery':route.variantId];
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=park-3'));({mappedSurroundings}=await import('./preview-surroundings.js?v=park-3'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=r7-2'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=corner-1'));({mappedSurroundings}=await import('./preview-surroundings.js?v=corner-1'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=r7-2'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const retry=()=>{el('preview-controls').hidden=true;button.hidden=false;button.disabled=false;button.textContent='重試 3D 探索';el('preview-error').textContent='場景暫時無法顯示。';button.focus({preventScroll:true});button.scrollIntoView({block:'center'});};
   let renderer;

@@ -1,4 +1,4 @@
-import {corridorDetails} from './corridor-details.js';
+import {corridorDetails} from './corridor-details.js?v=corner-1';
 import {fixedModelBounds} from './fixed-model-bounds.js';
 import {cityStreetDetails} from './city-street-details.js';
 import {terminalC9Frontage,haibianArcade,haibianArcadeKey} from './terminal-c9-frontage.js';
@@ -51,7 +51,8 @@ import {oppositeFrontage} from './shihjia-opposite-frontage.js';
 import {zhengqinParkingEdge} from './zhengqin-school-corner.js';
 import {shihjiaSchool,shihjiaSchoolFootprints} from './shihjia-school.js';
 import {literatureForecourt} from './literature-forecourt.js';
-import {changshengParkEdge} from './changsheng-park-edge.js';
+import {changshengParkEdge} from './changsheng-park-edge.js?v=corner-1';
+import {southwestFeatures} from './park-corner.js?v=corner-1';
 import {palmRows} from './r9-park-features.js';
 import {zhongshanShopHouses} from './zhongshan-shop-houses.js';
 
@@ -130,6 +131,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     literatureForecourt({nearby,key,group});
     zhongshanShopHouses({nearby,key,group});
     changshengParkEdge({nearby,key,panel,tree});
+    southwestFeatures({nearby,key,group,tree,panel,beam,P});
     portStreetFurniture({nearby,key,panel,beam,tree,P});
     centralStreetEdges({nearby,key,panel,beam,tree,P,group});
     terminalC9Frontage({nearby,key,panel,beam,P,tree,slab});

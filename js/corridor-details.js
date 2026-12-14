@@ -77,6 +77,7 @@ export function corridorDetails({nearby,key,group,points,beam,panel,slab,P,tree}
     if(kind==='bus'||kind==='bollard'){
       const bus=kind==='bus';
       if(bus&&id==='n2478951421'){sanduoWaitingArea({panel});continue;}
+      if(bus&&id==='n1305101272')continue; // Same stop with shelter, poles and island in park-corner.
       if(bus&&id==='n1305101359')continue; // The park-side platform is built by urbanSpotlight.
       if(bus&&id==='n3470829696')continue; // The blue shelter is on the curbside waiting island.
       if(bus&&id==='n2727042284')continue; // The northeast Zhongshan stop has a shelter at the curb.

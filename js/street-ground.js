@@ -20,7 +20,8 @@ import {groundRoads} from './road-ownership.js';
 import {bridgeCrossingType,drawBridgeCycleStrip,bridgeLandingPaving} from './kaohsiung-bridge-crossings.js';
 import {linhaiRoad} from './linhai-street.js';
 import {libraryCarriageway,isLibrarySidewalk,librarySidewalk,libraryCrossing,trimLibraryApproach,libraryGardenWalk} from './library-boulevard.js?v=port-1';
-import {parkEdgePaving} from './changsheng-park-edge.js';
+import {parkEdgePaving} from './changsheng-park-edge.js?v=corner-1';
+import {southwestGround} from './park-corner.js?v=corner-1';
 import {wufuShelterPaving} from './urban-spotlight.js';
 import {gymApproachGround} from './gym-approach-ground.js';
 import {exhibitionForecourt} from './exhibition-pedestrian-lane.js';
@@ -56,14 +57,21 @@ export {uncoveredRoadRuns} from './road-ownership.js';
 // Road edges meet at their bisectors. Vertices carry world-metre UVs so pavement
 // does not stretch at long segments. Existing detailed street surfaces sit above.
 export function streetGround(parent,points){
-  const batches=new Map(),textures=[],materials=new Map(),near=new Set();
+  const batches=new Map(),textures=new Map(),materials=new Map(),near=new Set();
   const key=(x,z)=>Math.floor(x/125)+','+Math.floor(z/125);
   for(let i=0;i<points.length;i++){
     const a=points[i],b=points[i+1]||a,n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/80));
     for(let k=0;k<n;k++)for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)near.add(key(a.x+(b.x-a.x)*k/n+125*dx,a.z+(b.z-a.z)*k/n+125*dz));
   }
   function finish(name,file,color){
-    let map=null;if(file){map=surfaceTexture(file);map.wrapS=map.wrapT=THREE.RepeatWrapping;textures.push(map);}
+    // Paving finishes differ by tint and use identical wrapping and UVs.
+    // Keep a single GPU texture per source within this scene.
+    let map=textures.get(file)??null;
+    if(file&&!map){
+      map=surfaceTexture(file);
+      map.wrapS=map.wrapT=THREE.RepeatWrapping;
+      textures.set(file,map);
+    }
     materials.set(name,new THREE.MeshLambertMaterial({map,color:new THREE.Color(color).convertSRGBToLinear(),side:THREE.DoubleSide}));
   }
   finish('road','asphalt_02.jpg',0xc2c4bf);finish('path','concrete_pavement_02.jpg',0xd3c8b8);
@@ -274,6 +282,7 @@ export function streetGround(parent,points){
   }
   portWalkGround({strip,quad,near,key});
   centralFootways({strip,quad,near,key,finish});
+  if(near.has(key(875,-1436)))southwestGround({strip,quad});
   if(near.has(key(1488,1551)))chenggongSouthGround(strip,quad);
   if(near.has(key(1055.4,-1444.1))){
     finish('wufuApron','concrete_pavement_02.jpg',0xb39693);
@@ -468,5 +477,5 @@ export function streetGround(parent,points){
     geo.computeBoundingBox();
     const mesh=new THREE.Mesh(geo,materials.get(batch.type));mesh.receiveShadow=true;parent.add(mesh);objects.push([mesh,geo.boundingBox]);
   }
-  return {update(p){for(const [m,b] of objects)m.visible=b.distanceToPoint(p)<(m.visible?405:375);},dispose(){for(const [m] of objects)m.geometry.dispose();for(const m of materials.values())m.dispose();for(const t of textures)t.dispose();}};
+  return {update(p){for(const [m,b] of objects)m.visible=b.distanceToPoint(p)<(m.visible?405:375);},dispose(){for(const [m] of objects)m.geometry.dispose();for(const m of materials.values())m.dispose();for(const t of textures.values())t.dispose();}};
 }

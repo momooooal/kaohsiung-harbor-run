@@ -2,6 +2,7 @@
 // 0_POoT3O9Igm3U86uXucJQ → wVPIdeo1GtACUUKE2c2ddQ → XOjEV87c7ZXnVeg9EkTWBw.
 // Grey stone on the park side; two short, planted median islands leave the
 // signal crossing opposite Changsheng open. Widths and canopy sizes are visual.
+import {curbPlantEnd} from './park-corner.js?v=corner-1';
 const medians=[
   [[783.1,-1660.5],[829.7,-1533.4]],
   [[839.4,-1505.5],[861.4,-1445.2]]
@@ -41,8 +42,9 @@ export function changshengParkEdge({nearby,key,panel,tree}){
     panel(at(len,-1.15),at(len,1.15),.13,.20,.15,0xb7b4a7);
     // Existing mapped trees occupy the centres of the islands. Low shrubs
     // are clipped in sections; preserve the actual gap and kerbs at each end.
-    for(let d=1;d<len-1;d+=4){
-      const end=Math.min(d+4,len-1),variation=Math.sin(d*.45);
+    const last=a===medians[1][0]?curbPlantEnd:len-1;
+    for(let d=1;d<last;d+=4){
+      const end=Math.min(d+4,last),variation=Math.sin(d*.45);
       panel(at(d,.02),at(end,.02),.38+.023*variation,.61+.044*variation,
         1.95+.1*variation,variation>0?0x6b8446:0x72894c);
     }
