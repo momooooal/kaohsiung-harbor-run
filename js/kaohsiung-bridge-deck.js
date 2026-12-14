@@ -92,6 +92,18 @@ export function drawKaohsiungTrafficDeck({nearby,key,group,beam,panel,P}){
       return sign*Math.hypot(a[0]-b[0],a[1]-b[1])/2;
     };
     const at=(d,s,h)=>{const p=section(d,s);return P(p,height(p[0])+.14+h);};
+    // The June 2026 cross-views UcYtuBDL7BLg3S8Tc8NoCg through
+    // a3-Hnnd5uEj8kfy-h2O2qQ show the paired white lamps on the fascia.
+    // Use the same crown as the rail. Keep the walking band unobstructed.
+    for(const setback of [12,43,74]){
+      const d=length-setback,s=edge(d)-sign*.27;
+      const base=(side,y)=>at(d,s-sign*side,y+.11);
+      beam(base(0,0),base(0,.5),.16,0xcfcfc5);
+      beam(base(0,.5),base(0,5.48),.072,0xe7e6dc);
+      beam(base(0,4.65),base(.75,5.16),.042,0xdddcd2);
+      beam(base(.75,5.16),base(1.61,5.32),.046,0xe4e2d8);
+      beam(base(1.47,5.3),base(1.98,5.36),.106,0x48535a);
+    }
     for(let j=0;j<chunks;j++){
       const u=length*j/chunks,v=length*(j+1)/chunks,e0=edge(u),e1=edge(v);
       // Sidewalk width changes with the mapped bridge footprint.

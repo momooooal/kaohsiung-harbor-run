@@ -1,3 +1,4 @@
+import {portWalkGround,portStreetWidths} from './port-east-walk.js';
 import streets from '../data/route-streets.js';
 import {stationExits} from '../data/station-exits.js';
 import {clipHarborStationTerrain} from './station-entrance.js?v=r7-1';
@@ -17,7 +18,7 @@ import {binhaiEastGround} from './binhai-east-frontage.js';
 import {groundRoads} from './road-ownership.js';
 import {bridgeCrossingType,drawBridgeCycleStrip,bridgeLandingPaving} from './kaohsiung-bridge-crossings.js';
 import {linhaiRoad} from './linhai-street.js';
-import {libraryCarriageway,isLibrarySidewalk,librarySidewalk,libraryCrossing,trimLibraryApproach,libraryGardenWalk} from './library-boulevard.js';
+import {libraryCarriageway,isLibrarySidewalk,librarySidewalk,libraryCrossing,trimLibraryApproach,libraryGardenWalk} from './library-boulevard.js?v=port-1';
 import {parkEdgePaving} from './changsheng-park-edge.js';
 import {wufuShelterPaving} from './urban-spotlight.js';
 import {gymApproachGround} from './gym-approach-ground.js';
@@ -270,6 +271,7 @@ export function streetGround(parent,points){
       prev=sides;
     }
   }
+  portWalkGround({strip,quad,near,key});
   if(near.has(key(1488,1551)))chenggongSouthGround(strip,quad);
   if(near.has(key(1055.4,-1444.1))){
     finish('wufuApron','concrete_pavement_02.jpg',0xb39693);
@@ -364,6 +366,10 @@ export function streetGround(parent,points){
     // The November 2025 walking panorama follows the west sidewalk.
     // Split this mapped edge at
     // the limits of the observed paving; keep the driveway crossing clear.
+    if(kind==='path'&&p[0][0]===-124.2&&p[0][1]===-1853.6){
+      strip(p,w,i=>p[i+1][1]>=-1390?'slabs':surfaceType[s]||'path',.069);
+      continue;
+    }
     if(kind==='path'&&parkEdgePaving(p,w,strip))continue;
     if(kind==='path'&&xintianCornerPaving(p,quad,strip,w))continue;
     const sidewalk=p.findIndex((v,i)=>v[0]===1169.5&&v[1]===-1286.7&&p[i+1]?.[0]===1118.8);
@@ -388,7 +394,7 @@ export function streetGround(parent,points){
     }
     const start=p[0],westLanding=kind==='path'&&((start[0]===1342&&start[1]===-4721.3)||(start[0]===1344.2&&start[1]===-4727.6));
     const paired=kind==='road'&&dividedStreets[p[0].join()+':'+p.at(-1).join()+':'+p.length];
-    const widths=paired?paired.widths.map(width=>width??w):(kind==='road'&&shizhongWidths(p,w))||w;
+    const widths=paired?paired.widths.map(width=>width??w):(kind==='road'&&(portStreetWidths(p)||shizhongWidths(p,w)))||w;
     // The municipal polygon stops just short of the mapped corner walkway.
     // The June 2026 east view shows one continuous corner apron here.
     const eastCorner=kind==='path'&&p[0][0]===729.3&&p[0][1]===-1724.2;

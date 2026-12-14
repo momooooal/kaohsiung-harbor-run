@@ -74,7 +74,12 @@ export function librarySidewalk(line,width,quad){
   });
   sections.forEach(([,material,road,inland],i)=>{
     const a=crossSection[i],b=crossSection[i+1];
-    quad(a(-road),a(inland),b(-road),b(inland),.069,material);
+    // North frontage of the library, Xinguang south sidewalk only. The
+    // vegetation strip is beside the paved path, not under the runner.
+    if(material==='grass'&&points[i][0]>=978.9&&points[i+1][0]<=1319&&points[i][1]<0&&points[i+1][1]<0){
+      quad(a(-road),a(-.93),b(-road),b(-.93),.069,'grass');
+      quad(a(-.93),a(inland),b(-.93),b(inland),.069,'slabs');
+    }else quad(a(-road),a(inland),b(-road),b(inland),.069,material);
   });
 }
 
