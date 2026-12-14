@@ -119,9 +119,9 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       const panel=document.createElement('details'),summary=document.createElement('summary');
       const intro=document.createElement('p'),button=document.createElement('button');
       panel.className='station-preview';
-      summary.textContent='1 號出口與穿堂';
+      summary.textContent='穿堂廁所與 1 號出口';
       const wheel=document.getElementById('preview-mode').value==='wheelchair';
-      intro.textContent='從 B1 畫作旁出發，模擬驗票出站。往左經過商店，廁所在聯邦銀行 ATM 右側。'+(wheel?'接著前往玻璃電梯前。':'再往 1 號出口，搭右側電扶梯上樓。');
+      intro.textContent='模擬驗票出站後往左，廁所在聯邦銀行 ATM 右側。'+(wheel?'可走到玻璃電梯前。廣場有階梯，無階銜接尚未確認。':'從 1 號出口搭電扶梯，再下短階梯，穿過公園可接回中華三路。');
       button.type='button';button.className='btn dark';button.textContent='查看站內';
       button.onclick=()=>{viewConcourse();dialog.close();};
       panel.append(summary,intro,button);reply.after(panel);

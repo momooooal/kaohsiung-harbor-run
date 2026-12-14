@@ -1,4 +1,4 @@
-import {flights,run,steps,rest,stairY,inclineLength} from '../data/r9-concourse.js';
+import {flights,run,steps,rest,stairY,inclineLength} from '../data/r9-concourse.js?v=r9-5';
 
 // Use centres of the same treads that the stair mesh draws. Continue the
 // cadence through each flat landing. This also works in reverse.

@@ -1,11 +1,12 @@
-import {b1,r9Azimuth,r9World} from '../data/r9-concourse.js';
+import {b1,r9Azimuth,r9World} from '../data/r9-concourse.js?v=r9-5';
 
 // Model coordinates: x across, s towards the park, h above B1. The same
 // boxes used to draw solid partitions constrain the visitor and camera.
-export function stationModel(scene){
+export function stationModel(scene,worldSpace=false){
   const group=new THREE.Group(),origin=r9World(0,0);
   group.position.set(origin.x,b1,origin.z);
   group.rotation.y=r9Azimuth;
+  if(worldSpace){group.position.set(0,0,0);group.rotation.y=0;}
   group.name='R9 中央公園站';
   scene.add(group);
   const cube=new THREE.BoxGeometry(),tube=new THREE.CylinderGeometry(1,1,1,10);
@@ -27,6 +28,11 @@ export function stationModel(scene){
     dummy.position.set(x,h,-s);dummy.rotation.set(tilt,0,0);dummy.scale.set(w,height,d);
     push(cube,color,kind);
     if(block)solids.push({x,s,h,w:w/2,d:d/2,y:height/2});
+  }
+  // Orientation and scale for repeated outdoor foliage, paving and benches.
+  function instance(shape,x,y,z,w,h,d,angle,color,tilt=0){
+    dummy.position.set(x,y,z);dummy.rotation.set(tilt,angle,0,'YXZ');
+    dummy.scale.set(w,h,d);push(shape||cube,color,'stone');
   }
   function beam(a,b,r,color,kind='metal'){
     const p=new THREE.Vector3(a[0],a[2],-a[1]),q=new THREE.Vector3(b[0],b[2],-b[1]);
@@ -126,5 +132,5 @@ export function stationModel(scene){
     });
     for(const item of [...geometry,...paints,...textures.values()])item.dispose();
   }
-  return {group,box,beam,mesh,texture,tile,poster,sign,blocked,cameraRange,finish,dispose};
+  return {group,box,beam,instance,mesh,texture,tile,poster,sign,blocked,cameraRange,finish,dispose};
 }

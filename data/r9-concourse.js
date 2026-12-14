@@ -5,8 +5,9 @@ const foot=[1088.3,-1652.05],head=[1069.95,-1654.65];
 export const r9Azimuth=Math.atan2(foot[0]-head[0],foot[1]-head[1]);
 const east=Math.cos(r9Azimuth),north=Math.sin(r9Azimuth);
 export const inclineLength=Math.hypot(head[0]-foot[0],head[1]-foot[1]);
-export const rise=9.2;
-export const b1=.08-rise;
+// The upper landing is above the plaza. Keep B1 at its existing datum.
+export const b1=-9.12;
+export const plazaY=.094,platformDrop=.68,rise=plazaY+platformDrop-b1;
 export const rightUp=4.38,stairCentre=6.77;
 export const gateX=-7.6,gateS=-37;
 export const pitch=.38;

@@ -1,4 +1,4 @@
-import {gateX,gateS} from '../data/r9-concourse.js?v=r9-4';
+import {gateX,gateS} from '../data/r9-concourse.js?v=r9-5';
 
 const steel=0xa3adb2,glass=0x92cfcf,grout=0x606061,panel=0xe4e3dd;
 const leftFace=-Math.PI/2,rightFace=Math.PI/2;

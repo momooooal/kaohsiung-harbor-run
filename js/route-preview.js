@@ -7,7 +7,7 @@ import {clipHarborStationTerrain} from './station-entrance.js';
 import {harborStartSurface} from './harbor-start-surface.js';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
 import {nearbyWalks} from './nearby-walks.js';
-import {harborServices, endpointActions} from './harbor-services.js?v=r9-4';
+import {harborServices, endpointActions} from './harbor-services.js?v=r9-5';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {assemblePreviewLane} from './preview-lane.js';
 import {bindRouteDecks,deckHeight} from './route-decks.js';
@@ -143,13 +143,13 @@ export function mountPreview(data,route,sectionId){
   const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight,stationModule;try{
     audit=await loadAudit(route.variantId);
     if(harbor)stationModule=await import('./r6-station-visit.js?v=service-entry-1');
-    if(home==='central-52')stationModule=await import('./r9-visit.js?v=r9-4');
+    if(home==='central-52')stationModule=await import('./r9-visit.js?v=r9-5');
     if(nearbyScene)course=previewCourse({...route,geometry:audit.route.geometry});
     if(route.variantId==='heart-5')({lookoutHeight}=await import('./heart-bridge.js'));
     const entry=(await import('../data/preview-clearance.js')).default[nearbyScene?'central-scenery':route.variantId];
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=r9-1'));({mappedSurroundings}=await import('./preview-surroundings.js'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=r9-5'));({mappedSurroundings}=await import('./preview-surroundings.js'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const retry=()=>{el('preview-controls').hidden=true;button.hidden=false;button.disabled=false;button.textContent='重試 3D 探索';el('preview-error').textContent='場景暫時無法顯示。';button.focus({preventScroll:true});button.scrollIntoView({block:'center'});};
   let renderer;
@@ -249,10 +249,20 @@ export function mountPreview(data,route,sectionId){
       status:el('preview-position'),access:el('preview-access'),signal:controller.signal,
       loadPark:p=>{
         mapped.update(p);structures.update(p);city?.center(p.x,p.z);
-        ground.position.x=p.x;ground.position.z=p.z;
+        ground.position.x=p.x;ground.position.z=p.z;grass.offset.set(p.x*90/620,-p.z*90/620);
         for(const chunk of chunks.values())chunk.visible=false;
       },
-      finish:()=>{restoreStreet();focusStage();},focus:focusStage,resetLook:()=>{look=pitch=0;dirty=true;}
+      finish:join=>{
+        restoreStreet();
+        if(join){
+          // This is already a vertex on the east pavement of Zhonghua.
+          // The indoor/park walk never enters the official distance table.
+          const pos=new THREE.Vector3(join[0],0,join[1]);
+          relocate(nearestDistance(points,lengths,pos));
+          destination.value='changsheng';
+        }
+        focusStage();
+      },focus:focusStage,resetLook:()=>{look=pitch=0;dirty=true;}
     });
   }
   if(harbor){

@@ -6,6 +6,8 @@ import {assemblePreviewLane} from '../js/preview-lane.js';
 import {centralReturnLane} from '../js/central-return-lane.js';
 import {kaohsiungSideDeck} from '../js/kaohsiung-bridge-deck.js';
 import {parkWestWalk} from '../data/central-return-walk.js';
+import {parkWalk,parkJoin,marks,slabs as steppingStones,world,slabTop} from '../data/r9-park-walk.js';
+import {rightUp,landing,b1,rise,plazaY,toiletDoor,hallPath} from '../data/r9-concourse.js';
 import {bankExit,minshengCross,hedongWalk} from '../data/hedong-bank.js';
 import {terminalApproach,terminalToQuay} from '../data/central-terminal-walk.js';
 import {terminalC9Frontage,terminalRoofKeys} from '../js/terminal-c9-frontage.js';
@@ -30,6 +32,29 @@ assert.ok(full[0].distanceTo(full.at(-1))<.01,'same library pavement on departur
 assert.ok(laneIndices.every((n,i)=>i===0||n>=laneIndices[i-1]),'ordered leg, stop and audit indices');
 for(const p of parkWestWalk){
   const {x,z}=project(p);assert.ok(closest(x,z)<.02,'park-side bends survive resampling');
+}
+// The station is optional. Check both ends against the actual exit and
+// adopted pavement, not the MRT point of interest or a route-card hotspot.
+assert.ok(hallPath.includes(toiletDoor));
+const head=parkWalk.pose(0),toe=parkWalk.pose(parkWalk.length);
+assert.ok(Math.hypot(head.x-rightUp,head.s-landing,head.h-rise)<1e-5);
+assert.ok(closest(...parkJoin)<.02);
+const curb=world(toe.x,toe.s);
+assert.ok(Math.hypot(curb[0]-parkJoin[0],curb[1]-parkJoin[1])<1e-5);
+assert.ok(Math.abs(parkWalk.pose(marks.plaza).h+b1-plazaY)<1e-5);
+assert.ok(parkWalk.stepTops.every((t,i,a)=>i===0||t.h<a[i-1].h));
+for(let d=0;d<parkWalk.length;d+=.04){
+  const p=parkWalk.pose(d),q=parkWalk.pose(d+.04);
+  const [east,south]=world(p.x,p.s);
+  assert.ok(Math.hypot(q.x-p.x,q.s-p.s,q.h-p.h)<.06,'no jumps in the park');
+  if(south<-1662)assert.ok(east>948.9,'turn before the bridge deck');
+  if(d>=marks.green+12)assert.ok(south>-1662,'leave the bridge approach to the south');
+  if(d>marks.gate)assert.ok(south<-1533.94&&east>843.53,'stay on park side');
+  if(d>marks.slabs+.1&&d<marks.lip-1){
+    const plant=p.foot(1,false),[x,z]=world(plant.x,plant.s);
+    assert.equal(plant.h,slabTop);
+    assert.ok(steppingStones.some(([a,b])=>Math.hypot(a-x,b-z)<.01),'one foot on a discrete slab');
+  }
 }
 for(const p of [...hedongWalk,...bankExit,...minshengCross]){
   const {x,z}=project(p);assert.ok(closest(x,z)<.02,'river crossing landings and the east bank stay connected');

@@ -265,7 +265,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
         }
       }
     }
-    slab(f.fountain,.10,0x638e90);
+    if(!hasR9Model)slab(f.fountain,.10,0x638e90); // Dry plaza in the R9 film, same perimeter.
     for(const [kind,line] of survey.edges)if(kind==='railing')for(let i=1;i<line.length;i++)if(nearby.has(key(...line[i])))rail(line[i-1],line[i]);
     for(const [kind,p] of streets.fixtures){
       const [x,z]=p;if(!nearby.has(key(x,z)))continue;

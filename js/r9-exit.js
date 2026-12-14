@@ -1,5 +1,5 @@
 import survey from '../data/preview-landmarks.js';
-import {inclineLength as length,r9Local,rise,run,rest,flights,steps,stairCentre,stairY,rightUp,pitch,treadY} from '../data/r9-concourse.js';
+import {inclineLength as length,r9Local,rise,run,rest,flights,steps,stairCentre,stairY,rightUp,pitch,treadY} from '../data/r9-concourse.js?v=r9-5';
 
 const metal=0xc0c7ca,hand=0x292d32,greenGlass=0x8dd7d4;
 const slope=Math.atan2(rise,length-1.82);
@@ -236,8 +236,6 @@ export function exitCourt(m){
       }
     }
   }
-  box(0,length+3.6,rise-.175,22,7.2,.35,0xb8b7b1);
-  for(let x=-10.8;x<11;x+=.85)box(x,length+3.6,rise+.004,.011,7.2,.008,0x898b88);
   for(const s of [0,length])box(rightUp,s,treadY(s)+.016,1.31,.062,.018,0xf0be26);
   return movingSteps(m);
 }
