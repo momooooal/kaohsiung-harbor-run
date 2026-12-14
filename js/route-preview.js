@@ -9,6 +9,7 @@ import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from '.
 import {nearbyWalks} from './nearby-walks.js';
 import {harborServices, endpointActions} from './harbor-services.js?v=r7-2';
 import {marathonShopFront} from '../data/marathons-world-front.js';
+import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=park-3';
 import {bindRouteDecks,deckHeight} from './route-decks.js';
 import {terraceEdge} from './west-lake-terrace.js';
@@ -166,6 +167,7 @@ export function mountPreview(data,route,sectionId){
   const {full,fullLengths,main,mainLengths,origin,rawIndices,laneIndices,forkIndex,joinIndex}=assemblePreviewLane(course,route.variantId,project,clearance);
   let visit=null,returnPath=null;
   let points=full,lengths=fullLengths,total=fullLengths.at(-1);
+  const streetAt=centralPosition(course,rawIndices,laneIndices,fullLengths);
   const deckEdges=bindRouteDecks(raw,project,rawIndices,laneIndices);
   const visionLandings=route.variantId==='heart-5'?bindVisionLandings(raw,rawIndices,laneIndices):[];
   const terraceEdges=[];
@@ -752,7 +754,8 @@ export function mountPreview(data,route,sectionId){
     el('preview-position').dataset.distance=distance.toFixed(2);
     const portal=station?.nearest?.(distance);
     const localWalk=walks.find(w=>w.join.distanceToSquared(p)<34*34);
-    const locationName=portal&&Math.abs(portal.at-distance)<24?'凱旋站 '+portal.exit+' 號出口附近':(localWalk?.joinLabel??closest.name)+'附近';
+    const locationName=portal&&Math.abs(portal.at-distance)<24?'凱旋站 '+portal.exit+' 號出口附近':
+      localWalk?localWalk.joinLabel+'附近':streetAt?.(distance)??(closest.name+'附近');
     el('preview-position').textContent=(nearby?selected.label:distance<origin?'獅甲站外延伸段':spur?.disabled?(harbor?'展覽館・泓荒之力支線':'願景橋東側・過橋延伸'):locationName)+' · '+pct+'%';
     renderer.render(scene,camera);
   }

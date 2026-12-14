@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {previewCourse} from '../js/preview-course.js';
 import {assemblePreviewLane} from '../js/preview-lane.js';
+import {centralPosition} from '../js/central-position.js';
 import {centralReturnLane} from '../js/central-return-lane.js';
 import {westBlockFurniture} from '../js/zhongshan-west-block.js';
 import {cornerFixtures,edgeShell} from '../js/park-corner.js';
@@ -28,7 +29,15 @@ globalThis.THREE=scope.THREE;
 const {routes}=JSON.parse(read('../data/recommendations.json'));
 const route=routes.find(r=>r.variantId==='central-52'),course=previewCourse(route);
 const project=([lat,lon])=>new THREE.Vector3((lon-120.29)*102820,0,(22.61-lat)*110750);
-const {full,rawIndices,laneIndices}=assemblePreviewLane(course,route.variantId,project);
+const {full,rawIndices,laneIndices,fullLengths}=assemblePreviewLane(course,route.variantId,project);
+const locationAt=centralPosition(course,rawIndices,laneIndices,fullLengths);
+assert.ok(locationAt,'all location cues on the corrected walk resolve in order');
+for(const [metres,expected] of [[0,'總館'],[420,'成功二路'],[588,'海邊路'],[2362,'高雄橋'],[2413,'高雄橋'],
+  [2530,'河東路'],[3140,'民生二路'],[3700,'園路'],[4122,'五福三路'],[4730,'中山二路'],[4950,'四維'],
+  [5047,'中山二路'],[5124,'興中'],[5304,'三多商圈'],[5610,'新光路'],[fullLengths.at(-1),'總館']]){
+  assert.ok(locationAt(metres).includes(expected),metres+' m near '+expected+' got '+locationAt(metres));
+}
+assert.equal(centralPosition({...course,version:'changed'},rawIndices,laneIndices,fullLengths),null);
 const closest=(x,z)=>Math.min(...full.slice(1).map((b,i)=>{
   const p=new THREE.Vector3(x,0,z);
   return new THREE.Line3(full[i],b).closestPointToPoint(p,true,new THREE.Vector3()).distanceTo(p);
