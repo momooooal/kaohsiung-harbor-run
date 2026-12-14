@@ -143,13 +143,13 @@ export function mountPreview(data,route,sectionId){
   const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight,stationModule;try{
     audit=await loadAudit(route.variantId);
     if(harbor)stationModule=await import('./r6-station-visit.js?v=service-entry-1');
-    if(home==='central-52')stationModule=await import('./r9-visit.js?v=r9-5');
+    if(home==='central-52')stationModule=await import('./r9-visit.js?v=r9-6');
     if(nearbyScene)course=previewCourse({...route,geometry:audit.route.geometry});
     if(route.variantId==='heart-5')({lookoutHeight}=await import('./heart-bridge.js'));
     const entry=(await import('../data/preview-clearance.js')).default[nearbyScene?'central-scenery':route.variantId];
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=r9-5'));({mappedSurroundings}=await import('./preview-surroundings.js'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=r9-6'));({mappedSurroundings}=await import('./preview-surroundings.js?v=r9-6'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const retry=()=>{el('preview-controls').hidden=true;button.hidden=false;button.disabled=false;button.textContent='重試 3D 探索';el('preview-error').textContent='場景暫時無法顯示。';button.focus({preventScroll:true});button.scrollIntoView({block:'center'});};
   let renderer;
@@ -198,7 +198,7 @@ export function mountPreview(data,route,sectionId){
     ? [...full,...centralGroundLegs(audit.route.geometry).flatMap(leg=>leg.coordinates.map(project))] : full;
   const city=walkingCity?.(0,true,restoredFootprints,sceneryPoints);
   if(city)scene.add(city.scene);
-  const mapped=mappedSurroundings(project,scene,sceneryPoints,city);
+  const mapped=mappedSurroundings(project,scene,sceneryPoints,city,home==='central-52');
   const chunks=new Map();
   const grass=surfaceTexture('aerial_grass_rock.jpg');grass.wrapS=grass.wrapT=THREE.RepeatWrapping;grass.repeat.set(90,90);
   const land=new THREE.MeshLambertMaterial({map:grass,color:0xadba99});

@@ -1,4 +1,5 @@
 import streets from '../data/route-streets.js';
+import {paintedCrossing,parkCrossing,curbInset,edgeLine} from './r9-park-features.js';
 import {surfaceTexture} from './daylight.js';
 import {trackside,isWhaleWalk} from './whale-trackside.js';
 import {whaleReserveGround,whaleWalkVerge} from './whale-light-rail.js';
@@ -410,8 +411,13 @@ export function streetGround(parent,points){
     // OSM 1289248491 runs lengthwise inside the R6 west plaza. July views
     // show plain paving throughout; its cycleway=crossing tag is not paint.
     if(crossing[0][0]===2501.4&&crossing[0][1]===1363.3&&crossing.at(-1)[0]===2585.1)continue;
+    if(crossing===parkCrossing){
+      // Park-side carriageway to the curb. The generic road strip only
+      // covers the centre of this lane and stops short of the red line.
+      strip(edgeLine(curbInset+5.44),10.88,'road',.0625);
+    }
     const dream=dreamCrossing(crossing);
-    const line=dream?.line||shihjiaCrosswalk(minshengCrosswalkPaint(crossing));
+    const line=dream?.line||shihjiaCrosswalk(minshengCrosswalkPaint(paintedCrossing(crossing)));
     if(xinguangZebra(line,quad))continue;
     if(libraryCrossing(line,strip,quad))continue;
     const kind=bridgeCrossingType(line);

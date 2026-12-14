@@ -19,7 +19,8 @@ import {chenggongSouthFootprints} from './chenggong-south.js';
 import {surfaceTexture} from './daylight.js';
 import {streetFrontages} from './street-frontages.js';
 import streets from '../data/route-streets.js';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=r9-6';
+import {theatreKey} from './r9-park-features.js';
 import {addRouteArchitecture} from './route-architecture.js';
 import {aozihdiArcade,isAozihdiArcade} from './aozihdi-arcade.js';
 import {hedongFrontage,hedongShophouse} from './hedong-shophouses.js';
@@ -43,7 +44,7 @@ import context from '../data/preview-context.js';
 import blocks from '../data/walking-blocks.js';
 
 // The walking survey stores east/south metres around this geographic origin.
-export function mappedSurroundings(project,scene,points,city){
+export function mappedSurroundings(project,scene,points,city,hasR9Model=false){
  const origin=project([22.61,120.29]);
  const east=project([22.61,120.29+1/102820]).x-origin.x;
  const south=project([22.61-1/110750,120.29]).z-origin.z;
@@ -80,6 +81,7 @@ export function mappedSurroundings(project,scene,points,city){
  // The fallback shop walls otherwise seal the staircase behind the nameplate.
  const covered=new Set(city ? stationFootprints : []);
  covered.add(sanduoStationFootprint);
+ if(hasR9Model&&theatreKey)covered.add(theatreKey); // tiered outdoor seating in r9-garden
  for(const key of undergroundBuildings)covered.add(key);
  covered.add(shihjiaTowerKey);
   covered.add(parkGalleryKey);

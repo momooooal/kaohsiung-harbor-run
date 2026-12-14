@@ -50,6 +50,7 @@ import {zhengqinParkingEdge} from './zhengqin-school-corner.js';
 import {shihjiaSchool,shihjiaSchoolFootprints} from './shihjia-school.js';
 import {literatureForecourt} from './literature-forecourt.js';
 import {changshengParkEdge} from './changsheng-park-edge.js';
+import {palmRows} from './r9-park-features.js';
 import {zhongshanShopHouses} from './zhongshan-shop-houses.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
@@ -284,7 +285,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
       }
     }
     for(const line of streets.rows){
-      if(heartPalmRow(line))continue;
+      if(heartPalmRow(line)||(hasR9Model&&palmRows.includes(line)))continue;
       const libraryRow=isLibraryFrontageRow(line[0]),xinguangRow=xinguangTreeRow(line[0]);
       let next=0;
       for(let i=1;i<line.length;i++){const a=line[i-1],b=line[i],len=Math.hypot(a[0]-b[0],a[1]-b[1]);

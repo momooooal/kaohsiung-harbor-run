@@ -8,6 +8,7 @@ import {kaohsiungSideDeck} from '../js/kaohsiung-bridge-deck.js';
 import {parkWestWalk} from '../data/central-return-walk.js';
 import {parkWalk,parkJoin,marks,slabs as steppingStones,world,slabTop} from '../data/r9-park-walk.js';
 import {rightUp,landing,b1,rise,plazaY,toiletDoor,hallPath} from '../data/r9-concourse.js';
+import {theatre,theatreKey,palmRows,parkCrossing,paintedCrossing,curbInset} from '../js/r9-park-features.js';
 import {bankExit,minshengCross,hedongWalk} from '../data/hedong-bank.js';
 import {terminalApproach,terminalToQuay} from '../data/central-terminal-walk.js';
 import {terminalC9Frontage,terminalRoofKeys} from '../js/terminal-c9-frontage.js';
@@ -41,6 +42,16 @@ assert.ok(Math.hypot(head.x-rightUp,head.s-landing,head.h-rise)<1e-5);
 assert.ok(closest(...parkJoin)<.02);
 const curb=world(toe.x,toe.s);
 assert.ok(Math.hypot(curb[0]-parkJoin[0],curb[1]-parkJoin[1])<1e-5);
+assert.equal(theatreKey,'886,-1599');
+assert.equal(theatre.length,24,'grandstand inner and outer arcs');
+assert.equal(palmRows.length,2,'one mapped row on either side');
+const zebra=paintedCrossing(parkCrossing);
+assert.ok(Math.hypot(parkCrossing.at(-1)[0]-curb[0],parkCrossing.at(-1)[1]-curb[1])<.06,
+  'footway node is still the endpoint on the pavement');
+assert.ok(Math.hypot(zebra.at(-1)[0]-curb[0],zebra.at(-1)[1]-curb[1])>curbInset,
+  'crossing paint starts beyond the curb');
+assert.deepEqual(zebra.slice(0,-1),parkCrossing.slice(0,-1));
+assert.equal(paintedCrossing(parkWestWalk),parkWestWalk);
 assert.ok(Math.abs(parkWalk.pose(marks.plaza).h+b1-plazaY)<1e-5);
 assert.ok(parkWalk.stepTops.every((t,i,a)=>i===0||t.h<a[i-1].h));
 for(let d=0;d<parkWalk.length;d+=.04){

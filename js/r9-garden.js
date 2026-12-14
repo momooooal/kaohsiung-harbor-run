@@ -1,4 +1,5 @@
 import {stationModel} from './r9-model.js?v=r9-5';
+import {theatre,palmRows,parkCrossing,curbInset,edgeLine} from './r9-park-features.js';
 import {surfaceTexture} from './daylight.js';
 import {plazaY as y,b1,r9World} from '../data/r9-concourse.js?v=r9-5';
 import {slabs,slabTop,plaza,green,palms,cobbles,world,upperEdge,parkJoin} from '../data/r9-park-walk.js?v=r9-5';
@@ -168,7 +169,8 @@ export function parkGarden(scene){
     [857,-1518],[871,-1520],[875,-1540],[869,-1560],[870,-1572],[865,-1586],
     [875,-1607],[886,-1605],[898,-1598],[917,-1600],[925,-1593],[927,-1587],[941,-1601],
     [950,-1608],[960,-1615],[956,-1624],[965,-1636],[989,-1645],[998,-1634],[1021,-1630],
-    [974,-1690],[988,-1690],[889,-1673],[882,-1670],[874,-1671],[865,-1662]])grove(x,z,6.6+random()*6.8);
+    // Far bank and the island, clear of the open water and bridge deck.
+    [974,-1719],[988,-1718],[896,-1652],[881,-1678],[874,-1676],[858,-1675]])grove(x,z,6.6+random()*6.8);
   function tree(p,h,brace=false){
     const [x,z]=p,wood=random()<.5?0x756046:0x635645;
     const tip=[x+random()-.5,z+random()-.5];
@@ -198,14 +200,21 @@ export function parkGarden(scene){
       const j=leaves.length/3,t=u+.04;
       const h=a=>Math.sin(a*2.81)*.82-.35*a;
       leaves.push(0,h(u),u,0,h(v),v,w*side,h(t)-.26,t+.069,w*side*.86,h(v)-.19,v+.076);
-      faces.push(j,j+1,j+2,j+2,j+1,j+3,j+2,j+1,j,j+3,j+1,j+2);
+      // Two-sided leaflets share one normal rather than cancelling it
+      // with a second, reversed face on exactly the same vertices.
+      if(side>0)faces.push(j,j+1,j+2,j+2,j+1,j+3);
+      else faces.push(j+2,j+1,j,j+3,j+1,j+2);
     }
   }
   frond.setAttribute('position',new THREE.Float32BufferAttribute(leaves,3));frond.setIndex(faces);frond.computeVertexNormals();
   function palm(p,h){
     const radius=h<5?.22:.265,tip=[p[0]+.34*random(),p[1]-.18];
-    beam(p,-.25,tip,h,radius,h<5?0x998670:0xaca28d);
-    beam(p,-.2,p,.49,radius*1.27,0x897c69);
+    beam(p,-.25,tip,h,radius,h<5?0x846d58:0x938777);
+    beam(p,-.2,p,.49,radius*1.27,0x786950);
+    for(let a=.51;a<h-.9;a+=.39+.05*Math.sin(a*4.6)){
+      const r=point(p,tip,gap(p,tip)*(a+.25)/(h+.25));
+      beam(r,a,r,a+.025,radius*1.036,0x655d53);
+    }
     beam(tip,h-.88,tip,h+.11,radius*1.16,0x6d7937);
     const size=h<5?.83:1.23;
     for(let i=0;i<12;i++){
@@ -232,10 +241,13 @@ export function parkGarden(scene){
     const a=j*.62;tree([plaza[0]+Math.cos(a)*28,plaza[1]+Math.sin(a)*29],6+random()*4);
   }
   for(const side of [-1,1]){
-    for(let d=3;d<64;d+=6.8)palm(along(palms,d,side*(3.03+.27*random())),9.8+random()*2.1);
+    // Use the same two mapped rows as the street renderer; along this
+    // walk the film shows palms, not a second line of broad-leaved trees.
+    const row=palmRows.find(([[,z]])=>side<0?z<-1660:z>-1660);
+    if(row)for(let i=0;i<=9;i++)palm(point(row[0],row[1],gap(...row)*i/9),9.8+random()*2.1);
     for(let d=5;d<60;d+=1.65){
       if((d%6.8<1.46&&side===1)||Math.abs(d-44)<1.5)continue;
-      shrub(along(palms,d,side*(side<0?2.42:3.9)),1.08+random()*.93,.87);
+      shrub(along(palms,d,side*(side<0?2.92:3.9)),.85+random()*.73,.76);
     }
   }
   for(const [x,z] of [[1008,-1670],[1003,-1640],[987,-1674],[978,-1677],[969,-1657],[980,-1640],
@@ -264,8 +276,23 @@ export function parkGarden(scene){
   // Grassy mounds set back from the path. Avoid the walking surface and
   // the existing shore polygon rather than flattening the park to asphalt.
   for(const [x,z,w,d,h] of [[1062,-1676,18,19,1.87],[1037,-1684,26,11,1.82],[981,-1646,36,17,1.5],
-    [954,-1582,57,34,1.14],[882,-1574,33,51,2.31],[876,-1559,27,24,1.75],[877,-1534,17,19,1.65]]){
+    [954,-1582,57,34,1.14],[877,-1574,15,38,1.55],[876,-1559,27,24,1.75],[877,-1534,17,19,1.65]]){
     oval([x,z],-.36,w,h*2,d,0x859354);
+  }
+  // Low arc of the outdoor theatre, visible through the trees on the
+  // approach to the stones. The annular footprint is mapped; risers are
+  // a visual fit and do not form part of either walk.
+  if(theatre){
+    const inner=theatre.slice(1,12),outer=[theatre[0],...theatre.slice(13,-1).reverse()];
+    const course=t=>inner.map((p,i)=>point(p,outer[i],gap(p,outer[i])*t));
+    for(let i=0;i<8;i++){
+      const row=course((i+.5)/8),h=.24+i*.247;
+      for(let j=1;j<row.length;j++){
+        const a=row[j-1],b=row[j];
+        bar(a,b,h/2,h,1.12,0xada493);
+        bar(a,b,h+.044,.09,1.18,0xd1c9bd);
+      }
+    }
   }
   // Project soft shade on the walking surface, even with real-time shadows
   // off. Combine the blotches into a single transparent draw.
@@ -350,8 +377,15 @@ export function parkGarden(scene){
     const n=blue?5:13,span=length/n;
     for(let i=0;i<n;i++){
       const s=i*span;
-      line(s+.11,s+span-.11,1.85,3.56,.17,0x4b5458);
+      line(s+.11,s+span-.11,1.85,3.56,.17,i%3?0x344248:0x435054);
       line(s,s+.15,2.05,4,.43,0xbfb9ac);
+      line(s+.2,s+span-.1,.34,.3,.13,0x8e8982,.39);
+      line(s+span*.49,s+span*.49+.066,1.74,2.8,.09,0xacb1ac,.40);
+      line(s+.12,s+span-.09,2.83,.095,.094,0xc9c8b9,.4);
+      if(!blue){
+        line(s+.08,s+span-.09,3.28,.65,.73,[0x596c6d,0xada095,0x728a97,0x71747a][i%4],.61);
+        line(s+.08,s+span-.09,2.91,.082,1.17,0x536163,.78);
+      }
       if(blue){
         line(s+.17,s+span-.16,levelMid(levels),levels*3.14-5,.27,glass);
         line(s,s+.36,levelMid(levels),levels*3.14-4,.36,0xc8beaa,.371);
@@ -377,16 +411,16 @@ export function parkGarden(scene){
   frontage([785.8,-1567.7],[803.7,-1517],12,false);
   frontage([810.5,-1505.2],[815.3,-1491.6],10,true);
   frontage([789.2,-1497.8],[810.5,-1505.2],10,true);
-  const cross=[808.3,-1520.4];
+  const cross=parkCrossing.at(-2);
   // StreetGround already draws the islands and crossing (OSM 1256032355).
   // Add the filmed curb and drainage only, on the park side.
-  const curb=point(parkJoin,cross,1.53),t=angle(parkJoin,cross);
-  part(curb,.085,13,.008,.123,0xa04642,t);
+  const t=angle(parkJoin,cross);
+  strip(edgeLine(curbInset),.123,null,1,.085,0,0xb53530);
   for(let i=0;i<11;i++)part(point(parkJoin,cross,1.38,3.29+i*.089),.085,.05,.012,.29,0x494944,t);
   // Filmed park edge and the little paved waiting area (no diagonal
   // shortcut from the stainless barriers to the zebra).
-  strip([[843.6,-1540.8],parkJoin,[848.5,-1527.8]],3.02,granite,2.2,.077);
-  strip([point(parkJoin,cross,1.6),point(parkJoin,cross,9.8)],11,granite,3.1,.079,0,0x848282);
+  strip(edgeLine(0),2*curbInset,granite,2.7,.073,0,0xb1b3b2);
+  part([847,-1528],.076,.79,.008,1.25,0x584739,t+Math.PI*.5);
   const leafPattern=grained('Canopy grain','#bec395',c=>{
     for(let i=0;i<12500;i++){
       c.fillStyle=['#fcffde','#9cba81','#707e55','#dee0ac','#737b5c','#dde9bc'][i%6];
@@ -395,6 +429,7 @@ export function parkGarden(scene){
   });
   m.finish();m.group.traverse(o=>{
     o.layers.set(0);
+    if(o.geometry===frond)o.material=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});
     if(o.isInstancedMesh&&(o.geometry===sphere||o.geometry===cone)){
       o.material=new THREE.MeshLambertMaterial({map:leafPattern});
     }

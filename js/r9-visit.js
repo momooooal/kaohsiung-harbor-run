@@ -7,7 +7,7 @@ import {canopy,exitCourt} from './r9-exit.js?v=r9-5';
 import {MODES} from './explore.js';
 import {parkWalk,marks,parkJoin} from '../data/r9-park-walk.js?v=r9-5';
 import {upperSquare} from './r9-square.js?v=r9-5';
-import {parkGarden} from './r9-garden.js?v=r9-5';
+import {parkGarden} from './r9-garden.js?v=r9-6';
 import {restingContactY} from './route-actor.js?v=r9-3';
 
 const approach=walkLine([...hallPath,...walkToRide]);
@@ -306,7 +306,7 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
       if(phase==='park'){
         const low=fade(at,0,1.5)*(1-fade(at,3.3,6));
         const stones=1-fade(Math.abs(at-marks.slabs-3.6),4.5,10.5);
-        angle=-.11*fade(at,0,2)-(sign>0 ? .58 : .12)*low-.28*stones+.12*turnAtExit;
+        angle=-.11*fade(at,0,2)-(sign>0 ? .58 : .12)*low-.28*stones-.14*turnAtExit;
       }
       camera.position.set(point.x,b1+eye+MODES[mode].eye,point.z);
       const aim=r9World(p.x+dx,p.s+ds,eye+MODES[mode].eye+Math.tan(pitch+angle-.035));
