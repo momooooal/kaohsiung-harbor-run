@@ -13,6 +13,32 @@ import {terraceEdge,terraceHeight} from '../js/west-lake-terrace.js';
 import {lookoutHeight} from '../js/heart-bridge.js';
 import {visionLandingStrips,bindVisionLandings} from '../js/vision-landing-surface.js';
 import {kaixuanStationPoint,stationStreetFurniture} from '../js/kaixuan-road-fork.js';
+import {walkways,world,local,stairs,footing,lower,comb,top as r7Top,floor,lockerS,liftY} from '../data/r7-concourse.js';
+
+// Both sides of R7-1 share a sidewalk join and an unpaid B1 landing.
+{
+  const {fixed,ramp,hall}=walkways(world(-4.02,-9.2));
+  const xy=p=>[p.x,p.s];
+  for(const path of [fixed,ramp]){
+    assert.deepEqual(xy(path.at(0)),xy(fixed.at(0)));
+    assert.deepEqual(xy(path.at(path.length)),xy(hall.at(0)));
+  }
+  assert.ok(ramp.at(15).x<0&&fixed.at(15).x>0);
+  assert.ok(hall.points.findIndex(p=>p.s===lockerS)>0);
+  for(let d=0;d<=hall.length;d+=.1){
+    const {x,s}=hall.at(d);
+    assert.ok(x<20.3,'Stay outside the ticket gates');
+    if(s>109.2)assert.ok(x>6.46&&x<9.55);
+    const [u,v]=local(world(x,s));
+    assert.ok(Math.hypot(x-u,s-v)<1e-8);
+  }
+  for(const step of stairs){
+    assert.ok(Math.abs(footing(step.s,.096).h-step.y)<1e-8);
+  }
+  assert.equal(liftY(comb),r7Top);
+  assert.equal(liftY(lower),floor);
+  for(let s=lower;s>comb;s-=.02)assert.ok(liftY(s-.02)>=liftY(s));
+}
 
 // The old reference-camera row put lamp shafts in the R6 slow lanes.
 const r6Posts=[],r6Planting=[];

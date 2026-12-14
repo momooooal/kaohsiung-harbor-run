@@ -24,6 +24,18 @@ function graphic(width,height,draw){
 }
 function stationNameplate(exit){
   return graphic(1024,160,(c,w,h)=>{
+    if(exit.id==='R7-1'){
+      const gradient=c.createLinearGradient(0,0,0,h);
+      gradient.addColorStop(0,'#aaa9a1');gradient.addColorStop(.5,'#fffff6');gradient.addColorStop(1,'#b8b6a9');
+      c.fillStyle=gradient;c.fillRect(0,0,w,h);
+      c.fillStyle=exit.color;c.beginPath();c.arc(117,78,50,0,Math.PI*2);c.fill();
+      c.textAlign='center';c.fillStyle='white';c.font='bold 49px sans-serif';c.fillText('R7',117,96);
+      c.fillStyle='#393a3e';c.font='bold 78px "Microsoft JhengHei",sans-serif';c.fillText('獅　甲　站',488,91);
+      c.font='bold 37px sans-serif';c.fillText('Shihjia Station',488,139);
+      c.fillStyle='#b89505';c.font='bold 131px sans-serif';c.fillText('1',916,127);
+      c.font='bold 29px sans-serif';c.fillText('出口',820,103);
+      return;
+    }
     c.fillStyle='#ebece6';c.fillRect(0,0,w,h);c.fillStyle=exit.color;c.fillRect(0,0,154,h);
     c.textAlign='center';c.fillStyle='white';c.font='bold 76px sans-serif';c.fillText(exit.code,77,104);
     c.textAlign='left';c.fillStyle='#243539';c.font='bold 70px "Microsoft JhengHei",sans-serif';c.fillText(exit.name+'站',183,83);
@@ -80,14 +92,14 @@ export function clipStationGround(shader,exits,position){
 
 // This movable terrain sits just under the pavement. Its clipping uses world
 // position so it follows the same stairwells after walking to a different stop.
-export function clipHarborStationTerrain(material){
+export function clipHarborStationTerrain(material,exits=stationExits){
   const previous=material.onBeforeCompile.bind(material),cacheKey=material.customProgramCacheKey();
   material.onBeforeCompile=(shader,renderer)=>{
     previous(shader,renderer);
     shader.vertexShader='varying vec2 stationGroundSite;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>','#include <begin_vertex>\nstationGroundSite=(modelMatrix*vec4(position,1.)).xz;');
     shader.fragmentShader='varying vec2 stationGroundSite;\n'+shader.fragmentShader;
-    clipStationGround(shader,stationExits,'stationGroundSite');
+    clipStationGround(shader,exits,'stationGroundSite');
   };
   material.customProgramCacheKey=()=>cacheKey+'/harbor-station-stairs';
 }
@@ -97,9 +109,10 @@ export function stationEntrance(parent,exit,placed=true,finishes=stationFinishes
   if(placed){root.position.set(exit.center[0],0,exit.center[1]);root.rotation.y=Math.PI-exit.front*Math.PI/180}
   parent.add(root);
   const boxGeo=new THREE.BoxGeometry(),postGeo=new THREE.CylinderGeometry(1,1,1,12),exteriorParts=new Map();
-  const replaceable=placed && (exit.id==='R6-3'||exit.id==='R6-1') ? new THREE.Group() : null;
+  const r7=placed&&exit.id==='R7-1';
+  const replaceable=placed && (r7||exit.id==='R6-3'||exit.id==='R6-1') ? new THREE.Group() : null;
   const stairParts=replaceable ? new Map() : exteriorParts;
-  if(replaceable){replaceable.userData.r6PreviewStairs=true;root.add(replaceable);}
+  if(replaceable){replaceable.userData[r7?'r7PreviewStairs':'r6PreviewStairs']=true;root.add(replaceable);}
   let matrices=exteriorParts,target=root;
   const dummy=new THREE.Object3D(),up=new THREE.Vector3(0,1,0);
   function store(geometry,color){dummy.updateMatrix();if(!matrices.has(geometry))matrices.set(geometry,[]);matrices.get(geometry).push([dummy.matrix.clone(),color])}

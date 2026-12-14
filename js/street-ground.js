@@ -1,4 +1,6 @@
 import streets from '../data/route-streets.js';
+import {stationExits} from '../data/station-exits.js';
+import {clipHarborStationTerrain} from './station-entrance.js?v=r7-1';
 import {paintedCrossing,parkCrossing,curbInset,edgeLine} from './r9-park-features.js?v=r9-8';
 import {surfaceTexture} from './daylight.js';
 import {trackside,isWhaleWalk} from './whale-trackside.js';
@@ -92,6 +94,9 @@ export function streetGround(parent,points){
     }
   }
   if(near.has(key(1881,507))){
+    // The Zhongshan asphalt strip extends beneath the right edge of the
+    // entrance. Use exactly the same opening as the sidewalk and terrain.
+    clipHarborStationTerrain(materials.get('road'),stationExits.filter(exit=>exit.id==='R7-1'));
     finish('campusAthletics','aerial_grass_rock.jpg',0xffffff);
     campusTrackMaterial(materials.get('campusAthletics'));
   }

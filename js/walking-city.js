@@ -18,7 +18,7 @@ import blocks from '../data/walking-blocks.js';
 import {stops} from '../data/shared-route.js';
 import {stationExits,stationFootprints} from '../data/station-exits.js';
 import precincts from '../data/station-surroundings.js';
-import {stationEntrance,stationApproach,clipStationGround,stationFinishes} from './station-entrance.js';
+import {stationEntrance,stationApproach,clipStationGround,stationFinishes} from './station-entrance.js?v=r7-1';
 import {surfaceTexture} from './daylight.js';
 import {fixedModelBounds} from './fixed-model-bounds.js';
 import {uncoveredRoadRuns} from './street-ground.js';
