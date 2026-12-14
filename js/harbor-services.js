@@ -124,7 +124,18 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       intro.textContent='模擬驗票出站後往左，廁所在聯邦銀行 ATM 右側。'+(wheel?'搭電梯到地面，出門左轉走北側坡道，再沿中山一路公園側接回五福路口。坡度、門檻及淨寬未量測。':'從 1 號出口搭電扶梯，再下短階梯，穿過公園可接回中華三路。');
       button.type='button';button.className='btn dark';button.textContent='查看站內';
       button.onclick=()=>{viewConcourse();dialog.close();};
-      panel.append(summary,intro,button);reply.after(panel);
+      panel.append(summary);
+      if(wheel){
+        const enter=document.createElement('button'),note=document.createElement('p');
+        enter.type='button';enter.className='btn dark';enter.textContent='從五福路口進站找廁所';
+        note.textContent='從目前位置沿公園東緣到北側坡道，搭電梯下樓。回程可原路返回。';
+        enter.onclick=()=>{
+          if(viewConcourse(true))dialog.close();
+          else note.textContent='請先沿主線靠近五福路與中山路口。';
+        };
+        panel.append(note,enter);
+      }
+      panel.append(intro,button);reply.after(panel);
     }
     if(place.walk){
       const details=document.createElement('details'),heading=document.createElement('summary');

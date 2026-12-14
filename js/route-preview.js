@@ -7,7 +7,7 @@ import {clipHarborStationTerrain} from './station-entrance.js';
 import {harborStartSurface} from './harbor-start-surface.js';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
 import {nearbyWalks} from './nearby-walks.js';
-import {harborServices, endpointActions} from './harbor-services.js?v=r9-7';
+import {harborServices, endpointActions} from './harbor-services.js?v=r9-9';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {assemblePreviewLane} from './preview-lane.js';
 import {bindRouteDecks,deckHeight} from './route-decks.js';
@@ -143,7 +143,7 @@ export function mountPreview(data,route,sectionId){
   const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight,stationModule;try{
     audit=await loadAudit(route.variantId);
     if(harbor)stationModule=await import('./r6-station-visit.js?v=service-entry-1');
-    if(home==='central-52')stationModule=await import('./r9-visit.js?v=r9-7');
+    if(home==='central-52')stationModule=await import('./r9-visit.js?v=r9-9');
     if(nearbyScene)course=previewCourse({...route,geometry:audit.route.geometry});
     if(route.variantId==='heart-5')({lookoutHeight}=await import('./heart-bridge.js'));
     const entry=(await import('../data/preview-clearance.js')).default[nearbyScene?'central-scenery':route.variantId];
@@ -314,7 +314,18 @@ export function mountPreview(data,route,sectionId){
     services?.setVisiting(false);delete el('preview-position').dataset.serviceDistance;
     delete el('preview-position').dataset.service;
   }
+  // Keep walking the actual course to the junction. A service request
+  // never calls depart() or advances the route without a movement key.
+  let leadIn=null;
+  function approachDoor(at,enter){
+    if(visit||station?.active||Math.abs(at-distance)>75)return false;
+    if(at===distance&&offset===0){enter();return true;}
+    leadIn={at,enter,dir:Math.sign(at-distance)||1};
+    look=pitch=yaw=0;pause(false);focusStage();
+    return true;
+  }
   function restoreStreet(){
+    leadIn=null;
     endWalk();
     if(previousMode===null)return;
     station.stop();setMode(previousMode);previousMode=null;
@@ -326,11 +337,15 @@ export function mountPreview(data,route,sectionId){
     el('preview-mode').disabled=false;el('preview-travel').disabled=false;guides.disabled=false;
     services?.setVisiting(false);
   }
-  function viewConcourse(){
-    if(!station||station.active||visit)return;
+  function viewConcourse(fromPark=false){
+    if(!station||station.active||visit)return false;
+    if(fromPark)return mode==='wheelchair'&&approachDoor(byId.get('r9').d,()=>startR9(true));
+    startR9(false);return true;
+  }
+  function startR9(fromPark){
     streetView={look,pitch,paused};
     previousMode=mode;
-    station.begin(mode==='wheelchair');
+    station.begin(mode==='wheelchair',fromPark);
     if(mode==='run'||mode==='bike')setMode('walk');
     el('preview-mode').disabled=el('preview-travel').disabled=guides.disabled=true;
     services.setVisiting(true);
@@ -436,7 +451,7 @@ export function mountPreview(data,route,sectionId){
     const join=nearestDistance(points,lengths,walk.join);
     add('access-'+walk.id,walk.joinLabel+'附近人行道',join,undefined,harbor);
   }
-  if(parkStation)add('r9','捷運中央公園站（五福路口附近）',nearestDistance(points,lengths,project([22.6231704,120.3009587])));
+  if(parkStation)add('r9','捷運中央公園站（五福路口附近）',nearestDistance(points,lengths,new THREE.Vector3(station.join[0],0,station.join[1])));
   visits.sort((a,b)=>a.order-b.order||Number(a.label.endsWith('（終點）'))-Number(b.label.endsWith('（終點）')));
   const byId=new Map(visits.map(v=>[v.id,v]));
   for(const [i,v] of visits.entries()){
@@ -497,12 +512,12 @@ export function mountPreview(data,route,sectionId){
     avatar.dispose();mode=value;access.hidden=!['wheelchair','cane'].includes(mode);
     avatar=routeActor(mode);scene.add(avatar.root);avatar.root.traverse(o=>{if(o.isMesh)o.castShadow=quality.value==='on';});dirty=true;
   }
-  el('preview-mode').onchange=e=>setMode(e.target.value);
+  el('preview-mode').onchange=e=>{leadIn=null;setMode(e.target.value);};
   el('preview-camera').onclick=e=>{third=!third;updateLens();dirty=true;e.currentTarget.textContent=third?'切換至第一人稱':'切換至第三人稱';};
   el('preview-camera').onpointerdown=e=>{if(document.activeElement===stage)e.preventDefault();};
   el('preview-reset').onclick=()=>depart(route.stopIds[0]);
   el('preview-pause').onclick=()=>pause(!paused);
-  el('preview-travel').onchange=()=>{yaw=look=0;keys.clear();dirty=true;};
+  el('preview-travel').onchange=()=>{leadIn=null;yaw=look=0;keys.clear();dirty=true;};
   const aliases={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
   // A new press at a shared start/finish can depart along either connected
   // leg. Holding the button through a completed lap still stops at the end.
@@ -558,7 +573,12 @@ export function mountPreview(data,route,sectionId){
     frame=requestAnimationFrame(tick);
     const dt=paused?0:Math.min(.06,(now-last)/1000);last=now;
     if(paused&&!dirty)return;dirty=false;
-    const input=Number(keys.has('w'))-Number(keys.has('s'));
+    let input=Number(keys.has('w'))-Number(keys.has('s'));
+    if(leadIn&&input<0)leadIn=null;
+    if(leadIn&&distance===leadIn.at&&offset===0){
+      const {enter}=leadIn;leadIn=null;enter();return;
+    }
+    if(leadIn)input*=leadIn.dir;
     if(station?.active){
       station.render({dt,input,turn:Number(keys.has('d'))-Number(keys.has('a')),look,pitch,third,avatar,camera,renderer,mode});return;
     }
@@ -568,9 +588,10 @@ export function mountPreview(data,route,sectionId){
     const speedSegment=visit?null:segments[toFull(sample(distance+input*Math.cos(yaw)*.01).index)];
     const pushing=mode==='bike'&&(visit||speedSegment?.modes.bike.status==='dismount');
     const move=input*MODES[pushing?'walk':mode].speed*dt;
-    const turn=Number(keys.has('d'))-Number(keys.has('a')),free=el('preview-travel').selectedIndex===1;
+    const turn=Number(keys.has('d'))-Number(keys.has('a')),free=!leadIn&&el('preview-travel').selectedIndex===1;
     if(free)yaw+=turn*dt*MODES[mode].turn;
-    const next=clamp(distance+move*Math.cos(yaw),0,total);
+    const next=leadIn?distance+Math.sign(move)*Math.min(Math.abs(move),Math.abs(leadIn.at-distance)):
+      clamp(distance+move*Math.cos(yaw),0,total);
     const idx=sample(next).index,previousIndex=sample(distance).index;
     const restricted=s=>s?.modes[mode].status==='blocked'||s?.suggestedHoldModes.includes(mode);
     let seg=segments[toFull(idx)],hold=false;
@@ -598,11 +619,12 @@ export function mountPreview(data,route,sectionId){
       const tip=mode==='wheelchair'?'路緣高差及可用淨寬尚未量測。':
         mode==='cane'?'請留意地面接縫和樹池邊緣。':mode==='bike'?'路口請減速，依現場標誌決定是否牽行。':'經過出入口請留意進出車輛。';
       const msg=(frontage&&!seg?location+tip:advice(seg,mode))+warning+(stop?' '+stop:'');
-      const out=el('preview-access');if(out.textContent!==msg)out.textContent=msg;
+      const out=el('preview-access');const cue=leadIn&&!hold?'按 ↑ 沿跑線到入口接點，按 ↓ 取消導引。'+warning:msg;
+      if(out.textContent!==cue)out.textContent=cue;
     }
     const previousOffset=offset;
     const sideLimit=visit ? .8 : free ? 3.5 : 2.1;
-    const side=clamp(offset+(free?move*Math.sin(yaw):turn*dt*2),-sideLimit,sideLimit);
+    const side=leadIn?Math.sign(offset)*Math.max(0,Math.abs(offset)-Math.abs(move)):clamp(offset+(free?move*Math.sin(yaw):turn*dt*2),-sideLimit,sideLimit);
     let pose=poseAt(next,side),walked=next-distance;
     if(walked||side!==offset){
       const old=poseAt(distance,offset);
@@ -624,7 +646,7 @@ export function mountPreview(data,route,sectionId){
         const outsideDeck=width!==undefined&&Math.abs(side)>width*.5-.18;
         blocked=outsideDeck||(!deck&&Math.abs(side)>.05&&mapped.leavesBank(a,b))||[.45,1.05].some(h=>Number.isFinite(obstruction(a.clone().setY(a.y+h),b.clone().setY(b.y+h),0,true)));
       }
-      if(blocked){pose=old;walked=0;}else{distance=next;offset=side;}
+      if(blocked){pose=old;walked=0;leadIn=null;}else{distance=next;offset=side;}
     }
     const {index,p,tangent}=pose,chunk=Math.floor(index/16);
     for(const [i,g] of chunks)if(Math.abs(i-chunk)>2){scene.remove(g);g.dispose?.();chunks.delete(i);}

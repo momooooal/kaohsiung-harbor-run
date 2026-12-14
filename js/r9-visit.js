@@ -48,7 +48,7 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
   const label=ui.querySelector('span'),back=ui.querySelector('button'),action=ui.lastElementChild;
   action.hidden=true;stage.append(ui);
   let model,gate,escalator,player,path,phase,at,offset,heading,sign,stride,shadow;
-  let goingUp=true,streetScale;
+  let goingUp=true,streetScale,fromStreet=false,inbound=false;
   let enabled=false,open=0,requested=false,eye,manualLook=0,returningToGate=false;
   function stop(){
     if(!enabled)return;
@@ -66,7 +66,9 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     access.textContent='';
   }
   function leave(){stop();finish();}
-  function begin(wheelchair){
+  function begin(wheelchair,fromPark=false){
+    fromStreet=inbound=wheelchair&&fromPark;
+    back.hidden=fromStreet;
     const park=r9World(rightUp,landing,rise);
     syncPark(park);
     model=stationModel(scene);
@@ -87,14 +89,21 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     phase='hall';at=offset=stride=open=0;requested=false;returningToGate=false;
     sign=1;heading=0;manualLook=1.29;eye=0;
     mini.canvas.setAttribute('aria-label','中央公園站穿堂、驗票口及 1 號出口');
+    if(fromStreet){
+      phase='promenade';at=stepFree.length;sign=-1;manualLook=0;
+      const p=stepFree.pose(at);heading=Math.atan2(-p.dx,-p.ds);eye=p.h;
+      mini.canvas.setAttribute('aria-label','五福路口沿公園東緣至 1 號出口北側坡道');
+    }
     ui.hidden=false;
   }
   function choose(){
     if(!enabled||action.hidden)return;
-    if(phase==='promenade'&&at===stepFree.length){
+    if(fromStreet&&phase==='hall'&&at===toiletAt){
+      inbound=false;sign=1;
+    }else if(phase==='promenade'&&at===stepFree.length){
       stop();finish(wufuJoin,'r9');return;
     }else if(path===lift&&(phase==='hall'&&at===lift.length||phase==='promenade'&&at===0)){
-      goingUp=phase==='hall';
+      goingUp=phase==='hall';if(fromStreet)inbound=!goingUp;
       phase='elevator';at=offset=0;sign=1;
     }else if(phase==='park'&&at===parkWalk.length){
       stop();finish(parkJoin,'changsheng');return;
@@ -142,6 +151,7 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
   }
   function advance(dt,input,turn){
     let motion=0;
+    if(inbound)input=-input;
     if(phase==='top'&&input>0){
       phase='park';at=offset=0;sign=1;
       mini.canvas.setAttribute('aria-label','1 號出口經公園至中華三路公園側');
@@ -205,7 +215,7 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
       if(phase==='board'&&follow<0)phase='hall';
       // Give the turn at the narrow restroom recess a walking pace.
       const speed=.48+1.37*THREE.MathUtils.smoothstep(Math.abs(at-toiletAt),1.5,3.9);
-      let next=clip(at+follow*dt*speed,0,path.length);
+      let next=clip(at+follow*dt*speed,fromStreet?toiletAt:0,path.length);
       if(requested){
         open=Math.min(1,open+dt*2.2);
         if(Math.abs(at-fareAt)>2.1){requested=false;}
@@ -248,7 +258,10 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
   function describe(p){
     const fareStop=phase==='hall'&&Math.abs(Math.abs(at-fareAt)-1.42)<.025&&!requested;
     let button='',hint='',name;
-    if(phase==='elevator'){
+    if(fromStreet&&phase==='hall'&&at===toiletAt){
+      name='B1 · 廁所入口';button='原路回電梯';
+      hint='已到廁所門口。點「原路回電梯」再按 ↑ 返回，沿途不用過閘門。';
+    }else if(phase==='elevator'){
       name=at<4.36?'電梯 · 進入車廂':at<10?(goingUp?'電梯上行 · 往地面':'電梯下行 · 往穿堂'):'電梯 · 出車廂';
       hint=goingUp?'出電梯左轉，往北側坡道。':'出電梯後，可沿原路回到穿堂。';
     }else if(phase==='promenade'){
@@ -302,6 +315,17 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     }
     else if(p.s<-23.6)name='B1 · 閘門外';
     else name=path===lift?'1 號出口 · 往電梯':'1 號出口 · 開放廣場';
+    if(fromStreet){
+      if(phase==='promenade'&&at===stepFree.length&&inbound){
+        hint='按 ↑ 沿公園側前往電梯。';button='留在主線';
+      }else if(phase==='promenade'&&at===0&&inbound){
+        button='搭電梯到 B1';hint='按 ↓ 可原路返回五福路口。';
+      }else if(phase==='promenade'&&inbound){
+        hint=at<liftMarks.foot?'按 ↑ 上北側坡道，右轉到電梯。':'按 ↑ 沿公園側經候車亭後方往北側坡道。';
+      }else if(phase==='hall'&&at!==toiletAt){
+        hint=inbound?'按 ↑ 沿穿堂往廁所，↓ 返回電梯。':'按 ↑ 返回電梯，↓ 回廁所。';
+      }
+    }
     if(label.textContent!==name)label.textContent=name;
     action.hidden=!button;
     if(button&&action.textContent!==button)action.textContent=button;
@@ -437,7 +461,7 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     const d=Math.hypot(p.x-wufuJoin[0],p.z-wufuJoin[1]);
     if(d<4)return {level:cornerY,weight:1-THREE.MathUtils.smoothstep(d,.12,4)};
   }
-  return {begin,render,stop,streetContact,get active(){return enabled;},
+  return {begin,render,stop,streetContact,join:wufuJoin,get active(){return enabled;},
     updateStreetModel,
     dispose(){stop();ui.remove();garden?.dispose();roof.dispose();scene.remove(light,sun);sky.layers.disable(1);}
   };
