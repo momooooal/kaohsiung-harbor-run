@@ -54,6 +54,7 @@ import {literatureForecourt} from './literature-forecourt.js';
 import {changshengParkEdge} from './changsheng-park-edge.js?v=corner-1';
 import {southwestFeatures} from './park-corner.js?v=corner-1';
 import {palmRows} from './r9-park-features.js';
+import {westernArcades} from './zhongshan-west-block.js?v=west-5';
 import {zhongshanShopHouses} from './zhongshan-shop-houses.js';
 
 // Plans and alignments come from the named OSM ways. Elevations, finishes,
@@ -130,6 +131,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     gymShopfront({nearby,key,group,panel});
     literatureForecourt({nearby,key,group});
     zhongshanShopHouses({nearby,key,group});
+    westernArcades({nearby,key,group,panel,beam,tree,P});
     changshengParkEdge({nearby,key,panel,tree});
     southwestFeatures({nearby,key,group,tree,panel,beam,P});
     portStreetFurniture({nearby,key,panel,beam,tree,P});

@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import {previewCourse} from '../js/preview-course.js';
 import {assemblePreviewLane} from '../js/preview-lane.js';
 import {centralReturnLane} from '../js/central-return-lane.js';
+import {westBlockFurniture} from '../js/zhongshan-west-block.js';
 import {cornerFixtures,edgeShell} from '../js/park-corner.js';
 import {kaohsiungSideDeck} from '../js/kaohsiung-bridge-deck.js';
 import {parkWestWalk} from '../data/central-return-walk.js';
@@ -45,6 +46,8 @@ for(const [x,z] of [[798,-1697.1],[803.9,-1695.7],[814.7,-1658.5],[817.03,-1645.
   assert.ok(closest(x,z)<.02,'follow the garden fork to Zhonghua Road');
 }
 assert.ok(closest(803.52,-1689.74)>1.5,'keep the diagonal off the planted corner');
+for(const [x,z] of westBlockFurniture)
+  assert.ok(closest(x,z)>1.3,'west sidewalk stays clear of the bus stop, planters and trees');
 for(const [x,z] of cornerFixtures)
   assert.ok(closest(x,z)>1.36,'separate the palms, fins and signal poles from the Wufu bend');
 const pavilion=mappedRoads.buildings.find(b=>b[1][0][0]===926.1&&b[1][0][1]===-1498.4);

@@ -11,7 +11,8 @@ import {whaleParkingGround} from './whale-parking-landing.js';
 import {dayiParkSurface} from './love-pier-viaduct.js';
 import dividedStreets from '../data/divided-streets.js';
 import {shizhongWidths,shizhongPaint} from './shizhong-junction.js';
-import {siweiSidewalk,siweiJunctionAsphalt} from './siwei-junction.js';
+import {siweiSidewalk,siweiJunctionAsphalt,cornerWidth} from './siwei-junction.js?v=west-5';
+import {westBlockGround,xingzhongRoad,xingzhongPaint} from './zhongshan-west-block.js?v=west-5';
 import {minshengSidewalk,minshengCrosswalkPaint} from './minsheng-arcades.js';
 import {xintianCornerPaving} from './xintian-corner.js';
 import {binhaiBrickApron} from './binhai-harbor-stop.js';
@@ -246,13 +247,17 @@ export function streetGround(parent,points){
   };
   const surfaceType={asphalt:'road',wood:'wood',grass:'grass',grass_paver:'grassBlock',fine_gravel:'gravel',paving_stones:'brick','concrete:plates':'slabs',concrete:'slabs',stepping_stones:'slabs'};
   const siwei=near.has(key(1372,-770))?siweiJunctionAsphalt():null;
+  const xingzhong=near.has(key(1411,-602))?xingzhongRoad.map(bounds=>siweiJunctionAsphalt(bounds)):[];
   function quad(a,b,c,d,h,type){
     if(Math.hypot(c[0]-a[0],c[1]-a[1])>90){
       const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],left=mid(a,c),right=mid(b,d);
       quad(a,b,left,right,h,type);quad(left,right,c,d,h,type);return;
     }
     const x=(a[0]+d[0])/2,z=(a[1]+d[1])/2,cell=key(x,z);if(!near.has(cell))return;
-    if(siwei&&type==='road'&&h===.050)siwei.covered(a,b,c,d);
+    if(type==='road'&&h===.050){
+      siwei?.covered(a,b,c,d);
+      for(const box of xingzhong)box.covered(a,b,c,d);
+    }
     const id=cell+type;if(!batches.has(id))batches.set(id,{x,z,type,pos:[],uv:[]});
     const batch=batches.get(id);
     for(const p of [a,c,b,b,c,d]){batch.pos.push(p[0],typeof h==='function'?h(p):h,p[1]);batch.uv.push(p[0]*.20,p[1]*.20);}
@@ -422,13 +427,16 @@ export function streetGround(parent,points){
     }
   }
   siwei?.finish(quad);
+  for(const box of xingzhong)box.finish(quad);
+  if(near.has(key(1385,-667)))westBlockGround({strip,quad},cornerWidth);
   forecourtGround(strip);
   shizhongPaint(strip);
   minshengSidewalk(quad,strip);
   binhaiBrickApron(quad,strip);
   for(const kerb of ferryMarketKerbs)strip(kerb,.11,'parkCurbRed',.075);
   binhaiEastGround(quad,strip);
-  for(const crossing of streets.crossings){
+  for(const source of streets.crossings){
+    const crossing=xingzhongPaint(source);
     if(shidaiCrossingPaint(crossing,quad,strip))continue;
     // OSM 1289248491 runs lengthwise inside the R6 west plaza. July views
     // show plain paving throughout; its cycleway=crossing tag is not paint.

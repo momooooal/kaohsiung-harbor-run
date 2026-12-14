@@ -62,7 +62,16 @@ export function siweiCorner(ring,profile){
           const shop=t=>mix(mix(innerA,innerB,t),mix(a,b,t),.025);
           wall(shop(u+.08/bayCount),shop(v-.08/bayCount),.38,3.12,style==='hall'?0x736a60:0x445958);
           wall(shop(u+.48/bayCount),shop(u+.51/bayCount),.38,3.16,0x9c9c90);
-          if(style==='tan'){
+          if(style==='hall'){
+            // Round piers with a light plinth. The entry recedes behind
+            // the northern bays. Keep the rear door within the footprint.
+            const base=project(u+.1/bayCount,-.39);
+            const rim=(k,r)=>[base[0]+r*Math.cos(k*Math.PI/6),base[1]+r*Math.sin(k*Math.PI/6)];
+            for(let k=0;k<12;k++){
+              for(const [lo,hi,r,col] of [[.08,.73,.43,0xd6d1bf],[.73,3.18,.373,0x805d53],[3.18,canopy,.4,0xc3a365]])
+                wall(rim(k,r),rim(k+1,r),lo,hi,col);
+            }
+          }else if(style==='tan'){
             const base=project(u+.12/bayCount,-.54),rad=.43;
             const rim=k=>[base[0]+rad*Math.cos(k*Math.PI/5),base[1]+rad*Math.sin(k*Math.PI/5)];
             for(let k=0;k<10;k++)wall(rim(k),rim(k+1),.08,canopy,pier);
@@ -109,7 +118,26 @@ export function siweiCorner(ring,profile){
       continue;
     }
     if(style==='hall'){
-      for(const y of [6.2,8.45,9.85])wall(project(0),project(1),y,y+.13,y<8?0x989687:0x8e9788);
+      if(i===4||i===5){
+        // White tile grid and the stepped glazing above the recessed door.
+        // Face 4 goes from the lot back north to the Siwei chamfer.
+        const band=(u,v,h,H,d,c)=>wall(project(u,d),project(v,d),h,h+H,c);
+        for(let y=4.59;y<10.59;y+=.95)band(0,1,y,.022,.041,0xb9bcb9);
+        for(let x=1.8;x<length;x+=2.32)band((x-.025)/length,x/length,4.39,6.16,.043,0xb5b9b4);
+        band(0,1,6.19,.12,.083,0x989990);
+        band(0,1,7.59,.19,.068,0x48825e);
+        band(0,1,8.38,.122,.068,0xc6b465);
+        if(i===4){
+          for(const u of [.17,.28,.48])band(u,u+.064,6.91,.16,.068,0x506d9a);
+          for(let j=0;j<3;j++){
+            const lo=.724+j*.092,hi=lo+.092,top=6.94+j*.87;
+            band(lo,hi,6.28,top-6.28,.09,0x504f4c);
+            for(let k=0;k<5;k++)band(lo+k*.0184,lo+k*.0184+.0012,6.28,top-6.28,.106,0xb7bab2);
+            band(lo,hi,top,.06,.106,0x8d804f);
+          }
+          band(.718,1,5.92,.28,.14,0x907758);
+        }
+      }
     }else{
       for(let level=0;level<levels;level++){
         const y=canopy+floor*level,low=y+floor*(level===0?.4:.2),high=y+floor*.83;
@@ -158,6 +186,10 @@ const cornerWalks=new Map([
  ['1299.9,-728.7',[1357.5,-744.1]],['1334.8,-929.5',[1382.5,-804.7]],
  ['1288.2,-761.2',[1343.3,-781.4]],['1446.2,-620.4',[1402.8,-749.6]],['1402.8,-749.6',[1402.8,-749.6]]
 ]);
+export function cornerWidth(p,corner,width){
+  const distance=Math.hypot(p[0]-corner[0],p[1]-corner[1]);
+  return width+(5.4-width)*Math.max(0,Math.min(1,(39-distance)/15));
+}
 export function siweiSidewalk(line,width,surface,strip){
   const corner=cornerWalks.get(line[0].join());if(!corner)return false;
   const pts=[],widths=[],materials=[];
@@ -167,20 +199,22 @@ export function siweiSidewalk(line,width,surface,strip){
   for(let i=0;i<line.length-1;i++){
     const a=line[i],b=line[i+1],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/5));
     for(let k=0;k<n;k++){
-      const p=mixEnd(a,b,k/n),d=extent(p);
-      pts.push(p);widths.push(width+(5.4-width)*Math.max(0,Math.min(1,(39-d)/15)));
+      const p=mixEnd(a,b,k/n);
+      pts.push(p);widths.push(cornerWidth(p,corner,width));
       materials.push(extent(mixEnd(a,b,(k+.5)/n))<37?'zhongshanPavers':surface);
     }
   }
-  const end=line.at(-1);pts.push(end);widths.push(width+(5.4-width)*Math.max(0,Math.min(1,(39-extent(end))/15)));
+  const end=line.at(-1);pts.push(end);widths.push(cornerWidth(end,corner,width));
   strip(pts,widths,i=>materials[i],.069);return true;
 }
 
 // The four mapped zebra crossings bound an open asphalt junction. Separate
 // carriageway strips otherwise leave wedges of bare ground in its centre.
 // Keep their existing faces, paint and UVs and fill only the uncovered area.
-export function siweiJunctionAsphalt(){
-  let gaps=[[[1344.6,-797.5],[1377.2,-807.7],[1401.5,-751.2],[1361.2,-737.2]]];
+export function siweiJunctionAsphalt(boundary=[[1344.6,-797.5],[1377.2,-807.7],[1401.5,-751.2],[1361.2,-737.2]]){
+  let gaps=[boundary];
+  const x=boundary.map(p=>p[0]),z=boundary.map(p=>p[1]);
+  const west=Math.min(...x),east=Math.max(...x),north=Math.min(...z),south=Math.max(...z);
   const area=ring=>ring.reduce((a,p,i)=>{const q=ring[(i+1)%ring.length];return a+p[0]*q[1]-q[0]*p[1];},0)*.5;
   function halfPlane(poly,a,b,sign){
     const side=p=>sign*((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]));
@@ -196,8 +230,8 @@ export function siweiJunctionAsphalt(){
     covered(a,b,c,d){
       if(!gaps.length)return;
       const pavement=[a,b,d,c];
-      if(pavement.every(p=>p[0]<1344)||pavement.every(p=>p[0]>1402)||
-         pavement.every(p=>p[1]<-808)||pavement.every(p=>p[1]>-737))return;
+      if(pavement.every(p=>p[0]<west)||pavement.every(p=>p[0]>east)||
+         pavement.every(p=>p[1]<north)||pavement.every(p=>p[1]>south))return;
       const sign=Math.sign(area(pavement));if(!sign)return;
       const remains=[];
       for(let poly of gaps){
