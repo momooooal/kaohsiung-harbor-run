@@ -38,6 +38,12 @@ assert.ok(laneIndices.every((n,i)=>i===0||n>=laneIndices[i-1]),'ordered leg, sto
 for(const p of parkWestWalk){
   const {x,z}=project(p);assert.ok(closest(x,z)<.02,'park-side bends survive resampling');
 }
+// The museum garden turns twice before the tree-lined walk. A chord
+// across this lawn is shorter, but misses both the junction and the pavers.
+for(const [x,z] of [[798,-1697.1],[803.9,-1695.7],[814.7,-1658.5],[817.03,-1645.19],[806.97,-1639.21]]){
+  assert.ok(closest(x,z)<.02,'follow the garden fork to Zhonghua Road');
+}
+assert.ok(closest(803.52,-1689.74)>1.5,'keep the diagonal off the planted corner');
 // The station is optional. Check both ends against the actual exit and
 // adopted pavement, not the MRT point of interest or a route-card hotspot.
 assert.ok(hallPath.includes(toiletDoor));

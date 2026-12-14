@@ -6,6 +6,7 @@ import {c9LobbyFront} from './c9-lobby-front.js';
 import {isShizhongJunctionSignal} from './shizhong-junction.js';
 import {bridgeSignalApproach,drawBridgeSignalCorners} from './kaohsiung-bridge-crossings.js';
 import {drawKaohsiungTrafficDeck} from './kaohsiung-bridge-deck.js?v=port-1';
+import {centralStreetEdges} from './central-street-edges.js';
 import {portStreetFurniture} from './port-east-walk.js';
 import {isLibraryFrontageRow,libraryTreePosition} from './library-boulevard.js?v=port-1';
 import {xinguangTreeRow,xinguangTreePosition,xinguangSignalControl} from './xinguang-frontage.js';
@@ -130,6 +131,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     zhongshanShopHouses({nearby,key,group});
     changshengParkEdge({nearby,key,panel,tree});
     portStreetFurniture({nearby,key,panel,beam,tree,P});
+    centralStreetEdges({nearby,key,panel,beam,tree,P,group});
     terminalC9Frontage({nearby,key,panel,beam,P,tree,slab});
     if(nearby.has(key(370,-163)))c9LobbyFront({panel,beam,P,slab,tree,group});
     haibianArcade({nearby,key,panel,slab});

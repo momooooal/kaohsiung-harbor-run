@@ -1,3 +1,4 @@
+import {centralFootways} from './central-street-edges.js';
 import {portWalkGround,portStreetWidths} from './port-east-walk.js';
 import streets from '../data/route-streets.js';
 import {stationExits} from '../data/station-exits.js';
@@ -272,6 +273,7 @@ export function streetGround(parent,points){
     }
   }
   portWalkGround({strip,quad,near,key});
+  centralFootways({strip,quad,near,key,finish});
   if(near.has(key(1488,1551)))chenggongSouthGround(strip,quad);
   if(near.has(key(1055.4,-1444.1))){
     finish('wufuApron','concrete_pavement_02.jpg',0xb39693);

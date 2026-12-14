@@ -2,7 +2,7 @@ import {stationWalkingPoint} from './shihjia-alignment.js';
 import {stationsAlong} from './preview-course.js';
 import {shidaiPedestrianLane} from './shidai-crossings.js';
 import {exhibitionPedestrianLane,exhibitionStopIndex} from './exhibition-pedestrian-lane.js';
-import {centralReturnLane} from './central-return-lane.js';
+import {centralReturnLane} from './central-return-lane.js?v=park-3';
 
 // Distances in this module are horizontal scene metres. The start extension and
 // optional gym detour are kept available without including them in the formal run.
