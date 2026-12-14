@@ -119,18 +119,19 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       const panel=document.createElement('details'),summary=document.createElement('summary');
       const intro=document.createElement('p');
       panel.className='station-preview';
-      summary.textContent='1 號出口、寄物與廁所';
+      const viaLift=currentMode==='wheelchair';
+      summary.textContent=viaLift?'3 號出口電梯、寄物與廁所':'1 號出口、寄物與廁所';
       panel.append(summary,intro);
-      if(currentMode==='wheelchair'||currentMode==='bike'){
-        intro.textContent=currentMode==='wheelchair'?'1 號出口只有樓梯和上行電扶梯。無階進站請使用 3 號出口電梯。':
+      if(currentMode==='bike'){
+        intro.textContent=
           '站內不能騎乘。請先停車，再選擇健走模式進站。';
       }else{
-        intro.textContent='從 1 號出口走樓梯下樓，沿驗票口外側經過寄物櫃，再往 4 號出口方向找廁所。';
+        intro.textContent=viaLift?'在民權二路口依號誌過中山三路，沿勞工公園側到 3 號出口搭電梯。寄物櫃和廁所在穿堂層，沿途緣石、坡度與淨寬請現場確認。':'從 1 號出口走樓梯下樓，沿驗票口外側經過寄物櫃，再往 4 號出口方向找廁所。';
         const enter=document.createElement('button');
         enter.type='button';enter.className='btn dark';enter.textContent='進站找服務';
         enter.onclick=()=>{
           if(enterStation('shihjia')){dialog.close();stage.scrollIntoView({block:'center'});}
-          else intro.textContent='請靠近獅甲站 1 號出口前的人行道。';
+          else intro.textContent=viaLift?'請靠近獅甲站與民權二路口間的人行道。':'請靠近獅甲站 1 號出口前的人行道。';
         };
         panel.append(enter);
       }

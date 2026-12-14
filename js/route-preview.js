@@ -3,11 +3,11 @@ import {visionContactAdjustment} from './vision-bridge.js';
 import {bindVisionLandings} from './vision-landing-surface.js';
 import {showcaseContact} from './panhua-showcase.js';
 import {restroomApproachFloor} from './panhua-restroom.js';
-import {clipHarborStationTerrain} from './station-entrance.js?v=r7-1';
+import {clipHarborStationTerrain} from './station-entrance.js?v=r7-2';
 import {harborStartSurface} from './harbor-start-surface.js';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
 import {nearbyWalks} from './nearby-walks.js';
-import {harborServices, endpointActions} from './harbor-services.js?v=r7-1';
+import {harborServices, endpointActions} from './harbor-services.js?v=r7-2';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {assemblePreviewLane} from './preview-lane.js';
 import {bindRouteDecks,deckHeight} from './route-decks.js';
@@ -143,7 +143,7 @@ export function mountPreview(data,route,sectionId){
   const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight,stationModule,shihjiaModule;try{
     audit=await loadAudit(route.variantId);
     if(harbor)[stationModule,shihjiaModule]=await Promise.all([
-      import('./r6-station-visit.js?v=service-entry-1'),import('./r7-visit.js?v=r7-1')
+      import('./r6-station-visit.js?v=service-entry-1'),import('./r7-visit.js?v=r7-2')
     ]);
     if(home==='central-52')stationModule=await import('./r9-visit.js?v=r9-9');
     if(nearbyScene)course=previewCourse({...route,geometry:audit.route.geometry});
@@ -151,7 +151,7 @@ export function mountPreview(data,route,sectionId){
     const entry=(await import('../data/preview-clearance.js')).default[nearbyScene?'central-scenery':route.variantId];
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=r9-6'));({mappedSurroundings}=await import('./preview-surroundings.js?v=r7-1'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=r7-1'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=r9-6'));({mappedSurroundings}=await import('./preview-surroundings.js?v=r7-1'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=r7-2'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const retry=()=>{el('preview-controls').hidden=true;button.hidden=false;button.disabled=false;button.textContent='重試 3D 探索';el('preview-error').textContent='場景暫時無法顯示。';button.focus({preventScroll:true});button.scrollIntoView({block:'center'});};
   let renderer;
@@ -238,7 +238,7 @@ export function mountPreview(data,route,sectionId){
   let spurEnabled=harbor;
   const spur=el('preview-spur');
   points=harbor?full:main;lengths=harbor?fullLengths:mainLengths;total=lengths.at(-1);
-  let station=null,previousMode=null,kaixuan,shihjia,shihjiaAt;
+  let station=null,previousMode=null,kaixuan,shihjia,shihjiaAt,liftAt;
   const clamp=THREE.MathUtils.clamp;
   const portals=stationModule?.stationPortals?.(raw,i=>fullLengths[laneIndices[rawIndices[i]]])??[];
   const focusStage=()=>{keys.clear();stage.focus({preventScroll:true});};
@@ -279,9 +279,14 @@ export function mountPreview(data,route,sectionId){
       stage.focus({preventScroll:true});
     }});
     kaixuan=station;
-    const {sidewalk}=shihjiaModule;
+    const {sidewalk,zebraStart}=shihjiaModule;
+    liftAt=nearestDistance(points,lengths,new THREE.Vector3(zebraStart.x,0,zebraStart.z));
     shihjiaAt=nearestDistance(points,lengths,new THREE.Vector3(sidewalk.x,0,sidewalk.z));
     shihjia=shihjiaModule.shihjiaVisit({scene,stage,camera,mini,signal:controller.signal,focus:focusStage,
+      updateStreet(p){
+        mapped.update(p);structures.update(p);city?.center(p.x,p.z);skyDome.position.copy(p);
+        ground.position.x=p.x;ground.position.z=p.z;grass.offset.set(p.x*90/620,-p.z*90/620);
+      },
       status:el('preview-position'),access:el('preview-access'),finish(){
         restoreStreet();focusStage();
       }});
@@ -364,12 +369,12 @@ export function mountPreview(data,route,sectionId){
   }
   function startR7(){
     const moving=keys.has('w');
-    const {p,tangent}=poseAt(shihjiaAt,0);
+    const {p,tangent}=poseAt(distance,0);
     streetView={look,pitch,paused};
     previousMode=mode;station=shihjia;
     if(mode==='run')setMode('walk');
     const contact=startSurface?.(p,tangent);
-    station.begin(p,contact?.level??p.y+.14+restingContactY(mode));
+    station.begin(p,contact?.level??p.y+.14+restingContactY(mode),mode==='wheelchair');
     el('preview-mode').disabled=el('preview-travel').disabled=guides.disabled=true;
     services.setVisiting(true);
     for(const mesh of chunks.values())mesh.visible=false;
@@ -377,8 +382,9 @@ export function mountPreview(data,route,sectionId){
     if(moving)keys.add('w');
   }
   function enterStation(id){
-    if(!station||station.active||mode==='wheelchair')return false;
-    if(id==='shihjia')return !!shihjia&&mode!=='bike'&&approachDoor(shihjiaAt,startR7);
+    if(!station||station.active)return false;
+    if(id==='shihjia')return !!shihjia&&mode!=='bike'&&approachDoor(mode==='wheelchair'?liftAt:shihjiaAt,startR7);
+    if(mode==='wheelchair')return false;
     const portal=station.nearest(distance);
     if(!portal||Math.abs(portal.at-distance)>85)return false;
     station.begin(portal,distance,offset);previousMode=mode;if(mode!=='cane')setMode('walk');

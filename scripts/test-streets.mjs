@@ -15,6 +15,33 @@ import {visionLandingStrips,bindVisionLandings} from '../js/vision-landing-surfa
 import {kaixuanStationPoint,stationStreetFurniture} from '../js/kaixuan-road-fork.js';
 import {walkways,world,local,stairs,footing,lower,comb,top as r7Top,floor,lockerS,liftY} from '../data/r7-concourse.js';
 
+import {accessPaths,exit3,zebraStart,outdoorLevel} from '../data/r7-access.js';
+
+// R7-3 joins the same unpaid corridor without traversing the R7-1 stairs.
+{
+  const {hall}=walkways(world(-4.02,-9.2));
+  const {road,lobby,toilets}=accessPaths(zebraStart,hall);
+  const close=(p,q)=>assert.ok(Math.hypot(p.x-q.x,p.s-q.s)<1e-6);
+  const end=path=>path.at(path.length);
+  close(end(road),exit3);
+  close(lobby.at(0),exit3);
+  close(end(lobby),toilets.at(0));
+  assert.equal(toilets.at(0).s,lockerS);
+  close(end(toilets),end(hall));
+  let y=.096;
+  for(let d=0;d<road.length;d+=.05){
+    const p=road.at(d),h=outdoorLevel(p,.096,d);
+    assert.ok(Math.abs(h-y)<.01,'R7-3 curb and ramp continuity');
+    if(p.x>2&&p.x<44)assert.ok(p.s< -39&&p.s> -42,'Keep to north zebra');
+    y=h;
+  }
+  assert.equal(y,exit3.h);
+  for(let d=0;d<lobby.length;d+=.05){
+    const p=lobby.at(d,-2);
+    if(Math.abs(p.x-24)<1.25)assert.ok(p.s>105.8,'Pass behind the ATM');
+  }
+}
+
 // Both sides of R7-1 share a sidewalk join and an unpaid B1 landing.
 {
   const {fixed,ramp,hall}=walkways(world(-4.02,-9.2));

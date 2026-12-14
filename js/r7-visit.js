@@ -1,17 +1,19 @@
 import {MODES} from './explore.js';
 import {restingContactY} from './route-actor.js?v=r9-3';
 import {angle,world,walkways,footing,floor,base,lip,lower,comb,liftY,lockerS,sidewalk} from '../data/r7-concourse.js';
+import {exit3,zebraStart,accessPaths,outdoorLevel} from '../data/r7-access.js';
+import {parkEntrance,liftCabin} from './r7-lift.js';
 import {entrance} from './r7-entrance.js';
-import {shihjiaHall} from './r7-hall.js';
+import {shihjiaHall} from './r7-hall.js?v=r7-2';
 
-export {sidewalk};
+export {sidewalk,zebraStart};
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const service={
   locker:['查看寄物資訊','深灰色電子置物櫃','穿堂層，1、4 號出口之間。每 2 小時中型 20 元、大型 40 元，未滿 2 小時以 2 小時計。使用前請看櫃上公告。'],
   wc:['查看廁所','4 號出口方向的廁所','穿堂層，驗票口外。由飲水機旁進入，沿走廊可找到親子、無障礙與男女廁所。需要協助請洽站務人員。']
 };
 
-export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish,signal}){
+export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish,signal,updateStreet}){
   const ui=document.createElement('div'),popup=document.createElement('dialog');
   ui.className='r9-controls';ui.hidden=true;
   ui.innerHTML='<div><span></span><button type="button">往回走</button></div><button type="button" class="r9-action r7-action" hidden></button>';
@@ -24,13 +26,20 @@ export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish
   const l=new THREE.HemisphereLight(0xfffefa,0xd7e2ee,.89),sun=new THREE.DirectionalLight(0xfffbf0,.28);
   sun.position.set(7,9,3);
   for(const obj of [l,sun]){obj.layers.set(1);scene.add(obj);}
-  let placeholder;
-  scene.traverse(o=>{if(o.userData.r7PreviewStairs)placeholder=o;});
+  let placeholder,stub,park,cabin,wheel,rideTime=null,streetScale;
+  scene.traverse(o=>{if(o.userData.r7PreviewStairs)placeholder=o;if(o.userData.r7LiftStub)stub=o;});
   const shell=placeholder?.parent;
   let entry,hall,player,path,section,d,side,stride,heading,streetY,belt,going,sign,decision,active=false;
   let shadow,atTop=false;
   function updateStreetModel(p){
     const gap=Math.hypot(p.x-sidewalk.x,p.z-sidewalk.z);
+    if(gap<295&&!park){
+      park=parkEntrance(scene);
+      if(stub)stub.visible=false;
+    }else if(park&&!active&&gap>340){
+      park.dispose();park=null;
+      if(stub)stub.visible=true;
+    }
     if(!entry&&gap<85){
       entry=entrance(scene);
       if(placeholder)placeholder.visible=false;
@@ -41,10 +50,14 @@ export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish
       if(placeholder)placeholder.visible=true;
     }
   }
-  function begin(street,y){
+  function begin(street,y,useLift=false){
     updateStreetModel(street);
     active=true;
-    path=walkways(street);streetY=y;
+    path=walkways(street);streetY=y;wheel=useLift;rideTime=null;
+    if(wheel){
+      path=accessPaths(street,path.hall);
+      cabin=liftCabin(scene);
+    }
     hall=shihjiaHall(scene);
     atTop=false;
     const soft=hall.texture('contact',128,128,c=>{
@@ -57,15 +70,17 @@ export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish
     entry.model.group.traverse(o=>o.layers.set(1));
     shell?.traverse(o=>o.layers.enable(1));
     camera.layers.set(1);
-    section='fixed';d=side=stride=belt=0;heading=path.fixed.at(0).theta;
+    section=wheel?'road':'fixed';d=side=stride=belt=0;heading=path[section].at(0).theta;
     sign=going=1;decision=false;
     ui.hidden=false;
-    mini.canvas.setAttribute('aria-label','獅甲站 1 號出口、寄物櫃與廁所位置');
+    mini.canvas.setAttribute('aria-label',wheel?'民權路口、獅甲站 3 號出口電梯、寄物與廁所':'獅甲站 1 號出口、寄物櫃與廁所位置');
   }
   function stop(){
     if(!active)return;
     active=false;
     hall.dispose();hall=null;
+    cabin?.dispose();cabin=null;
+    if(streetScale&&player){player.scale.copy(streetScale);streetScale=null;}
     player?.traverse(o=>o.layers.set(0));player=null;
     shell?.traverse(o=>o.layers.disable(1));
     entry.model.group.traverse(o=>o.layers.set(0));camera.layers.set(0);
@@ -76,6 +91,11 @@ export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish
   }
   function choose(){
     if(!active||action.hidden)return;
+    if(action.dataset.key==='elevator'){
+      if(rideTime!==null)return;
+      sign=section==='road'?1:-1;
+      rideTime=0;action.hidden=true;focus();return;
+    }
     if(decision){
       decision=false;section='ramp';d=path.ramp.length;sign=going=-1;side=0;
       action.hidden=true;focus();return;
@@ -91,7 +111,7 @@ export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish
   // Do not discard a fresh movement key pressed in that frame.
   popup.onclose=()=>{if(active&&document.activeElement!==stage)stage.focus({preventScroll:true});};
   function reverse(){
-    if(!active||section==='ramp')return;
+    if(!active||section==='ramp'||rideTime!==null)return;
     if(decision){decision=false;section='fixed';d=path.fixed.length;going=-1;}
     else going=-sign;
     sign=going;
@@ -104,12 +124,50 @@ export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish
     if(e.key.toLowerCase()==='e'&&!action.hidden){e.preventDefault();choose();}
     if(e.key.toLowerCase()==='r'){e.preventDefault();reverse();}
   },{signal});
-  function contact(p){
+  function contact(p,at=d){
+    if(wheel){
+      const h=section==='road'?outdoorLevel(p,streetY,at):floor;
+      if(rideTime===null)return {...p,h};
+      const f=THREE.MathUtils.smoothstep(rideTime,.85,7.25);
+      return {...p,h:h+((section==='road'?floor:exit3.h)-h)*f};
+    }
     if(section==='hall')return {...p,h:floor};
     if(section==='ramp'&&p.s>=lip-1)return {...p,h:liftY(p.s)};
     return {...p,...footing(p.s,streetY)};
   }
+  function roll(dt,input,turn){
+    if(!dt||popup.open)return 0;
+    if(rideTime!==null){
+      rideTime+=dt;
+      if(rideTime>=8.1){
+        const down=section==='road';
+        section=down?'lobby':'road';d=down?0:path.road.length;
+        side=0;rideTime=null;focus();
+      }
+      return 0;
+    }
+    const line=path[section],request=going*input;
+    if(request)sign=request;
+    const next=clamp(d+request*dt*1.43,0,line.length);
+    let q=contact(line.at(next,side+turn*dt*sign),next);
+    const blocked=v=>section==='road'?park.blocked(v.x,v.s,v.h,.44):hall.blocked(v.x,v.s,0,.44);
+    if(blocked(q)){
+      q=contact(line.at(next,side),next);
+      if(blocked(q))return 0;
+    }
+    const moved=Math.hypot(d-next,side-q.side);
+    d=next;side=q.side;stride+=moved;
+    if(section==='road'&&d===0&&request<0){finish();return 0;}
+    // Stop next to the cabinet before the U-turn back to the north lobby.
+    if(section==='lobby'&&request>0&&d===line.length){
+      section='toilets';d=side=0;focus();
+    }else if(section==='toilets'&&request<0&&d===0){
+      section='lobby';d=path.lobby.length;side=0;focus();
+    }
+    return moved;
+  }
   function advance(dt,input,turn,mode){
+    if(wheel)return roll(dt,input,turn);
     const line=path[section],p=line.at(d,side);
     const boarding=section==='ramp';
     const ride=boarding&&p.s>=comb-.18&&p.s<=lower+.26;
@@ -144,7 +202,41 @@ export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish
     }
     return ride?0:moved;
   }
+  function liftDisplay(p){
+    const outside=section==='road',moving=rideTime!==null;
+    const insideCab=outside?d===path.road.length:section==='lobby'&&d===0;
+    const key=moving?'':insideCab?'elevator':outside?'':p.s>109&&p.x<9.6?'wc':
+      Math.abs(p.s-lockerS)<2.5&&p.x<17.32?'locker':'';
+    const button=key==='elevator'?(outside?'搭電梯到 B1':'搭電梯到地面'):service[key]?.[0];
+    const area=moving?(outside?'電梯下行':'電梯上行'):insideCab?'3 號出口電梯':
+      outside?(p.s<-39?'民權路口 · 依號誌過街':p.s<13?'2 號出口外':p.s<111?'勞工公園側':'3 號出口坡道'):
+      key==='locker'?'寄物櫃':key==='wc'?'廁所走廊':p.x>20?'3 號出口通道':'驗票口外';
+    label.textContent='獅甲站 · '+area;
+    action.dataset.key=key;action.hidden=!button;action.textContent=button||'';
+    flip.hidden=moving;flip.textContent=sign===1?'轉身回主線':'轉身往站內';
+    status.textContent=label.textContent+(moving?'':sign>0?' · 往站內':' · 回主線');
+    Object.assign(status.dataset,{r7:section,r7S:p.s.toFixed(2),r7X:p.x.toFixed(2),r7Height:p.h.toFixed(3),
+      stationDistance:d.toFixed(2),level:moving?'lift':outside?'street':'B1'});
+    access.textContent=moving?'請等電梯門開啟。':insideCab?(outside&&sign<0?'已回地面。按 ↓ 沿原路回主線。':!outside&&sign>0?'已到穿堂層。按 ↑ 往寄物櫃。':'按 E 或點選搭電梯。'):
+      key==='locker'?'寄物櫃在牆邊。按 ↑ 繼續，按 ↓ 往回。':
+      section==='toilets'&&d===path.toilets.length?'已到廁所入口。按 ↓ 原路返回，寄物櫃前再按一次 ↓。':
+      outside?'沿行穿線與公園步道移動，緣石、坡度及淨寬請現場確認。':
+      going>0?'↑ 往站內、↓ 原路回電梯，拖曳環視。':'↑ 往電梯、↓ 往站內，拖曳環視。';
+    const uv=(a,b)=>outside?[14+(a+6)*1.65,98-(b+44)*.52]:[16+(a-6)*2.06,96-(b-84)*2.04];
+    mini.fillStyle='#113143';mini.fillRect(0,0,150,110);
+    mini.strokeStyle='#ebedda';mini.lineWidth=2.2;
+    for(const line of outside?[path.road]:[path.lobby,path.toilets]){
+      mini.beginPath();for(const v of line.points)mini.lineTo(...uv(v.x,v.s));mini.stroke();
+    }
+    mini.fillStyle='white';mini.font='12px sans-serif';
+    if(outside){mini.fillText('主線',5,87);mini.fillText('勞工公園',28,53);}
+    else{mini.fillText('寄物',42,97);mini.fillText('廁所',32,17);}
+    mini.fillText('電梯',91,17);
+    mini.save();mini.translate(...uv(p.x,p.s));mini.rotate(heading);
+    mini.beginPath();mini.moveTo(0,-7);mini.lineTo(5,5);mini.lineTo(-5,5);mini.fillStyle='#ffbc42';mini.fill();mini.restore();
+  }
   function display(p){
+    if(wheel)return liftDisplay(p);
     const hallSide=section==='hall',choice=path[section];
     const key=hallSide&&p.s>=109&&p.x<9.6?'wc':
       hallSide&&Math.abs(p.s-lockerS)<2.62&&p.x<17.3?'locker':'';
@@ -189,12 +281,21 @@ export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish
       if(riding)belt=comb-p.s;
       entry.animate(belt);
     }
-    if(!player){player=avatar.root;player.traverse(o=>o.layers.set(1));}
+    if(!player){
+      player=avatar.root;player.traverse(o=>o.layers.set(1));
+      if(wheel){streetScale=player.scale.clone();player.scale.set(.65,.84,.84);}
+    }
     const delta=p.theta+(sign<0?Math.PI:0)-heading;
     heading+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*10));
     const v=world(p.x,p.s,p.h);
-    player.position.set(v.x,v.y-restingContactY(mode),v.z);
-    player.rotation.set(0,angle-heading,0);
+    const street=wheel&&section==='road'&&rideTime===null;
+    const incline=street&&p.s>113&&p.s<125&&p.x<60?Math.atan2(exit3.h-.118,12)*Math.cos(heading):0;
+    player.position.set(v.x,v.y-restingContactY(mode)*player.scale.y+.2*Math.sin(incline),v.z);
+    player.rotation.set(incline,angle-heading,0,'YXZ');
+    if(wheel){
+      if(street)updateStreet(player.position);
+      cabin.set(street?exit3.h:rideTime===null?floor:p.h,rideTime===null?1:1-THREE.MathUtils.smoothstep(Math.min(rideTime,8.1-rideTime),0,.85));
+    }
     const foot=p.foot?side=>{
       const step=p.foot(side,!!moved);
       return {height:step.h-p.h,z:(p.s-step.s)*Math.cos(heading)};
@@ -204,13 +305,14 @@ export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish
     shadow.position.set(p.x,(sole?.h??p.h)-floor+.015,-(sole?.s??p.s));
     shadow.scale.y=(p.foot||riding) ? .36 : 1;
     const gaze=heading-look,dx=Math.sin(gaze),ds=Math.cos(gaze);
-    const slope=section==='hall'?0:THREE.MathUtils.smoothstep(p.s,lip-1.3,lip+1.9)*
+    const slope=wheel||section==='hall'?0:THREE.MathUtils.smoothstep(p.s,lip-1.3,lip+1.9)*
       (1-THREE.MathUtils.smoothstep(p.s,base-1,base+1.3));
     const forecourt=section==='fixed'?Math.max(0,ds)*(1-THREE.MathUtils.smoothstep(p.s,-8.18,-6.4)):0;
     const y=p.h+(third?1.22:MODES[mode].eye),dy=.266+.45*ds*slope-pitch*.35-.21*forecourt;
     let range=0;
-    if(third){
-      range=Math.min(entry.model.cameraRange({x:p.x,s:p.s,h:y},-dx,-ds,dy,2.55),
+    const doorway=wheel&&Math.abs(p.x-exit3.x)<1.57&&Math.abs(p.s-exit3.s)<3.64;
+    if(third&&!doorway){
+      range=street?park.cameraRange({x:p.x,s:p.s,h:y},-dx,-ds,dy,2.55):Math.min(entry.model.cameraRange({x:p.x,s:p.s,h:y},-dx,-ds,dy,2.55),
         hall.cameraRange({x:p.x,s:p.s,h:y-floor},-dx,-ds,dy,2.55));
       if(slope&&Math.abs(dx)>.08)range=Math.min(range,(riding?.45:.59)/Math.abs(dx));
       if(range<.72)range=0;
@@ -220,6 +322,14 @@ export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish
     const aim=range?world(p.x,p.s,y):world(p.x+dx,p.s+ds,eye.y+Math.tan(pitch-.065-.45*slope*ds+.17*forecourt));
     camera.position.set(eye.x,eye.y,eye.z);camera.lookAt(aim.x,aim.y,aim.z);
     display(p);
+    if(wheel){
+      // Interlock doors before changing visibility of the surrounding level.
+      const ground=street||rideTime!==null&&p.h>=exit3.h-.001;
+      if(ground){camera.layers.enable(0);l.visible=sun.visible=false;}
+      try{renderer.render(scene,camera);}
+      finally{camera.layers.set(1);l.visible=sun.visible=true;}
+      return;
+    }
     // Draw the real streets through the mouth, without letting the city
     // terrain obscure the lower stair flights or the underground hall.
     if(p.s>7||p.s>2&&ds>.82){renderer.render(scene,camera);return;}
@@ -238,5 +348,5 @@ export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish
     }finally{renderer.autoClear=auto;scene.background=bg;camera.layers.set(1);}
   }
   return {begin,render,stop,updateStreetModel,get active(){return active;},
-    dispose(){stop();entry?.model.dispose();scene.remove(l,sun);ui.remove();popup.remove();}};
+    dispose(){stop();park?.dispose();if(stub)stub.visible=true;entry?.model.dispose();scene.remove(l,sun);ui.remove();popup.remove();}};
 }

@@ -1,5 +1,6 @@
 import {floor,base,lockerS} from '../data/r7-concourse.js';
 import {stationModel} from './r9-model.js?v=r9-5';
+import {exit3} from '../data/r7-access.js';
 import {align} from './r7-entrance.js';
 
 const steel=0xb6bdc2,panel=0xebeae6,dark=0x66635f,warm=0xfffcf0,red=0xc73442;
@@ -241,7 +242,21 @@ export function shihjiaHall(scene){
   room(1.7,32,101.4,109.2);
   wall(1.7,101.4,109.2);wall(101.4,1.7,14,true);
   wall(109.2,1.7,6.46,true);wall(109.2,9.55,32,true);
-  wall(32,101.4,109.2);
+  // Continue the north unpaid cross-passage to the lift, beside exit 3.
+  const {x:lx,s:ls}=exit3;
+  room(32,67.9,101.4,109.2);
+  room(lx-1.7,67.9,109.2,ls-1.41);
+  wall(101.4,32,67.9,true);wall(109.2,32,lx-1.7,true);
+  wall(67.9,101.4,ls-1.41);wall(lx-1.7,109.2,ls-1.41);
+  wall(ls-1.41,lx+1.35,67.9,true);
+  for(const j of [-1,1])box(lx+j*1.29,ls-1.38,1.15,.94,.13,2.3,steel,metal,true);
+  box(lx,ls-1.38,2.77,3.6,.25,1.1,panel);
+  sign(lx,ls-1.53,2.53,2.62,.42,'3 出口　電梯','Exit 3   Lift');
+  for(const xx of [29,53]){
+    box(xx,105.2,2.56,.13,3.31,.5,dark);
+    sign(xx+.07,105.2,2.56,3.29,.48,'↑ 4 出口　廁所','Exit 4    Toilets',right);
+    sign(xx-.07,105.2,2.56,3.29,.48,'↑ 3 出口　電梯','Exit 3    Lift',left);
+  }
   hanging(12.6,105.36,'↑ 4 出口　　廁所 →','Exit 4           Toilets',3.52,right);
   hanging(8,108.75,'廁所 Toilets','',2.22);
   hanging(16.9,102.47,'← 4 出口　廁所','Exit 4     Toilets',3.23);

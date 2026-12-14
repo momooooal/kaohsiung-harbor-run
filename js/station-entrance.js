@@ -135,7 +135,7 @@ export function stationEntrance(parent,exit,placed=true,finishes=stationFinishes
     const m=new THREE.Mesh(g,finish??new THREE.MeshStandardMaterial({color:new THREE.Color(colour).convertSRGBToLinear(),side:THREE.DoubleSide,roughness:.7}));m.castShadow=m.receiveShadow=true;target.add(m);
   }
   const nameplate=stationNameplate(exit),pylon=streetPylon(exit);
-  const aperture=Math.min(w-1.18,8.5),mouth=front-1,height=exit.code==='O1'?.64:.32;
+  const aperture=Math.min(w-1.18,8.5),mouth=front-1,height=exit.code==='O1'?.64:exit.id==='R7-3'?.8:.32;
   // Street approaches stop outside this aperture, valid for all mobility modes.
   for(const side of [-1,1]){
     const edge=(w-aperture)/2+.38;
@@ -254,6 +254,9 @@ export function stationEntrance(parent,exit,placed=true,finishes=stationFinishes
     c.fillStyle='#ffda83';c.font='bold 123px sans-serif';c.fillText(exit.number,137,129);
   });
   for(const sign of [-1,1])face(sign*(w/2+.23),1.82,0,1.19,.78,sideFinish,sign*Math.PI/2);
+  const liftStub=placed&&exit.id==='R7-3'?new THREE.Group():null;
+  const liftParts=new Map();
+  if(liftStub){liftStub.userData.r7LiftStub=true;root.add(liftStub);matrices=liftParts;}
   if(exit.id==='R6-1'||exit.id==='R7-3'){
     const x=exit.id==='R7-3'?3.94:w/2+2.1,z=exit.id==='R7-3'?-2.05:-front+2;
     box(x,2.27,z,2.8,4.54,3.2,ink.trim);box(x,1.10,z+1.63,1.42,2.20,.09,ink.steel);
@@ -269,6 +272,7 @@ export function stationEntrance(parent,exit,placed=true,finishes=stationFinishes
     face(w/2+14-2.69,4.03,-1,6.35,1.15,pool,-Math.PI/2);
   }
   const batches=[[root,exteriorParts]];
+  if(liftStub)batches.push([liftStub,liftParts]);
   if(replaceable)batches.push([replaceable,stairParts]);
   for(const [parent,partsByShape] of batches)for(const [geometry,parts] of partsByShape){
     const mesh=new THREE.InstancedMesh(geometry,new THREE.MeshStandardMaterial({roughness:.72}),parts.length);

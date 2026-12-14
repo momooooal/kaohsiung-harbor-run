@@ -57,7 +57,7 @@ export function footing(s,streetY){
 }
 
 // Continuous normals prevent lateral steering jumping at a bend.
-function path(vertices){
+export function path(vertices){
   let length=0;
   const points=vertices.map(([x,s,w],i)=>{
     if(i)length+=Math.hypot(x-vertices[i-1][0],s-vertices[i-1][1]);
