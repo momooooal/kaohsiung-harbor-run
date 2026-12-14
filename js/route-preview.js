@@ -7,7 +7,7 @@ import {clipHarborStationTerrain} from './station-entrance.js';
 import {harborStartSurface} from './harbor-start-surface.js';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
 import {nearbyWalks} from './nearby-walks.js';
-import {harborServices, endpointActions} from './harbor-services.js?v=r9-1';
+import {harborServices, endpointActions} from './harbor-services.js?v=r9-2';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {assemblePreviewLane} from './preview-lane.js';
 import {bindRouteDecks,deckHeight} from './route-decks.js';
@@ -143,7 +143,7 @@ export function mountPreview(data,route,sectionId){
   const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight,stationModule;try{
     audit=await loadAudit(route.variantId);
     if(harbor)stationModule=await import('./r6-station-visit.js?v=service-entry-1');
-    if(home==='central-52')stationModule=await import('./r9-visit.js');
+    if(home==='central-52')stationModule=await import('./r9-visit.js?v=r9-2');
     if(nearbyScene)course=previewCourse({...route,geometry:audit.route.geometry});
     if(route.variantId==='heart-5')({lookoutHeight}=await import('./heart-bridge.js'));
     const entry=(await import('../data/preview-clearance.js')).default[nearbyScene?'central-scenery':route.variantId];

@@ -118,11 +118,13 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     if(p.poiId==='r9'&&viewConcourse){
       const panel=document.createElement('details'),summary=document.createElement('summary');
       const intro=document.createElement('p'),button=document.createElement('button');
+      panel.className='station-preview';
       summary.textContent='1 號出口與穿堂';
-      intro.textContent='從 B1 付費區的畫作旁開始。離開站內探索時，會回到目前的跑線位置。';
+      const wheel=document.getElementById('preview-mode').value==='wheelchair';
+      intro.textContent='從 B1 畫作旁出發，模擬驗票後'+(wheel?'前往玻璃電梯前。':'可搭右側電扶梯上樓。')+'選「回到跑線」可繼續原來的行程。';
       button.type='button';button.className='btn dark';button.textContent='查看站內';
       button.onclick=()=>{viewConcourse();dialog.close();};
-      panel.append(summary,intro,button);menu.after(panel);
+      panel.append(summary,intro,button);reply.after(panel);
     }
     if(place.walk){
       const details=document.createElement('details'),heading=document.createElement('summary');

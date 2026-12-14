@@ -3,6 +3,25 @@ import {gateX,gateS} from '../data/r9-concourse.js';
 const steel=0xa3adb2,glass=0x92cfcf,grout=0x606061,panel=0xe4e3dd;
 const leftFace=-Math.PI/2,rightFace=Math.PI/2;
 
+function floorLight(x,s){
+  const u=Math.abs(x);
+  const shade=(dx,ds,r=1)=>Math.max(0,1-Math.hypot(Math.max(0,dx),Math.max(0,ds))/r);
+  const day=THREE.MathUtils.smoothstep(s+.32*x,-22,-20);
+  const hall=.55+.055*Math.cos(x*2.24)*Math.cos(s*1.96);
+  const edge=shade(30-u,0,1.3)+shade(s+62,0,1.2);
+  const counter=shade(u-2.92,Math.abs(s+36.3)-1.73);
+  const pillar=shade(Math.min(Math.abs(u-15),Math.abs(u-23))-.51,
+    Math.min(Math.abs(s+55),Math.abs(s+44),Math.abs(s+26))-.51);
+  const gate=shade(Math.abs(u-8.4)-5,Math.abs(s-gateS)-1);
+  const shop=shade(Math.abs(x+22)-8,Math.abs(s+26)-3.15);
+  const garden=shade(8.5-.44*s-u,0,1.48);
+  const tower=shade(Math.abs(x-12.6)-1.68,Math.abs(s+9.3)-1.8,1.3);
+  const roof=THREE.MathUtils.smoothstep(s+.31*x,-10,-9);
+  const sunlight=(1-day)*hall+day*(1.26-.65*roof);
+  return sunlight*(1-.48*Math.max(edge,counter,pillar,gate,shop,tower,s>-24?garden:0,
+    shade(Math.abs(x+4.9),Math.abs(s+43)-3),shade(u-8.4,-s,.86)));
+}
+
 // Draw ceramic colour fields from the rider's visual reference. Avoid using
 // a photograph, signs or a video frame as a texture.
 function mural(m,second){
@@ -55,11 +74,8 @@ export function concourse(m){
   });
   // The platform stairs occupy a real opening. The four adjoining floor
   // rectangles end at the glass balustrade instead of spanning its void.
-  tile(0,-35.1,0,60,21.8,paving,2.8);
-  tile(-17.5,-50,0,25,8,paving,2.8);
-  tile(17.5,-50,0,25,8,paving,2.8);
-  tile(0,-58,0,60,8,paving,2.8);
-  tile(0,-12.1,0,39,24.2,paving,2.8,0xe4e1db);
+  for(const [x,s,w,d] of [[0,-35.1,60,21.8],[-17.5,-50,25,8],[17.5,-50,25,8],
+    [0,-58,60,8],[0,-12.1,39,24.2]])tile(x,s,0,w,d,paving,2.8,floorLight);
   for(let x=-14;x<=14;x+=2.8)for(let s=-43;s<-.5;s+=3.2){
     box(x+.09,s,.004,.10,.10,.008,steel,'metal');
     box(x+.09,s,.009,.055,.055,.005,0xd9e1dc,'glow');
@@ -165,6 +181,7 @@ export function concourse(m){
     sign(x+(along?.091:0),s+(along?0:-.091),h,w-.04,.515,label,english,angle);
   }
   board(-7.96,-38.88,2.83,5.14,'中央公園 · 城市光廊    出口 1 ↑','Central Park · Urban Spotlight      EXIT 1');
+  sign(-7.96,-38.789,2.83,5.10,.515,'↑  往月台','Platforms',Math.PI);
   board(-18.56,-32.1,2.86,4,'← 2 出口   新興高中','Exit 2    Sinsing Senior High School',rightFace);
   board(-4,-26.8,2.86,3.8,'↑ 1 出口   中央公園','EXIT 1    Central Park');
   // The machine on the left and shop on the right share the same corridor.
@@ -226,13 +243,19 @@ function fareGates({box,mesh,sign}){
     for(let i=-3;i<=3;i++){
       const x=side*(-gateX+.8+i*1.6);
       box(x,gateS,.52,.44,1.96,1.04,0x858e93,'metal',true);
+      box(x,gateS,.065,.45,1.975,.13,0x38434b,'metal');
+      for(const end of [-1,1]){
+        box(x,gateS+end*.965,.47,.364,.056,.58,0x737f84,'metal');
+        box(x,gateS+end*.972,.93,.46,.095,.036,0x58636a,'metal');
+      }
       box(x,gateS,1.075,.464,1.32,.086,steel,'metal');
       box(x,gateS-.854,.975,.447,.5,.092,0x464e56,'metal',false,.55);
       box(x,gateS-.873,1.034,.305,.29,.014,0x24639c,'glow',false,.55);
       box(x,gateS-.436,1.132,.27,.17,.019,0x7bc9c0,'glow');
       const openLane=side===-1&&i===0;
-      sign(x,gateS-1.002,.7,.28,.188,openLane?'←':'×','',0,'#11201d',openLane?'#52ff99':'#fa4139');
+      sign(x,gateS-1.002,.7,.28,.188,openLane?'→':'×','',0,'#11201d',openLane?'#52ff99':'#fa4139');
       box(x,gateS+.99,.82,.32,.033,.128,0x414847);
+      sign(x,gateS+1.009,.82,.31,.121,openLane?'←':'×','',Math.PI,'#122020',openLane?'#52ff99':'#fa4139');
       if(i===3)continue;
       const mid=x+side*.8;
       box(mid,gateS-1.18,.008,1.04,.102,.014,0xf6bd2a);

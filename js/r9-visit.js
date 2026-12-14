@@ -1,8 +1,8 @@
 import {b1,gateX,gateS,hallPath,walkToRide,walkToLift,downPath,walkLine,stairY,treadY,
   r9World,r9Azimuth,landing,rightUp,inclineLength,rise} from '../data/r9-concourse.js';
-import {stationModel} from './r9-model.js';
-import {concourse} from './r9-hall.js';
-import {canopy,exitCourt} from './r9-exit.js';
+import {stationModel} from './r9-model.js?v=r9-2';
+import {concourse} from './r9-hall.js?v=r9-2';
+import {canopy,exitCourt} from './r9-exit.js?v=r9-2';
 import {MODES} from './explore.js';
 import {restingContactY} from './route-actor.js';
 
@@ -11,7 +11,7 @@ const lift=walkLine([...hallPath,...walkToLift]);
 const descent=walkLine(downPath);
 const fareAt=gateS-hallPath[0][1];
 const clip=THREE.MathUtils.clamp;
-const hallEnd=approach.length-(downPath.at(-1)[1]*-1+walkToRide.at(-1)[1]);
+const hallEnd=approach.length-(walkToRide.at(-1)[1]-downPath.at(-1)[1]);
 
 export function centralParkVisit({scene,stage,camera,mini,status,access,sky,finish,focus,resetLook,signal,loadPark}){
   const roof=stationModel(scene);
@@ -26,14 +26,14 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
   ui.innerHTML='<div><span></span><button type="button">回到跑線</button></div><button type="button" class="r9-action"></button>';
   const label=ui.querySelector('span'),back=ui.querySelector('button'),action=ui.lastElementChild;
   action.hidden=true;stage.append(ui);
-  let model,gate,escalator,player,path,phase,at,offset,heading,sign,stride;
+  let model,gate,escalator,player,path,phase,at,offset,heading,sign,stride,shadow;
   let enabled=false,open=0,requested=false,eye,manualLook=0,returningToGate=false;
   function stop(){
     if(!enabled)return;
     enabled=false;
     camera.layers.set(0);
     player?.traverse(o=>o.layers.set(0));player=null;
-    model.dispose();model=gate=escalator=null;
+    model.dispose();model=gate=escalator=shadow=null;
     for(const key of ['stationDistance','level','r9','r9S','r9Height'])delete status.dataset[key];
     ui.hidden=action.hidden=true;mini.canvas.setAttribute('aria-label','路徑與面向');
     access.textContent='';
@@ -44,7 +44,16 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     loadPark(new THREE.Vector3(park.x,park.y,park.z));
     model=stationModel(scene);
     gate=concourse(model);
-    escalator=exitCourt(model);model.finish();
+    escalator=exitCourt(model);
+    const contact=model.texture('contact',64,64,c=>{
+      const fade=c.createRadialGradient(32,32,3,32,32,32);
+      fade.addColorStop(0,'rgba(23,23,20,.53)');fade.addColorStop(1,'rgba(24,24,22,0)');
+      c.fillStyle=fade;c.fillRect(0,0,64,64);
+    });
+    shadow=model.mesh(new THREE.PlaneGeometry(wheelchair?1.14:.81,1.14),
+      new THREE.MeshBasicMaterial({map:contact,transparent:true,depthWrite:false}));
+    shadow.rotation.x=-Math.PI/2;
+    model.finish();
     roof.group.visible=true;
     enabled=true;camera.layers.set(1);
     path=wheelchair?lift:approach;
@@ -89,7 +98,9 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     let motion=0;
     if(phase==='ride'){
       // Once on the escalator, stay on one tread. Pausing also stops the belt.
+      const last=at;
       at=Math.min(landing,at+dt*.62);
+      if(at<0||at>inclineLength)motion=at-last;
       if(at>=landing)phase='top';
     }else if(phase==='stairs'){
       const next=clip(at+input*dt*1.42,0,descent.length);
@@ -113,12 +124,15 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
       }
       gate(open);
       const axis=path.at(next,offset+turn*(follow?Math.sign(follow):sign)*dt*1.1);
-      const r=path===lift?.385:.278;
+      const r=path===lift ? .385 : .278;
       const isBlocked=q=>model.blocked(q.x,q.s,0,r)||roof.blocked(q.x,q.s,0,r);
       if(!isBlocked(axis))offset=axis.side;
       else if(!isBlocked(path.at(next,0)))offset=0;
       else next=at;
       motion=next-at;at=next;
+      // A held ↑ must stop at the mural after re-entry. Switch back to
+      // outbound controls only after the user lets go.
+      if(at===0&&!input)returningToGate=false;
       if(at>=path.length&&path===approach)phase='board';
     }
     if(motion)sign=Math.sign(motion);
@@ -141,7 +155,7 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     let button='',hint='',name;
     if(phase==='top'){
       name='1 號出口 · 上端平台';button='走旁側樓梯下樓';
-      hint='可走旁側樓梯回穿堂，或回到原跑線位置。';
+      hint='站內導覽到這裡。可走樓梯回穿堂，或回到原跑線位置。';
     }else if(phase==='ride'){
       name='1 號出口 · 上行電扶梯';hint='自動上行中，可拖曳環視。';
     }else if(phase==='stairs'){
@@ -154,7 +168,7 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
       name='驗票口';button=at<fareAt?'模擬驗票出站':'模擬驗票進站';
       hint='點選模擬驗票或按 Enter 開閘，再繼續前進。';
     }else if(at<fareAt-1.4){
-      name='B1 · 付費區';hint='按 ↑ 前往驗票口，拖曳可環視。';
+      name='B1 · 付費區';hint=returningToGate?'按 ↑ 回到畫作旁，按 ↓ 轉向閘門。':'按 ↑ 前往驗票口，拖曳可環視。';
     }else if(at<fareAt+1.4)name='驗票口';
     else if(p.x<-11.3)name='B1 · 商店通道';
     else if(p.s<-23.6)name='B1 · 閘門外';
@@ -183,15 +197,21 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     player.position.set(point.x,point.y-restingContactY(mode),point.z);
     player.rotation.y=r9Azimuth-heading;player.visible=third;
     avatar.pose(stride,!!motion);
+    shadow.position.set(p.x,p.h+.026,-p.s);
+    shadow.scale.y=phase==='ride'||phase==='stairs' ? .28 : 1;
     const gaze=heading-look+manualLook;
     const dx=Math.sin(gaze),ds=Math.cos(gaze);
     eye+= (p.h-eye)*(1-Math.exp(-dt*18));
     if(third){
       const target={x:p.x,s:p.s,h:eye+(mode==='wheelchair'?1.04:1.23)};
-      const incline=phase==='ride'?-.38:phase==='stairs'&&p.s>0&&p.s<inclineLength?.41*sign:0;
+      const onSteps=phase==='stairs'&&p.s>0&&p.s<inclineLength;
+      const incline=phase==='ride'?-.38*clip((landing-at)/3,0,1):onSteps ? .41*sign : 0;
       const dy=.27+incline+pitch*.46;
       let range=Math.min(2.63,model.cameraRange(target,-dx,-ds,dy,2.63),roof.cameraRange(target,-dx,-ds,dy,2.63));
-      if(phase==='ride'||phase==='stairs')range=Math.min(range,.9/Math.max(.01,Math.abs(dx)));
+      if(phase==='ride'||onSteps){
+        const clearance=phase==='ride' ? .56 : 1.28;
+        range=Math.min(range,clearance/Math.max(.01,Math.abs(dx)));
+      }
       player.visible=range>.65;
       const behind=r9World(p.x-dx*range,p.s-ds*range,target.h+dy*range);
       camera.position.set(behind.x,behind.y,behind.z);
@@ -213,13 +233,16 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     // The original park is the backdrop above the rim. Draw the cutaway
     // over it so the city's terrain never covers the stairwell below grade.
     const background=scene.background,clear=renderer.autoClear;
-    camera.layers.set(0);
-    renderer.render(scene,camera);
-    camera.layers.set(1);sky.visible=false;
-    scene.background=null;renderer.autoClear=false;
-    renderer.clearDepth();
-    renderer.render(scene,camera);
-    renderer.autoClear=clear;scene.background=background;sky.visible=true;
+    try{
+      camera.layers.set(0);
+      renderer.render(scene,camera);
+      camera.layers.set(1);sky.visible=false;
+      scene.background=null;renderer.autoClear=false;
+      renderer.clearDepth();
+      renderer.render(scene,camera);
+    }finally{
+      renderer.autoClear=clear;scene.background=background;sky.visible=true;camera.layers.set(1);
+    }
   }
   return {begin,render,stop,get active(){return enabled;},
     updateStreetModel(p){roof.group.visible=Math.hypot(p.x-roof.group.position.x,p.z-roof.group.position.z)<360;},

@@ -103,7 +103,7 @@ function planting(m){
       c.beginPath();c.ellipse(random()*512,random()*512,2+4*random(),1+2*random(),random()*Math.PI,0,Math.PI*2);c.fill();
     }
   });
-  const leaf=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,map:leaves});
+  const leaf=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,map:leaves,color:0x9eb599});
   // Splayed banks: the foot recedes towards the street. Each slice meets
   // the stair cheek at one edge and the park railing at the other.
   for(const side of [-1,1]){
@@ -221,13 +221,19 @@ export function exitCourt(m){
         box(x,s-pitch*.43,treadY(s)+.002,1.25,.027,.008,0xe9bc4b);
       }
     }
-    // Polished stepped stone between the adjacent glass stair rail and ride.
-    for(let i=0;i<23;i++){
-      const d=length/23,s=d*(i+.5);
-      const top=stairY(s)+1.10;
-      box(side*5.22,s,top/2,.15,d-.006,top,0x817f7d);
-      box(side*5.22,s,top+.32,.081,d-.014,.66,greenGlass,'glass');
-      box(side*5.22,s,top+.655,.092,d,.033,metal,'metal');
+    // The stone cheeks and glass cap follow the incline, not the individual
+    // stair nosings. Model actual pane joints rather than stepping the wall.
+    for(const [start,end,count] of [[0,.91,1],[.91,length-.91,14],[length-.91,length,1]]){
+      const d=(end-start)/count;
+      for(let i=0;i<count;i++){
+        const a=start+i*d,b=a+d,x=side*5.21,lo=treadY(a),hi=treadY(b);
+        slopeBox(x,a,b,lo+.54,hi+.54,.16,1.5,i%3?0x797675:0x817f7e);
+        slopeBox(x,a,b,lo+1.49,hi+1.49,.07,.78,greenGlass,'glass');
+        beam([x,a,lo+1.87],[x,b,hi+1.87],.035,metal);
+        beam([x,a,lo+1.25],[x,b,hi+1.25],.027,metal);
+        beam([x,a,lo+1.25],[x,a,lo+1.87],.018,metal);
+        box(x-side*.082,a,lo+.98,.008,.009,.48,0x4c4948);
+      }
     }
   }
   box(0,length+3.6,rise-.175,22,7.2,.35,0xb8b7b1);
@@ -252,7 +258,8 @@ function movingSteps({group}){
     for(let i=-1;i<n-1;i++){
       const s=i*pitch+(travel%pitch);
       for(const [x,y,z,w,h,d,ink] of parts){
-        temp.position.set(rightUp+x,treadY(s)+y-(s>length+.11||s<-.11?.22:0),-s-z);
+        const belowPlate=s>length+.11||s<-.11;
+        temp.position.set(rightUp+x,treadY(s)+y-(belowPlate ? .22 : 0),-s-z);
         temp.scale.set(w,h,d);temp.updateMatrix();
         metal.setMatrixAt(index,temp.matrix);
         if(travel===0)metal.setColorAt(index,color.setHex(ink).convertSRGBToLinear());

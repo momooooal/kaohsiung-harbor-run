@@ -52,12 +52,19 @@ export function stationModel(scene){
     group.add(m);
     return m;
   }
-  function tile(x,s,h,w,d,map,repeat,shade=0xffffff){
-    const g=new THREE.PlaneGeometry(w,d),uv=g.attributes.uv;
+  function tile(x,s,h,w,d,map,repeat,light){
+    // Bake contact shadows and broad daylight into a single shared grid.
+    // All patches sample the same coordinates at their common borders.
+    const g=new THREE.PlaneGeometry(w,d,Math.ceil(w*2.5),Math.ceil(d*2.5)),uv=g.attributes.uv;
+    const colors=new Float32Array(uv.count*3);
     for(let i=0;i<uv.count;i++){
-      uv.setXY(i,(x+(uv.getX(i)-.5)*w)/repeat,(s+(uv.getY(i)-.5)*d)/repeat);
+      const u=x+(uv.getX(i)-.5)*w,v=s+(uv.getY(i)-.5)*d;
+      uv.setXY(i,u/repeat,v/repeat);
+      const shade=light(u,v);
+      colors.fill(shade,i*3,i*3+3);
     }
-    const m=mesh(g,new THREE.MeshLambertMaterial({map,color:shade}));
+    g.setAttribute('color',new THREE.BufferAttribute(colors,3));
+    const m=mesh(g,new THREE.MeshLambertMaterial({map,vertexColors:true}));
     m.rotation.x=-Math.PI/2;m.position.set(x,h,-s);
   }
   function poster(x,s,h,w,height,map,angle=0){

@@ -15,6 +15,10 @@
 .r9-controls .r9-action{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);padding:10px 24px;color:#102f3d;background:#ffe398;border-radius:24px;font-weight:700;box-shadow:0 3px 12px #0b203740;text-decoration:none}
 .r9-controls button:hover{color:#ffe398}
 .r9-controls .r9-action:hover{color:#102f3d;background:#fff3c2}
+#service-visit .station-preview{margin:1rem 0;padding:0 1rem;color:#163d43;background:#f1f7f6;border:1px solid #bfd5d2;border-radius:12px}
+#service-visit .station-preview summary{display:list-item;cursor:pointer;line-height:1.4;padding:13px 0;font-weight:700}
+#service-visit .station-preview p{margin:0 0 12px}
+#service-visit .station-preview button{margin-bottom:14px}
 @media(max-width:600px){
   .r9-controls>div{flex-direction:column;align-items:flex-start;gap:0;padding:7px 10px 0;font-size:.85rem;max-width:calc(100% - 126px)}
   .r9-controls button{padding-inline:0}
