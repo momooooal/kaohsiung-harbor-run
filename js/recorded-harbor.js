@@ -201,12 +201,31 @@ export function recordedLane(lane,track,project){
   const warehouseEnd=full.length-1;
   mark(3641,'駁二蓬萊站・蓬萊路');
   line([[-1196.1,-1063.2],[-1201.8,-1035.8],[-1214.3,-1008.2],[-1220.4,-996.1],
-    [-1235.2,-970.9],[-1244.8,-922.6],[-1343.5,-974.3],[-1406.4,-1004.6]]);
+    [-1235.2,-970.9]]);
+  // The east plaza turns on the lower apron. Follow the recorded bend
+  // around the steel frame, then stay seaward of the raised terrace.
+  trace(3698,3779,.38);
   mark(3779,'蓬萊路・碼頭岸線');
-  trace(3785,4003);
-  // A gap in the recording precedes the return along the fishing port.
-  // Carry on inside the west pedestrian lane, beside the parking barrier.
-  trace(4004,4028);
+  trace(3780,3794);
+  // Leave the customs apron on the port side of the double yellow,
+  // not on the line itself. The lane narrows west of the junction.
+  line([[-1478.5,-1019.33],[-1528,-1022.3],[-1592,-1026.38],[-1622,-1028.4]]);
+  trace(3859,3946);
+  // A few fixes skim the coloured shutters. Stay on the red and grey
+  // setts between the building toe and the line of mooring posts.
+  for(let i=3947;i<=3999;i++){
+    const p=project(track[i-1]);
+    p.z=Math.max(p.z,-990.82-.108*(p.x+1981));
+    append(p);
+  }
+  trace(4000,4003);
+  // P4003–4004 is a 37 m recording gap. November 2025 views from
+  // both ends show a paved turn SOUTH of the grass-grid parking, not
+  // a diagonal crossing through the bays. Return on the warehouse edge.
+  line([[-2005.68,-985],[-2004.8,-959.7],[-2005.5,-953.4],[-2008,-949.6],
+    [-2012.5,-947.2],[-2017.4,-947.4],[-2020,-949.4],[-2021.5,-952.8],
+    [-2023.9,-986.8],[-2025.2,-1016.3]]);
+  trace(4027,4028);
   line([[-2026,-1030],[-2027.7,-1042.5],[-2028.6,-1058],[-2029.1,-1069.1]]);
   keep(544,550);mark(4076,'鼓山輪渡站前');
   keep(551,590);mark(4390,'濱海二路・西子灣隧道口');

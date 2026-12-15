@@ -9,6 +9,8 @@ import {trackside,isWhaleWalk} from './whale-trackside.js';
 import {whaleReserveGround,whaleWalkVerge} from './whale-light-rail.js';
 import {whaleParkingGround} from './whale-parking-landing.js';
 import {musicApron,dayiApron} from './music-quay.js?v=p2';
+import {fishGround} from './fishing-port.js';
+import {portGround} from './kw2.js';
 import {promenadeGround} from './dayong-walk.js';
 import {warehouseWalk} from './pier-two.js';
 import {dayiParkSurface} from './love-pier-viaduct.js?v=dayi';
@@ -99,6 +101,8 @@ export function streetGround(parent,points){
   if(near.has(key(-420,-830)))dayiApron(quad);
   if(near.has(key(-700,-990)))warehouseWalk(quad,finish);
   if(near.has(key(-960,-1120)))promenadeGround(quad,finish);
+  if(near.has(key(-1256,-946)))portGround(quad,finish,strip);
+  if(near.has(key(-1855,-1004)))fishGround(quad,finish);
   if(near.has(key(224,-532))){
     for(const [name,color] of [['quayTurf',0x758a4c],['quayTurfRail',0x7a8b54]]){
       const turf=materials.get('grass').clone();

@@ -28,7 +28,7 @@ const {main,mainLengths,spans,source,full,forkIndex,joinIndex}=run;
 assert.ok(main[0].equals(project(track[0])));
 assert.ok(main.at(-1).distanceTo(project(track.at(-1)))<2); // clear the station sidewall
 assert.ok(mainLengths.every((d,i)=>i===0?d===0:d>mainLengths[i-1]));
-assert.ok(Math.abs(mainLengths.at(-1)-11659.43)<.1);
+assert.ok(Math.abs(mainLengths.at(-1)-11671.74)<.1);
 assert.deepEqual(spans.map(s=>s.end),[70,444,482,503,712,727,901,1122,1428,1475,
   1707,1817,2060,2291,2540,2810,2924,3023,3166,3456,3641,3779,4076,4390,4738]);
 assert.ok(spans.every((s,i)=>s.at>(spans[i-1]?.at??0)));
@@ -63,6 +63,28 @@ for(const i of [3460,3468,3480,3496,3508]){
 const gate=full[run.oldToNew[489]];
 assert.ok((gate.x+143.9)*.46-(gate.z+686.7)*.888<-4.2);
 assert.equal(run.dismount(run.oldToNew[489]),true);
+// The bend at KW2 is not a chord across the end of the steel frame.
+// After the bend the path stays between the terrace and the quay edge.
+const corner=spans.find(s=>s.end===3641).index,west=spans.find(s=>s.end===3779).index;
+for(let i=3698;i<=3779;i++){
+  const p=project(track[i-1]);
+  assert.ok(full.slice(corner,west).some((a,j)=>new THREE.Line3(a,full[corner+j+1])
+    .closestPointToPoint(p,true,new THREE.Vector3()).distanceTo(p)<.39));
+}
+for(const {x,z} of full.slice(corner,west+1)){
+  const s=-.8944*(x+1256)-.4472*(z+946),n=.4472*(x+1256)-.8944*(z+946);
+  if(s>=0&&s<170&&n<0)assert.ok(n< -14.8&&n> -21.5);
+}
+// Bracket the parking cut at the fish market by actual approach points.
+const market=full.findIndex(p=>p.x===-2005.68&&p.z===-985);
+assert.ok(market>west&&full[market+5].z> -948&&full[market+8].x< -2023);
+for(let j=market;j<market+9;j++){
+  for(let k=0;k<=20;k++){
+    const p=full[j].clone().lerp(full[j+1],k/20);
+    const x=p.x-.046*(p.z+990);
+    if(p.z< -953)assert.ok(x> -2009||x< -2020,'never cut across the parking bays');
+  }
+}
 for(const [i,old] of source.entries()){
   if(old===null)continue;
   assert.ok(full[i].equals(saved.full[old])&&full[i+1].equals(saved.full[old+1]));

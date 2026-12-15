@@ -1,4 +1,6 @@
 import {musicQuay,musicScreen,dayiQuay} from './music-quay.js?v=p2';
+import {fishFront} from './fishing-port.js';
+import {portFront} from './kw2.js';
 import {promenadeFront} from './dayong-walk.js';
 import {pierWarehouses} from './pier-two.js';
 import {corridorDetails} from './corridor-details.js?v=corner-1';
@@ -205,6 +207,8 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     whaleWalkEdge({key,nearby,beam,panel,P,tree,group});
     penglaiMargins({key,nearby,panel,tree,group,beam,P,slab});
     if(nearby.has(key(-960,-1120)))promenadeFront({panel,tree,beam,P});
+    if(nearby.has(key(-1256,-946)))portFront({panel,beam,P,tree,slab});
+    if(nearby.has(key(-1855,-1004)))fishFront({panel,beam,P,tree,slab});
     lovePierViaduct({nearby,key,group,beam,panel,P,slab});
     dayiParkTrees({nearby,key,tree,beam,P});
     heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree});
