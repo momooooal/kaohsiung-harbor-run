@@ -679,6 +679,23 @@ a:focus-visible,button:focus-visible,select:focus-visible,[tabindex]:focus-visib
   display:grid;
   gap:8px
 }
+.footer-race {
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  max-width:100%;
+  min-height:44px;
+  padding:8px 16px;
+  border:1px solid #9ce6df66;
+  border-radius:99px;
+  color:#9ce6df;
+  font-weight:700
+}
+.footer-race:is(:hover,:focus-visible) {
+  background:#9ce6df18;
+  border-color:#9ce6df;
+  text-decoration:none
+}
 .footer-bottom {
   border-top:1px solid #ffffff2a;
   margin-top:50px;

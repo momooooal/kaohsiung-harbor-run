@@ -37,7 +37,17 @@ function shell(path, content) {
   return `
     <header class="site-header"><div class="wrap header-row"><a class="brand" href="#/" aria-label="跑出你的高雄，回首頁">${logo}<span>跑出你的高雄<small>高雄友善跑步地圖</small></span></a><button class="menu-toggle" id="menu-toggle" aria-label="開啟選單" aria-expanded="false" aria-controls="nav-links">☰</button><nav class="nav-links" id="nav-links" aria-label="主要導覽">${nav}</nav></div></header>
     <main id="main" tabindex="-1">${content}</main>
-    <footer class="site-footer"><div class="wrap"><div class="footer-grid"><div><div class="eyebrow light">KAOHSIUNG · MOVE TOGETHER</div><h3>跑出你的高雄</h3><p>查跑步路線、交通與沿途補給。</p></div><div><h3>探索網站</h3><div class="footer-links">${links.map(([p,l])=>`<a href="${href(p)}">${l}</a>`).join('')}</div></div><div><h3>資料與素材</h3><p class="small">計畫主辦：高雄市政府運動發展局。</p><p class="small">照片：<a href="https://commons.wikimedia.org/wiki/File:Kaohsiung_Harbour_-_KaohsiungHarbour4515.jpg" target="_blank" rel="noopener">lumoplank / Wikimedia Commons</a>（CC0）<br>地圖：© OpenStreetMap contributors</p></div></div><div class="footer-bottom">© 2026 跑出你的高雄</div></div></footer>`;
+    <footer class="site-footer"><div class="wrap"><div class="footer-grid"><div><div class="eyebrow light">KAOHSIUNG · MOVE TOGETHER</div><h3>跑出你的高雄</h3><p>查跑步路線、交通與沿途補給。</p>
+      <a class="footer-race" href="https://khm.kcg.gov.tw/" target="_blank" rel="noopener noreferrer" aria-label="2027 高雄馬拉松官網（另開新分頁）">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f5b46a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 21V4c6-5 10 4 16-1v11c-6 5-10-4-16 1"/>
+        </svg>
+        2027 高雄馬拉松官網
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 13 13 3M4 3h9v9"/>
+        </svg>
+      </a>
+    </div><div><h3>探索網站</h3><div class="footer-links">${links.map(([p,l])=>`<a href="${href(p)}">${l}</a>`).join('')}</div></div><div><h3>資料與素材</h3><p class="small">計畫主辦：高雄市政府運動發展局。</p><p class="small">照片：<a href="https://commons.wikimedia.org/wiki/File:Kaohsiung_Harbour_-_KaohsiungHarbour4515.jpg" target="_blank" rel="noopener">lumoplank / Wikimedia Commons</a>（CC0）<br>地圖：© OpenStreetMap contributors</p></div></div><div class="footer-bottom">© 2026 跑出你的高雄</div></div></footer>`;
 }
 
 function intro(label, title, description, crumb) {
