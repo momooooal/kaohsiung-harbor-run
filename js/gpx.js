@@ -64,7 +64,7 @@ function readTrack(xml) {
   return { distanceM, segments, points };
 }
 
-export function mountGpx() {
+export function mountGpx(catalog) {
   const abort = new AbortController();
   const { signal } = abort;
   const byId = (id) => document.getElementById(id);
@@ -198,7 +198,7 @@ export function mountGpx() {
     };
     D.stops.forEach((s) => {
       const gym = s.id === 'gym',
-        name = s.groupLabel || s.name,
+        name = (s.id === 'hamasen' && catalog.pois.find(p => p.poiId === s.id)?.name) || s.groupLabel || s.name,
         label = gym ? '＋' : s.number;
       const marker = L.marker(s.coordinates, {
         title: name,

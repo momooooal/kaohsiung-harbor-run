@@ -1,11 +1,11 @@
 import {contactPage,mountContact} from './contact.js?v=managed-4';
 import {publicRoutes} from './public-routes.js';
-import {aboutPage,mountAbout} from './about.js';
-import {communityPage,mountCivic} from './civic.js?v=participate-20261207';
+import {aboutPage,mountAbout} from './about.js?v=steps-1215';
+import {communityPage,mountCivic} from './civic.js?v=survey-1215';
 import {previewPage,mountPreview} from './route-preview.js?v=run-c8';
 let catalog;
-import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=gpx-tabs-1215';
-import {gpxPage,mountGpx} from './gpx.js';
+import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=hamasen-ice-1215';
+import {gpxPage,mountGpx} from './gpx.js?v=stop10';
 import { friendlyDirectory } from './friendly-directory.js';
 import {notesSection} from './field-notes.js';
 import {reportMap,ride} from './report.js';
@@ -159,7 +159,7 @@ function render() {
     dispose = () => { clearBase(); clearReport(); };
   }
   if(path==='/map'||path==='/map/resources'||recommendedId) dispose=mountRecommendations(recommendedId||(path==='/map/resources'?'harbor-108':null),path==='/map/resources',showHarborResources);
-  if(path==='/gpx') dispose=mountGpx();
+  if(path==='/gpx') dispose=mountGpx(catalog);
   if(preview)dispose=mountPreview(catalog,chosen,sectionLink?.[2]);
   const isGame=[...(entrance?['/explore']:[]),'/explore/activity','/explore/short','/explore/walk'].includes(path);
   if (isGame) {

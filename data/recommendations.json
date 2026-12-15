@@ -946,7 +946,7 @@
     },
     {
       "poiId": "hamasen",
-      "name": "哈瑪星站",
+      "name": "捷運哈瑪星站／輕軌哈瑪星站",
       "coordinates": [
         22.621561,
         120.275276
@@ -4123,7 +4123,7 @@
       },
       "display": {
         "distance": "12 公里",
-        "journey": "獅甲出發，哈瑪星結束",
+        "journey": "捷運獅甲站 → 捷運哈瑪星站／輕軌哈瑪星站",
         "description": "沿著港灣，經過高流、駁二與西子灣。",
         "services": "沿途可找廁所、補水與交通"
       },
@@ -11337,16 +11337,21 @@
               "url": "https://www.google.com/maps/search/?api=1&query=%E7%A6%8F%E6%B3%89%E5%86%B0%E5%BA%97%20%E6%BF%B1%E6%B5%B7%E4%B8%80%E8%B7%AF91%E8%99%9F%20%E9%AB%98%E9%9B%84",
               "scope": "僅核對指定店家營業時段，不證明免費或不需消費",
               "checkedAt": "2026-11-25"
+            },
+            {
+              "kind": "project-contact",
+              "checkedAt": "2026-12-15",
+              "note": "專案方確認福泉冰店提供補給與飲水。"
             }
           ],
-          "status": "pending",
+          "status": "verified",
           "fee": null,
-          "hours": "店面營業：週一、二、四至日 10:30–22:30；週三休息；個別服務的提供時段未公布",
+          "hours": null,
           "purchaseRequired": null,
           "restrictions": null,
           "operator": null,
-          "lastCheckedAt": "2026-11-25",
-          "runnerAccessConfirmed": false
+          "lastCheckedAt": "2026-12-15",
+          "runnerAccessConfirmed": true
         },
         {
           "type": "toilet",
@@ -11512,7 +11517,7 @@
         }
       ],
       "display": {
-        "entrance": "捷運哈瑪星站，2 號出口可往輕軌。",
+        "entrance": "捷運 O1 站 2 號出口可往輕軌 C14 站。",
         "condition": "飲水及寄物在捷運站內，不是旁邊的公園或輕軌站。部分置物櫃最低以 2 小時計費，依櫃體公告。",
         "hours": "依車站開站時間",
         "fee": "飲水免費；寄物每小時 10 元起。"

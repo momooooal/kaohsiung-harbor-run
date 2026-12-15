@@ -51,6 +51,8 @@ function choices(group,buttons,panels){
 }
 export function communityPage(){
  const serviceHeads=['服務','跑者期待','店家願意提供'];
+ const serviceRows=services.map(([name,r,s])=>[name,pct(r/runner*100),pct(s/shop*100)]);
+ const featuredCount=3;
  const charts=[
  `<h3>大家什麼時候出門跑？</h3><p>未滿 30 歲的跑友有 68% 選傍晚，50 歲以上選清晨和傍晚的比例都是 37.3%。</p>
  <div class="time-key">${['清晨（8 點前）','日間（8–17 點）','傍晚（17–20 點）','夜間（20 點後）'].map((v,i)=>`<span><i class="time-${i}" aria-hidden="true"></i>${v}</span>`).join('')}</div>
@@ -58,8 +60,8 @@ export function communityPage(){
  ${fold('看完整四個時段',table(['年齡','8 點前','8–17 點','17–20 點','20 點後'],ages.map(([age,,...v])=>[age,...v.map(pct)])))}`,
  `<h3>不同跑友在意哪些設施？</h3><p>勾選夜間照明的女性占 39.4%，男性占 28.0%，相差 11.4 個百分點。</p><div class="civic-pairs">${facilities.slice(0,4).map(([name,...v])=>pair(name,['女性','男性'],v)).join('')}</div>
  ${fold('看更多設施',table(['項目','女性','男性'],facilities.map(([name,...v])=>[name,...v.map(pct)])))}`,
- `<h3>跑者想要的服務，店家願意提供嗎？</h3><p>75.3% 的跑者期待免費飲水，76.0% 的店家願意提供。</p>${table(serviceHeads,services.slice(0,3).map(([name,r,s])=>[name,pct(r/runner*100),pct(s/shop*100)]))}
- ${fold('看全部 12 項服務',table(serviceHeads,services.map(([name,r,s])=>[name,pct(r/runner*100),pct(s/shop*100)])))}`
+ `<h3>跑者想要的服務，店家願意提供嗎？</h3><p>75.3% 的跑者期待免費飲水，76.0% 的店家願意提供。</p>${table(serviceHeads,serviceRows.slice(0,featuredCount))}
+ ${fold('看其餘 '+(serviceRows.length-featuredCount)+' 項服務',table(serviceHeads,serviceRows.slice(featuredCount)))}`
  ];
  return `<article class="wrap civic civic-stories"><header class="participation-hero"><div><h1>公民共創</h1><p>為了讓跑友出發前能查到合適的路線與沿途服務，高雄市政府運動發展局於2026年7-11月辦理<strong>線上問卷</strong>，了解大家平常怎麼跑、沿途需要哪些設施，以及店家願意提供哪些服務。</p><p><strong>2026 年 10 月 26 日</strong>，我們舉辦<strong>「世界咖啡館」公民參與座談</strong>，邀請跑友、跑團與店家一起討論跑步路線、友善店家與公共環境，將大家的經驗整理成地圖上的實用資訊。</p><dl><div><dt>問卷回覆</dt><dd>519 <small>份</small></dd></div><div><dt>參與座談</dt><dd>32 <small>人</small></dd></div><div><dt>參與踩線</dt><dd>105 <small>人次</small></dd></div></dl></div>${photo('workshop',true)}</header>
  <section><h2>大家怎麼參與？</h2>
@@ -67,8 +69,8 @@ export function communityPage(){
  <dl class="cafe-topics"><div><dt>跑步路線</dt><dd>哪些路線值得推薦？沿途有哪些需要注意的地方？</dd></div><div><dt>友善店家</dt><dd>跑友需要什麼服務？店家可以如何參與？</dd></div><div><dt>公共環境</dt><dd>步道與設施有哪些地方需要改善？</dd></div></dl></div>${choices('參與過程',chapters.map(c=>c[0]),chapters.map(([,title,desc,imgs])=>`<div class="chapter-story"><div><h3>${title}</h3><p>${desc}</p></div><div class="story-photos count-${imgs.length}">${imgs.map(id=>photo(id)).join('')}</div></div>`))}</section>
  <section class="poster-exhibit"><div><h2>三桌討論，留下哪些想法？</h2><p>大家把意見寫在海報上，再透過分享與貼點投票整理優先方向。點開海報，可以看看當天留下的建議。</p></div>${choices('三桌海報',posters.map(p=>p[0]),posters.map(([title,imgs,notes],i)=>`<div class="poster-spread"><div class="poster-images">${imgs.map(id=>photo(id)).join('')}</div><div><h3>${title}桌的共識</h3><ul>${notes.map(note=>`<li>${note}</li>`).join('')}</ul><div class="poster-field">${photo(['route-sharing','sharing','workshop'][i])}</div></div></div>`))}</section>
  <section><h2>問卷裡的跑步日常</h2><p>${sample}。</p>${choices('問卷主題',['跑步時段','設施需求','店家服務'],charts)}
- ${fold('更多問卷發現','<p>84.6% 的跑友願意為了友善服務調整跑步路線。</p><p>視障、聽障跑團與陪跑者的 12 份問卷裡，有 11 份選了學校操場。跑團成員中有 78.4% 勾選跑友或跑團折扣。</p><p>談到希望合作的店家，80 份問卷提到便利商店、64 份提到早餐或豆漿店、34 份提到咖啡店。</p>'+table(['跑步頻率','用手錶或 App 記錄'],[['每週 3 次以上','90.1%'],['每週 1–2 次','72.8%'],['偶爾或從未跑步','34.1%']])+'<div id="survey-results"></div>')}</section>
- <section><h2>從討論走到地圖上</h2><p><a href="#/map">查沿途設施</a>　<a href="#/explore">用 3D 預覽路線</a>　<a href="#/routes/bay">看當天的踩線行程</a></p><div class="civic-actions"><a class="btn dark" href="#/contact/runner">我也想提供意見</a><a class="btn outline" href="#/contact/shop">我想成為友善店家</a></div></section>
+ ${fold('更多問卷發現','<p>84.6% 的跑友願意為了友善服務調整跑步路線。</p><p>視障、聽障跑團與陪跑者的 12 份問卷裡，有 11 份選了學校操場。跑團成員中有 78.4% 勾選跑友或跑團折扣。</p><p>談到希望合作的店家，80 份問卷提到便利商店、64 份提到早餐或豆漿店、34 份提到咖啡店。</p><h3>有多少人用智慧手錶等裝置或 App 記錄運動？</h3>'+table(['平常多久跑一次','該組使用比例'],[['每週 3 次以上','90.1%'],['每週 1–2 次','72.8%'],['偶爾或從未跑步','34.1%']])+'<div id="survey-results"></div>')}</section>
+ <section><h2>從討論走到地圖上</h2><p><a href="#/run/harbor-108">查沿途設施</a>　<a href="#/explore">用 3D 預覽路線</a>　<a href="#/routes/bay">看當天的踩線行程</a></p><div class="civic-actions"><a class="btn dark" href="#/contact/runner">我也想提供意見</a><a class="btn outline" href="#/contact/shop">我想成為友善店家</a></div></section>
  <dialog class="photo-lightbox" aria-label="放大照片"><button class="photo-close" type="button" autofocus>關閉 ×</button><img alt=""><p></p><a target="_blank" rel="noopener">開啟原尺寸圖片 ↗</a></dialog></article>`;
 }
 export function mountCivic(){

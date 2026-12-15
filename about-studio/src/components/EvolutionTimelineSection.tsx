@@ -93,7 +93,7 @@ const STAGES: StageItem[] = [
     accentSoft: '#fdeee7',
     metrics: [
       { label: '參與人數', value: '8,900 人' },
-      { label: '累積步數', value: steps(history[2].steps) },
+      { label: '累積步數', value: history[2].periodStepsYi.toFixed(2) + ' 億步' },
       { label: '累積里程', value: distance(history[2].km) },
       { label: '覆蓋範圍', value: '38 區 78 處' },
     ],
