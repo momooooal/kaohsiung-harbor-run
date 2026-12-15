@@ -9,6 +9,7 @@ import {trackside,isWhaleWalk} from './whale-trackside.js';
 import {whaleReserveGround,whaleWalkVerge} from './whale-light-rail.js';
 import {whaleParkingGround} from './whale-parking-landing.js';
 import {musicApron,dayiApron} from './music-quay.js?v=p2';
+import {promenadeGround} from './dayong-walk.js';
 import {warehouseWalk} from './pier-two.js';
 import {dayiParkSurface} from './love-pier-viaduct.js?v=dayi';
 import dividedStreets from '../data/divided-streets.js';
@@ -30,7 +31,7 @@ import {gymApproachGround} from './gym-approach-ground.js';
 import {exhibitionForecourt} from './exhibition-pedestrian-lane.js';
 import {xinguangPavers,xinguangSidewalk,xinguangZebra} from './xinguang-frontage.js';
 import {xinguangLandings} from '../data/xinguang-junction.js';
-import {penglaiSurface,penglaiCarriageway} from './penglai-walk.js?v=pier';
+import {penglaiSurface,penglaiCarriageway} from './penglai-walk.js?v=c13';
 import {ferryMarketPaving,ferryMarketKerbs} from '../data/ferry-market-paving.js';
 import pedestrianAreas from '../data/pedestrian-areas.js';
 import {minshengSouthAprons} from '../data/minsheng-south-aprons.js';
@@ -97,6 +98,7 @@ export function streetGround(parent,points){
   if(near.has(key(-129,-777)))musicApron(quad);
   if(near.has(key(-420,-830)))dayiApron(quad);
   if(near.has(key(-700,-990)))warehouseWalk(quad,finish);
+  if(near.has(key(-960,-1120)))promenadeGround(quad,finish);
   if(near.has(key(224,-532))){
     for(const [name,color] of [['quayTurf',0x758a4c],['quayTurfRail',0x7a8b54]]){
       const turf=materials.get('grass').clone();
@@ -372,7 +374,7 @@ export function streetGround(parent,points){
     if(kind==='path'&&xinguangSidewalk(p,w,strip,quad))continue;
     if(kind==='path'&&westShoreSurface(p,w,surfaceType[s]||'path',strip,quad))continue;
     if(kind==='path'&&raisedTerraceWay(p))continue; // The full upper plaza owns the paving.
-    if(kind==='path'&&penglaiSurface(p,strip,w,surfaceType[s]||'path'))continue;
+    if(kind==='path'&&penglaiSurface(p,strip))continue;
     if(kind==='road'&&penglaiCarriageway(p,strip,w,n))continue;
     if(isWhaleWalk(p)){
       whaleParkingGround(trackside.at,quad);

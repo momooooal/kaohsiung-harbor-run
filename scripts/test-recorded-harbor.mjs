@@ -28,7 +28,7 @@ const {main,mainLengths,spans,source,full,forkIndex,joinIndex}=run;
 assert.ok(main[0].equals(project(track[0])));
 assert.ok(main.at(-1).distanceTo(project(track.at(-1)))<2); // clear the station sidewall
 assert.ok(mainLengths.every((d,i)=>i===0?d===0:d>mainLengths[i-1]));
-assert.ok(Math.abs(mainLengths.at(-1)-11658.95)<.1);
+assert.ok(Math.abs(mainLengths.at(-1)-11659.43)<.1);
 assert.deepEqual(spans.map(s=>s.end),[70,444,482,503,712,727,901,1122,1428,1475,
   1707,1817,2060,2291,2540,2810,2924,3023,3166,3456,3641,3779,4076,4390,4738]);
 assert.ok(spans.every((s,i)=>s.at>(spans[i-1]?.at??0)));
@@ -50,6 +50,19 @@ for(let j=483;j<=486;j++){
 }
 // The red walk sits on the warehouse side of the painted lane.
 assert.ok(full[run.oldToNew[485]].equals(new THREE.Vector3(-784,0,-1019.1)));
+// C13: stay on the landward promenade until the east end, then outside
+// the two mapped shelters rather than through GPS fixes on the platform.
+for(const i of [3460,3468,3480,3496,3508]){
+  const p=project(track[i-1]);
+  const distance=Math.min(...full.slice(run.oldToNew[487]+1,run.oldToNew[488]+1)
+    .map((v,k)=>new THREE.Line3(full[run.oldToNew[487]+k],v)
+      .closestPointToPoint(p,true,new THREE.Vector3()).distanceTo(p)));
+  assert.ok(distance<1.2);
+}
+// Leave room on the promenade side of the white return fence.
+const gate=full[run.oldToNew[489]];
+assert.ok((gate.x+143.9)*.46-(gate.z+686.7)*.888<-4.2);
+assert.equal(run.dismount(run.oldToNew[489]),true);
 for(const [i,old] of source.entries()){
   if(old===null)continue;
   assert.ok(full[i].equals(saved.full[old])&&full[i+1].equals(saved.full[old+1]));

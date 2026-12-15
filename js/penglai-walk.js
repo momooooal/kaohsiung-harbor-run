@@ -13,13 +13,12 @@ function along(a,b,at,side=0){
   const len=length(a,b),p=lerp(a,b,at/len);
   return [p[0]-side*(b[1]-a[1])/len,p[1]+side*(b[0]-a[0])/len];
 }
-// Both source ways start at the northwest end. Split at the projections of
-// the first/last walking-camera positions, preserving unobserved ends.
+// Split the street only where the observed double yellow line applies.
 function fraction(p,a,b){
   return Math.max(0,Math.min(1,((p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1]-a[1]))/length(a,b)**2));
 }
-const firstCamera=[-925.2,-1096.8],lastCamera=[-1097.8,-1180.2];
-export function penglaiSurface(line,strip,w,original){
+
+export function penglaiSurface(line,strip){
   const a=line[0],b=line.at(-1);
   if(same(a,[-1064.8,-1158])&&same(b,[-1054.7,-1179.3])){
     // C13 west crossing. Flush, with a warning band on each approach.
@@ -30,34 +29,14 @@ export function penglaiSurface(line,strip,w,original){
     }
     return true;
   }
-  let surveyed;
-  if(same(a,street1)&&same(b,[-860,-1059.4])){
-    const cut=lerp(a,b,fraction(firstCamera,a,b));
-    strip([cut,b],w,original,.069);
-    surveyed=[a,cut];
-  }else if(same(a,street2)&&same(b,street1)){
-    const cut=lerp(line[2],line[3],fraction(lastCamera,line[2],line[3]));
-    strip([...line.slice(0,3),cut],w,original,.069);
-    surveyed=[cut,...line.slice(3)];
-  }else return false;
-  strip(surveyed,3.55,'road',.069);
-  let chain=0;
-  for(let i=1;i<surveyed.length;i++){
-    const u=surveyed[i-1],v=surveyed[i],len=length(u,v);
-    // Source vertex order is opposite the run. Narrow grass/tree strip at the
-    // car park and broader lawn at the tracks, ending at the station gates.
-    if(len>5){
-      const verge=(side,width)=>strip([along(u,v,1.4,side),along(u,v,len-1.4,side)],width,'grass',.043);
-      verge(2.63,1.68);
-      if(same(a,street1)||i===1)verge(-4.2,4.78);
-    }
-    for(let d=-(chain%4.8);d<len;d+=4.8){
-      const start=Math.max(0,d),end=Math.min(len,d+1.8);
-      if(end>start)strip([along(u,v,start),along(u,v,end)],.09,'yellow',.079);
-    }
-    chain+=len;
+  // The new ground mesh follows the walking path rather than the old
+  // straight segment through the parking apron. Keep the west continuation.
+  if(same(a,street1)&&same(b,[-860,-1059.4]))return true;
+  if(same(a,street2)&&same(b,street1)){
+    strip(line.slice(0,4),3.55,'road',.069);
+    return true;
   }
-  return true;
+  return false;
 }
 
 // South of the level junction the camera is in the street. Double yellow
@@ -101,17 +80,12 @@ export function penglaiMargins({nearby,key,tree,panel,group,beam,P,slab}){
     panel(at(3.8,a),at(3.8,b),.34,.52,1.22,0x688141);
     panel(at(3.8,a),at(3.8,b),.63,.14,1.18,0x91a359);
   }
-  const southeast=lerp(street1,[-860,-1059.4],fraction(firstCamera,street1,[-860,-1059.4]));
-  for(const [a,b,hedge] of [[southeast,street1,true],[street1,[-1064.8,-1158],false],[[-1064.8,-1158],[-1098,-1172.8],true]]){
-    const len=length(a,b);
-    for(let d=4;d<len-3;d+=11.3){const p=along(a,b,d,-2.95);tree(...p,.77,.82);}
-    if(hedge){
-      for(let d=3;d<len-3;d+=3){
-        const end=Math.min(d+3,len-3);
-        panel(along(a,b,d,2.72),along(a,b,end,2.72),.35,.55,.77,0x728744);
-        panel(along(a,b,d,2.72),along(a,b,end,2.72),.63,.06,.80,0x96a659);
-      }
-    }
+  const west=[-1098,-1172.8],len=length(south,west);
+  for(let d=4;d<len-3;d+=11.3)tree(...along(south,west,d,-2.95),.77,.82);
+  for(let d=3;d<len-3;d+=3){
+    const begin=along(south,west,d,2.72),end=along(south,west,Math.min(d+3,len-3),2.72);
+    panel(begin,end,.35,.55,.77,0x728744);
+    panel(begin,end,.63,.06,.80,0x96a659);
   }
   for(const [i,ring] of penglaiShelters.entries()){
     const [a,b,c,d]=ring;

@@ -1,5 +1,7 @@
 import {stationExits,exitPoint} from '../data/station-exits.js';
 import {linhaiPoint} from './linhai-street.js?v=pier';
+import {quay} from './music-quay.js?v=p2';
+import {promenade} from './dayong-passage.js';
 import {stationsAlong} from './preview-course.js';
 import {shihjiaPoint} from './shihjia-alignment.js';
 
@@ -184,7 +186,13 @@ export function recordedLane(lane,track,project){
   // P3536–3568: west end of C13. The south-to-north pedestrian
   // crossing runs between two white fences. On the north pavement
   // turn west, then south along the warehouse side of Penglai Road.
-  keep(488,489);
+  const backOfC13=promenade.findIndex(([w])=>w>=979);
+  promenade.slice(1).forEach(([w,n],i)=>{
+    append(vector(quay(w,n)));
+    advisories[full.length-2]=i<backOfC13?487:488;
+    if(i+1===backOfC13)oldToNew[488]=full.length-1;
+  });
+  oldToNew[489]=full.length-1;
   const crossing=full.length-1;
   line([[-1061.1,-1165.9],[-1058.6,-1171.2],[-1057.3,-1174],[-1056,-1176.7],
     [-1054.7,-1179.3],[-1059.2,-1181.5],[-1091.3,-1194.1],[-1095.4,-1188],

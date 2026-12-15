@@ -1,4 +1,5 @@
 import {musicQuay,musicScreen,dayiQuay} from './music-quay.js?v=p2';
+import {promenadeFront} from './dayong-walk.js';
 import {pierWarehouses} from './pier-two.js';
 import {corridorDetails} from './corridor-details.js?v=corner-1';
 import {fixedModelBounds} from './fixed-model-bounds.js';
@@ -25,7 +26,7 @@ import {heartBridgeLevel} from './heart-bridge.js';
 import {terraceHeight,westLakeTerrace} from './west-lake-terrace.js';
 import {buildRouteDecks} from './route-decks.js';
 import {whaleWalkEdge} from './whale-trackside.js';
-import {penglaiMargins,penglaiShelters} from './penglai-walk.js?v=pier';
+import {penglaiMargins,penglaiShelters} from './penglai-walk.js?v=c13';
 import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js?v=dayi';
 import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js';
 import {restroomShellKeys} from './panhua-restroom.js';
@@ -81,6 +82,10 @@ for(const ring of whaleHalls)restoredFootprints.add(ring[0].map(Math.round).join
 // corner down. Its full nine-corner footprint matches the native wedge.
 restoredFootprints.add('188,-593');
 for(const ring of lovePierPlatforms)restoredFootprints.add(ring[0].map(Math.round).join());
+// P3492–3508. The inferred walking-infill outline crossed the yellow
+// divider. The 2025-11 walking sequence shows open asphalt and a hedge
+// here. The port building behind it has a separate, retained footprint.
+restoredFootprints.add('-951,-1109');
 for(const ring of penglaiShelters)restoredFootprints.add(ring[0].map(Math.round).join());
 restoredFootprints.add(parkShowcase[0].map(Math.round).join());
 for(const key of restroomShellKeys)restoredFootprints.add(key);
@@ -199,6 +204,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     buildRouteDecks({nearby,key,group,beam,panel,P});
     whaleWalkEdge({key,nearby,beam,panel,P,tree,group});
     penglaiMargins({key,nearby,panel,tree,group,beam,P,slab});
+    if(nearby.has(key(-960,-1120)))promenadeFront({panel,tree,beam,P});
     lovePierViaduct({nearby,key,group,beam,panel,P,slab});
     dayiParkTrees({nearby,key,tree,beam,P});
     heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree});
