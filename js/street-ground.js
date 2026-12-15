@@ -9,7 +9,7 @@ import {trackside,isWhaleWalk} from './whale-trackside.js';
 import {whaleReserveGround,whaleWalkVerge} from './whale-light-rail.js';
 import {whaleParkingGround} from './whale-parking-landing.js';
 import {musicApron,dayiApron} from './music-quay.js?v=p2';
-import {fishGround} from './fishing-port.js';
+import {fishGround} from './fishing-port.js?v=xinbin';
 import {northPaving} from './xinguang-north.js';
 import {portGround} from './kw2.js';
 import {promenadeGround} from './dayong-walk.js';

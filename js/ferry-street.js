@@ -86,7 +86,7 @@ export function ferryStreet(scene){
     }
   }
   const lots=[
-    [1,0,8,2,0xb6ada1,0xd5c693,'ice'],[1,7,5.7,2,0xa49686,0xc8bd9e,'food'],
+    [1,5.75,8.6,2,0xb6ada1,0xd5c693,'ice'],[1,-1.5,5.7,2,0xa49686,0xc8bd9e,'food'],
     [1,15.4,10,3,0xb79a84,0x9c7b66,'shutter'],[1,24.4,7.7,2,0xc8b998,0xb29558,'food'],
     [1,33.7,10.6,2,0xc4ad96,0xc36750,'food'],[1,43.7,8.8,3,0xb4b6ae,0xccb99c,'food'],
     [1,53.5,10.2,2,0xb8b4a8,0x92877a,'shutter'],[1,64,10.4,2,0xcaccc3,0,'white'],
@@ -118,8 +118,22 @@ export function ferryStreet(scene){
       box(15.55,3.785-h,z,16.42,.045,.065,0x716f6a);
     }
   }
+  // Luminous ribs wrap down the metal lining on both sides.
+  for(const x of [7.4,11.6,15.8,20,23.7]){
+    for(const side of [-1,1]){
+      box(x,1.67,portal+side*3.64,.084,2.23,.064,0xfffee6);
+      for(let j=0;j<=11;j++){
+        const offset=(j+.5)*3.7/12;
+        box(x,3.535-.89*(j/11)**2,portal+side*offset,.085,.065,.34,0xfffee6);
+      }
+    }
+  }
+  for(let y=.12;y<2.75;y+=.37)for(const side of [-1,1])
+    box(15.55,y,portal+side*3.681,16.67,.018,.062,0x848587);
   box(15.55,.061,63.07,16.89,.07,5.32,0x797e7b);
-  box(14.32,.082,66.72,19.54,.049,2.02,0x658c79);
+  box(14.08,.082,66.72,22.8,.049,2.02,0x658c79);
+  box(3.44,.081,66.61,1.96,.037,14.95,0x78ae9a);
+  box(13.9,.109,65.81,20.49,.01,.071,white);
   for(let d=5;d<24;d+=.83)box(d,.111,66.72,.028,.012,2,0x536757);
   for(let d=6;d<23.8;d+=1.35){
     solid(drum,d,.46,65.65,.078,.85,.078,0xe9a52e);
@@ -198,16 +212,19 @@ export function ferryStreet(scene){
   pavement.wrapS=pavement.wrapT=THREE.RepeatWrapping;pavement.repeat.set(3,19);
   const road=new THREE.Mesh(new THREE.PlaneGeometry(10.4,89),new THREE.MeshStandardMaterial({map:pavement,roughness:1}));
   road.position.set(0,.054,36);road.rotation.x=-Math.PI/2;road.receiveShadow=true;group.add(road);
-  plate(1,.2,5.85,6.5,1.85,'福泉　雪花冰','#9acede','#a83e36',true);
-  box(7.15,.64,-.4,1.04,1.28,4.65,white);box(6.61,1.14,-.4,.07,.25,4.64,0x347c9f);
-  panel(6.59,.65,-.45,3.5,.75,-Math.PI/2,sign('冰　福泉','#fcf2df','#b74638'));
-  table(1,4.5);table(1,21);table(1,34.7);
+  // Place the counter on the door axis of the service walk at the
+  // east end of the green strip. Keep the corner arcade pillars clear.
+  const ice=5.75;
+  plate(1,ice+.2,5.85,6.5,1.85,'福泉　雪花冰','#9acede','#a83e36',true);
+  box(7.15,.64,ice-.4,1.04,1.28,4.65,white);box(6.61,1.14,ice-.4,.07,.25,4.64,0x347c9f);
+  panel(6.59,.65,ice-.45,3.5,.75,-Math.PI/2,sign('冰　福泉','#fcf2df','#b74638'));
+  table(1,1.35);table(1,21);table(1,34.7);
   // The ice counter has a corrugated cream valance, menu strip, round bins
   // and a stainless ledge that continues under the neighbour's awning.
-  for(let d=-3.5;d<3.8;d+=.31)box(6.12,3.22,d,.25,.095,.16,0xdfcfaa);
-  for(const d of [-1.72,-.81,.16,1.12])solid(drum,7.13,1.36,d,.23,.075,.23,0xb8c5bd);
-  box(6.55,1.32,-.3,.19,.065,4.8,0xc7d0c8);
-  panel(8.54,2.58,-.1,5.28,.60,-Math.PI/2,sign('雪花冰　布丁豆花','#e3e6cd','#507266'));
+  for(let d=-3.5;d<3.8;d+=.31)box(6.12,3.22,ice+d,.25,.095,.16,0xdfcfaa);
+  for(const d of [-1.72,-.81,.16,1.12])solid(drum,7.13,1.36,ice+d,.23,.075,.23,0xb8c5bd);
+  box(6.55,1.32,ice-.3,.19,.065,4.8,0xc7d0c8);
+  panel(8.54,2.58,ice-.1,5.28,.60,-Math.PI/2,sign('雪花冰　布丁豆花','#e3e6cd','#507266'));
   for(const [side,z,col] of [[1,18.9,0x46556a],[-1,32.2,0xab5e4b],[1,46,0x8f9e90]]){
     box(side*6.78,.83,z,1.34,.09,1.83,0xc3b595);
     for(const dz of [-.77,.77])for(const dx of [-.45,.45])box(side*6.78+dx,.4,z+dz,.055,.79,.055,steel);
@@ -215,10 +232,18 @@ export function ferryStreet(scene){
   }
   blade(1,6.1,4.6,'冰品','#a44f51','#fff3d7');blade(1,24.2,5.4,'炒飯','#315c8c','#f6d17a');
   plate(1,33.5,3.86,8.5,1.06,'炒飯　肉飯','#b64f41','#fae7c1',true);
-  blade(1,49.4,4.61,'海味','#e7dfc9','#433d38');plate(1,63.5,3.93,8.9,.86,'海洋廚房','#e9e6d7','#32434a');
+  blade(1,49.4,4.61,'海味','#e7dfc9','#433d38');plate(1,63.5,3.93,8.9,.86,'新濱町海洋廚房','#e9e6d7','#32434a');
   plate(-1,8.3,3.8,7.1,.96,'冰品','#faf3db','#8f4836',true);
   blade(-1,25,4.65,'小吃','#e5dac2','#41464b');blade(-1,44.5,5.3,'肉飯','#b96338','#fbebcf');
-  plate(-1,57,3.9,9.1,1.2,'彩券','#e0bb4f','#954332');
+  plate(-1,57,3.9,9.1,1.2,'公益彩券','#edb329','#954332');
+  // West return of the yellow corner, seen directly after leaving the arch.
+  box(-10.62,3.9,64.28,7.6,1.22,.33,0xecaa22);
+  panel(-10.42,3.9,64.48,7.29,1.01,0,sign('公益彩券','#ecaa22','#8e3422'));
+  for(const x of [-9.42,-11.1,-12.78]){
+    box(x,1.67,64.26,1.58,2.97,.15,0x394545);
+    box(x+.8,1.68,64.35,.069,3.01,.07,steel);
+    box(x,1.03,64.37,1.62,.098,.055,0xe6b541);
+  }
   function scooter(side,z,paint){
     const holder=new THREE.Object3D();holder.rotation.y=side*.71;holder.position.set(side*4.28,0,z);
     function item(g,x,y,f,w,h,d,c,rx=0,rz=0){
@@ -238,8 +263,15 @@ export function ferryStreet(scene){
   box(-5.1,.061,34,1.25,.018,73,0x70a999);
   box(-4.44,.076,34,.085,.018,73,0xe5e4d2);
   for(let z=4;z<65;z+=4.1)box(-4,.081,z,.82,.02,.075,white);
-  box(0,.069,61,10.6,.03,4.4,0x7cbaa4);
-  for(let x=-4.8;x<=5;x+=1.2)box(x,.094,61,.52,.02,4.35,white);
+  // The stripes and the vehicle hatching occupy separate sides of
+  // the junction. The crossing near the ice shop is at the alley.
+  for(const [z,x,span,width] of [[69.10,-3.64,13.31,3.89],[19.55,-.12,9.44,3.36]]){
+    box(x,.091,z,span,.027,width,0x7cbaa4);
+    for(let d=.48;d<span;d+=1.08)box(x-span/2+d,.11,z,.52,.014,width-.07,white);
+    box(x,.088,z-width/2-1.25,Math.min(8.5,span),.019,.34,white);
+  }
+  box(-9.99,.082,76.32,3.93,.027,10.63,0x82b7a8);
+  for(let z=71.39;z<81.27;z+=1.12)box(-9.99,.104,z,3.9,.015,.51,white);
   for(const s of [-1,1])for(let z=10;z<30;z+=10)box(s*.23,.066,z,.09,.015,3.8,white);
   for(let z=30;z<=58;z+=8)box(0,.067,z,.12,.015,4.8,white);
   box(-1.44,.081,13.8,.17,.015,2.05,white);
@@ -253,7 +285,7 @@ export function ferryStreet(scene){
   // Painted intersection hatching, clipped to its rectangular perimeter.
   for(const direction of [-1,1])for(let k=-18;k<=18;k+=2.9){
     const a=Math.max(-5,-4-k),b=Math.min(5,4-k);if(a>=b)continue;
-    box(direction*(a+b)/2,.083,68+k+(a+b)/2,.09,.014,(b-a)*Math.SQRT2,0xe6b95c,0,direction*Math.PI/4);
+    box(-2.8+direction*(a+b)/2,.083,75.6+k+(a+b)/2,.09,.014,(b-a)*Math.SQRT2,0xe6b95c,0,direction*Math.PI/4);
   }
   // Ferry terminal facade: a ventilated screen, wave-shaped fascia and open gate lanes.
   // Front edge of the canopy, from the east face of OSM way 205060865;

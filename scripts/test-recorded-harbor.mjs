@@ -30,7 +30,7 @@ const {main,mainLengths,spans,source,full,forkIndex,joinIndex}=run;
 assert.ok(main[0].equals(project(track[0])));
 assert.ok(main.at(-1).distanceTo(project(track.at(-1)))<2); // clear the station sidewall
 assert.ok(mainLengths.every((d,i)=>i===0?d===0:d>mainLengths[i-1]));
-assert.ok(Math.abs(mainLengths.at(-1)-11635.92)<.1);
+assert.ok(Math.abs(mainLengths.at(-1)-11603.78)<.1);
 assert.deepEqual(spans.map(s=>s.end),[70,444,482,503,712,727,901,1122,1428,1475,
   1707,1817,2060,2291,2540,2810,2924,3023,3166,3456,3641,3779,3858,3946,4028,4076,4390,4738]);
 assert.deepEqual(run.starts.map(s=>s.id),['xinguang-north','dolphin-west','dayong-passage','kw2','xinbin']);
@@ -117,14 +117,24 @@ for(const {x,z} of full.slice(corner,west+1)){
 }
 // Bracket the parking cut at the fish market by actual approach points.
 const market=full.findIndex(p=>p.x===-2005.68&&p.z===-985);
-assert.ok(market>west&&full[market+5].z> -948&&full[market+8].x< -2023);
-for(let j=market;j<market+9;j++){
+const arch=full.findIndex(p=>p.x===-2028.02),turn=run.oldToNew[544];
+assert.ok(market>west&&arch>market&&turn>arch);
+assert.ok(full[market+8].distanceTo(project(track[4003]))<.01);
+const frame=p=>[(6*(p.x+1964)+57*(p.z+1081))/Math.hypot(6,57),
+  (-57*(p.x+1964)+6*(p.z+1081))/Math.hypot(6,57)];
+for(let j=market;j<run.oldToNew[551];j++){
   for(let k=0;k<=20;k++){
     const p=full[j].clone().lerp(full[j+1],k/20);
     const x=p.x-.046*(p.z+990);
-    if(p.z< -953)assert.ok(x> -2009||x< -2020,'never cut across the parking bays');
+    if(p.z< -959)assert.ok(x> -2009||x< -2020,'never cut across the parking bays');
+    if(p.z>=-959)assert.ok(Math.hypot((p.x+2013.05)/5.46,(p.z+959)/6.54)>1.06);
+    const [d,w]=frame(p);
+    if(d>=6&&d<=24)assert.ok(w>66.04&&w<67.46,'west of the entrance bollards');
+    if(d<=1&&d>=-10)assert.ok(Math.abs(w-69.1)<1.55,'stay on the ferry zebra');
   }
 }
+assert.ok(full.slice(turn,run.oldToNew[551]).every(p=>p.x>-2037));
+assert.ok(run.accesses.find(a=>a.id==='ice').join===full[turn]);
 for(const [i,old] of source.entries()){
   if(old===null)continue;
   assert.ok(full[i].equals(saved.full[old])&&full[i+1].equals(saved.full[old+1]));

@@ -27,13 +27,40 @@ export function fishGround(quad,finish){
   quad([-2030,-1026],[-2003,-1026],[-2026,-940],[-2000,-940],.082,'slabs');
   const grid=(x,z)=>[x+.046*(z+990),z];
   const paint=(a,b,l,r,h,t)=>quad(grid(a,l),grid(a,r),grid(b,l),grid(b,r),h,t);
-  for(const [a,b] of [[-1021,-990],[-986,-953]]){
+  for(const [a,b] of [[-1021,-990],[-986,-959]]){
     paint(-2020,-2009,a,b,.086,'grassBlock');
     for(let z=a;z<b;z+=2.78)paint(-2020,-2009,z,z+.094,.088,'line');
   }
   for(let x=-2008;x<-2003;x+=1.28)paint(x,x+.56,-989.4,-986.95,.087,'line');
   paint(-2008,-2003,-985.8,-985.47,.087,'line');
-  paint(-2021,-2008,-953.06,-952.96,.087,'line');
+  // The short transverse path lines up with the crossing at the quay.
+  paint(-2026.9,-2008,-989.45,-987,.087,'fishPaving');
+  for(let x=-2024.7;x<-2020;x+=1.08)paint(x,x+.51,-989.35,-987.06,.09,'line');
+  paint(-2014.82,-2014.42,-986,-959,.088,'grass');
+  for(const [a,b] of [[-1042,-989.5],[-986.9,-953.5]]){
+    paint(-2025.47,-2020,a,b,.084,'road');
+    paint(-2027.34,-2025.46,a,b,.085,'slabs');
+    paint(-2025.57,-2025.45,a,b,.09,'line');
+    paint(-2027.18,-2026.94,a,b,.09,'road');
+    for(let z=a;z<b-.6;z+=.57)paint(-2027.18,-2026.94,z,z+.032,.094,'line');
+    for(let z=a+4.1;z<b-2;z+=14){
+      paint(-2023.16,-2022.86,z-1.4,z+.55,.089,'line');
+      quad(grid(-2023.77,z+.42),grid(-2022.25,z+.42),grid(-2023.05,z+1.75),grid(-2022.97,z+1.75),.089,'line');
+    }
+  }
+  // Rounded noses of the two planted islands leave a paved turn,
+  // not a painted straight line through the grass or the parking bays.
+  const island=(x,z,r,depth,dir)=>{
+    const at=(a,d)=>[x+(r+d)*Math.cos(a),z+dir*(depth+d)*Math.sin(a)];
+    for(let i=0;i<22;i++){
+      const a=i*Math.PI/22,b=(i+1)*Math.PI/22;
+      quad([x,z],at(a,0),[x,z],at(b,0),.088,'grass');
+      quad(at(a,0),at(a,.19),at(b,0),at(b,.19),.09,'slabs');
+      quad(at(a,.28),at(a,.39),at(b,.28),at(b,.39),.091,'line');
+    }
+  };
+  island(-2013.05,-959,5.46,6.54,1);
+  island(-2013.47,-940,8.5,6,-1);
 }
 
 export function fishFront({panel,beam,P,tree,slab}){
@@ -116,7 +143,18 @@ export function fishFront({panel,beam,P,tree,slab}){
     strip(s,s+4.52,1.51,2.78,5.35,.35,[0x465757,0x576461,0x44555a,0x3f4548][i%4]);
     for(const x of [s,s+1.49,s+2.98])strip(x,x+.09,1.73,2.78,5.35,.086,0x222e32);
     for(const y of [.33,2.54,4.33,5.24])strip(s,s+4.52,1.73,y,.085,.09,0x293437);
-    if(i%4===1)strip(s+.44,s+3.54,1.82,1.69,3.11,.21,0x79513f);
+    if(i>=14){
+      strip(s,s+4.48,1.8,2.68,5.18,.13,0x414647);
+      for(let j=0;j<13;j++)strip(s+j*.341,s+j*.341+.055,1.92,2.75,5.19,.13,0x242c2f);
+      if(i%2===0){
+        strip(s+.61,s+3.94,2.02,1.95,2.64,.12,0x182328);
+        strip(s+.73,s+3.82,2.1,1.95,2.41,.055,i===18?0x66889b:0xc5b789);
+        for(let j=0;j<4;j++)strip(s+1.08,s+3.31-j*.35,2.15,2.72-j*.17,.066,.022,white);
+      }
+    }else{
+      for(const y of [.85,1.04,1.53])strip(s+.09,s+4.42,1.81,y,.055,.017,0xc7d1ca);
+      for(let j=0;j<15;j++)strip(s+.16+j*.286,s+.3+j*.286,1.813,1.29,.126,.02,0xd6ddd3);
+    }
     strip(s,s+4.5,1.2,5.51,.55,3.22,0xb4b5ac);
   }
   for(let i=0;i<9;i++){
@@ -129,6 +167,11 @@ export function fishFront({panel,beam,P,tree,slab}){
     beam(P(light,.09),P(light,5.1),.064,white);
     beam(P(light,5.1),P(light,5.29),.29,iron);
   }
+  for(const [x,z,k] of [[-2010,-942,.72],[-2015,-943,.86],[-2016.5,-958,.56]])tree(x,z,k);
+  const crossing=[-2018.55,-990.32];
+  beam(P(crossing,.1),P(crossing,4.88),.093,iron);
+  for(const y of [.52,.89,1.26])beam(P(crossing,y),P(crossing,y+.16),.098,0xe8b847);
+  beam(P(crossing,4.86),P(crossing,5.04),.42,white);
   // The docking stands are beside the port, east of the walking strip.
   // No assumption that any of the bikes visible in the panorama will be here.
   for(let z=-982;z< -965;z+=.96){

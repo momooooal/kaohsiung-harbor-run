@@ -244,14 +244,23 @@ export function recordedLane(lane,track,project){
   // P4003–4004 is a 37 m recording gap. November 2025 views from
   // both ends show a paved turn SOUTH of the grass-grid parking, not
   // a diagonal crossing through the bays. Return on the warehouse edge.
-  line([[-2005.68,-985],[-2004.8,-959.7],[-2005.5,-953.4],[-2008,-949.6],
-    [-2012.5,-947.2],[-2017.4,-947.4],[-2020,-949.4],[-2021.5,-952.8],
-    [-2023.9,-986.8],[-2025.2,-1016.3]]);
-  trace(4027,4028);
+  line([[-2005.68,-985],[-2004.8,-959.7],[-2005.4,-955.7],[-2007,-952.2],
+    [-2009.6,-950.3],[-2012.1,-949.9],[-2015.6,-950.3],[-2017.6,-951.3]]);
+  trace(4004,4007,.22);
+  // Follow the white margin, not the returning line of parked cars.
+  // Blend into the west green strip under the arch before the turn.
+  line([[-2024.45,-962.8],[-2025.35,-972],[-2026.04,-988.1],[-2027.37,-1018]]);
   mark(4028,'新濱町・市場周邊');
-  line([[-2026,-1030],[-2027.7,-1042.5],[-2028.6,-1058],[-2029.1,-1069.1]]);
-  keep(544,550);mark(4076,'鼓山輪渡站前');
-  keep(551,590);mark(4390,'濱海二路・西子灣隧道口');
+  line([[-2028.34,-1039.6],[-2028.1,-1045],[-2028.02,-1050.3],
+    [-2029.69,-1066],[-2029.6,-1068.7]]);
+  keep(544,545);
+  // P4060–76: the marked crossing is on the east edge of the
+  // yellow box, not at the ticket windows 15 m west of the turn.
+  line([[-2032.8,-1071.6],[-2033.13,-1072.69],[-2034.4,-1084.61],
+    [-2034.86,-1085.89],[-2035.79,-1086.95]]);
+  advise(oldToNew[545],547);
+  keep(551,551);mark(4076,'鼓山輪渡站前');
+  keep(552,590);mark(4390,'濱海二路・西子灣隧道口');
   trace(4391,4427);
   line([[-2058.2,-1577.1],[-2054.3,-1574.7],[-2042.1,-1567.1],[-2032.6,-1561.2]]);
   advise(oldToNew[590],587);
