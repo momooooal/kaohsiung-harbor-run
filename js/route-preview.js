@@ -146,7 +146,7 @@ export function mountPreview(data,route,sectionId){
   const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight,stationModule,shihjiaModule,recordedLane,recording;try{
     audit=await loadAudit(route.variantId);
     if(harbor){
-      const run=await import('./recorded-harbor.js?v=xinbin');
+      const run=await import('./recorded-harbor.js?v=quay15');
       recordedLane=run.recordedLane;
       [stationModule,shihjiaModule,recording]=await Promise.all([
       import('./r6-station-visit.js?v=service-entry-1'),import('./r7-visit.js?v=r7-2'),run.recordedRun()
@@ -159,7 +159,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&harbor)clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=xinbin'));({mappedSurroundings}=await import('./preview-surroundings.js?v=xinbin'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=xinbin'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=quay15'));({mappedSurroundings}=await import('./preview-surroundings.js?v=quay15'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=quay15'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -214,7 +214,11 @@ export function mountPreview(data,route,sectionId){
     for(let k=from;k<to;k++)survey[k]=segment;
   }
   const segments=inherited(survey);
-  run?.advisories.forEach((record,i)=>{segments[i]=survey[record];});
+  run?.advisories.forEach((record,i)=>{
+    const source=survey[record];
+    segments[i]=source?.id==='harbor-binhai-gate'
+      ?{...source,name:'鼓山輪渡站前・市場口行穿線'}:source;
+  });
   if(run)for(let i=0;i<segments.length;i++)if(run.dismount(i)&&!segments[i]){
     const unknown={status:'unverified',reason:'過軌時依號誌通行，留意軌槽及出入口。',action:''};
     segments[i]={name:'駁二蓬萊站・蓬萊路',suggestedHoldModes:[],modes:{
@@ -497,7 +501,7 @@ export function mountPreview(data,route,sectionId){
   const startSurface=harbor?harborStartSurface(scene,full,fullLengths,origin,fullLengths.at(-1)):null;
   function groundContact(i,p,direction){
     if(!startSurface||visit||deckEdges[toFull(i)]||terraceEdges[toFull(i)])return null;
-    return startSurface(p,direction);
+    return run?.ferryFloor(toFull(i),p)??startSurface(p,direction);
   }
   if(heart)add('vision-north-bank','河西一路北岸（願景橋延伸）',fullLengths[at('north')],undefined,true);
   if(harbor){
@@ -764,7 +768,11 @@ export function mountPreview(data,route,sectionId){
     if(third){
       const target=p.clone().setY(p.y+(mode==='wheelchair'?1.12:1.32));
       const right=new THREE.Vector3(-forward.z,0,forward.x);
-      camera.position.copy(target).addScaledVector(forward,-3.85).addScaledVector(right,1.65);
+      // Centre the chase view over the narrow east-side paint. A
+      // full shoulder offset peers through the colonnade or the trees.
+      const shoulder=run?.nearFerry(toFull(index))&&!visit
+        ?1.65-1.48*clamp((-p.z-1085)/11,0,1)*clamp((1264+p.z)/10,0,1):1.65;
+      camera.position.copy(target).addScaledVector(forward,-3.85).addScaledVector(right,shoulder);
       camera.position.y=target.y+1.18+pitch*2;
       let hit=obstruction(target,camera.position);
       if(hit<1.65){const raised=target.clone().addScaledVector(forward,-1.55);raised.y+=2.65;const overhead=obstruction(target,raised);if(overhead>hit+.4){camera.position.copy(raised);hit=overhead;}}

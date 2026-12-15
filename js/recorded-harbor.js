@@ -258,9 +258,29 @@ export function recordedLane(lane,track,project){
   // yellow box, not at the ticket windows 15 m west of the turn.
   line([[-2032.8,-1071.6],[-2033.13,-1072.69],[-2034.4,-1084.61],
     [-2034.86,-1085.89],[-2035.79,-1086.95]]);
-  advise(oldToNew[545],547);
+  // Retain the conditional crossing/lead-the-bike advice from the
+  // terminal zebra, not the old approach along the shop-side street.
+  advise(oldToNew[545],549);
   keep(551,551);mark(4076,'鼓山輪渡站前');
-  keep(552,590);mark(4390,'濱海二路・西子灣隧道口');
+  keep(552,568);
+  // Follow the red shoreline paving as it widens landward of the
+  // barrel vault. Clear both the pillars and the kerbside tree pits.
+  line([[-2062.55,-1279.6],[-2063.03,-1290.5],[-2062.35,-1303],
+    [-2060.11,-1318],[-2060.21,-1328],[-2061.23,-1346.8],
+    [-2062.28,-1354],[-2064.04,-1373],[-2065.5,-1393.23]]);
+  keep(577,578);
+  advise(oldToNew[568],571);
+  // P4323–4376: retain the quay and the dock row. GPS fixes run
+  // directly along the stands. Pass on the brick strip behind them,
+  // then between the information panel and last rack. Keep the curb
+  // cut, and use the same side of the red shelter in both directions.
+  line([[-2071.1,-1466.33],[-2073.4,-1478.6],[-2074.43,-1485.2],
+    [-2074.92,-1493.4],[-2074.92,-1502.8],[-2074.02,-1510.6],
+    [-2073.46,-1512.95],[-2072.72,-1514.6],[-2072.78,-1520.2],
+    [-2072.89,-1525.5],[-2072.08,-1535.55]]);
+  keep(589,590);
+  advise(oldToNew[578],581);
+  mark(4390,'濱海二路・西子灣隧道口');
   trace(4391,4427);
   line([[-2058.2,-1577.1],[-2054.3,-1574.7],[-2042.1,-1567.1],[-2032.6,-1561.2]]);
   advise(oldToNew[590],587);
@@ -308,7 +328,14 @@ export function recordedLane(lane,track,project){
     approach('ruh5','路人咖啡五號店','大義碼頭・路人咖啡路口',476,468,'從碼頭轉入倉庫間的步道，沿店面走到咖啡店。'),
     approach('ice','福泉冰店','輪渡站・福泉冰店路口',544,539,'沿濱海一路南側綠色標線前往店外，經巷口請留意車輛。')
   ];
-  return {full,fullLengths,main,mainLengths,origin:0,forkIndex,joinIndex,source,spans,starts,accesses,advisories,descentStart,
+  const nearFerry=i=>i>=oldToNew[544]&&i<oldToNew[590];
+  const ferryFloor=(i,p)=>{
+    if(!nearFerry(i))return null;
+    // Painted path, brick and boarding apron have their own surface.
+    const level=p.z>-1087?.107:p.z>-1263?.087:p.z>-1475?.075:.079;
+    return {weight:1,level};
+  };
+  return {nearFerry,ferryFloor,full,fullLengths,main,mainLengths,origin:0,forkIndex,joinIndex,source,spans,starts,accesses,advisories,descentStart,
     dismount:i=>i>=crossing&&i<warehouseEnd,
     oldToNew,rawIndices:lane.rawIndices,laneIndices:lane.laneIndices.map(i=>oldToNew[i]),
     atOld:i=>mainLengths[shrink(oldToNew[i])],

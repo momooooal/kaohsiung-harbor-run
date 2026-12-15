@@ -30,7 +30,7 @@ const {main,mainLengths,spans,source,full,forkIndex,joinIndex}=run;
 assert.ok(main[0].equals(project(track[0])));
 assert.ok(main.at(-1).distanceTo(project(track.at(-1)))<2); // clear the station sidewall
 assert.ok(mainLengths.every((d,i)=>i===0?d===0:d>mainLengths[i-1]));
-assert.ok(Math.abs(mainLengths.at(-1)-11603.78)<.1);
+assert.ok(Math.abs(mainLengths.at(-1)-11602.09)<.1);
 assert.deepEqual(spans.map(s=>s.end),[70,444,482,503,712,727,901,1122,1428,1475,
   1707,1817,2060,2291,2540,2810,2924,3023,3166,3456,3641,3779,3858,3946,4028,4076,4390,4738]);
 assert.deepEqual(run.starts.map(s=>s.id),['xinguang-north','dolphin-west','dayong-passage','kw2','xinbin']);
@@ -135,6 +135,14 @@ for(let j=market;j<run.oldToNew[551];j++){
 }
 assert.ok(full.slice(turn,run.oldToNew[551]).every(p=>p.x>-2037));
 assert.ok(run.accesses.find(a=>a.id==='ice').join===full[turn]);
+assert.ok(full[run.oldToNew[565]].x> -2046&&full[run.oldToNew[566]].x< -2057);
+for(let i=run.oldToNew[551];i<run.oldToNew[590];i++){
+  assert.ok(Number.isInteger(source[i]??run.advisories[i]),'quay advice follows the new pavement');
+  assert.ok(run.ferryFloor(i,full[i]).level>0);
+  const {x,z}=full[i];
+  if(z< -1482&&z> -1512)assert.ok(x< -2073.9,'pass behind the dock row');
+  if(z< -1327&&z> -1347)assert.ok(x> -2062,'pass east of the pavilion');
+}
 for(const [i,old] of source.entries()){
   if(old===null)continue;
   assert.ok(full[i].equals(saved.full[old])&&full[i+1].equals(saved.full[old+1]));

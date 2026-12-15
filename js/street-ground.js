@@ -22,6 +22,7 @@ import {westBlockGround,xingzhongRoad,xingzhongPaint} from './zhongshan-west-blo
 import {minshengSidewalk,minshengCrosswalkPaint} from './minsheng-arcades.js';
 import {xintianCornerPaving} from './xintian-corner.js';
 import {binhaiBrickApron} from './binhai-harbor-stop.js';
+import {shorePaving} from './binhai-shore.js';
 import {binhaiEastGround} from './binhai-east-frontage.js';
 import {groundRoads} from './road-ownership.js';
 import {bridgeCrossingType,drawBridgeCycleStrip,bridgeLandingPaving} from './kaohsiung-bridge-crossings.js';
@@ -493,6 +494,7 @@ export function streetGround(parent,points){
   binhaiBrickApron(quad,strip);
   for(const kerb of ferryMarketKerbs)strip(kerb,.11,'parkCurbRed',.075);
   binhaiEastGround(quad,strip);
+  if(near.has(key(-2049,-1315)))shorePaving(quad,strip);
   for(const source of streets.crossings){
     const crossing=xingzhongPaint(source);
     if(shidaiCrossingPaint(crossing,quad,strip))continue;

@@ -270,8 +270,7 @@ export function ferryStreet(scene){
     for(let d=.48;d<span;d+=1.08)box(x-span/2+d,.11,z,.52,.014,width-.07,white);
     box(x,.088,z-width/2-1.25,Math.min(8.5,span),.019,.34,white);
   }
-  box(-9.99,.082,76.32,3.93,.027,10.63,0x82b7a8);
-  for(let z=71.39;z<81.27;z+=1.12)box(-9.99,.104,z,3.9,.015,.51,white);
+  // binhaiEastGround owns the transverse crossing to the queue exit.
   for(const s of [-1,1])for(let z=10;z<30;z+=10)box(s*.23,.066,z,.09,.015,3.8,white);
   for(let z=30;z<=58;z+=8)box(0,.067,z,.12,.015,4.8,white);
   box(-1.44,.081,13.8,.17,.015,2.05,white);

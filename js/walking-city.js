@@ -5,7 +5,7 @@ import {shihjiaSchoolFootprints} from './shihjia-school.js';
 import {isChenggongShopFace,chenggongApartmentHeight} from './chenggong-frontage.js';
 import {gymFrontEdge} from './gym-shopfront.js';
 import {coffeeWindow} from './coffee-window.js';
-import {ferryStreet,detailedFerryBuildings} from './ferry-street.js?v=xinbin';
+import {ferryStreet,detailedFerryBuildings} from './ferry-street.js?v=quay15';
 import {binhaiStreetShell} from './binhai-east-frontage.js';
 import {formerPlantFootprints} from '../data/shihjia-zhongshan-aprons.js';
 import {walkingScenery} from './walking-scenery.js';
