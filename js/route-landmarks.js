@@ -1,4 +1,5 @@
-import {musicQuay,musicScreen,dayiQuay} from './music-quay.js?v=dayi';
+import {musicQuay,musicScreen,dayiQuay} from './music-quay.js?v=p2';
+import {pierWarehouses} from './pier-two.js';
 import {corridorDetails} from './corridor-details.js?v=corner-1';
 import {fixedModelBounds} from './fixed-model-bounds.js';
 import {cityStreetDetails} from './city-street-details.js';
@@ -214,7 +215,8 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
       const n=Math.max(1,Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/3.8));
       for(let i=0;i<n;i++){const p=mix(a,b,i/n);beam(P(p,base),P(p,base+h),.053,0x727f7f);}
     }
-    slab(f.swingDeck,.13,0xaeaaa0);
+    const swingHeight=1.03; // landing at the top of the quayside stairs
+    slab(f.swingDeck,swingHeight,0xaeaaa0);
     drawVisionBridge({nearby,key,group,panel,beam,P});
     // Trees flanking the paved landing are off the surveyed walking lines.
     for(const [x,z,scale,h] of [[1337.7,-4729.3,.95,terraceHeight],[1351,-4724.4,.88,0]])tree(x,z,scale,1.12,h);
@@ -258,10 +260,10 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
       const head=P(pivot,22),along=P(tail).sub(P(tip)).normalize();
       for(const side of [-1,1]){
         const across=[along.z*side,-along.x*side];
-        beam(P([pivot[0]+across[0]*3.8,pivot[1]+across[1]*3.8],.13),head,.34,0xe5e8df);
+        beam(P([pivot[0]+across[0]*3.8,pivot[1]+across[1]*3.8],swingHeight),head,.34,0xe5e8df);
         for(const end of [tip,tail])for(let i=1;i<=7;i++){
           const p=mix(pivot,end,i/7);p[0]+=across[0]*2.3;p[1]+=across[1]*2.3;
-          beam(head,P(p,1.0),.044,0xbdc9ca);
+          beam(head,P(p,swingHeight+.87),.044,0xbdc9ca);
         }
       }
       // The 80 m canopy rises over the central outlook and contracts into
@@ -271,7 +273,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
         const t=-40+2*i,crest=Math.pow(Math.cos(t*Math.PI/80),2);
         for(let j=0;j<5;j++){
           const u=j*.25,offset=(2*u-1)*(.23+4.55*crest)+3.4*Math.sin(t*Math.PI/80);
-          const p=alongM(t,offset),h=1.58+4.8*crest+1.3*crest*Math.sin(Math.PI*u);
+          const p=alongM(t,offset),h=swingHeight+1.45+4.8*crest+1.3*crest*Math.sin(Math.PI*u);
           canopyPositions.push(p[0],h,p[1]);
           if(i&&j){const n=i*5+j;indices.push(n-6,n-5,n,n-6,n,n-1);}
         }
@@ -283,7 +285,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
       for(let j=1;j<deck.length;j++){
         const a=deck[j-1],b=deck[j],dx=b[0]-a[0],dz=b[1]-a[1];
         if(Math.abs(dx*along.x+dz*along.z)<.55*Math.hypot(dx,dz))continue;
-        rail(a,b,1.02);panel(a,b,-.14,.50,.28,0xdde2dd);
+        rail(a,b,1.02,swingHeight);panel(a,b,swingHeight-.54,1.08,.28,0xdde2dd);
       }
     }
     if(f.library.some(p=>nearby.has(key(...p))))libraryPlaza(f.library,{panel,beam,slab,P,mix,group,tree});
@@ -291,6 +293,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     waterfrontBuildings({...facade,nearby,key,group,tree});
     if(nearby.has(key(-129,-777)))musicQuay({P,panel,beam,tree});
     if(nearby.has(key(-420,-830)))dayiQuay({P,panel,beam});
+    if(nearby.has(key(-700,-990)))pierWarehouses({P,panel,beam,slab,group,tree,swingHeight});
     if(f.coral.some(p=>nearby.has(key(...p))))coralFrontage(f.coral,facade);
     if(f.terminal.some(p=>nearby.has(key(...p))))terminalEnvelope(f.terminal,facade,streets.roads,points);
     for(const id of ['music','centralMrt','r13East','r13West']){

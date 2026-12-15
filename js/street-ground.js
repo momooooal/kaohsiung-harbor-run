@@ -8,7 +8,8 @@ import {surfaceTexture} from './daylight.js';
 import {trackside,isWhaleWalk} from './whale-trackside.js';
 import {whaleReserveGround,whaleWalkVerge} from './whale-light-rail.js';
 import {whaleParkingGround} from './whale-parking-landing.js';
-import {musicApron,dayiApron} from './music-quay.js?v=dayi';
+import {musicApron,dayiApron} from './music-quay.js?v=p2';
+import {warehouseWalk} from './pier-two.js';
 import {dayiParkSurface} from './love-pier-viaduct.js?v=dayi';
 import dividedStreets from '../data/divided-streets.js';
 import {shizhongWidths,shizhongPaint} from './shizhong-junction.js';
@@ -95,6 +96,7 @@ export function streetGround(parent,points){
   finish('grass','aerial_grass_rock.jpg',0xbdc99d);
   if(near.has(key(-129,-777)))musicApron(quad);
   if(near.has(key(-420,-830)))dayiApron(quad);
+  if(near.has(key(-700,-990)))warehouseWalk(quad,finish);
   if(near.has(key(224,-532))){
     for(const [name,color] of [['quayTurf',0x758a4c],['quayTurfRail',0x7a8b54]]){
       const turf=materials.get('grass').clone();
@@ -205,7 +207,7 @@ export function streetGround(parent,points){
       float detail=1.-smoothstep(.13,.55,max(fwidth(tiles.x),fwidth(tiles.y)));
       float band=mod(metres.x-185.,40.);
       vec3 stone=vec3(.301,.307,.298);
-      if(band<2.52)stone=band<.84?vec3(.435,.239,.155):band<1.68?vec3(.215,.349,.298):vec3(.51,.389,.187);
+      if(metres.x<501. && band<2.52)stone=band<.84?vec3(.435,.239,.155):band<1.68?vec3(.215,.349,.298):vec3(.51,.389,.187);
       float grain=dot(diffuseColor.rgb,vec3(.21,.72,.07));
       diffuseColor.rgb=stone*(.70+.76*grain);
       diffuseColor.rgb*=1.+detail*(.045*sin(pair.x*3.57+pair.y*4.94)-.30*smoothstep(.405,.485,joint));`);

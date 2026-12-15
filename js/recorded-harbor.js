@@ -168,7 +168,19 @@ export function recordedLane(lane,track,project){
     [-156,-709.1],[-174,-716],[-199,-727]]);
   mark(3166,'海音館外側・大義碼頭');
   line([[-372.7,-812.9],[-556.3,-905.1],[-561.2,-911.3]]);
-  keep(476,487);mark(3456,'駁二大義・駁遊路');
+  keep(476,483);
+  // P3390–3456. Use the warehouse-side path between the same two
+  // junctions (route-streets, westbound). Retain the barrier warnings
+  // but not the pavement samples of the parallel vehicle lane.
+  const brickWalk=[[-719.9,-986.5],[-784,-1019.1],[-853.6,-1054.1]];
+  brickWalk.forEach((point,i)=>{
+    append(vector(point));
+    oldToNew[484+i]=full.length-1;
+    advisories[full.length-2]=483+i;
+  });
+  keep(487,487);
+  advisories[full.length-2]=486;
+  mark(3456,'駁二大義・駁遊路');
   // P3536–3568: west end of C13. The south-to-north pedestrian
   // crossing runs between two white fences. On the north pavement
   // turn west, then south along the warehouse side of Penglai Road.

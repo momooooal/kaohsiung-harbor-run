@@ -28,7 +28,7 @@ const {main,mainLengths,spans,source,full,forkIndex,joinIndex}=run;
 assert.ok(main[0].equals(project(track[0])));
 assert.ok(main.at(-1).distanceTo(project(track.at(-1)))<2); // clear the station sidewall
 assert.ok(mainLengths.every((d,i)=>i===0?d===0:d>mainLengths[i-1]));
-assert.ok(Math.abs(mainLengths.at(-1)-11660.09)<.1);
+assert.ok(Math.abs(mainLengths.at(-1)-11658.95)<.1);
 assert.deepEqual(spans.map(s=>s.end),[70,444,482,503,712,727,901,1122,1428,1475,
   1707,1817,2060,2291,2540,2810,2924,3023,3166,3456,3641,3779,4076,4390,4738]);
 assert.ok(spans.every((s,i)=>s.at>(spans[i-1]?.at??0)));
@@ -41,7 +41,15 @@ for(const a of run.accesses){
   assert.ok(main.includes(a.join)&&!main.includes(a.points.at(-1)),a.id);
 }
 assert.equal(source.length,full.length-1);
-for(const i of [352,353,354,355,356,414,431,439,485,486])assert.ok(source.includes(i));
+for(const i of [352,353,354,355,356,414,431,439])assert.ok(source.includes(i));
+for(let j=483;j<=486;j++){
+  const edge=run.oldToNew[j];
+  assert.equal(source[edge],null);
+  assert.equal(run.advisories[edge],j);
+  assert.equal(run.oldToNew[j+1],edge+1);
+}
+// The red walk sits on the warehouse side of the painted lane.
+assert.ok(full[run.oldToNew[485]].equals(new THREE.Vector3(-784,0,-1019.1)));
 for(const [i,old] of source.entries()){
   if(old===null)continue;
   assert.ok(full[i].equals(saved.full[old])&&full[i+1].equals(saved.full[old+1]));

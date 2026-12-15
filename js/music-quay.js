@@ -1,7 +1,7 @@
 // The perpendicular axes follow the two mapped quay edges at the south
 // corner, NOT the camera track. Metres inland from each waterline. February
 // 2026 pedestrian views show two distinct promenades. Dimensions are visual.
-function quay(w,n){
+export function quay(w,n){
   return [-143.9-.888*w+.46*n,-686.7-.46*w-.888*n];
 }
 
@@ -149,7 +149,11 @@ export function dayiQuay({P,panel,beam}){
   }
   for(let w=447;w<=507;w+=2.5){
     post(w,.75,.065,1.14,.056,white);
-    if(w!==447)for(const y of [.4,.78,1.12])wall(w-2.5,w,.75,y,.052,.064,white);
+    if(w!==447){
+      wall(w-2.5,w,.75,.22,.28,.32,white);
+      wall(w-2.5,w,.75,1.12,.052,.064,white);
+      for(let k=1;k<10;k++)post(w-.25*k,.75,.34,1.12,.022,white);
+    }
   }
   // Inland side. Keep the full width of the access towards the tram
   // crossing and Dayi warehouses open between the last bed and the kiosk.
