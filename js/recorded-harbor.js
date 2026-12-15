@@ -91,7 +91,45 @@ export function recordedLane(lane,track,project){
     [320,-26.65],[332,-26.65],[339,-27.4]].map(([s,r])=>mall(s,r)));
   keep(216,221);mark(901,'夢時代・時代大道南側');
   keep(222,227);mark(1122,'成功二路西側・跨河步道');
-  keep(228,lane.full.length-1);
+  // C6: continue on the greenway west of the two platform faces. The
+  // measured points wander onto the western rail; use the surveyed path
+  // and both transverse zebra openings, not the old east-side ballpark.
+  line([[1291.3,1013],[1285.8,997],[1284,986],[1282,980.2],[1277,969],[1260.5,923.8],[1257.9,916.5],[1254.1,905.9],[1174.4,683.1],
+    [1125.6,549.4],[1120.8,534.3],[1116.7,523.2],[1081.5,421.3],[1076.5,406.9]]);
+  keep(270,274);mark(1428,'成功二路西側・經貿園區站往展覽館');
+  // No detour into the entrance or across to the CSC frontage.
+  keep(277,282);mark(1475,'高雄展覽館・陸側步道');
+  trace(1482,1531);
+  trace(1532,1561);
+  line([[948.2,16.5],[962.9,12.2]]);
+  keep(287,296);mark(1707,'新光路南側・總館前');
+  // Cross Zhonghua first, then cross Xinguang on the eastern leg.
+  line([[1319,-112.7],[1322.5,-113.9],[1333.5,-117.9],[1337.4,-119.3],
+    [1349.7,-135.1],[1344.4,-151.2],[1336.5,-177.7],[1335.9,-179.9],
+    [1331.4,-196.3]]);
+  keep(309,310);mark(1817,'中華四路・泓荒之力');
+  // P1818 jumps into the carriageway. Return on the shop pavement,
+  // then cross back on the north zebra, not the outbound crossing.
+  keep(311,314);
+  // Keep to the north arcade. P1888–1953 drifts behind the glazing.
+  line([[1285,-189],[1260,-180],[1250,-176.2],[1208,-160.8],[1201,-158],
+    [1160,-143],[1155,-141],[1128,-130],[1119.8,-130],[1110.2,-125.4],[1100,-120.5],
+    [1096.9,-118.1],[1028.9,-93.1],[981.3,-75.1],[957.5,-66.2]]);
+  mark(2060,'新光路北側・往成功二路');
+  line([[953.2,-66],[945.7,-73.8],[931,-69.2],[916.8,-67.9]]);
+  trace(2086,2127);
+  line([[792,-13.8],[783,-11.2],[777,-9.9]]);
+  trace(2150,2185);
+  trace(2186,2191);
+  // West end of the station: turn on the walk between the two hedges.
+  // Do not follow P2201–2220 onto the planted rail reservation.
+  line([[687.8,-25.2],[691,-23.7]]);
+  keep(349,349);
+  line([[749.5,3.5],[766.5,2.9],[792,-9.6],[794.2,-2.5],[795.7,3.5],[804.3,15.7],
+    [778.3,24.2],[755.6,27.3],[725.7,28.7],[707.3,10.1],[695.1,4.6],[690,3.8],[683.3,-.1]]);
+  mark(2291,'高雄展覽館站・水岸廣場');
+  keep(352,369);mark(2540,'旅運中心・往光榮碼頭');
+  keep(370,lane.full.length-1);
   const fullLengths=stationsAlong(full);
   const forkIndex=oldToNew[77],joinIndex=oldToNew[147];
   const main=[...full.slice(0,forkIndex+1),...full.slice(joinIndex+1)];

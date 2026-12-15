@@ -144,7 +144,7 @@ export function mountPreview(data,route,sectionId){
   const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight,stationModule,shihjiaModule,recordedLane,recording;try{
     audit=await loadAudit(route.variantId);
     if(harbor){
-      const run=await import('./recorded-harbor.js?v=mall');
+      const run=await import('./recorded-harbor.js?v=c8');
       recordedLane=run.recordedLane;
       [stationModule,shihjiaModule,recording]=await Promise.all([
       import('./r6-station-visit.js?v=service-entry-1'),import('./r7-visit.js?v=r7-2'),run.recordedRun()
@@ -156,7 +156,7 @@ export function mountPreview(data,route,sectionId){
     const entry=(await import('../data/preview-clearance.js')).default[nearbyScene?'central-scenery':route.variantId];
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=run-mall'));({mappedSurroundings}=await import('./preview-surroundings.js?v=west-5'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=r7-2'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=run-c8'));({mappedSurroundings}=await import('./preview-surroundings.js?v=run-c8'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=run-c8'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const retry=()=>{el('preview-controls').hidden=true;button.hidden=false;button.disabled=false;button.textContent='重試 3D 探索';el('preview-error').textContent='場景暫時無法顯示。';button.focus({preventScroll:true});button.scrollIntoView({block:'center'});};
   let renderer;
@@ -510,7 +510,7 @@ export function mountPreview(data,route,sectionId){
   const byId=new Map(visits.map(v=>[v.id,v]));
   for(const [i,v] of visits.entries()){
     const option=new Option((i+1)+'. '+v.label,v.id);
-    option.dataset.station=v.order;
+    option.dataset.station=run?v.d:v.order;
     destination.add(option);
   }
   function relocate(d,bearing){
@@ -669,7 +669,7 @@ export function mountPreview(data,route,sectionId){
       // The optional detour has its own chainage on both halves of the trip.
       // Its street-side observations do not reclassify the official route.
       const along=spurEnabled?mainStation(next):next;
-      const spurMetres=run?Math.min(along-run.atOld(288),run.atOld(332)-along):-1;
+      const spurMetres=run&&along<run.atOld(296)?along-run.atOld(288):-1;
       const frontage=spurMetres>=0&&spurMetres<=285;
       const location=spurMetres<10?'成功二路東側轉角有樹穴與短柱。':
         spurMetres<165?'新光路南側有車輛出入口與間斷植栽帶。':'總館前方是鋪面廣場，留意樹池與路口。';

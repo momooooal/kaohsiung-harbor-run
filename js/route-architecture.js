@@ -117,6 +117,7 @@ export function addRouteArchitecture(scene, buildings, legs, profiles, coffeeInt
       continue;
     }
     if(kind==='elevated'||streetShells.has(p[0].join()))continue;
+    if((coffeeInterior||facadesOnly)&&['1209,-155','1160,-138'].includes(p[0].join()))continue;
     if(tag==='hall'){exhibitionHall(scene,p,part);continue}
     if(kind==='hall')continue;
     if(kind==='shelter'||kind==='station-entry'){

@@ -9,7 +9,7 @@ import {ferryStreet,detailedFerryBuildings} from './ferry-street.js';
 import {binhaiStreetShell} from './binhai-east-frontage.js';
 import {formerPlantFootprints} from '../data/shihjia-zhongshan-aprons.js';
 import {walkingScenery} from './walking-scenery.js';
-import {addRouteArchitecture} from './route-architecture.js';
+import {addRouteArchitecture} from './route-architecture.js?v=run-c8';
 import {walkingCorridors,streetShells} from './walking-corridors.js';
 import infill from '../data/walking-infill.js';
 import environment from '../data/walking-environment.js';
@@ -99,11 +99,19 @@ export function walkingCity(start=0, contextOnly=false, replaced=shihjiaSchoolFo
         const fill=tint(side<0?0x6a665c:0x817e70);for(const [a,b,c] of THREE.ShapeUtils.triangulateShape(half.map(v=>new THREE.Vector2(...v)),[]))tri(roofVertex(half[a]),roofVertex(half[b]),roofVertex(half[c]),fill);
       }
     }
-    const base=kind==='elevated'?5:shell==='arcade'?3.15:0;
+    // Xinguang north arcade: the roof footprints overhang the shop windows.
+    const arcade=contextOnly&&['1209,-155','1160,-138'].includes(points[0].join());
+    const base=arcade?4.6:kind==='elevated'?5:shell==='arcade'?3.15:0;
     if(base&&kind!=='elevated'){
       // Recess the store line inside the footprint; the tower stays above the arcade.
       const cx=points.reduce((s,p)=>s+p[0],0)/points.length,cz=points.reduce((s,p)=>s+p[1],0)/points.length;
-      const inset=points.map(([x,z])=>[cx+.78*(x-cx),cz+.78*(z-cz)]);
+      const inset=points.map(([x,z],j)=>{
+        if(!arcade)return [cx+.78*(x-cx),cz+.78*(z-cz)];
+        if(j!==0&&j!==3)return [x,z];
+        const [u,v]=points[j===0?1:2];
+        const t=(267.5-z-.36*x)/(v-z+.36*(u-x));
+        return [x+t*(u-x),z+t*(v-z)];
+      });
       style=0;polygon(points,base,tint(0x8e8273));
       inset.forEach((a,j)=>{const b=inset[(j+1)%inset.length],c=tint(0x55615c);tri(vert(a,0),vert(b,0),vert(a,base),c);tri(vert(a,base),vert(b,0),vert(b,base),c)});
       style=2;

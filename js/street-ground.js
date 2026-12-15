@@ -297,6 +297,17 @@ export function streetGround(parent,points){
   if(near.has(key(1881,507)))campusTrackGround(quad);
   if(near.has(key(2115,755)))oppositeGround(quad,strip);
   if(near.has(key(1299,1008)))c6Ground(strip,quad);
+  if(near.has(key(696,-22))){
+    strip([[687.8,-25.2],[691,-23.7],[695.3,-21.7],[749.5,3.5],[766.5,2.9],[792,-9.6]],2.62,'slabs',.097);
+  }
+  if(near.has(key(1200,-159))){
+    // Broad floor under the north-side arcade, interrupted by lane 46.
+    for(const [a,b] of [[1155,1201],[1208,1255]]){
+      const row=k=>[[a,k-.36*a],[b,k-.36*b]];
+      strip(row(271.9),8.3,'slabs',.096);
+      strip(row(276.58),.29,'slabs',.099);
+    }
+  }
   if(near.has(key(224,-532)))whaleReserveGround(quad);
   if(near.has(key(2445,1300))||near.has(key(1936,1481)))kaixuanLinkGround(quad,strip);
   if(near.has(key(1710,1534)))dreamTimesGround(quad,strip);

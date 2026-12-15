@@ -142,6 +142,45 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     decathlonForecourt({nearby,key,group,panel,slab,beam,P,tree});
     kaixuanLinkStructures({nearby,key,group,panel,beam,P,tree,slab});
     dreamTimesStructures({nearby,key,group,panel,beam,P,tree});
+    if(nearby.has(key(696,-22))){
+      // Xinguang spur: paired low hedges, paved breaks and white pole lights.
+      // Exclude the 2011 worksite and parked cars from the fixed scenery.
+      for(const side of [-1,1]){
+        const p=x=>[x,-21.7+.465*(x-695.3)+side*2.22];
+        for(const [x,z] of [[700,715],[718,739]]){
+          panel(p(x),p(z),.14,.18,.85,0x948f83);
+          panel(p(x),p(z),.41,.46,.8,0x506727);
+          panel(p(x),p(z),.61,.095,.84,0x788738);
+        }
+        if(side===-1)for(const x of [702,721,738]){
+          const foot=p(x);
+          beam(P(foot,.12),P(foot,3.42),.053,0xd5dbd9);
+          for(const k of [-1,1])beam(P(foot,3.29),P([foot[0]+k*.32,foot[1]],3.72),.033,0xd6d9d7);
+          beam(P(foot,3.7),P(foot,3.81),.34,0xf2f0da);
+        }
+      }
+    }
+    if(nearby.has(key(1200,-159))){
+      // Recessed granite piers, soffits and glazing seen across Xinguang.
+      const at=(x,b=267.7)=>[x,b-.36*x];
+      for(const [a,b,n] of [[1156.7,1197.2,7],[1206,1248.3,8]]){
+        panel(at(a,270),at(b,270),4.42,.24,5.4,0xaea798);
+        panel(at(a),at(b),.27,.41,.21,0x595959);
+        for(let i=0;i<n;i++){
+          const l=a+(b-a)*i/n,r=a+(b-a)*(i+1)/n;
+          panel(at(l),at(r),2.05,3.16,.11,i%3?0x547582:0x324953);
+          panel(at(l,268),at(r,268),3.95,.69,.46,i%2?0x918472:0x695644);
+          panel(at(l,267.83),at(r,267.83),2.88,.07,.09,0xd3cfc6);
+          for(let j=0;j<4;j++){
+            const x=l+(r-l)*j/4;
+            panel(at(x,267.85),at(x+.06,267.85),2.1,3.26,.07,0xc0c7c4);
+          }
+          panel(at(l,270),at(l+.58,270),2.2,4.38,.62,0xaca292);
+          panel(at(l,270),at(l+.62,270),.41,.65,.69,0x625e55);
+          panel(at(l+1,271.6),at(r-.8,271.6),4.27,.08,.21,0xfff3d6);
+        }
+      }
+    }
     shihjiaStreetDetails({nearby,key,group,panel,tree});
     wangParkGallery({nearby,key,slab,panel,beam,P});
     oppositeFrontage({nearby,key,group,slab,panel,beam,P,tree});
