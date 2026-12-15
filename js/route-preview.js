@@ -141,18 +141,22 @@ export function mountPreview(data,route,sectionId){
  let cleanup=()=>{};
  el('preview-start').onclick=async e=>{
   if(e.currentTarget.disabled)return;
-  const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight,stationModule,shihjiaModule;try{
+  const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight,stationModule,shihjiaModule,recordedLane,recording;try{
     audit=await loadAudit(route.variantId);
-    if(harbor)[stationModule,shihjiaModule]=await Promise.all([
-      import('./r6-station-visit.js?v=service-entry-1'),import('./r7-visit.js?v=r7-2')
-    ]);
+    if(harbor){
+      const run=await import('./recorded-harbor.js?v=r7');
+      recordedLane=run.recordedLane;
+      [stationModule,shihjiaModule,recording]=await Promise.all([
+      import('./r6-station-visit.js?v=service-entry-1'),import('./r7-visit.js?v=r7-2'),run.recordedRun()
+      ]);
+    }
     if(home==='central-52')stationModule=await import('./r9-visit.js?v=r9-9');
     if(nearbyScene)course=previewCourse({...route,geometry:audit.route.geometry});
     if(route.variantId==='heart-5')({lookoutHeight}=await import('./heart-bridge.js'));
     const entry=(await import('../data/preview-clearance.js')).default[nearbyScene?'central-scenery':route.variantId];
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=west-5'));({mappedSurroundings}=await import('./preview-surroundings.js?v=west-5'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=r7-2'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=run-r7'));({mappedSurroundings}=await import('./preview-surroundings.js?v=west-5'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=r7-2'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const retry=()=>{el('preview-controls').hidden=true;button.hidden=false;button.disabled=false;button.textContent='重試 3D 探索';el('preview-error').textContent='場景暫時無法顯示。';button.focus({preventScroll:true});button.scrollIntoView({block:'center'});};
   let renderer;
@@ -164,7 +168,9 @@ export function mountPreview(data,route,sectionId){
   scene.add(new THREE.HemisphereLight(0xfffbef,0x879188,1.02));const sun=new THREE.DirectionalLight(0xffedcc,1.22);sun.position.set(-30,60,25);scene.add(sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(768,768);Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,far:150});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0008;
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
-  const {full,fullLengths,main,mainLengths,origin,rawIndices,laneIndices,forkIndex,joinIndex}=assemblePreviewLane(course,route.variantId,project,clearance);
+  const savedLane=assemblePreviewLane(course,route.variantId,project,clearance);
+  const {full,fullLengths,main,mainLengths,origin,rawIndices,laneIndices,forkIndex,joinIndex}=
+    harbor?recordedLane(savedLane,recording,project):savedLane;
   let visit=null,returnPath=null;
   let points=full,lengths=fullLengths,total=fullLengths.at(-1);
   const streetAt=centralPosition(course,rawIndices,laneIndices,fullLengths);
@@ -436,7 +442,7 @@ export function mountPreview(data,route,sectionId){
     const first=i===0,last=i===route.stopIds.length-1;
     const returning=route.stopIds.indexOf(id)<i;
     let d;
-    if(first)d=origin;
+    if(first)d=harbor?shihjiaAt:origin;
     else if(last)d=mainLengths.at(-1);
     else if(harbor&&id==="exhibition")d=nearestDistance(main,mainLengths,project([22.60762,120.2998196]));
     else if(route.variantId==='central-52'&&id==='central')d=nearestDistance(main,mainLengths,project([22.6255052,120.2977959]));
@@ -445,7 +451,7 @@ export function mountPreview(data,route,sectionId){
       const range=returning?[forkIndex]:[0,forkIndex+1];
       d=nearestDistance(main.slice(...range),mainLengths.slice(...range),stop.point);
     }else d=nearestDistance(main,mainLengths,stop.point);
-    const suffix=first?'起點':last?'終點':heart&&id==='heart'?(returning?'回程':'去程'):id==='vision'?'折返點':'';
+    const suffix=first?(harbor?'1 號出口旁':'起點'):last?'終點':heart&&id==='heart'?(returning?'回程':'去程'):id==='vision'?'折返點':'';
     const visitId=returning?id+(last?'-finish':'-return'):id;
     mapStops.push(sample(harbor?fullStation(d):d).p);
     add(visitId,stop.name+(suffix?'（'+suffix+'）':''),d);
@@ -457,7 +463,7 @@ export function mountPreview(data,route,sectionId){
     for(const p of portals.filter(p=>p.pass===0)){
       add('kaixuan-exit-'+p.exit,'凱旋站 '+p.exit+' 號出口',p.at,undefined,true);
     }
-    add('shihjia-approach','獅甲站外（起點前延伸）',0);
+    add('shihjia-approach','中山三路・獅甲站外（實跑起點）',0);
     const turn=at('gym'),outbound=full.slice(forkIndex,turn+1);
     const forecourt=nearestDistance(outbound,fullLengths.slice(forkIndex,turn+1),project([22.6105965,120.3013309]));
     add('xinguang-gym-forecourt','新光路總館前廣場（展覽館支線）',forecourt,undefined,true);
@@ -548,7 +554,7 @@ export function mountPreview(data,route,sectionId){
   el('preview-mode').onchange=e=>{leadIn=null;setMode(e.target.value);};
   el('preview-camera').onclick=e=>{third=!third;updateLens();dirty=true;e.currentTarget.textContent=third?'切換至第一人稱':'切換至第三人稱';};
   el('preview-camera').onpointerdown=e=>{if(document.activeElement===stage)e.preventDefault();};
-  el('preview-reset').onclick=()=>depart(route.stopIds[0]);
+  el('preview-reset').onclick=()=>depart(harbor?'shihjia-approach':route.stopIds[0]);
   el('preview-pause').onclick=()=>pause(!paused);
   el('preview-travel').onchange=()=>{leadIn=null;yaw=look=0;keys.clear();dirty=true;};
   const aliases={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};

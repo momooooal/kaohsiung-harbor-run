@@ -14,7 +14,7 @@ import {waterfrontBuildings} from './exhibition-quay-buildings.js';
 import {expoWestMarina} from './expo-west-marina.js';
 import {guoyanTowers,whaleHalls} from '../data/exhibition-quay.js';
 import {coralFrontage,terminalEnvelope} from './harbor-frontages.js';
-import {waterfrontWalks} from './waterfront-walks.js';
+import {waterfrontWalks} from './waterfront-walks.js?v=run-r7';
 import {libraryPlaza} from './library-plaza.js';
 import {surfaceTexture} from './daylight.js';
 import streets from '../data/route-streets.js';

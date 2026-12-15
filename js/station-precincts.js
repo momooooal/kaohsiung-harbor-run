@@ -79,6 +79,36 @@ export function stationPrecincts({nearby,key,quad,crown,group,panel,beam,P,mater
   }
   if(nearby.has(key(...shihjiaPoint(0,0)))){
     const f=shihjiaPoint;
+    // Zhongshan 3rd Rd, running start to the school apron. Jun 2026:
+    // SjS1D7g1_Dp2cP_PuHbdtQ, MI-2V1o8HHThwbh9jpHJvw, QtLBCBgeEl0O4k4T3Nft-g.
+    // The driveway crosses the pavement. The metro headhouse is separate.
+    band(f,-217,-189,2,14,.094,'plaza',1.5);
+    band(f,-189,-178,2,17,.094,'aggregate',1.3);
+    band(f,-178,-51,2,13,.096,'plaza',1.65);
+    for(let r=3;r<10.5;r+=.95)solid(f(-188,r),f(-179,r),.103,.012,.41,0xdad8cd);
+    for(const [a,b] of [[-216,-189],[-178,-150],[-125,-51]]){
+      solid(f(a,1.85),f(b,1.85),.114,.11,.26,0xb8b4a6);
+      solid(f(a,12.8),f(b,12.8),.38,.68,.51,0x9d998e);
+      solid(f(a,12.8),f(b,12.8),.738,.08,.58,0xc2bcaf);
+      hedge(f,a+1,b-2,13.9,1.6,1.25);
+    }
+    // Guard booth at the back of the drive, dark glazing under the slab.
+    for(const [y,h,w,col] of [[.55,1,2.8,0xbab7a9],[1.64,1.2,2.65,0x46575b],[2.39,.33,2.8,0xacaea6],[2.63,.17,4.2,0xc9c6bb]])
+      solid(f(-193.4,14),f(-189.8,14),y,h,w,col);
+    for(const d of [-193.3,-191.6,-189.9])solid(f(d,12.59),f(d,15.4),1.68,1.25,.1,0xb4b8af);
+    for(const d of [-213,-200,-172,-158,-120,-104,-81,-66])
+      canopy(f,d,11.94,6.1+Math.sin(d),3+.45*Math.cos(d));
+    // Metal bike rails near the kerb and recessed seating at the garden edge.
+    for(const d of [-121,-119,-117,-115,-113,-111]){
+      for(const s of [3.2,4.4])post(f,d,s,.88,.043,0x889294);
+      beam(P(f(d,3.2),.88),P(f(d,4.4),.88),.043,0x9da6a4);
+    }
+    for(const d of [-103,-95,-85]){
+      solid(f(d,11.5),f(d+3.2,11.5),.31,.42,1.24,0x96938d);
+      for(let i=0;i<5;i++)solid(f(d,11+i*.2),f(d+3.2,11+i*.2),.56,.09,.175,0x885b40);
+      for(const x of [d,d+3.2])post(f,x,12.25,1.2,.045,0xb56839);
+      beam(P(f(d,12.25),1.2),P(f(d+3.2,12.25),1.2),.057,0xd88c50);
+    }
     // West sidewalk and school driveway (OSM 381691225). Only the short
     // gate wing has a brick relief; the running field is visible beyond it.
     band(f,-51,24,2.1,16,.096,'plaza',1.65);
