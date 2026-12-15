@@ -7,7 +7,7 @@ import {clipHarborStationTerrain} from './station-entrance.js?v=r7-2';
 import {harborStartSurface} from './harbor-start-surface.js?v=run-music';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
 import {nearbyWalks} from './nearby-walks.js';
-import {harborServices, endpointActions} from './harbor-services.js?v=pier';
+import {harborServices, endpointActions} from './harbor-services.js?v=run-places';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=park-3';
@@ -146,7 +146,7 @@ export function mountPreview(data,route,sectionId){
   const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight,stationModule,shihjiaModule,recordedLane,recording;try{
     audit=await loadAudit(route.variantId);
     if(harbor){
-      const run=await import('./recorded-harbor.js?v=run-arcade');
+      const run=await import('./recorded-harbor.js?v=run-places');
       recordedLane=run.recordedLane;
       [stationModule,shihjiaModule,recording]=await Promise.all([
       import('./r6-station-visit.js?v=service-entry-1'),import('./r7-visit.js?v=r7-2'),run.recordedRun()
@@ -507,6 +507,7 @@ export function mountPreview(data,route,sectionId){
     add('shihjia-approach','中山三路・獅甲站外（實跑起點）',0);
     add('xinguang-gym-forecourt','新光路總館前廣場',run.atOld(292));
     add('gym','泓荒之力健身房・折返',run.atOld(310));
+    for(const {id,label,at} of run.starts)add(id,label,at);
   }
   for(const [id,start] of Object.entries(waterfrontStarts)){
     if(start.route!==route.variantId)continue;

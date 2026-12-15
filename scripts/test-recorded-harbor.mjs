@@ -32,7 +32,16 @@ assert.ok(main.at(-1).distanceTo(project(track.at(-1)))<2); // clear the station
 assert.ok(mainLengths.every((d,i)=>i===0?d===0:d>mainLengths[i-1]));
 assert.ok(Math.abs(mainLengths.at(-1)-11635.92)<.1);
 assert.deepEqual(spans.map(s=>s.end),[70,444,482,503,712,727,901,1122,1428,1475,
-  1707,1817,2060,2291,2540,2810,2924,3023,3166,3456,3641,3779,4076,4390,4738]);
+  1707,1817,2060,2291,2540,2810,2924,3023,3166,3456,3641,3779,3858,3946,4028,4076,4390,4738]);
+assert.deepEqual(run.starts.map(s=>s.id),['xinguang-north','dolphin-west','dayong-passage','kw2','xinbin']);
+for(const [i,s] of run.starts.entries()){
+  assert.ok(s.at>(run.starts[i-1]?.at??0));
+  assert.equal(main[mainLengths.indexOf(s.at)],full[s.index]);
+}
+assert.match(run.street(9700),/捷興/);
+assert.match(run.street(10000),/漁港/);
+assert.match(run.street(10175),/新濱/);
+assert.match(run.street(10360),/輪渡站/);
 assert.ok(spans.every((s,i)=>s.at>(spans[i-1]?.at??0)));
 assert.equal(spans.at(-1).at,mainLengths.at(-1));
 assert.ok(full[forkIndex].equals(full[joinIndex]));

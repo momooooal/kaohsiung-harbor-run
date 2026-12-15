@@ -73,7 +73,9 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
   }
   const escBoard = () => {dialog.close();};
   dialog.querySelector('.visit-close').onclick = escBoard;
-  dialog.onclose = () => focusStage();
+  // close fires asynchronously. Do not clear a movement key that was
+  // already pressed after the player returned focus to the scene.
+  dialog.onclose = () => { if(document.activeElement!==stage)focusStage(); };
   let nearby = [], signature = '', priorTip = '',currentMode,arrived=null;
   function visit(place) {
     if (!nearby.includes(place)&&!(viewConcourse&&place.p.poiId==='r9')) return;

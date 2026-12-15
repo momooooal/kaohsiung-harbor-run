@@ -89,6 +89,10 @@ export function recordedLane(lane,track,project){
     for(let i=first;i<source.length;i++)if(source[i]==null)advisories[i]=record;
   };
   const mark=(end,label)=>spans.push({end,label,index:full.length-1});
+  // Anchor each optional start to this pass, not the nearest building or
+  // the opposite pavement. Convert to main-route metres after spur removal.
+  const starts=[];
+  const place=(id,label)=>starts.push({id,label,index:full.length-1});
 
   startApron(track,project).forEach(p=>append(p));
   keep(0,3);mark(70,'中山三路・獅甲站');
@@ -134,7 +138,9 @@ export function recordedLane(lane,track,project){
   // then cross back on the north zebra, not the outbound crossing.
   keep(311,314);
   // Keep to the north arcade. P1888–1953 drifts behind the glazing.
-  line(northWalk.slice(0,-1));
+  append(vector(northWalk[0]));
+  place('xinguang-north','新光路北側・騎樓前');
+  line(northWalk.slice(1,-1));
   mark(2060,'新光路北側・往成功二路');
   line([northWalk.at(-1),[945.7,-73.8],[931,-69.2],[916.8,-67.9]]);
   trace(2086,2127);
@@ -168,6 +174,7 @@ export function recordedLane(lane,track,project){
   // onto the shorter branch toward the tram. Reuse the slope advisory
   // but not the other branch's floor. Turn only beyond both handrails.
   const descentStart=full.length-1;
+  place('dolphin-west','真愛碼頭・海豚步道西坡');
   line(dolphinDescent.map(edge=>edge.b));
   advise(descentStart,434);
   mark(3023,'海豚步道・真愛碼頭');
@@ -193,6 +200,7 @@ export function recordedLane(lane,track,project){
   keep(487,487);
   advisories[full.length-2]=486;
   mark(3456,'駁二大義・駁遊路');
+  place('dayong-passage','駁遊路往輕軌駁二蓬萊站');
   // P3536–3568: west end of C13. The south-to-north pedestrian
   // crossing runs between two white fences. On the north pavement
   // turn west, then south along the warehouse side of Penglai Road.
@@ -214,13 +222,17 @@ export function recordedLane(lane,track,project){
     [-1235.2,-970.9]]);
   // The east plaza turns on the lower apron. Follow the recorded bend
   // around the steel frame, then stay seaward of the raised terrace.
+  place('kw2','棧貳庫・碼頭轉角');
   trace(3698,3779,.38);
   mark(3779,'蓬萊路・碼頭岸線');
   trace(3780,3794);
   // Leave the customs apron on the port side of the double yellow,
   // not on the line itself. The lane narrows west of the junction.
   line([[-1478.5,-1019.33],[-1528,-1022.3],[-1592,-1026.38],[-1622,-1028.4]]);
+  mark(3858,'高雄關・捷興一街');
   trace(3859,3946);
+  mark(3946,'濱海一路57巷3弄・漁港岸線');
+  place('xinbin','新濱町・漁港彩色屋前');
   // A few fixes skim the coloured shutters. Stay on the red and grey
   // setts between the building toe and the line of mooring posts.
   for(let i=3947;i<=3999;i++){
@@ -236,6 +248,7 @@ export function recordedLane(lane,track,project){
     [-2012.5,-947.2],[-2017.4,-947.4],[-2020,-949.4],[-2021.5,-952.8],
     [-2023.9,-986.8],[-2025.2,-1016.3]]);
   trace(4027,4028);
+  mark(4028,'新濱町・市場周邊');
   line([[-2026,-1030],[-2027.7,-1042.5],[-2028.6,-1058],[-2029.1,-1069.1]]);
   keep(544,550);mark(4076,'鼓山輪渡站前');
   keep(551,590);mark(4390,'濱海二路・西子灣隧道口');
@@ -264,7 +277,7 @@ export function recordedLane(lane,track,project){
   const main=[...full.slice(0,forkIndex+1),...full.slice(joinIndex+1)];
   const mainLengths=stationsAlong(main);
   const shrink=i=>i<=forkIndex?i:i<joinIndex?forkIndex:i-joinIndex+forkIndex;
-  for(const part of spans)part.at=mainLengths[shrink(part.index)];
+  for(const part of [...spans,...starts])part.at=mainLengths[shrink(part.index)];
   const decathlon={
     id:'decathlon',label:'迪卡儂亞灣店前庭',joinLabel:'中華五路・迪卡儂路口',
     join:lane.full[178],points:lane.full.slice(179,191),stop:'迪卡儂亞灣店入口旁',
@@ -286,7 +299,7 @@ export function recordedLane(lane,track,project){
     approach('ruh5','路人咖啡五號店','大義碼頭・路人咖啡路口',476,468,'從碼頭轉入倉庫間的步道，沿店面走到咖啡店。'),
     approach('ice','福泉冰店','輪渡站・福泉冰店路口',544,539,'沿濱海一路南側綠色標線前往店外，經巷口請留意車輛。')
   ];
-  return {full,fullLengths,main,mainLengths,origin:0,forkIndex,joinIndex,source,spans,accesses,advisories,descentStart,
+  return {full,fullLengths,main,mainLengths,origin:0,forkIndex,joinIndex,source,spans,starts,accesses,advisories,descentStart,
     dismount:i=>i>=crossing&&i<warehouseEnd,
     oldToNew,rawIndices:lane.rawIndices,laneIndices:lane.laneIndices.map(i=>oldToNew[i]),
     atOld:i=>mainLengths[shrink(oldToNew[i])],
