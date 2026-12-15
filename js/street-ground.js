@@ -8,6 +8,7 @@ import {surfaceTexture} from './daylight.js';
 import {trackside,isWhaleWalk} from './whale-trackside.js';
 import {whaleReserveGround,whaleWalkVerge} from './whale-light-rail.js';
 import {whaleParkingGround} from './whale-parking-landing.js';
+import {musicApron} from './music-quay.js';
 import {dayiParkSurface} from './love-pier-viaduct.js';
 import dividedStreets from '../data/divided-streets.js';
 import {shizhongWidths,shizhongPaint} from './shizhong-junction.js';
@@ -92,6 +93,7 @@ export function streetGround(parent,points){
   };
   finish('wood','wood_planks_grey.jpg',0xb4aaa0);
   finish('grass','aerial_grass_rock.jpg',0xbdc99d);
+  if(near.has(key(-129,-777)))musicApron(quad);
   if(near.has(key(224,-532))){
     for(const [name,color] of [['quayTurf',0x758a4c],['quayTurfRail',0x7a8b54]]){
       const turf=materials.get('grass').clone();
@@ -186,6 +188,7 @@ export function streetGround(parent,points){
   };
   xinguangPavers(materials.get('xinguangGranite'),true);
   finish('tactileSand',null,0xbda06d);
+  finish('quayApron','asphalt_02.jpg',0xcdc9ba);
   finish('quayHex','concrete_pavement_02.jpg',0xc1bca8);
   materials.get('quayHex').onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>

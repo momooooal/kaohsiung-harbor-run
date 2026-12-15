@@ -1,11 +1,11 @@
-// Contact comes from the flat, opaque paving already drawn between R7 and the
-// Decathlon forecourt. The bridge decks and later route sections own their levels.
-export function harborStartSurface(scene, points, lengths, start, shop) {
-  if(!Number.isFinite(start)||!Number.isFinite(shop)||shop<=start)return null;
+// Index only opaque, horizontal street paving. The caller keeps bridges,
+// raised decks and service visits on their own floor profiles.
+export function harborStartSurface(scene, points, lengths, start, end) {
+  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return null;
   const size=12, margin=7, columns=new Map(),region=new THREE.Box3();
   const cell=n=>Math.floor(n/size);
   for(let n=1;n<points.length;n++){
-    if(lengths[n-1]>shop)break;
+    if(lengths[n-1]>end)break;
     if(lengths[n]<start)continue;
     const a=points[n-1],b=points[n],edge=new THREE.Line3(a,b),samples=Math.max(1,Math.ceil(edge.distance()/6));
     region.expandByPoint(a);region.expandByPoint(b);
@@ -29,11 +29,16 @@ export function harborStartSurface(scene, points, lengths, start, shop) {
     box.copy(geometry.boundingBox).applyMatrix4(mesh.matrixWorld);
     // Station and shop paving are separate from the municipal street batches.
     // Exclude roofs, solid landmarks, shadow sprites and subsurface terrain.
-    if(box.min.y<.008||box.max.y>.14||!region.intersectsBox(box))return;
+    // A city tile packs street triangles and tall buildings into a single
+    // buffer. Test the individual pavement faces instead of discarding the
+    // whole tile because it also contains roofs. Ignore water at .01.
+    const streetTile=geometry.hasAttribute('facadeStyle');
+    if(!region.intersectsBox(box)||(!streetTile&&(box.min.y<.008||box.max.y>.14)))return;
     const index=geometry.index;
     const vertex=(target,i)=>target.fromBufferAttribute(vertices,index?index.getX(i):i).applyMatrix4(mesh.matrixWorld);
     for(let n=0;n<(index?.count??vertices.count);n+=3){
       vertex(a,n);vertex(b,n+1);vertex(c,n+2);
+      if(streetTile&&(a.y<.025||a.y>.14))continue;
       if(Math.abs(a.y-b.y)>.001||Math.abs(a.y-c.y)>.001)continue;
       const area=(b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x);
       if(Math.abs(area)<.00001)continue;

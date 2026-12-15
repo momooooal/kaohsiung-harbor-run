@@ -4,7 +4,7 @@ import {bindVisionLandings} from './vision-landing-surface.js';
 import {showcaseContact} from './panhua-showcase.js';
 import {restroomApproachFloor} from './panhua-restroom.js';
 import {clipHarborStationTerrain} from './station-entrance.js?v=r7-2';
-import {harborStartSurface} from './harbor-start-surface.js';
+import {harborStartSurface} from './harbor-start-surface.js?v=run-music';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
 import {nearbyWalks} from './nearby-walks.js';
 import {harborServices, endpointActions} from './harbor-services.js?v=pier';
@@ -159,7 +159,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&harbor)clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=pier'));({mappedSurroundings}=await import('./preview-surroundings.js?v=pier'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=pier'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=run-music'));({mappedSurroundings}=await import('./preview-surroundings.js?v=run-music'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=pier'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -246,7 +246,9 @@ export function mountPreview(data,route,sectionId){
       const a=points[i],b=points[i+1],dir=b.clone().sub(a).normalize(),angle=Math.atan2(dir.x,dir.z);
       for(let t=Math.ceil(lengths[i]/9)*9;t<lengths[i+1];t+=9){
         const p=a.clone().addScaledVector(dir,t-lengths[i]),mark=new THREE.Object3D();
-        mark.position.set(p.x,.154+floorAt(i,p),p.z);mark.rotation.y=angle;mark.scale.set(.14,.012,.62);mark.updateMatrix();marks.push(mark.matrix);
+        const contact=groundContact(i,p,dir);
+        const level=contact?THREE.MathUtils.lerp(.14,contact.level,contact.weight):.14+floorAt(i,p);
+        mark.position.set(p.x,level+.014,p.z);mark.rotation.y=angle;mark.scale.set(.14,.012,.62);mark.updateMatrix();marks.push(mark.matrix);
       }
     }
     const mesh=new THREE.InstancedMesh(box,guide,marks.length);marks.forEach((matrix,i)=>mesh.setMatrixAt(i,matrix));
@@ -491,7 +493,11 @@ export function mountPreview(data,route,sectionId){
     add(visitId,label+(suffix?'（'+suffix+'）':''),d);
     if(harbor&&first)mapStops.push(main[0]);
   }
-  const startSurface=harbor?harborStartSurface(scene,full,fullLengths,origin,fullLengths[run.oldToNew[227]]):null;
+  const startSurface=harbor?harborStartSurface(scene,full,fullLengths,origin,fullLengths.at(-1)):null;
+  function groundContact(i,p,direction){
+    if(!startSurface||visit||deckEdges[toFull(i)]||terraceEdges[toFull(i)])return null;
+    return startSurface(p,direction);
+  }
   if(heart)add('vision-north-bank','河西一路北岸（願景橋延伸）',fullLengths[at('north')],undefined,true);
   if(harbor){
     for(const p of portals.filter(p=>p.pass===0)){
@@ -743,7 +749,7 @@ export function mountPreview(data,route,sectionId){
     lastHeading+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-dt*13));
     const facing=new THREE.Vector3(Math.sin(lastHeading),0,Math.cos(lastHeading));
     const sole=restingContactY(mode);
-    const streetFloor=station?.streetContact?.(p)??startSurface?.(p,tangent)??restroomApproachFloor(p.x,p.z);
+    const streetFloor=station?.streetContact?.(p)??groundContact(index,p,tangent)??restroomApproachFloor(p.x,p.z);
     const streetOffset=streetFloor?(streetFloor.level-p.y-.14-sole)*streetFloor.weight:0;
     const groundOffset=visit?-sole:streetOffset+showcaseContact(p.x,p.z,sole);
     avatar.root.position.copy(p);avatar.root.position.y+=.14+visionContactAdjustment(p.x,p.z,mode,visionLandings[toFull(index)]?.(p))+groundOffset;avatar.root.rotation.y=lastHeading+Math.PI;avatar.root.visible=third;

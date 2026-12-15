@@ -1,3 +1,4 @@
+import {musicQuay,musicScreen} from './music-quay.js';
 import {corridorDetails} from './corridor-details.js?v=corner-1';
 import {fixedModelBounds} from './fixed-model-bounds.js';
 import {cityStreetDetails} from './city-street-details.js';
@@ -288,6 +289,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     if(f.library.some(p=>nearby.has(key(...p))))libraryPlaza(f.library,{panel,beam,slab,P,mix,group,tree});
     const facade={panel,beam,slab,P,mix};
     waterfrontBuildings({...facade,nearby,key,group,tree});
+    if(nearby.has(key(-129,-777)))musicQuay({P,panel,beam,tree});
     if(f.coral.some(p=>nearby.has(key(...p))))coralFrontage(f.coral,facade);
     if(f.terminal.some(p=>nearby.has(key(...p))))terminalEnvelope(f.terminal,facade,streets.roads,points);
     for(const id of ['music','centralMrt','r13East','r13West']){
@@ -302,6 +304,9 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
       slab(line,0,0xedede6,height);
       for(let j=1;j<line.length;j++){
         const a=line[j-1],b=line[j],len=Math.hypot(a[0]-b[0],a[1]-b[1]),n=Math.max(1,Math.ceil(len/3.4));
+        if(id==='music'&&j>=29&&j<=36){
+          musicScreen(a,b,height,facade,j===35);continue;
+        }
         for(let i=0;i<n;i++){const p=mix(a,b,i/n),q=mix(a,b,(i+1)/n),h=height(mix(p,q,.5));
           if(['centralMrt','r13East','r13West'].includes(id)){
             if(i%2===0)beam(P(p),P(q,h),.105,id==='centralMrt'?0xdeac35:0x879a93);
