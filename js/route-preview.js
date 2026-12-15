@@ -146,7 +146,7 @@ export function mountPreview(data,route,sectionId){
   const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight,stationModule,shihjiaModule,recordedLane,recording;try{
     audit=await loadAudit(route.variantId);
     if(harbor){
-      const run=await import('./recorded-harbor.js?v=quay15');
+      const run=await import('./recorded-harbor.js?v=hamasen15');
       recordedLane=run.recordedLane;
       [stationModule,shihjiaModule,recording]=await Promise.all([
       import('./r6-station-visit.js?v=service-entry-1'),import('./r7-visit.js?v=r7-2'),run.recordedRun()
@@ -159,7 +159,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&harbor)clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=quay15'));({mappedSurroundings}=await import('./preview-surroundings.js?v=quay15'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=quay15'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=hamasen15'));({mappedSurroundings}=await import('./preview-surroundings.js?v=hamasen15'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=hamasen15'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -483,6 +483,7 @@ export function mountPreview(data,route,sectionId){
     }
     if(first)d=harbor?shihjiaAt:origin;
     else if(harbor&&id==='kaixuan')d=run.atOld(75);
+    else if(harbor&&id==='tunnel')d=run.tunnelAt;
     else if(approach)d=nearestDistance(main,mainLengths,approach.join);
     else if(last)d=mainLengths.at(-1);
     else if(route.variantId==='central-52'&&id==='central')d=nearestDistance(main,mainLengths,project([22.6255052,120.2977959]));
@@ -770,8 +771,12 @@ export function mountPreview(data,route,sectionId){
       const right=new THREE.Vector3(-forward.z,0,forward.x);
       // Centre the chase view over the narrow east-side paint. A
       // full shoulder offset peers through the colonnade or the trees.
-      const shoulder=run?.nearFerry(toFull(index))&&!visit
-        ?1.65-1.48*clamp((-p.z-1085)/11,0,1)*clamp((1264+p.z)/10,0,1):1.65;
+      const onQuay=run?.nearFerry(toFull(index))&&!visit;
+      const market=onQuay?clamp((-p.z-1085)/11,0,1)*clamp((1264+p.z)/10,0,1):0;
+      // Ease the camera back over the walker in both directions. The
+      // side view at the Linhai shops would otherwise enter the pillars.
+      const arcade=run&&!visit?clamp(((spurEnabled?mainStation(distance):distance)-run.linhaiAt+15)/15,0,1):0;
+      const shoulder=1.65-1.48*Math.max(market,arcade);
       camera.position.copy(target).addScaledVector(forward,-3.85).addScaledVector(right,shoulder);
       camera.position.y=target.y+1.18+pitch*2;
       let hit=obstruction(target,camera.position);

@@ -30,7 +30,7 @@ const {main,mainLengths,spans,source,full,forkIndex,joinIndex}=run;
 assert.ok(main[0].equals(project(track[0])));
 assert.ok(main.at(-1).distanceTo(project(track.at(-1)))<2); // clear the station sidewall
 assert.ok(mainLengths.every((d,i)=>i===0?d===0:d>mainLengths[i-1]));
-assert.ok(Math.abs(mainLengths.at(-1)-11602.09)<.1);
+assert.ok(Math.abs(mainLengths.at(-1)-11652.25)<.1);
 assert.deepEqual(spans.map(s=>s.end),[70,444,482,503,712,727,901,1122,1428,1475,
   1707,1817,2060,2291,2540,2810,2924,3023,3166,3456,3641,3779,3858,3946,4028,4076,4390,4738]);
 assert.deepEqual(run.starts.map(s=>s.id),['xinguang-north','dolphin-west','dayong-passage','kw2','xinbin']);
@@ -143,6 +143,31 @@ for(let i=run.oldToNew[551];i<run.oldToNew[590];i++){
   if(z< -1482&&z> -1512)assert.ok(x< -2073.9,'pass behind the dock row');
   if(z< -1327&&z> -1347)assert.ok(x> -2062,'pass east of the pavilion');
 }
+// P4407 and P4427 are separate western turns. Check the continuous
+// curve between them instead of just checking the point at the curb.
+const tunnelIndex=n=>full.findIndex(p=>p.distanceTo(project(track[n-1]))<.01);
+const parking=tunnelIndex(4407),office=tunnelIndex(4427);
+const local=({x,z})=>[(x+2048.28)*.8525+(z+1556.59)*.5228,
+                       (z+1556.59)*.8525-(x+2048.28)*.5228];
+assert.ok(parking>run.oldToNew[590]&&office>parking);
+assert.equal(main[mainLengths.indexOf(run.tunnelAt)],full[office]);
+assert.match(run.street(run.tunnelAt),/隧道/);
+assert.match(run.street(run.tunnelAt+1),/臨海/);
+let changedSides=0;
+for(let i=run.oldToNew[590];i<full.length-1;i++){
+  assert.ok(Number.isInteger(source[i]??run.advisories[i]),'retain street mobility advice');
+  const [m,r]=local(full[i]),[n,t]=local(full[i+1]);
+  if(i<office&&r>=-4.8&&t< -4.8)changedSides++;
+  if(i>=office)assert.ok((n>m||m>600)&&t< -7.75,'stay on school side to O1-2');
+  for(let j=0;j<=32;j++){
+    const [s,y]=local(full[i].clone().lerp(full[i+1],j/32));
+    if(i<office&&y<1.95&&y> -10.85)assert.ok(Math.abs(s+19.6)<1.2,'cross at the west zebra');
+    if(s>=580.4&&s<=599.6)assert.ok(Math.abs(y+13+(s-580.3)*.194)<.55,'no diagonal through the junction');
+    if(s>599.6&&y<=-33&&y>=-53.5)assert.ok(s>599.42&&s<602,'between bus poles and exit parapet');
+  }
+}
+assert.equal(changedSides,1);
+assert.equal(source[run.oldToNew[629]],629);
 for(const [i,old] of source.entries()){
   if(old===null)continue;
   assert.ok(full[i].equals(saved.full[old])&&full[i+1].equals(saved.full[old+1]));

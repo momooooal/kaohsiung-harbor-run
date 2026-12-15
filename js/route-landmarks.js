@@ -1,6 +1,7 @@
 import {northFrontage} from './xinguang-north.js';
 import portBlocks from '../data/walking-blocks.js';
 import {musicQuay,musicScreen,dayiQuay} from './music-quay.js?v=p2';
+import {hamasenFrontage,linhaiSignal} from './hamasen-apron.js';
 import {shoreFrontage} from './binhai-shore.js';
 import {fishFront} from './fishing-port.js?v=xinbin';
 import {portFront} from './kw2.js';
@@ -96,6 +97,7 @@ for(const ring of penglaiShelters)restoredFootprints.add(ring[0].map(Math.round)
 restoredFootprints.add(parkShowcase[0].map(Math.round).join());
 for(const key of restroomShellKeys)restoredFootprints.add(key);
 for(const id of linhaiFootprints)restoredFootprints.add(id);
+restoredFootprints.add('-1539,-1305'); // Open fuel canopy, not a full-height infill block.
 export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false) {
   const box=new THREE.BoxGeometry(),round=new THREE.CylinderGeometry(1,1,1,10);
   const material=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});
@@ -193,6 +195,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     if(nearby.has(key(-960,-1120)))promenadeFront({panel,tree,beam,P});
     if(nearby.has(key(-1256,-946)))portFront({panel,beam,P,tree,slab});
     shoreFrontage({nearby,key,panel,beam,P,tree,slab});
+    hamasenFrontage({nearby,key,panel,beam,P,tree,group});
     if(nearby.has(key(-1855,-1004)))fishFront({panel,beam,P,tree,slab});
     lovePierViaduct({nearby,key,group,beam,panel,P,slab});
     dayiParkTrees({nearby,key,tree,beam,P});
@@ -366,7 +369,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     for(const [kind,line] of survey.edges)if(kind==='railing')for(let i=1;i<line.length;i++)if(nearby.has(key(...line[i])))rail(line[i-1],line[i]);
     for(const [kind,p] of streets.fixtures){
       const [x,z]=p;if(!nearby.has(key(x,z)))continue;
-      if(kind==='signal'&&(isShizhongJunctionSignal(p)||bridgeSignalApproach(p)||xinguangSignalControl(p)||shidaiSouthTwoControl(p)))continue; // Curbside mast assemblies.
+      if(kind==='signal'&&(linhaiSignal(p)||isShizhongJunctionSignal(p)||bridgeSignalApproach(p)||xinguangSignalControl(p)||shidaiSouthTwoControl(p)))continue; // Curbside mast assemblies.
       if(kind==='tree'){tree(x,z);continue;}
       if(kind==='lamp'||kind==='signal'){
         const top=kind==='signal'?3.8:6.3;

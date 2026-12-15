@@ -22,6 +22,7 @@ import {westBlockGround,xingzhongRoad,xingzhongPaint} from './zhongshan-west-blo
 import {minshengSidewalk,minshengCrosswalkPaint} from './minsheng-arcades.js';
 import {xintianCornerPaving} from './xintian-corner.js';
 import {binhaiBrickApron} from './binhai-harbor-stop.js';
+import {hamasenWalk} from './hamasen-apron.js';
 import {shorePaving} from './binhai-shore.js';
 import {binhaiEastGround} from './binhai-east-frontage.js';
 import {groundRoads} from './road-ownership.js';
@@ -495,7 +496,11 @@ export function streetGround(parent,points){
   for(const kerb of ferryMarketKerbs)strip(kerb,.11,'parkCurbRed',.075);
   binhaiEastGround(quad,strip);
   if(near.has(key(-2049,-1315)))shorePaving(quad,strip);
+  if(near.has(key(-1821,-1423)))hamasenWalk(quad,strip);
   for(const source of streets.crossings){
+    // The west arm has its own curb-to-curb
+    // length and stripes in hamasenWalk. Keep the other arms.
+    if(source[0][0]===-2068.7&&source[0][1]===-1553.8&&source[1][0]===-2061.4)continue;
     const crossing=xingzhongPaint(source);
     if(shidaiCrossingPaint(crossing,quad,strip))continue;
     // OSM 1289248491 runs lengthwise inside the R6 west plaza. July views

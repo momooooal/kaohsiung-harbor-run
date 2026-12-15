@@ -281,25 +281,45 @@ export function recordedLane(lane,track,project){
   keep(589,590);
   advise(oldToNew[578],581);
   mark(4390,'濱海二路・西子灣隧道口');
-  trace(4391,4427);
-  line([[-2058.2,-1577.1],[-2054.3,-1574.7],[-2042.1,-1567.1],[-2032.6,-1561.2]]);
-  advise(oldToNew[590],587);
+  const alongLinhai=points=>line(points.map(([s,r])=>linhaiPoint(s,r)));
+  // Retain BOTH western turns. P4409–15 straddle the double yellow
+  // line in the June 2026 views. Walk back to the striped crossing,
+  // then turn towards the portal on the north green margin. The 35 m
+  // sample gap after P4427 is along this margin, not in the tunnel.
+  alongLinhai([[-18.7,7.2],[-20.5,4.46],[-22.7,3.4],[-27,3.15]]);
+  append(project(track[4406]));
+  alongLinhai([[-24,3.18],[-21,3.3],[-19.7,2.6],[-19.65,-4.65],
+    [-19.45,-10.85],[-20.36,-11.83],[-23.7,-12.28],[-39.8,-12.45]]);
+  append(project(track[4426]));
+  const tunnelIndex=full.length-1;
+  alongLinhai([[-39.8,-12.45],[-23.7,-12.28],[-15,-12.32],
+    [-11.9,-12.4],[-.2,-12.2],[10.8,-12.07]]);
+  advise(oldToNew[590],590);
+  const schoolFrom=full.length-1;
   // North school walk, church forecourt and O1-2 approach. The trace
   // drifts into the kerbside parking bays before Linhai 1st Road.
-  line([[23,-9.1],[60,-9.35],[68,-10.6],[73,-11.1],[133,-11],[221,-10.9],
+  alongLinhai([[20.7,-9.82],[35.2,-9.72],[44,-9.4],[59.6,-9.35],
+    [68,-10.6],[73,-11.1],[133,-11],[221,-10.9],
     [240,-9.52],[263,-9.48],[267,-9.31],[270,-8.1],[285,-8.1],[292,-10.6],[310,-10.6],
     [348,-10],[400,-9.94],[433,-9.85],[462,-9],[473,-9],[489,-8.8],
-    [500,-9.1],[530,-9.1],[546,-9.9],[577,-12.3]].map(([s,r])=>linhaiPoint(s,r)));
+    [500,-9.1],[530,-9.1],[546,-9.9],[566,-10.17],[575,-11.07],[577,-12.3]]);
+  advise(schoolFrom,600);
+  const stationFrom=full.length-1;
+  // P4707–19 veer into the intersection. Follow the two mapped
+  // map edges to the station-side curb before turning past the stop.
+  keep(629,630);
+  alongLinhai([[600.35,-16.89],[601.2,-18.5],[600.4,-23.2],
+    [600.32,-32.2],[600.63,-42.4],[600.94,-51.7]]);
   // The last fix is on the low side wall of O1-2. Finish directly
   // in front of that point on the same apron, clear of the stairwell.
   const door=stationExits.find(exit=>exit.id==='O1-2');
   const end=project(track.at(-1)),yaw=door.front*Math.PI/180;
   const setback=(end.x-door.center[0])*Math.sin(yaw)-(end.z-door.center[1])*Math.cos(yaw);
-  line([[-1545,-1268],[-1526,-1273],[-1520.5,-1278],[-1517.8,-1282],
-    [-1511.5,-1287.9],exitPoint(door,8.6,11.6)]);
+  line([exitPoint(door,8.6,11.6)]);
   end.x+=(door.length/2+1.6-setback)*Math.sin(yaw);
   end.z-=(door.length/2+1.6-setback)*Math.cos(yaw);
   append(end);
+  advise(stationFrom,630);
   mark(4738,'臨海二路・哈瑪星站');
   const fullLengths=stationsAlong(full);
   const forkIndex=oldToNew[77],joinIndex=oldToNew[147];
@@ -307,6 +327,7 @@ export function recordedLane(lane,track,project){
   const mainLengths=stationsAlong(main);
   const shrink=i=>i<=forkIndex?i:i<joinIndex?forkIndex:i-joinIndex+forkIndex;
   for(const part of [...spans,...starts])part.at=mainLengths[shrink(part.index)];
+  const tunnelAt=mainLengths[shrink(tunnelIndex)],linhaiAt=mainLengths[shrink(oldToNew[590])];
   const decathlon={
     id:'decathlon',label:'迪卡儂亞灣店前庭',joinLabel:'中華五路・迪卡儂路口',
     join:lane.full[178],points:lane.full.slice(179,191),stop:'迪卡儂亞灣店入口旁',
@@ -330,6 +351,7 @@ export function recordedLane(lane,track,project){
   ];
   const nearFerry=i=>i>=oldToNew[544]&&i<oldToNew[590];
   const ferryFloor=(i,p)=>{
+    if(i>=oldToNew[590]&&i<source.length)return {weight:1,level:i>=stationFrom ? .099 : .096};
     if(!nearFerry(i))return null;
     // Painted path, brick and boarding apron have their own surface.
     const level=p.z>-1087?.107:p.z>-1263?.087:p.z>-1475?.075:.079;
@@ -339,5 +361,7 @@ export function recordedLane(lane,track,project){
     dismount:i=>i>=crossing&&i<warehouseEnd,
     oldToNew,rawIndices:lane.rawIndices,laneIndices:lane.laneIndices.map(i=>oldToNew[i]),
     atOld:i=>mainLengths[shrink(oldToNew[i])],
-    street:d=>spans.find(s=>d<=s.at)?.label};
+    tunnelAt,linhaiAt,
+    street:d=>d>linhaiAt&&d<=tunnelAt
+      ?'西子灣隧道口・路口折返':spans.find(s=>d<=s.at)?.label};
 }
