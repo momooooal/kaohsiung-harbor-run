@@ -95,7 +95,44 @@ export function ferryStreet(scene){
     [-1,37.3,11.8,3,0xb69980,0,'shutter'],[-1,47.8,8.7,2,0xb3ab95,0xc5bc90,'shop'],
     [-1,58.4,11.5,2,0xd6c5a0,0xc79d38,'corner']
   ];
-  for(const args of lots)shop(...args);
+  for(const args of lots){
+    if(args.at(-1)!=='white')shop(...args);
+  }
+  // Xinbin market, two opposite views through the same passage.
+  // Keep the upper storey. Street axis x runs inland from Binhai 1st;
+  // the western green footway stays outside the vehicle barrier.
+  const portal=64.1;
+  box(15.55,6.4,portal,16.7,5.44,10.45,0xb5aca0);
+  box(23.98,6.4,portal,.36,5.42,10.42,0xad6243);
+  for(let i=0;i<6;i++){
+    const z=59.9+i*1.65;
+    box(24.19,6.25,z,.1,3.4,1.14,0x53676d);
+    box(24.25,7.06,z,.09,.09,1.15,0x302d2b);
+    box(24.23,6.25,z,.08,3.43,.064,0x322d28);
+  }
+  for(const s of [-1,1]){
+    box(15.55,1.9,portal+s*4.45,16.7,3.8,1.5,0xb9b5ad);
+    for(let i=0;i<12;i++){
+      const z=portal+s*(i+.5)*3.7/12,h=.22+.89*Math.pow(i/11,2);
+      box(15.55,3.79-h/2,z,16.74,h,.32,0xc9c8be);
+      box(15.55,3.785-h,z,16.42,.045,.065,0x716f6a);
+    }
+  }
+  box(15.55,.061,63.07,16.89,.07,5.32,0x797e7b);
+  box(14.32,.082,66.72,19.54,.049,2.02,0x658c79);
+  for(let d=5;d<24;d+=.83)box(d,.111,66.72,.028,.012,2,0x536757);
+  for(let d=6;d<23.8;d+=1.35){
+    solid(drum,d,.46,65.65,.078,.85,.078,0xe9a52e);
+    for(const y of [.56,.69])solid(drum,d,y,65.65,.082,.065,.082,0xf7edce);
+  }
+  for(const x of [9,15,21]){
+    box(x,3.48,64,.16,.055,1.31,0xfcf8db);
+    box(x,2.34,67.76,.94,.055,.14,0xc0bcb4);
+  }
+  box(8.48,.75,61.03,.75,1.45,.53,0x73736d);
+  box(8.48,.98,63.24,.12,.105,4.16,0xe2b93b);
+  box(22.32,1.08,67.68,.85,1.66,.19,0xb04b35);
+  panel(7.04,3.85,64.1,5.92,.69,-Math.PI/2,sign('停車場','#48525a','#ffffff'));
   // Binhai 1st Road is a row of individually altered narrow houses. The
   // shutters, balcony cages, stained renders and awnings read in perspective.
   const alleyTiles=artwork(384,256,(c,w,h)=>{

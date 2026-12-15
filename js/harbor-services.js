@@ -6,14 +6,14 @@ const names = {shihjia:'捷運獅甲站', decathlon:'迪卡儂亞灣店', ruh5:'
 const actions = {water:'詢問補水',toilet:'找廁所',storage:'查寄物',shower:'詢問淋浴',changing:'詢問更衣',transit:'查看轉乘'};
 const entranceAdvice = {
   kaixuan: {
-    run:'跑步路線經過捷運 1 號出口外。要使用站內服務，請改用步行下到 B1。',
-    walk:'由 1 號出口進入 B1，可從穿堂層使用置物櫃與廁所。',
+    run:'3 號出口可走樓梯下到 B1。要搭電梯，請沿站外人行道前往 1 號出口。',
+    walk:'從 3 號出口走樓梯或從 1 號出口搭電梯到穿堂層，循指標找置物櫃與廁所。',
     bike:'凱旋站全天不開放一般自行車進站，請先在站外合法停放，再步行使用站內服務。',
     wheelchair:'由 1 號出口的地面電梯到 B1，可使用無障礙廁所。站前鋪面到電梯門的高差與淨寬尚未量測。',
     cane:'1 號出口有電梯與雙向電扶梯。需避開階梯時，請循電梯標示到 B1。'
   },
   'c3-star': {
-    run:'跑步路線在輕軌月台東端外折回，過街請看行人號誌。',
+    run:'前鎮之星延伸段在月台東端外折回，過街請看行人號誌。',
     walk:'要搭輕軌，請先確認月台行向。要回捷運站，走凱旋四路的行人穿越處。',
     bike:'月台內請牽行。可攜上輕軌的是非動力折疊車，上車前須先收折。',
     wheelchair:'在月台東端找坡道，勿走階梯。過街緣石與坡道轉彎空間尚未量測。',
@@ -74,7 +74,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
   const escBoard = () => {dialog.close();};
   dialog.querySelector('.visit-close').onclick = escBoard;
   dialog.onclose = () => focusStage();
-  let nearby = [], signature = '', priorTip = '',currentMode;
+  let nearby = [], signature = '', priorTip = '',currentMode,arrived=null;
   function visit(place) {
     if (!nearby.includes(place)&&!(viewConcourse&&place.p.poiId==='r9')) return;
     const {p,resource,services,name} = place;
@@ -159,11 +159,11 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       }
       panel.append(intro,button);reply.after(panel);
     }
-    if(place.walk){
+    if(place.walk&&arrived!==p.poiId){
       const details=document.createElement('details'),heading=document.createElement('summary');
       const explanation=document.createElement('p'),go=document.createElement('button');
       heading.textContent='入口導引';go.type='button';go.className='btn dark';
-      go.textContent=place.walk.id==='terminal'?'帶我到入口':'帶我到正門';
+      go.textContent=place.walk.action??(place.walk.id==='terminal'?'帶我到入口':'帶我到正門');
       explanation.textContent='沿目前 3D 場景步行，返回時可原路接回跑線。';
       go.onclick=()=>{if(beginWalk(place.walk.id))dialog.close();else explanation.textContent='請先沿跑線靠近入口旁的人行道。';};
       details.append(heading,explanation,go);menu.after(details);
@@ -213,14 +213,30 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     if(hit)visit(nearby.find(p=>p.marker===hit.object));
   }
   function setVisiting(inside){
+    arrived=null;
     host.hidden=inside;tips.hidden=inside;
     if(inside)for(const place of places)place.marker.visible=false;
+  }
+  // At an optional door, keep the actual service and its use conditions
+  // available, but don't offer a second trip while still on this walk.
+  function atEntrance(id,mode){
+    currentMode=mode;
+    if(arrived===id)return;
+    arrived=id;
+    const place=id&&places.find(item=>item.p.poiId===id);
+    signature=null;host.replaceChildren();host.hidden=!place;
+    nearby=place?[place]:[];
+    if(!place)return;
+    const button=document.createElement('button');
+    button.type='button';button.className='btn dark';
+    button.textContent=place.name+' · 查看資訊';
+    button.onclick=()=>visit(place);host.append(button);
   }
   function openStationCard(){
     const place=places.find(item=>item.p.poiId==='r9');
     if(place)visit(place);
   }
-  return {update,pick,setVisiting,openStationCard,dispose(){
+  return {update,pick,setVisiting,atEntrance,openStationCard,dispose(){
     host.hidden=false;tips.hidden=false;
     dialog.onclose=null;if(dialog.open)dialog.close();host.replaceChildren();
     for(const p of places)scene.remove(p.marker);
@@ -229,6 +245,12 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
 }
 
 export function endpointActions(data,route) {
+  if(route.variantId==='harbor-108'){
+    // Use the recorded street start and the clear apron at O1-2.
+    // These are walking directions to points, not an accessible route.
+    const direction=(point,label)=>'<a class="btn outline" href="https://www.google.com/maps/dir/?api=1&amp;destination='+point+'&amp;travelmode=walking" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>';
+    return direction('22.6069421,120.3070541','前往起點')+' '+direction('22.621634,120.275373','前往終點');
+  }
   const link=(id,label)=>'<a class="btn outline" href="'+mapsUrl(data.pois.find(p=>p.poiId===id),true)+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>';
   return link(route.stopIds[0],'前往起點')+' '+link(route.stopIds.at(-1),'前往終點');
 }

@@ -19,9 +19,54 @@ export function coralFrontage(line,{panel,beam,slab,P,mix}){
     const left=normal(prev,p),right=normal(p,next),den=Math.max(.45,1+left[0]*right[0]+left[1]*right[1]);
     return [p[0]+1.8*(left[0]+right[0])/den,p[1]+1.8*(left[1]+right[1])/den];
   });
-  slab([...corners,corners[0]],roof-.52,0xe5e4d8);
+  // The OSM outer ring follows the eaves, not a continuous ground-floor
+  // curtain wall. January 2026 ground panoramas show an open tiled hall,
+  // with glazed and white cores on opposite sides. Model dimensions only.
+  const hex=(x,z,r)=>Array.from({length:6},(_,i)=>[x+r*Math.cos(i*Math.PI/3),z+r*Math.sin(i*Math.PI/3)]);
+  const lights=[[175,-959],[191,-969],[204,-988]].map(([x,z])=>hex(x,z,2.95));
+  slab([...corners,corners[0]],roof-.52,0xe5e4d8,undefined,lights);
+  for(const ring of lights)for(let i=0;i<6;i++){
+    const a=ring[i],b=ring[(i+1)%6];
+    panel(a,b,7.82,.57,.19,0xecece4);
+    beam(P(a,7.46),P(b,7.46),.037,0xbabcb3);
+  }
+  const glazed=[[161,-946],[175,-950],[189,-956],[208,-945],[215,-959],[220,-970]];
+  const gallery=[[173,-978],[184,-985],[190,-998],[188,-1007],[196,-1010]];
+  for(const face of [glazed,gallery]){
+    const glass=face===glazed;
+    for(let j=1;j<face.length;j++){
+      const a=face[j-1],b=face[j],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.7);
+      panel(a,b,3.89,7.56,.18,glass?0x29404a:0xd8d8d3);
+      for(let k=0;k<n;k++){
+        const p=mix(a,b,k/n);
+        beam(P(p,.14),P(p,7.66),.05,glass?0x152b34:0xbabebd);
+      }
+      for(const y of [.26,3.6,5.73])panel(a,b,y,.094,.22,glass?0x192d34:0xa9aeaa);
+    }
+  }
+  for(const foot of [[169,-962.8],[184,-959.2],[189,-979.7],[208,-981.8],[200,-997],[216,-993]]){
+    beam(P(foot,.12),P(foot,4.08),.195,0xecece6);
+    beam(P(foot,.12),P(foot,.39),.4,0xacaeab);
+    for(let i=0;i<3;i++){
+      const end=[foot[0]+Math.cos(i*2*Math.PI/3)*3.8,foot[1]+Math.sin(i*2*Math.PI/3)*3.8];
+      beam(P(foot,3.84),P(end,7.56),.144,0xe2e3dd);
+    }
+  }
+  // Continuous floor with six-sided inlays, batched with the facade trim.
+  slab([[156,-956],[175,-975],[192,-995],[211,-1010],[220,-996],[204,-965],[188,-951],[158,-941],[156,-956]],.114,0xbebcb0);
+  for(let i=0;i<9;i++)for(let j=0;j<6;j++){
+    const x=163+i*5.025,z=-950-j*5.802-(i%2)*2.901-(i>5?18:0);
+    if(x+z< -807||x+z> -769||!inside([x,z]))continue;
+    const ring=hex(x,z,3.35);
+    for(let k=0;k<3;k++)panel(ring[k],ring[k+1],.12,.009,.23,0x777774);
+  }
   for(let i=0;i<edge.length;i++){
     const j=(i+1)%edge.length,a=edge[i],b=edge[j],c=corners[i],d=corners[j];
+    if((i>=16&&i<=19)||(i>=69&&i<=74)){
+      panel(a,b,roof,.55,.52,0xedece4);
+      panel(c,d,7.36,.67,.22,0xdfe0d9);
+      continue;
+    }
     panel(c,d,3.76,7.22,.15,0x35464c);
     panel(c,d,3.95,.30,.30,0x293c43);
     panel(a,b,roof,.55,.52,0xedece4);

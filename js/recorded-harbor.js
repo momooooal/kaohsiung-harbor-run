@@ -1,5 +1,15 @@
+import {stationExits,exitPoint} from '../data/station-exits.js';
+import {linhaiPoint} from './linhai-street.js?v=pier';
 import {stationsAlong} from './preview-course.js';
 import {shihjiaPoint} from './shihjia-alignment.js';
+
+// Check ordering before using the surveyed point/edge numbers. These
+// inexpensive revision checks also work in a non-secure local preview.
+function signature(points){
+  let n=2166136261;
+  for(const c of JSON.stringify(points))n=Math.imul(n^c.charCodeAt(0),16777619);
+  return n>>>0;
+}
 
 // Read only ordered lat/lon pairs from the existing, public track. Do not
 // import timestamps, elevation or device metadata into the walking surface.
@@ -9,6 +19,7 @@ export function readRun(xml){
   if(track.length!==4738||xml.split('<trkseg>').length!==2||
      track.some(([lat,lon])=>!(lat>22.59&&lat<22.63&&lon>120.26&&lon<120.32)))
     throw Error('Unexpected harbor recording');
+  if(signature(track)!==0x30be21cd)throw Error('Unexpected harbor point sequence');
   return track;
 }
 
@@ -36,7 +47,9 @@ export function startApron(track,project){
 // clearance/audit or a bridge deck. New parts never borrow the nearest edge.
 // The recorded numbers below count trkpt from 1 in route order, not time.
 export function recordedLane(lane,track,project){
-  const full=[],source=[],oldToNew=[],spans=[];
+  if(lane.full.length!==634||signature(lane.full.map(p=>[Math.round(p.x*100),Math.round(p.z*100)]))!==0x9c527ac6)
+    throw Error('Unexpected harbor walking surfaces');
+  const full=[],source=[],oldToNew=[],spans=[],advisories=[];
   const vector=([x,z])=>new THREE.Vector3(x,0,z);
   let lastSource;
   function append(p,old){
@@ -66,16 +79,21 @@ export function recordedLane(lane,track,project){
     }
     append(raw[0]);if(b>a)simplify(0,b-a);
   }
+  // Retain guidance on the same approaches without borrowing the height
+  // or collision geometry of the old alignment.
+  const advise=(first,record)=>{
+    for(let i=first;i<source.length;i++)if(source[i]==null)advisories[i]=record;
+  };
   const mark=(end,label)=>spans.push({end,label,index:full.length-1});
 
   startApron(track,project).forEach(p=>append(p));
   keep(0,3);mark(70,'中山三路・獅甲站');
-  keep(4,68);mark(435,'中山三路・往時代大道');
+  keep(4,68);mark(444,'中山三路・往時代大道');
   // The recording turns by R6-3. Preserve the original exit 1 and C3
   // excursion between identical points for optional station visits only.
   keep(69,77);mark(482,'凱旋站 3 號出口');
   keep(78,147);
-  keep(148,156);mark(510,'時代大道路口');
+  keep(148,156);mark(503,'時代大道路口');
   keep(157,178);mark(712,'時代大道南側');
   // South crossing of Zhonghua 5th Rd, then the mall forecourt, not the
   // loading bay on the opposite side. Surveyed kerb and OSM 443220175.
@@ -129,19 +147,98 @@ export function recordedLane(lane,track,project){
     [778.3,24.2],[755.6,27.3],[725.7,28.7],[707.3,10.1],[695.1,4.6],[690,3.8],[683.3,-.1]]);
   mark(2291,'高雄展覽館站・水岸廣場');
   keep(352,369);mark(2540,'旅運中心・往光榮碼頭');
-  keep(370,lane.full.length-1);
+  // Turn left on the quay, not inland to the C10 carriageway. The
+  // fixed waterfront follows the wharf-side path in the OSM extract.
+  line([[79.4,-397.7],[144.4,-526.5],[238.1,-712.1],[281.7,-798.5],
+    [283.2,-805.4],[285,-813.7],[284.7,-848.6],[274.7,-859.6],[273,-883.1]]);
+  keep(404,408);mark(2810,'光榮碼頭・鯨魚堤岸');
+  // P2855–2914: through the open lower arcade. The 26 m gap at
+  // P2878 follows the public paving, then the north outdoor curve.
+  line([[150,-900.5],[135.2,-915.6],[139.3,-937.4],[145.3,-957.6],
+    [153.5,-958.2],[161.7,-954.4],[176.5,-959.3],[185.4,-964.6],[192,-973],
+    [204.2,-990.8],[211.3,-1001.7],[213,-1009.8],[202.2,-1015.9],
+    [193.4,-1020.2],[183.9,-1024.1],[176,-1027.1],[166.7,-1030.4],[161.3,-1032.6]]);
+  keep(414,415);
+  advise(oldToNew[414]-1,412);
+  mark(2924,'珊瑚礁群・海豚步道東端');
+  keep(416,440);mark(3023,'海豚步道・真愛碼頭');
+  keep(441,441);
+  line([[-92.7,-986.3],[-79,-982.4],[-67,-976],[-54,-959],[-42,-941],
+    [-38.1,-928],[-39.1,-909.7],[-52.5,-880.3],[-93,-799],[-117,-757.9],[-141,-725],[-143.4,-718.7],[-148.9,-713.2],
+    [-156,-709.1],[-174,-716],[-199,-727]]);
+  mark(3166,'海音館外側・大義碼頭');
+  line([[-372.7,-812.9],[-556.3,-905.1],[-561.2,-911.3]]);
+  keep(476,487);mark(3456,'駁二大義・駁遊路');
+  // P3536–3568: west end of C13. The south-to-north pedestrian
+  // crossing runs between two white fences. On the north pavement
+  // turn west, then south along the warehouse side of Penglai Road.
+  keep(488,489);
+  const crossing=full.length-1;
+  line([[-1061.1,-1165.9],[-1058.6,-1171.2],[-1057.3,-1174],[-1056,-1176.7],
+    [-1054.7,-1179.3],[-1059.2,-1181.5],[-1091.3,-1194.1],[-1095.4,-1188],
+    [-1098.5,-1182.9],[-1102.9,-1175.3],[-1106.6,-1167],[-1129.9,-1119.6],
+    [-1149.1,-1079.3],[-1164.4,-1047.3],[-1177.2,-1054.3],[-1190.6,-1060.6]]);
+  const warehouseEnd=full.length-1;
+  mark(3641,'駁二蓬萊站・蓬萊路');
+  line([[-1196.1,-1063.2],[-1201.8,-1035.8],[-1214.3,-1008.2],[-1220.4,-996.1],
+    [-1235.2,-970.9],[-1244.8,-922.6],[-1343.5,-974.3],[-1406.4,-1004.6]]);
+  mark(3779,'蓬萊路・碼頭岸線');
+  trace(3785,4003);
+  // A gap in the recording precedes the return along the fishing port.
+  // Carry on inside the west pedestrian lane, beside the parking barrier.
+  trace(4004,4028);
+  line([[-2026,-1030],[-2027.7,-1042.5],[-2028.6,-1058],[-2029.1,-1069.1]]);
+  keep(544,550);mark(4076,'鼓山輪渡站前');
+  keep(551,590);mark(4390,'濱海二路・西子灣隧道口');
+  trace(4391,4427);
+  line([[-2058.2,-1577.1],[-2054.3,-1574.7],[-2042.1,-1567.1],[-2032.6,-1561.2]]);
+  advise(oldToNew[590],587);
+  // North school walk, church forecourt and O1-2 approach. The trace
+  // drifts into the kerbside parking bays before Linhai 1st Road.
+  line([[23,-9.1],[60,-9.35],[68,-10.6],[73,-11.1],[133,-11],[221,-10.9],
+    [240,-9.52],[263,-9.48],[267,-9.31],[270,-8.1],[285,-8.1],[292,-10.6],[310,-10.6],
+    [348,-10],[400,-9.94],[433,-9.85],[462,-9],[473,-9],[489,-8.8],
+    [500,-9.1],[530,-9.1],[546,-9.9],[577,-12.3]].map(([s,r])=>linhaiPoint(s,r)));
+  // The last fix is on the low side wall of O1-2. Finish directly
+  // in front of that point on the same apron, clear of the stairwell.
+  const door=stationExits.find(exit=>exit.id==='O1-2');
+  const end=project(track.at(-1)),yaw=door.front*Math.PI/180;
+  const setback=(end.x-door.center[0])*Math.sin(yaw)-(end.z-door.center[1])*Math.cos(yaw);
+  line([[-1545,-1268],[-1526,-1273],[-1520.5,-1278],[-1517.8,-1282],
+    [-1511.5,-1287.9],exitPoint(door,8.6,11.6)]);
+  end.x+=(door.length/2+1.6-setback)*Math.sin(yaw);
+  end.z-=(door.length/2+1.6-setback)*Math.cos(yaw);
+  append(end);
+  mark(4738,'臨海二路・哈瑪星站');
   const fullLengths=stationsAlong(full);
   const forkIndex=oldToNew[77],joinIndex=oldToNew[147];
   const main=[...full.slice(0,forkIndex+1),...full.slice(joinIndex+1)];
   const mainLengths=stationsAlong(main);
   const shrink=i=>i<=forkIndex?i:i<joinIndex?forkIndex:i-joinIndex+forkIndex;
   for(const part of spans)part.at=mainLengths[shrink(part.index)];
-  const access={
+  const decathlon={
     id:'decathlon',label:'迪卡儂亞灣店前庭',joinLabel:'中華五路・迪卡儂路口',
     join:lane.full[178],points:lane.full.slice(179,191),stop:'迪卡儂亞灣店入口旁',
     floor:()=>.12,advice:mode=>(mode==='bike'?'請下車牽行。':'')+'沿行穿線到北側，再往右進入前庭。'
   };
-  return {full,fullLengths,main,mainLengths,origin:0,forkIndex,joinIndex,source,spans,access,
+  // Walk the retained ground-level approaches in their original order
+  // (or reversed from the quay). Shop coordinates are not path vertices.
+  function approach(id,label,joinLabel,from,to,description){
+    const points=lane.full.slice(Math.min(from,to),Math.max(from,to)+1);
+    if(from>to)points.reverse();
+    const join=points.shift();
+    return {id,label,joinLabel,join,points,floor:()=>.12,
+      stop:label+'前',action:id==='exhibition'?'帶我到入口':'帶我到店前',
+      advice:mode=>(mode==='bike'?'請下車牽行。':'')+description+
+        (['wheelchair','cane'].includes(mode)?'入口高差和可用淨寬請現場確認。':'')};
+  }
+  const accesses=[decathlon,
+    approach('exhibition','高雄展覽館陸側入口','展覽館陸側步道',274,275,'往館前廣場走到入口外。'),
+    approach('ruh5','路人咖啡五號店','大義碼頭・路人咖啡路口',476,468,'從碼頭轉入倉庫間的步道，沿店面走到咖啡店。'),
+    approach('ice','福泉冰店','輪渡站・福泉冰店路口',544,539,'沿濱海一路南側綠色標線前往店外，經巷口請留意車輛。')
+  ];
+  return {full,fullLengths,main,mainLengths,origin:0,forkIndex,joinIndex,source,spans,accesses,advisories,
+    dismount:i=>i>=crossing&&i<warehouseEnd,
     oldToNew,rawIndices:lane.rawIndices,laneIndices:lane.laneIndices.map(i=>oldToNew[i]),
     atOld:i=>mainLengths[shrink(oldToNew[i])],
     street:d=>spans.find(s=>d<=s.at)?.label};

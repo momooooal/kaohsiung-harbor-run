@@ -38,6 +38,41 @@ export function linhaiRoad(line,strip){
       strip([linhaiPoint(m,section(mid)[0]+r),linhaiPoint(n,section(mid)[0]+r)],.49,'line',.084);
     }
   }
+  // The recorded approach is on the north side. Use the 2026-06
+  // arcade edges, leaving the side roads and garage entrances open.
+  // The brick arch steps out beyond the main line of shop fronts.
+  const north=[
+    [20,58.6,-10.17,2.6,'slabs'],[73.1,126.8,-11.85,5.25,'slabs'],
+    [126.8,153.7,-11.88,5.31,'binhaiBrick'],[153.7,216,-11.6,4.76,'slabs'],
+    [240,268,-10.82,3.63,'path'],[268,286.2,-8.84,2.32,'slabs'],
+    [286.2,301.5,-10.35,3.65,'slabs'],[312,348,-10.6,3.6,'path'],
+    [349,382,-11.1,3.9,'slabs'],[401,432,-11.17,4.02,'path'],
+    [432,465,-10.64,3.7,'slabs'],[490,505,-9.66,2.62,'slabs'],
+    [505,529,-10.25,3.15,'path'],[541,571,-10.69,3.95,'slabs']
+  ];
+  for(const [m,n,r,w,texture] of north){
+    const lo=Math.max(m,a),hi=Math.min(n,b);
+    if(hi<=lo)continue;
+    const course=at=>[linhaiPoint(lo,at),linhaiPoint(hi,at)];
+    strip(course(r),w,texture,.091);
+    strip(course(r+w/2-.09),.17,'westShoreTiles',.096);
+    if(n<=216||m>=401)strip(course(r+w/2+.045),.095,'parkCurbRed',.082);
+    for(let j=m+4;j<n;j+=12){
+      if(j<lo||j+.66>hi)continue;
+      const d=r+w/2+.23;
+      strip([linhaiPoint(j,d),linhaiPoint(j+.66,d)],.31,'road',.073);
+      for(let k=0;k<6;k++)strip([linhaiPoint(j+.08+.10*k,d-.14),linhaiPoint(j+.08+.10*k,d+.14)],.03,'slabs',.077);
+    }
+  }
+  // Join the red brick arch at both tapered ends of the stone apron.
+  for(const [m,r,n,s] of [[265,-10.25,270,-8.8],[285,-8.8,291,-9.75]]){
+    if(m>=a&&m<b)strip([linhaiPoint(m,r),linhaiPoint(n,s)],2.27,'slabs',.093);
+  }
+  // North edge of the Linhai 1st Road junction, across the side road.
+  for(const [m,n,r] of [[303,311,-10.6],[385,398,-10.4],[468,489,-9]]){
+    for(let j=m;j<n;j+=1.17)if(j>=a&&j<b)
+      strip([linhaiPoint(j,r-1.36),linhaiPoint(j,r+1.36)],.51,'line',.081);
+  }
   // Station plaza and school sidewalk are independently positioned. The
   // school already has a mapped path; the gate apron below sits behind it.
   for(const [m,n,r,w] of [[395,431,8.7,6.2],[433,465,5.8,3.3],[494,532,8.3,2.85]]){
@@ -211,6 +246,33 @@ export function linhaiStreet({key,nearby,group,panel,beam,P,slab,tree}){
     rectangle(271.4,283.3,-15.2,-9.9,.095,0xc4b8a4);
     wall(274.2,280.6,-15.0,1.60,3.2,.16,0x626563);
     for(const y of [8.9,12.1,14.85])for(const m of [273.4,277.3,281.3])wall(m-.73,m+.73,-9.7,y,1.50,.10,0x617074);
+  }
+  // Northern arcade, 2026-06 from the road. The individual pelmets
+  // reflect the recesses either side of the church and the tiled corner.
+  if(active(262)||active(413)){
+    for(const [m,n,r,c,awning] of [
+      [240,247,-12.6,0x865e3b,0xb59b77],[248,257,-12.9,0xac392a,0xb83227],
+      [257,263,-12.9,0x2d517e,0x30548a],[263,268,-12.8,0xb13229,0xb63525],
+      [287,294,-12.1,0xcfc8b4,0xc9b99b],[294.5,301,-12.3,0x5f4036,0x574038],
+      [401.7,410,-13.1,0xb88238,0xc27f39],[410,415,-13.1,0x335679,0x244467],
+      [416.2,422,-12.94,0x674a31,0x856447],[422,431,-12.9,0x214a78,0x264e87]
+    ]){
+      const grey=0xa99e8e;
+      rectangle(m,n,r-.4,r+2.86,3.31,awning);
+      wall(m,n,r+2.83,3.16,.31,.09,awning);
+      wall(m,n,r+2.15,3.84,.91,.23,c);
+      for(const s of [m+.13,n-.13]){
+        post(s,r+2.15,.11,3.38,.109,grey);
+        beam(P(at(s,r+.1),4.45),P(at(s,r+2.8),3.39),.032,0x665f59);
+      }
+      for(let s=m+.58;s<n;s+=1.05)cross(s,r+.12,r+2.7,3.24,.07,.043,grey);
+      wall(m+.19,n-.19,r+1.82,3.14,.056,.14,0xeae1c3);
+    }
+    // Stone sill behind the brick opening, off the through pavement.
+    wall(271.5,283.2,-10.27,.12,.08,.54,0xbab09c);
+    for(const r of [-11.2,-12.15,-13.1,-14.05])wall(271.5,283.2,r,4.4,.17,.32,0x90503c);
+    for(let k=0;k<5;k++)wall(274.51+k*1.32,274.58+k*1.32,-14.88,1.73,2.95,.14,0x352e2c);
+    wall(274.04,280.77,-14.86,2.91,.087,.14,0x352e2c);
   }
   if(active(413)){
     // Station entrance O1-1 already has its own building and approach in

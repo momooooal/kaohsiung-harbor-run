@@ -13,7 +13,7 @@ import {xinguangTreeRow,xinguangTreePosition,xinguangSignalControl} from './xing
 import {waterfrontBuildings} from './exhibition-quay-buildings.js';
 import {expoWestMarina} from './expo-west-marina.js';
 import {guoyanTowers,whaleHalls} from '../data/exhibition-quay.js';
-import {coralFrontage,terminalEnvelope} from './harbor-frontages.js';
+import {coralFrontage,terminalEnvelope} from './harbor-frontages.js?v=pier';
 import {waterfrontWalks} from './waterfront-walks.js?v=run-r7';
 import {libraryPlaza} from './library-plaza.js';
 import {surfaceTexture} from './daylight.js';
@@ -23,7 +23,7 @@ import {heartBridgeLevel} from './heart-bridge.js';
 import {terraceHeight,westLakeTerrace} from './west-lake-terrace.js';
 import {buildRouteDecks} from './route-decks.js';
 import {whaleWalkEdge} from './whale-trackside.js';
-import {penglaiMargins,penglaiShelters} from './penglai-walk.js';
+import {penglaiMargins,penglaiShelters} from './penglai-walk.js?v=pier';
 import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js';
 import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js';
 import {restroomShellKeys} from './panhua-restroom.js';
@@ -33,7 +33,7 @@ import {chenggongFrontage,steelTowerKey} from './chenggong-frontage.js';
 import {hedongLanding} from './hedong-landing.js';
 import {c6RoofKeys} from './chenggong-c6.js';
 import {chenggongSouth,chenggongSouthFootprints} from './chenggong-south.js';
-import {linhaiFootprints,linhaiStreet} from './linhai-street.js';
+import {linhaiFootprints,linhaiStreet} from './linhai-street.js?v=pier';
 import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {guyuanCorner,guyuanRearKey} from './guyuan-corner.js';
 import {sanduoStationFootprint,sanduoStationShell} from './sanduo-station-shell.js';
@@ -110,9 +110,11 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
     put(box,(a[0]+b[0])/2,y,(a[1]+b[1])/2,depth,height,len+.03,ink,new THREE.Quaternion().setFromAxisAngle(axis,Math.atan2(dx,dz)));
   }
-  function slab(line,y,ink,profile=()=>0){
+  function slab(line,y,ink,profile=()=>0,holes=[]){
     if(!line.some(p=>nearby.has(key(...p))))return;
-    const points=line.slice(0,-1),tri=THREE.ShapeUtils.triangulateShape(points.map(p=>new THREE.Vector2(...p)),[]);
+    const points=line.slice(0,-1),ring=path=>path.map(p=>new THREE.Vector2(...p));
+    const tri=THREE.ShapeUtils.triangulateShape(ring(points),holes.map(ring));
+    for(const hole of holes)points.push(...hole);
     const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(points.flatMap(p=>[p[0],y+profile(p),p[1]]),3));
     geometry.setIndex(tri.flat());geometry.computeVertexNormals();
     const roof=new THREE.Mesh(geometry,new THREE.MeshLambertMaterial({color:new THREE.Color(ink).convertSRGBToLinear(),side:THREE.DoubleSide}));group(...points[0]).add(roof);

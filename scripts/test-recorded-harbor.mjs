@@ -1,0 +1,49 @@
+// Run from the project root with node scripts/test-recorded-harbor.mjs
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {createHash} from 'node:crypto';
+import {previewCourse,clearanceGeometry} from '../js/preview-course.js';
+import {assemblePreviewLane} from '../js/preview-lane.js';
+import clear from '../data/preview-clearance.js';
+import {readRun,recordedLane} from '../js/recorded-harbor.js';
+
+const ctx=vm.createContext({});
+vm.runInContext(fs.readFileSync('assets/three.min.js','utf8'),ctx);
+globalThis.THREE=ctx.THREE;
+const id='harbor-108';
+const route=JSON.parse(fs.readFileSync('data/recommendations.json')).routes.find(r=>r.variantId===id);
+const course=previewCourse(route);
+const project=([lat,lon])=>new THREE.Vector3((lon-120.29)*102820,0,(22.61-lat)*110750);
+const digest=createHash('sha256').update(JSON.stringify(clearanceGeometry(route,course))).digest('hex');
+assert.equal(digest,clear[id].geometry);
+const saved=assemblePreviewLane(course,id,project,clear[id].edges);
+const xml=fs.readFileSync('assets/gpx/kaohsiung-harbor-run-20261212.gpx','utf8');
+const track=readRun(xml);
+assert.equal(track.length,4738);
+assert.throws(()=>readRun(xml.replace('22.6069421','22.6069422')));
+assert.throws(()=>recordedLane({...saved,full:saved.full.slice(1)},track,project));
+const run=recordedLane(saved,track,project);
+const {main,mainLengths,spans,source,full,forkIndex,joinIndex}=run;
+assert.ok(main[0].equals(project(track[0])));
+assert.ok(main.at(-1).distanceTo(project(track.at(-1)))<2); // clear the station sidewall
+assert.ok(mainLengths.every((d,i)=>i===0?d===0:d>mainLengths[i-1]));
+assert.ok(Math.abs(mainLengths.at(-1)-11660.09)<.1);
+assert.deepEqual(spans.map(s=>s.end),[70,444,482,503,712,727,901,1122,1428,1475,
+  1707,1817,2060,2291,2540,2810,2924,3023,3166,3456,3641,3779,4076,4390,4738]);
+assert.ok(spans.every((s,i)=>s.at>(spans[i-1]?.at??0)));
+assert.equal(spans.at(-1).at,mainLengths.at(-1));
+assert.ok(full[forkIndex].equals(full[joinIndex]));
+assert.ok(joinIndex>forkIndex);
+assert.equal(run.atOld(77),run.atOld(147));
+assert.equal(run.accesses.length,4);
+for(const a of run.accesses){
+  assert.ok(main.includes(a.join)&&!main.includes(a.points.at(-1)),a.id);
+}
+assert.equal(source.length,full.length-1);
+for(const i of [352,353,354,355,356,414,431,439,485,486])assert.ok(source.includes(i));
+for(const [i,old] of source.entries()){
+  if(old===null)continue;
+  assert.ok(full[i].equals(saved.full[old])&&full[i+1].equals(saved.full[old+1]));
+}
+console.log('Harbor recording, open path, surface references and optional walks OK');

@@ -21,6 +21,15 @@ function fraction(p,a,b){
 const firstCamera=[-925.2,-1096.8],lastCamera=[-1097.8,-1180.2];
 export function penglaiSurface(line,strip,w,original){
   const a=line[0],b=line.at(-1);
+  if(same(a,[-1064.8,-1158])&&same(b,[-1054.7,-1179.3])){
+    // C13 west crossing. Flush, with a warning band on each approach.
+    strip(line,3.06,'slabs',.091);
+    for(const d of [3.05,18.65]){
+      strip([along(a,b,d-.22),along(a,b,d+.22)],2.95,'yellow',.096);
+      for(let i=-5;i<=5;i++)strip([along(a,b,d-.22,i*.26),along(a,b,d+.22,i*.26)],.044,'path',.098);
+    }
+    return true;
+  }
   let surveyed;
   if(same(a,street1)&&same(b,[-860,-1059.4])){
     const cut=lerp(a,b,fraction(firstCamera,a,b));
@@ -72,6 +81,26 @@ export function penglaiCarriageway(line,strip,width,lanes){
 // junction at each end and the lateral path to the tracks open. Spacing is approximate.
 export function penglaiMargins({nearby,key,tree,panel,group,beam,P,slab}){
   if(!nearby.has(key(...street1)))return;
+  // Side rails terminate before the crossing. The north entrance on
+  // 2025-11 imagery has white uprights and two short striped posts.
+  const north=[-1054.7,-1179.3],south=[-1064.8,-1158];
+  const at=(d,s)=>along(north,south,d,s);
+  for(const [d,side] of [[2.62,-1],[2.62,1],[20.81,-1],[20.81,1]]){
+    const end=side===-1?12.8:6.25;
+    for(const y of [.21,1.12])beam(P(at(d,side*1.92),y),P(at(d,side*end),y),.038,0xe0e2da);
+    for(let k=1.93;k<=end;k+=.22){
+      const s=side*k;
+      beam(P(at(d,s),.15),P(at(d,s),1.12),.014,0xe7e7e2);
+    }
+    const post=at(d+.55*(d<5?1:-1),side*1.44);
+    beam(P(post,.12),P(post,1.03),.059,0xe0ae46);
+    for(const h of [.39,.60,.81])beam(P(post,h),P(post,h+.10),.061,0x343633);
+  }
+  // Low clipped planting parallel to the grass tracks west of the crossing.
+  for(const [a,b] of [[5,13],[13.1,26.4]]){
+    panel(at(3.8,a),at(3.8,b),.34,.52,1.22,0x688141);
+    panel(at(3.8,a),at(3.8,b),.63,.14,1.18,0x91a359);
+  }
   const southeast=lerp(street1,[-860,-1059.4],fraction(firstCamera,street1,[-860,-1059.4]));
   for(const [a,b,hedge] of [[southeast,street1,true],[street1,[-1064.8,-1158],false],[[-1064.8,-1158],[-1098,-1172.8],true]]){
     const len=length(a,b);
