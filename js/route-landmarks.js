@@ -1,4 +1,4 @@
-import {musicQuay,musicScreen} from './music-quay.js';
+import {musicQuay,musicScreen,dayiQuay} from './music-quay.js?v=dayi';
 import {corridorDetails} from './corridor-details.js?v=corner-1';
 import {fixedModelBounds} from './fixed-model-bounds.js';
 import {cityStreetDetails} from './city-street-details.js';
@@ -25,7 +25,7 @@ import {terraceHeight,westLakeTerrace} from './west-lake-terrace.js';
 import {buildRouteDecks} from './route-decks.js';
 import {whaleWalkEdge} from './whale-trackside.js';
 import {penglaiMargins,penglaiShelters} from './penglai-walk.js?v=pier';
-import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js';
+import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js?v=dayi';
 import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js';
 import {restroomShellKeys} from './panhua-restroom.js';
 import {westLakeShore} from './west-lake-shore.js';
@@ -290,6 +290,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     const facade={panel,beam,slab,P,mix};
     waterfrontBuildings({...facade,nearby,key,group,tree});
     if(nearby.has(key(-129,-777)))musicQuay({P,panel,beam,tree});
+    if(nearby.has(key(-420,-830)))dayiQuay({P,panel,beam});
     if(f.coral.some(p=>nearby.has(key(...p))))coralFrontage(f.coral,facade);
     if(f.terminal.some(p=>nearby.has(key(...p))))terminalEnvelope(f.terminal,facade,streets.roads,points);
     for(const id of ['music','centralMrt','r13East','r13West']){

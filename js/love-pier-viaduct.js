@@ -128,7 +128,17 @@ export function lovePierViaduct({nearby,key,group,beam,panel,P,slab}){
     }
     for(let side=0;side<2;side++){
       const a=prev.side(side),b=next.side(side);
-      if(onFill){
+      if(onFill&&side===1){
+        // February 2026, approach to C12. The quay faces the vertical
+        // retaining wall, not the grassy bank on the opposite side.
+        face(v(a,prev.y),v(b,next.y),v(b,.065),v(a,.065),0xaaa99f);
+        face(v(a,prev.y+.21),v(b,next.y+.21),v(b,next.y),v(a,prev.y),0xc6c6bc);
+        if(last%4===0&&prev.y>.35){
+          const seam=prev.side(1,.008);
+          beam(P(seam,.067),P(seam,prev.y),.019,0x84857e);
+        }
+        quad(f=>f.side(1),f=>f.side(1,-.28),.21,0xd1d2c8);
+      }else if(onFill){
         face(v(a,prev.y-.09),v(b,next.y-.09),v(next.side(side,next.y*.68),.073),v(prev.side(side,prev.y*.68),.073),0x75806b);
       }else{
         const depth=.63;
@@ -156,8 +166,9 @@ export function lovePierViaduct({nearby,key,group,beam,panel,P,slab}){
       face(v(edge,a.y+.24),v(p,b.y+.24),v(p,b.y-.60),v(edge,a.y-.60),0x697e89);
       beam(P(a.side(side,.051),a.y-.59),P(a.side(side,.051),a.y+.22),.055,0x526b75);
     }
-    for(let d=stationWest.start+26;d<westLanding;d+=2.5){
-      const a=frame(d),b=frame(Math.min(d+2.5,westLanding)),edge=a.side(side,-.06),next=b.side(side,-.06);
+    const railEnd=side===1?distance:westLanding;
+    for(let d=stationWest.start+26;d<railEnd;d+=2.5){
+      const a=frame(d),b=frame(Math.min(d+2.5,railEnd)),edge=a.side(side,-.06),next=b.side(side,-.06);
       beam(P(edge,a.y+.20),P(edge,a.y+.99),.040,0xc2c8bf);
       for(const h of [.60,.99])beam(P(edge,a.y+h),P(next,b.y+h),.038,0xc8cfc6);
     }

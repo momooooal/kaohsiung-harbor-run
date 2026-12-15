@@ -17,11 +17,11 @@ export function musicApron(quad){
   band(2.6,9.5,212,231,'quayHex');
   // A separate working apron runs alongside the inland dotted walkway.
   // Preserve the openings from the waterside to the inshore path.
-  band(17.5,180,.8,16,'quayApron');
+  band(17.5,150,.8,16,'quayApron');
   band(17.5,180,16,18,'path');
   band(17.5,21,18,25,'quayHex');
   band(21,180,18,27,'quayHex');
-  for(let w=31;w<180;w+=16)quad(quay(w,1.6),quay(w+.095,1.6),quay(w,15.9),quay(w+.095,15.9),.087,'line');
+  for(let w=31;w<148;w+=16)quad(quay(w,1.6),quay(w+.095,1.6),quay(w,15.9),quay(w+.095,15.9),.087,'line');
 }
 
 export function musicQuay({P,panel,beam,tree}){
@@ -78,13 +78,111 @@ export function musicQuay({P,panel,beam,tree}){
       tube([x,19,.32],[x,19,.356],.091,0xd7d5bf);
     }
   }
-  for(let w=32;w<180;w+=6)for(let i=0;i<8;i++){
+  for(let w=32;w<148;w+=6)for(let i=0;i<8;i++){
     cap([w+i*.48,1.26],[w+(i+1)*.48,1.26],.245,.34,.41,i%2?0x272a2b:0xe3b74d);
   }
   for(const w of [40,56,88,110,134,147]){
     tube([w,28,.07],[w,28,3.46],.088,0x333638);
     tube([w,28,3.46],[w,28,4.56],.094,white);
     tree(...quay(w+3,32),.88,1.08);
+  }
+}
+
+// West of the blacktop, the water's edge changes bearing twice. Distances
+// inland are relative to the mapped edge, not to the runner or the camera.
+// February 2026 sailing centre to Dayi. Furniture spacing is approximate.
+function dock(w,d){
+  const n=w<=257?0:w<=314?-(w-257)*1.5/57:-1.5-(w-314)*.014;
+  return quay(w,n+d);
+}
+
+export function dayiApron(quad){
+  function surface(a,b,lo,hi,material,height=.083){
+    quad(dock(a,lo),dock(a,hi),dock(b,lo),dock(b,hi),height,material);
+  }
+  let start=150;
+  for(const end of [180,257,314,334,470,501]){
+    surface(start,end,.3,16,'dayiPavers');
+    if(start>=180&&start<470)surface(start,end,16,start<334?22:18.4,'path');
+    if(start<470)surface(start,end,1.48,1.61,'yellow',.087);
+    start=end;
+  }
+}
+
+export function dayiQuay({P,panel,beam}){
+  const white=0xe6e8dd,steel=0xb7c0bb,iron=0x3b464b;
+  const post=(w,d,y,z,r,c)=>beam(P(dock(w,d),y),P(dock(w,d),z),r,c);
+  const wall=(a,b,d,y,h,width,c)=>panel(dock(a,d),dock(b,d),y,h,width,c);
+  const ramps=[185,244,302];
+  // White gantries and fenced gangways. Leave the landing on the water
+  // side of the promenade and keep the marina outside navigable space.
+  for(const w of ramps){
+    panel(dock(w,1),dock(w,-15),-.04,.21,2.06,0x87877d);
+    for(const side of [-1,1]){
+      const a=w+side;
+      post(a,1,.045,2.43,.114,white);
+      post(a,.07,.05,2.43,.095,white);
+      for(let i=0;i<8;i++){
+        const d=1-2*i;
+        post(a,d,.04,1.1,.045,white);
+        for(const h of [.2,1.08])beam(P(dock(a,d),h),P(dock(a,d-2),h),.048,white);
+        beam(P(dock(a,d),i%2?.2:1.08),P(dock(a,d-2),i%2?1.08:.2),.042,white);
+      }
+      post(a,-15,.04,1.1,.05,white);
+    }
+    wall(w-1.16,w+1.16,.52,2.4,.17,1.34,white);
+    wall(w-1,w+1,1,1.05,.064,.065,steel);
+    for(let i=-5;i<=5;i++)post(w+i*.175,1,.12,1.07,.024,steel);
+    if(w!==185){
+      wall(w-5.5,w-2,.77,.69,1.2,1.02,0xd1d5ce);
+      wall(w-5.6,w-1.9,.77,1.32,.08,1.14,white);
+      for(let k=0;k<5;k++)wall(w-5.24,w-2.28,1.30,.46+k*.078,.037,.054,0x7a8586);
+    }
+  }
+  for(let w=150;w<445;w+=6){
+    if(ramps.some(r=>w+4>r-(r===185?1.4:6)&&w<r+1.4))continue;
+    for(let i=0;i<8;i++)wall(w+i*.49,w+(i+1)*.49,.85,.23,.30,.46,i%2?0x303335:0xe1b43d);
+    if((w-150)%24===0){
+      post(w+5,.95,.07,.49,.207,0x972d22);
+      post(w+5,.95,.46,.59,.294,0xb93b29);
+    }
+  }
+  for(let w=447;w<=507;w+=2.5){
+    post(w,.75,.065,1.14,.056,white);
+    if(w!==447)for(const y of [.4,.78,1.12])wall(w-2.5,w,.75,y,.052,.064,white);
+  }
+  // Inland side. Keep the full width of the access towards the tram
+  // crossing and Dayi warehouses open between the last bed and the kiosk.
+  for(const [a,b] of [[179,191],[195,211],[214,224],[246,262],[265,281],
+    [285,297],[306,319],[333,349],[352,363],[368,383],[389,404],
+    [408,419],[423,437],[442,459]]){
+    wall(a,b,16.9,.29,.43,1.54,0x995f49);
+    wall(a,b,16.9,.52,.1,1.71,0xd1b491);
+    wall(a+.14,b-.14,16.9,.75,.43,1.43,0x738132);
+    for(let w=a+.4;w<b-.3;w+=1.25){
+      const h=.2+.1*Math.sin(w);
+      wall(w,Math.min(w+1.25,b-.08),16.85,.91,h,1.28,0x96a348);
+    }
+  }
+  for(let i=0;i<4;i++){
+    const a=231+2.56*i;
+    wall(a,a+2.45,16.86,.97,1.79,1.4,i%2?0x748275:0xc7c8b6);
+    wall(a-.03,a+2.48,16.86,1.88,.08,1.54,white);
+    for(const d of [.32,.53,1.42,1.63])wall(a+.19,a+2.2,16.14,d,.078,.06,iron);
+  }
+  for(const a of [330,487]){
+    wall(a-1.38,a+1.38,16.55,2.77,5.4,2.68,0xd9d1bc);
+    for(const y of [2.8,5.55]){
+      wall(a-1.57,a+1.57,16.55,y,.21,3.09,white);
+      for(const d of [15.18,17.92])wall(a-.95,a+.95,d,y-1.22,1.68,.09,0x657378);
+      for(const x of [a-1.4,a+1.4])panel(dock(x,15.65),dock(x,17.45),y-1.22,1.68,.085,0x657378);
+    }
+  }
+  for(const w of [182,242,300,321,390,440,470]){
+    const d=w===470?18:15.56;
+    post(w,d,.08,4.24,.095,iron);
+    wall(w-.11,w+1.1,d,4.19,.12,.24,iron);
+    wall(w+.42,w+1.06,d,4.1,.085,.2,white);
   }
 }
 
