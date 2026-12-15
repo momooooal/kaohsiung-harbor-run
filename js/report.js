@@ -13,10 +13,19 @@ import {stationExits,stationExitById} from '../data/station-exits.js';
 export function reportMap(route){
  if(!route?.published || route.status!=='verified' || route.kind!=='activity')return ()=>{};
  const host=document.createElement('section');host.className='wrap activity-guide';
- host.innerHTML='<header><div class="eyebrow">港灣踩線</div><h2></h2><p class="activity-meta"></p></header><p class="assembly"></p><div class="stop-list" aria-label="聚焦沿途地點"></div><div class="activity-map" aria-label="港灣踩線去回程圖"></div><p class="stop-detail" aria-live="polite"></p><h3>踩線當日的寄物與補給</h3><div class="activity-services"></div>';
+ host.innerHTML='<header><div class="eyebrow">港灣踩線</div><h2></h2><div class="activity-overview"><p class="activity-meta"><span class="activity-date"></span> <span class="activity-distance"></span></p></div></header><p class="assembly"></p><div class="stop-list" aria-label="聚焦沿途地點"></div><div class="activity-map" aria-label="港灣踩線去回程圖"></div><p class="stop-detail" aria-live="polite"></p><h3>踩線當日的寄物與補給</h3><div class="activity-services"></div>';
  document.querySelector('.page-intro').after(host);
  host.querySelector('h2').textContent=route.name;
- host.querySelector('.activity-meta').textContent=route.activityDate+'　·　'+route.activityDistanceLabel;
+ host.querySelector('.activity-date').textContent=route.activityDate;
+ host.querySelector('.activity-distance').textContent=route.activityDistanceLabel;
+ if(route.gpx){
+   const download=document.createElement('a');
+   download.className='btn dark activity-gpx';
+   download.href=route.gpx;
+   download.download='';
+   download.innerHTML='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"/></svg>下載實跑GPX';
+   host.querySelector('.activity-overview').append(download);
+ }
  host.querySelector('.assembly').textContent=route.assembly;
  for(const [name,copy] of route.services){
    const card=document.createElement('article'),h=document.createElement('h4'),p=document.createElement('p');

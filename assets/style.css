@@ -1390,7 +1390,12 @@ body:has(#game-stage, #preview-controls:not([hidden])) .site-header {
 #survey-results:not(.empty-box){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.4rem 2.4rem}
 #discussion-results article+article{margin-top:1rem}
 .activity-guide{padding-block:clamp(20px,4vw,52px)}
-.activity-guide h2{margin:.25em 0}.activity-meta{font-weight:700;color:#0b665d}
+.activity-guide h2{margin:.25em 0}
+.activity-overview{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;margin-bottom:1rem}
+.activity-meta{display:flex;flex-wrap:wrap;column-gap:.5em;margin:0;font-weight:700;color:#0b665d}
+@media(min-width:360px){.activity-distance::before{content:'·';margin-right:.5em}}
+.activity-gpx{white-space:nowrap}
+@media(max-width:540px){.activity-gpx{width:100%}}
 .stop-list{display:flex;gap:.45rem;flex-wrap:wrap;margin:1rem 0}
 .stop-list button{padding:.6rem .85rem;border:1px solid #7b9993;border-radius:5px;background:white;color:#153f3c;cursor:pointer;font:inherit}
 .stop-list [aria-pressed=true]{background:#124f48;color:white}

@@ -8,7 +8,7 @@ import {recommendationsPage,mountRecommendations,recommendationsUrl} from './rec
 import {gpxPage,mountGpx} from './gpx.js?v=stop10';
 import { friendlyDirectory } from './friendly-directory.js';
 import {notesSection} from './field-notes.js';
-import {reportMap,ride} from './report.js';
+import {reportMap,ride} from './report.js?v=bay-gpx';
 import { loadData, publicItems, safeImagePath } from './data.js';
 import { mountMap } from './map.js';
 import { mountExplore } from './explore.js';
