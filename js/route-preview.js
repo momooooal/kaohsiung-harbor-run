@@ -11,7 +11,7 @@ import {harborServices, endpointActions} from './harbor-services.js?v=pier';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=park-3';
-import {bindRouteDecks,deckHeight} from './route-decks.js';
+import {bindRouteDecks,deckHeight,dolphinDescent} from './route-decks.js?v=run-slope';
 import {terraceEdge} from './west-lake-terrace.js';
 import {centralGroundLegs} from '../data/ground-passages.js';
 import {visionTurn} from './vision-course.js';
@@ -146,7 +146,7 @@ export function mountPreview(data,route,sectionId){
   const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight,stationModule,shihjiaModule,recordedLane,recording;try{
     audit=await loadAudit(route.variantId);
     if(harbor){
-      const run=await import('./recorded-harbor.js?v=run-kw2');
+      const run=await import('./recorded-harbor.js?v=run-slope');
       recordedLane=run.recordedLane;
       [stationModule,shihjiaModule,recording]=await Promise.all([
       import('./r6-station-visit.js?v=service-entry-1'),import('./r7-visit.js?v=r7-2'),run.recordedRun()
@@ -159,7 +159,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&harbor)clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=run-kw2'));({mappedSurroundings}=await import('./preview-surroundings.js?v=run-kw2'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=pier'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=run-slope'));({mappedSurroundings}=await import('./preview-surroundings.js?v=run-slope'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=pier'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -186,6 +186,7 @@ export function mountPreview(data,route,sectionId){
   const streetAt=centralPosition(course,rawIndices,laneIndices,fullLengths);
   const inherited=edges=>run?run.source.map(i=>i==null?undefined:edges[i]):edges;
   const deckEdges=inherited(bindRouteDecks(raw,project,savedLane.rawIndices,savedLane.laneIndices));
+  if(run)dolphinDescent.forEach((edge,j)=>{deckEdges[run.descentStart+j]=edge;});
   const visionLandings=route.variantId==='heart-5'?bindVisionLandings(raw,rawIndices,laneIndices):[];
   const terraceEdges=[];
   if(route.variantId==='heart-5'){

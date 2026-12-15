@@ -19,7 +19,7 @@ import {chenggongSouthFootprints} from './chenggong-south.js';
 import {surfaceTexture} from './daylight.js';
 import {streetFrontages} from './street-frontages.js';
 import streets from '../data/route-streets.js';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=run-kw2';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=run-slope';
 import {theatreKey} from './r9-park-features.js';
 import {addRouteArchitecture} from './route-architecture.js?v=run-c8';
 import {aozihdiArcade,isAozihdiArcade} from './aozihdi-arcade.js';
@@ -90,6 +90,7 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false){
  for(const key of kaixuanRoofKeys)covered.add(key);
  for(const key of terminalRoofKeys)covered.add(key);
  covered.add(haibianArcadeKey);
+ covered.add('-92,-992'); // Elevated gallery, also present in preview-context.
  covered.add(steelTowerKey);
  for(const key of retailBuildingKeys)covered.add(key);
  for(const key of c6RoofKeys)covered.add(key);

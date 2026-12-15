@@ -27,7 +27,13 @@ function level(way,d,length){
 }
 const spans=new Map(),edges=[];
 const c6Bridge=c6WestPath.slice(1,3).map(([lat,lon])=>[(lon-120.29)*102820,(22.61-lat)*110750]);
-for(const [id,line] of [...Object.entries(deckWays),['472258210',c6Bridge]]){
+// The mapped south branch stops before the end of the rails. The
+// 2025-11 walk exits onto the hexagonal plaza between panoramas
+// EthlGzWGnoHRhyr1oiUm1A and Aw1APnvQWBDMmKm-v2CluQ. The 2026-02
+// reverse view and P3022–3029 locate this turn beside the white forks.
+// Extend only the scene deck. Do not change the mapped source way.
+for(const [id,mapped] of [...Object.entries(deckWays),['472258210',c6Bridge]]){
+  const line=id==='1019915763'?[...mapped,[-65.4,-979.2],[-71.5,-977.9]]:mapped;
   const chain=[0],width=id==='71001367'?3.6:id==='1019915763'?3.4:id==='472258210'?3:2.5;
   const directions=line.slice(1).map((p,i)=>{
     const dx=p[0]-line[i][0],dz=p[1]-line[i][1],len=Math.hypot(dx,dz);
@@ -46,6 +52,8 @@ for(const [id,line] of [...Object.entries(deckWays),['472258210',c6Bridge]]){
     edges.push({span,a,b,i,len,point,height,dx:directions[i][0],dz:directions[i][1]});
   }
 }
+// Use these very edges for the mesh, guide, height and lateral limit.
+export const dolphinDescent=edges.filter(e=>e.span.id==='1019915763'&&e.i>=29);
 function near(p,q){return Math.hypot(p.x-q[0],p.z-q[1])<.20;}
 // Elevate an avatar only on an adopted pair of deck vertices. A nearby path
 // can pass underneath the same x/z position.
@@ -121,6 +129,18 @@ export function buildRouteDecks({nearby,key,group,beam,panel,P}){
           const elbow=at(lo,side+sign*.20,.75);
           beam(base,elbow,.057,0xe2e3d9);beam(elbow,top,.069,0xe7e8df);
         }else beam(base,top,.045,0x7c8282);
+        if(span.id==='1019915763'&&i>=29){
+          // Low kick rail and inclined handrail seen from the landing.
+          const out=side+sign*.16;
+          beam(at(lo,out,1.31),at(hi,out,1.31),.036,0xa0a5a4);
+          beam(top,at(lo,out,1.31),.033,0x787d7c);
+          beam(at(lo,side,.12),at(hi,side,.12),.06,0x878e8e);
+          for(const h of [.26,.56,.86])beam(at(lo,side,h),at(hi,side,h),.012,0x626767);
+          if(e===dolphinDescent.at(-1)&&j===n-1){
+            beam(at(hi,side,0),at(hi,side,1.08),.05,0x7c8282);
+            beam(at(hi,side,1.08),at(hi,out,1.31),.04,0x787d7c);
+          }
+        }
         for(const h of wood?[.22,.39,.55,.72,.88,1.08]:[.41,.71,1.08]){
           const offset=side+sign*h*(wood?.12:0);
           beam(at(lo,offset,h),at(end,offset,h),h===1.08?.055:.025,wood?0xeae9e1:0x858b89);

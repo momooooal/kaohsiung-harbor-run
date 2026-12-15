@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {previewCourse,clearanceGeometry} from '../js/preview-course.js';
 import {assemblePreviewLane} from '../js/preview-lane.js';
 import clear from '../data/preview-clearance.js';
+import {deckHeight,dolphinDescent} from '../js/route-decks.js';
 import {readRun,recordedLane} from '../js/recorded-harbor.js';
 
 const ctx=vm.createContext({});
@@ -28,7 +29,7 @@ const {main,mainLengths,spans,source,full,forkIndex,joinIndex}=run;
 assert.ok(main[0].equals(project(track[0])));
 assert.ok(main.at(-1).distanceTo(project(track.at(-1)))<2); // clear the station sidewall
 assert.ok(mainLengths.every((d,i)=>i===0?d===0:d>mainLengths[i-1]));
-assert.ok(Math.abs(mainLengths.at(-1)-11671.74)<.1);
+assert.ok(Math.abs(mainLengths.at(-1)-11636.48)<.1);
 assert.deepEqual(spans.map(s=>s.end),[70,444,482,503,712,727,901,1122,1428,1475,
   1707,1817,2060,2291,2540,2810,2924,3023,3166,3456,3641,3779,4076,4390,4738]);
 assert.ok(spans.every((s,i)=>s.at>(spans[i-1]?.at??0)));
@@ -41,7 +42,23 @@ for(const a of run.accesses){
   assert.ok(main.includes(a.join)&&!main.includes(a.points.at(-1)),a.id);
 }
 assert.equal(source.length,full.length-1);
-for(const i of [352,353,354,355,356,414,431,439])assert.ok(source.includes(i));
+for(const i of [352,353,354,355,356,414,431])assert.ok(source.includes(i));
+// The west fork follows the concert hall ramp to grade. A warning may
+// survive a change of branch, but the other branch's elevation may not.
+let level=3.35;
+for(const [i,edge] of dolphinDescent.entries()){
+  const j=run.descentStart+i;
+  assert.equal(edge.span.id,'1019915763');
+  assert.equal(source[j],null);
+  assert.equal(run.advisories[j],434);
+  assert.ok(Math.hypot(full[j].x-edge.a[0],full[j].z-edge.a[1])<.05);
+  assert.deepEqual([full[j+1].x,full[j+1].z],edge.b);
+  assert.ok(Math.abs(level-deckHeight(edge,...edge.a))<.001);
+  const down=deckHeight(edge,...edge.b);
+  assert.ok(down<level);
+  level=down;
+}
+assert.ok(Math.abs(level)<.001);
 for(let j=483;j<=486;j++){
   const edge=run.oldToNew[j];
   assert.equal(source[edge],null);

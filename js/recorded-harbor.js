@@ -1,3 +1,4 @@
+import {dolphinDescent} from './route-decks.js?v=run-slope';
 import {stationExits,exitPoint} from '../data/station-exits.js';
 import {linhaiPoint} from './linhai-street.js?v=pier';
 import {quay} from './music-quay.js?v=p2';
@@ -163,10 +164,20 @@ export function recordedLane(lane,track,project){
   keep(414,415);
   advise(oldToNew[414]-1,412);
   mark(2924,'珊瑚礁群・海豚步道東端');
-  keep(416,440);mark(3023,'海豚步道・真愛碼頭');
-  keep(441,441);
-  line([[-92.7,-986.3],[-79,-982.4],[-67,-976],[-54,-959],[-42,-941],
-    [-38.1,-928],[-39.1,-909.7],[-52.5,-880.3],[-93,-799],[-117,-757.9],[-141,-725],[-143.4,-718.7],[-148.9,-713.2],
+  keep(416,435);
+  // P2996–3029 descend toward the concert hall rather than turning
+  // onto the shorter branch toward the tram. Reuse the slope advisory
+  // but not the other branch's floor. Turn only beyond both handrails.
+  const descentStart=full.length-1;
+  line(dolphinDescent.map(edge=>edge.b));
+  advise(descentStart,434);
+  mark(3023,'海豚步道・真愛碼頭');
+  // P3030–3057 cut the concert hall's re-entrant corners. Follow its
+  // paved east apron outside the surveyed shell, past the end post.
+  line([[-72.7,-977.6],[-73.1,-977],[-72.4,-976.3],[-70,-975.6],[-69.1,-969.4],
+    [-63.4,-964.8],[-62,-959],[-56.7,-953],[-52.1,-952.4],[-46.5,-946.3],
+    [-46.5,-940.9],[-40.9,-933.8],[-38.1,-928],[-39.1,-909.7],[-42.8,-897.3]]);
+  line([[-52.5,-880.3],[-93,-799],[-117,-757.9],[-141,-725],[-143.4,-718.7],[-148.9,-713.2],
     [-156,-709.1],[-174,-716],[-199,-727]]);
   mark(3166,'海音館外側・大義碼頭');
   line([[-372.7,-812.9],[-556.3,-905.1],[-561.2,-911.3]]);
@@ -276,7 +287,7 @@ export function recordedLane(lane,track,project){
     approach('ruh5','路人咖啡五號店','大義碼頭・路人咖啡路口',476,468,'從碼頭轉入倉庫間的步道，沿店面走到咖啡店。'),
     approach('ice','福泉冰店','輪渡站・福泉冰店路口',544,539,'沿濱海一路南側綠色標線前往店外，經巷口請留意車輛。')
   ];
-  return {full,fullLengths,main,mainLengths,origin:0,forkIndex,joinIndex,source,spans,accesses,advisories,
+  return {full,fullLengths,main,mainLengths,origin:0,forkIndex,joinIndex,source,spans,accesses,advisories,descentStart,
     dismount:i=>i>=crossing&&i<warehouseEnd,
     oldToNew,rawIndices:lane.rawIndices,laneIndices:lane.laneIndices.map(i=>oldToNew[i]),
     atOld:i=>mainLengths[shrink(oldToNew[i])],

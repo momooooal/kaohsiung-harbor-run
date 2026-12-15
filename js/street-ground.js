@@ -229,6 +229,12 @@ export function streetGround(parent,points){
       diffuseColor.rgb=vec3(.42,.43,.42)*(.76+.65*grain);
       diffuseColor.rgb*=1.-.23*smoothstep(.45,.49,edge)*(1.-smoothstep(.14,.5,max(fwidth(p.x),fwidth(p.y))));`);
   };
+  if(near.has(key(-71,-978))){
+    // Walk off the end onto the continuous hexagonal plaza.
+    quad([-96,-990],[-96,-964],[-56,-990],[-56,-964],.082,'quayHex');
+    quad([-91,-964],[-79,-938],[-31,-964],[-30,-938],.082,'quayHex');
+    quad([-79,-938],[-60,-899],[-30,-938],[-31,-899],.082,'quayHex');
+  }
   finish('zhongshanPavers','concrete_pavement_02.jpg',0xc8c6be);
   finish('shihjiaLawnPavers','concrete_pavement_02.jpg',0xc9bfa5);
   lawnPaverMaterial(materials.get('shihjiaLawnPavers'));
