@@ -4,7 +4,7 @@ import {aboutPage,mountAbout} from './about.js?v=steps-1215';
 import {communityPage,mountCivic} from './civic.js?v=survey-1215';
 import {previewPage,mountPreview} from './route-preview.js?v=run-c8';
 let catalog;
-import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=hamasen-ice-1215';
+import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=fuquan-label-1215';
 import {gpxPage,mountGpx} from './gpx.js?v=stop10';
 import { friendlyDirectory } from './friendly-directory.js';
 import {notesSection} from './field-notes.js';

@@ -11326,6 +11326,7 @@
       "services": [
         {
           "type": "water",
+          "publicLabel": "補給",
           "evidence": [
             {
               "sourceId": "card-0",
@@ -11341,7 +11342,7 @@
             {
               "kind": "project-contact",
               "checkedAt": "2026-12-15",
-              "note": "專案方確認福泉冰店提供補給與飲水。"
+              "note": "專案方指定福泉冰店的服務僅標示為「補給」。"
             }
           ],
           "status": "verified",
