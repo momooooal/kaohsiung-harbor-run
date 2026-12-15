@@ -9,8 +9,9 @@ import {ferryStreet,detailedFerryBuildings} from './ferry-street.js?v=pier';
 import {binhaiStreetShell} from './binhai-east-frontage.js';
 import {formerPlantFootprints} from '../data/shihjia-zhongshan-aprons.js';
 import {walkingScenery} from './walking-scenery.js';
+import {northBase} from './xinguang-north.js';
 import {addRouteArchitecture} from './route-architecture.js?v=run-c8';
-import {walkingCorridors,streetShells} from './walking-corridors.js';
+import {walkingCorridors,streetShells} from './walking-corridors.js?v=run-arcade';
 import infill from '../data/walking-infill.js';
 import environment from '../data/walking-environment.js';
 import legs from '../data/walking-legs.js';
@@ -66,7 +67,7 @@ export function walkingCity(start=0, contextOnly=false, replaced=shihjiaSchoolFo
     return [5.9+Math.abs(x*13+z*7)%4*2.85,points];
   })).filter(([,points])=>!replaced.has(points[0].join())&&points[0].map(Math.round).join()!==shihjiaTowerKey&&!stationFootprints.has(points[0].join())&&!undergroundBuildings.has(points[0].join())).map(record=>contextOnly?binhaiStreetShell(record):record);
   const detailLegs=routePoints?[{path:routePoints.map(p=>[p.x,p.z])}]:legs;
-  const centerArchitecture=addRouteArchitecture(scene,buildings,detailLegs,profiles,contextOnly);
+  const centerArchitecture=addRouteArchitecture(scene,contextOnly?buildings.filter(([,ring])=>!northBase(ring)):buildings,detailLegs,profiles,contextOnly);
   let coffee=null;
   if(contextOnly){
     // C8 south-east corner, along the surveyed 19 m waterfront wall.
@@ -78,12 +79,16 @@ export function walkingCity(start=0, contextOnly=false, replaced=shihjiaSchoolFo
   buildings.forEach(([h,points,kind],i)=>{
     if(['hall','shelter','station-entry','rail-museum'].includes(kind)||detailedFerryBuildings.has(points[0].join()))return;
     const [x,z]=points[0],parkHouse=h===8&&Math.hypot(x-1980,z-716)<76;
+    const arcade=contextOnly&&northBase(points);
     const record=mappedBuilding(points[0]);
     if(!kind&&!profiles.has(points[0].join()))h=mappedHeight(record,h);
     if(contextOnly)h=chenggongApartmentHeight(points[0])??h;
     if(parkHouse)h=3.45;
     const shell=streetShells.get(points[0].join());
     if(shell==='redTile')h=13.4;
+    // The eastern outlines include part of the loading bays. Bring only
+    // their overhanging street edge back to the photographed pier line.
+    if(arcade&&arcade[2])points=points.map(([u,v])=>[u,Math.min(v,arcade[2]-.36*u)]);
     style=0;polygon(points,h,record?.['roof:colour']?tint(mappedColour(record['roof:colour'],0xc4b9ac)):roof);
     const profile=kind||profiles.get(points[0].join())||(record?.building==='warehouse'?'warehouse':'');
     style=parkHouse?7:x===2017&&z===1360?6:profile==='warehouse'?3:profile==='terminal'?5:2;
@@ -100,17 +105,16 @@ export function walkingCity(start=0, contextOnly=false, replaced=shihjiaSchoolFo
       }
     }
     // Xinguang north arcade: the roof footprints overhang the shop windows.
-    const arcade=contextOnly&&['1209,-155','1160,-138'].includes(points[0].join());
-    const base=arcade?4.6:kind==='elevated'?5:shell==='arcade'?3.15:0;
+    const base=arcade?arcade[0]:kind==='elevated'?5:shell==='arcade'?3.15:0;
     if(base&&kind!=='elevated'){
       // Recess the store line inside the footprint; the tower stays above the arcade.
       const cx=points.reduce((s,p)=>s+p[0],0)/points.length,cz=points.reduce((s,p)=>s+p[1],0)/points.length;
-      const inset=points.map(([x,z],j)=>{
+      const inset=points.map(([x,z])=>{
         if(!arcade)return [cx+.78*(x-cx),cz+.78*(z-cz)];
-        if(j!==0&&j!==3)return [x,z];
-        const [u,v]=points[j===0?1:2];
-        const t=(267.5-z-.36*x)/(v-z+.36*(u-x));
-        return [x+t*(u-x),z+t*(v-z)];
+        // Only recess the street-facing part of the ground floor. Keep
+        // side streets and rear courts intact, including non-rectangular lots.
+        const d=Math.max(0,z+.36*x-arcade[1])/(1+.36*.36);
+        return [x-.36*d,z-d];
       });
       style=0;polygon(points,base,tint(0x8e8273));
       inset.forEach((a,j)=>{const b=inset[(j+1)%inset.length],c=tint(0x55615c);tri(vert(a,0),vert(b,0),vert(a,base),c);tri(vert(a,base),vert(b,0),vert(b,base),c)});

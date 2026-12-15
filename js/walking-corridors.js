@@ -180,6 +180,9 @@ export function walkingCorridors(scene,scenery,sharedGround=false){
     [534.56,-708.22,249.44,shengpingAlley],[-1271.38,-1276.71,305.54,railwayGreen],
     [-2065.10,-1290.78,5.31,boatBasin],[-1792.72,-1399.80,122.15,marketJunction]
   ]){
+    // In the route scene this old row of shutters sits in front of the
+    // real shops, across the parking bays. Keep it in standalone walks.
+    if(sharedGround&&build===xinguangStreet)continue;
     const kit=streetKit(scene,materials,geometries,textures,x,z,bearing);build(kit,sharedGround);groups.push(kit.finish());
   }
   return {center(x,z){for(const g of groups)g.visible=Math.hypot(g.position.x-x,g.position.z-z)<230},dispose(){for(const t of textures.values())t.dispose()}};

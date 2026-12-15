@@ -1,3 +1,4 @@
+import {northWalk} from './xinguang-north.js';
 import {dolphinDescent} from './route-decks.js?v=run-slope';
 import {stationExits,exitPoint} from '../data/station-exits.js';
 import {linhaiPoint} from './linhai-street.js?v=pier';
@@ -133,11 +134,9 @@ export function recordedLane(lane,track,project){
   // then cross back on the north zebra, not the outbound crossing.
   keep(311,314);
   // Keep to the north arcade. P1888–1953 drifts behind the glazing.
-  line([[1285,-189],[1260,-180],[1250,-176.2],[1208,-160.8],[1201,-158],
-    [1160,-143],[1155,-141],[1128,-130],[1119.8,-130],[1110.2,-125.4],[1100,-120.5],
-    [1096.9,-118.1],[1028.9,-93.1],[981.3,-75.1],[957.5,-66.2]]);
+  line(northWalk.slice(0,-1));
   mark(2060,'新光路北側・往成功二路');
-  line([[953.2,-66],[945.7,-73.8],[931,-69.2],[916.8,-67.9]]);
+  line([northWalk.at(-1),[945.7,-73.8],[931,-69.2],[916.8,-67.9]]);
   trace(2086,2127);
   line([[792,-13.8],[783,-11.2],[777,-9.9]]);
   trace(2150,2185);

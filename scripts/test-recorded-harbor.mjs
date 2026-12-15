@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {previewCourse,clearanceGeometry} from '../js/preview-course.js';
 import {assemblePreviewLane} from '../js/preview-lane.js';
 import clear from '../data/preview-clearance.js';
+import {northWalk} from '../js/xinguang-north.js';
 import {deckHeight,dolphinDescent} from '../js/route-decks.js';
 import {readRun,recordedLane} from '../js/recorded-harbor.js';
 
@@ -29,7 +30,7 @@ const {main,mainLengths,spans,source,full,forkIndex,joinIndex}=run;
 assert.ok(main[0].equals(project(track[0])));
 assert.ok(main.at(-1).distanceTo(project(track.at(-1)))<2); // clear the station sidewall
 assert.ok(mainLengths.every((d,i)=>i===0?d===0:d>mainLengths[i-1]));
-assert.ok(Math.abs(mainLengths.at(-1)-11636.48)<.1);
+assert.ok(Math.abs(mainLengths.at(-1)-11635.92)<.1);
 assert.deepEqual(spans.map(s=>s.end),[70,444,482,503,712,727,901,1122,1428,1475,
   1707,1817,2060,2291,2540,2810,2924,3023,3166,3456,3641,3779,4076,4390,4738]);
 assert.ok(spans.every((s,i)=>s.at>(spans[i-1]?.at??0)));
@@ -43,6 +44,19 @@ for(const a of run.accesses){
 }
 assert.equal(source.length,full.length-1);
 for(const i of [352,353,354,355,356,414,431])assert.ok(source.includes(i));
+// P1818–2060: the return from the gym stays on the north side. Keep
+// the Ziqiang crosswalk and the 85 Tower forecourt separate from bays.
+const northIndex=full.findIndex(p=>p.x===northWalk[0][0]&&p.z<0);
+assert.ok(northIndex>0);
+for(const [i,[x,z]] of northWalk.entries()){
+  const p=full[northIndex+i];
+  assert.equal(p.x,x);
+  assert.equal(p.z,z);
+  if(i)assert.ok(x<northWalk[i-1][0]);
+  if(x>=1125)assert.ok(z+.36*x>271&&z+.36*x<275);
+  if(x>=958&&x<=1097)assert.ok(z+.36*x>276&&z+.36*x<279);
+}
+assert.deepEqual(northWalk.slice(11,14).map(p=>p[0]),[1119.8,1110.2,1100]);
 // The west fork follows the concert hall ramp to grade. A warning may
 // survive a change of branch, but the other branch's elevation may not.
 let level=3.35;

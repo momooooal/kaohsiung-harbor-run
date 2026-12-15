@@ -10,6 +10,7 @@ import {whaleReserveGround,whaleWalkVerge} from './whale-light-rail.js';
 import {whaleParkingGround} from './whale-parking-landing.js';
 import {musicApron,dayiApron} from './music-quay.js?v=p2';
 import {fishGround} from './fishing-port.js';
+import {northPaving} from './xinguang-north.js';
 import {portGround} from './kw2.js';
 import {promenadeGround} from './dayong-walk.js';
 import {warehouseWalk} from './pier-two.js';
@@ -139,6 +140,21 @@ export function streetGround(parent,points){
   };
   finish('gravel','aerial_grass_rock.jpg',0xaca99d);
   finish('slabs','concrete_pavement_02.jpg',0xc3c0b9);
+  if(near.has(key(1110,-127))){
+    finish('northSlate','concrete_pavement_02.jpg',0xc6cbc9);
+    materials.get('northSlate').onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        vec2 p=mat2(.941,.339,-.339,.941)*vUv*5./vec2(.57,.31);
+        float fade=1.-smoothstep(.18,.55,max(fwidth(p.x),fwidth(p.y)));
+        p.x+=mod(floor(p.y),2.)*.5;
+        vec2 joint=abs(fract(p)-.5);
+        float grain=dot(diffuseColor.rgb,vec3(.21,.72,.07));
+        float shade=sin(dot(floor(p),vec2(3.52,5.19)));
+        diffuseColor.rgb=vec3(.407,.425,.436)*(.78+.71*grain);
+        diffuseColor.rgb*=1.+fade*(.053*shade-.29*smoothstep(.452,.493,max(joint.x,joint.y)));`);
+    };
+    northPaving(quad);
+  }
   finish('restroomConcrete',null,0xcfcbc0);
   finish('showcasePavers','concrete_pavement_02.jpg',0xbcbdbc);
   materials.get('showcasePavers').onBeforeCompile=shader=>{
@@ -338,14 +354,7 @@ export function streetGround(parent,points){
   if(near.has(key(696,-22))){
     strip([[687.8,-25.2],[691,-23.7],[695.3,-21.7],[749.5,3.5],[766.5,2.9],[792,-9.6]],2.62,'slabs',.097);
   }
-  if(near.has(key(1200,-159))){
-    // Broad floor under the north-side arcade, interrupted by lane 46.
-    for(const [a,b] of [[1155,1201],[1208,1255]]){
-      const row=k=>[[a,k-.36*a],[b,k-.36*b]];
-      strip(row(271.9),8.3,'slabs',.096);
-      strip(row(276.58),.29,'slabs',.099);
-    }
-  }
+
   if(near.has(key(224,-532)))whaleReserveGround(quad);
   if(near.has(key(2445,1300))||near.has(key(1936,1481)))kaixuanLinkGround(quad,strip);
   if(near.has(key(1710,1534)))dreamTimesGround(quad,strip);

@@ -1,3 +1,4 @@
+import {northFrontage} from './xinguang-north.js';
 import portBlocks from '../data/walking-blocks.js';
 import {musicQuay,musicScreen,dayiQuay} from './music-quay.js?v=p2';
 import {fishFront} from './fishing-port.js';
@@ -173,27 +174,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
         }
       }
     }
-    if(nearby.has(key(1200,-159))){
-      // Recessed granite piers, soffits and glazing seen across Xinguang.
-      const at=(x,b=267.7)=>[x,b-.36*x];
-      for(const [a,b,n] of [[1156.7,1197.2,7],[1206,1248.3,8]]){
-        panel(at(a,270),at(b,270),4.42,.24,5.4,0xaea798);
-        panel(at(a),at(b),.27,.41,.21,0x595959);
-        for(let i=0;i<n;i++){
-          const l=a+(b-a)*i/n,r=a+(b-a)*(i+1)/n;
-          panel(at(l),at(r),2.05,3.16,.11,i%3?0x547582:0x324953);
-          panel(at(l,268),at(r,268),3.95,.69,.46,i%2?0x918472:0x695644);
-          panel(at(l,267.83),at(r,267.83),2.88,.07,.09,0xd3cfc6);
-          for(let j=0;j<4;j++){
-            const x=l+(r-l)*j/4;
-            panel(at(x,267.85),at(x+.06,267.85),2.1,3.26,.07,0xc0c7c4);
-          }
-          panel(at(l,270),at(l+.58,270),2.2,4.38,.62,0xaca292);
-          panel(at(l,270),at(l+.62,270),.41,.65,.69,0x625e55);
-          panel(at(l+1,271.6),at(r-.8,271.6),4.27,.08,.21,0xfff3d6);
-        }
-      }
-    }
+    if(nearby.has(key(1110,-127)))northFrontage({group,panel,beam,P,tree});
     shihjiaStreetDetails({nearby,key,group,panel,tree});
     wangParkGallery({nearby,key,slab,panel,beam,P});
     oppositeFrontage({nearby,key,group,slab,panel,beam,P,tree});
