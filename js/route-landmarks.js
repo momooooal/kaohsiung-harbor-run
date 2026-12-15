@@ -44,7 +44,7 @@ import {drawVisionBridge} from './vision-bridge.js';
 import {xintianCornerScreen} from './xintian-corner.js';
 import {kaixuanLinkStructures,kaixuanRoofKeys} from './kaixuan-link-scene.js';
 import {shidaiSouthTwoControl} from './shidai-west-frontage.js';
-import {dreamTimesStructures} from './dream-times-walk.js';
+import {dreamTimesStructures} from './dream-times-walk.js?v=run-mall';
 import {shihjiaStreetDetails} from './shihjia-zhongshan-scene.js';
 import {wangParkGallery,parkGalleryKey} from './wang-park-frontage.js';
 import {oppositeFrontage} from './shihjia-opposite-frontage.js';

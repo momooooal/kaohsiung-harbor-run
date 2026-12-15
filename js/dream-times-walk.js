@@ -168,6 +168,27 @@ export function dreamTimesStructures({nearby,key,group,panel,beam,P,tree}){
   }
   for(const s of [12,27,42,57,72,87,104,119,135,153,170,185,202,219,237,252,268,284,300,317,333])
     palm(s,s>108&&s<216?-41:-29,11+.7*Math.cos(s*.12));
+  // Looking toward the mall from the road, April 2024, PttwCNmkonsbpRby-VPktg
+  // through iRafC4lufhJpJrIxc5Fjyw. Low interrupted kerb beds, palms set back
+  // from the walking strip and branched lamps along the glass-fronted wing.
+  for(const [a,b] of [[9,15],[22,31],[42,50],[58,64],[73,81],[88,96],[103,108]]){
+    const r=-23.91;
+    panel(at(a,r),at(b,r),.182,.16,1.26,0x989587);
+    panel(at(a+.12,r),at(b-.12,r),.31,.20,1.09,0x616c37);
+    for(let s=a+.35;s<b-.3;s+=.66)
+      panel(at(s-.3,r),at(s+.3,r),.46+.05*Math.sin(s),.23,1.05,0x89944d);
+  }
+  for(const s of [18,53,85,112]){
+    const r=-24.1,base=at(s,r);
+    beam(P(base,.10),P(base,7.5),.094,0x86887d);
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3;
+      const tip=at(s+1.22*Math.cos(a),r+1.22*Math.sin(a));
+      beam(P(base,6.45),P(tip,7.42),.049,0xc9c6ae);
+      panel(at(s+.32*Math.cos(a),r+.32*Math.sin(a)),tip,7.39,.1,.31,0xe6dfc8);
+    }
+  }
+  for(const s of [18,39,63,92])tree(...at(s,-33.8),.81,.94);
   for(const [beds,offset] of [[nearBeds,15.6],[rearBeds,33.1]]){
     for(const [a,b] of beds)for(let s=a+4;s<b-2;s+=13)tree(...at(s,offset),.73,.96);
   }

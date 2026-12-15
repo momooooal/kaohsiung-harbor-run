@@ -2,7 +2,7 @@ import {contactPage,mountContact} from './contact.js?v=managed-4';
 import {publicRoutes} from './public-routes.js';
 import {aboutPage,mountAbout} from './about.js';
 import {communityPage,mountCivic} from './civic.js?v=participate-20261207';
-import {previewPage,mountPreview} from './route-preview.js?v=run-r7';
+import {previewPage,mountPreview} from './route-preview.js?v=run-mall';
 let catalog;
 import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=gpx-tabs-1215';
 import {gpxPage,mountGpx} from './gpx.js';

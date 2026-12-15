@@ -32,10 +32,79 @@ export function startApron(track,project){
   });
 }
 
+// Keep two separate indices. Only exact consecutive old edges inherit a
+// clearance/audit or a bridge deck. New parts never borrow the nearest edge.
+// The recorded numbers below count trkpt from 1 in route order, not time.
 export function recordedLane(lane,track,project){
-  const lead=startApron(track,project);
-  const full=lead.concat(lane.full),main=lead.concat(lane.main);
-  return {...lane,full,main,fullLengths:stationsAlong(full),mainLengths:stationsAlong(main),
-    origin:0,laneIndices:lane.laneIndices.map(i=>i+lead.length),
-    forkIndex:lane.forkIndex+lead.length,joinIndex:lane.joinIndex+lead.length};
+  const full=[],source=[],oldToNew=[],spans=[];
+  const vector=([x,z])=>new THREE.Vector3(x,0,z);
+  let lastSource;
+  function append(p,old){
+    if(full.length&&full.at(-1).distanceToSquared(p)<.00004){
+      if(old!==undefined)oldToNew[old]=full.length-1;
+    }else{
+      if(full.length)source.push(old!==undefined&&old===lastSource+1?lastSource:null);
+      full.push(p);
+      if(old!==undefined)oldToNew[old]=full.length-1;
+    }
+    lastSource=old;
+  }
+  const line=coords=>coords.forEach(p=>append(vector(p)));
+  const keep=(a,b)=>{for(let i=a;i<=b;i++)append(lane.full[i],i);};
+  // Retain corners, including short double-backs. Never sort by proximity.
+  function trace(a,b,tolerance=.75){
+    const raw=track.slice(a-1,b).map(project);
+    function simplify(lo,hi){
+      let split=-1,error=tolerance*tolerance;
+      const edge=new THREE.Line3(raw[lo],raw[hi]),q=new THREE.Vector3();
+      for(let i=lo+1;i<hi;i++){
+        const e=edge.closestPointToPoint(raw[i],true,q).distanceToSquared(raw[i]);
+        if(e>error){split=i;error=e;}
+      }
+      if(split>=0){simplify(lo,split);simplify(split,hi);}
+      else append(raw[hi]);
+    }
+    append(raw[0]);if(b>a)simplify(0,b-a);
+  }
+  const mark=(end,label)=>spans.push({end,label,index:full.length-1});
+
+  startApron(track,project).forEach(p=>append(p));
+  keep(0,3);mark(70,'中山三路・獅甲站');
+  keep(4,68);mark(435,'中山三路・往時代大道');
+  // The recording turns by R6-3. Preserve the original exit 1 and C3
+  // excursion between identical points for optional station visits only.
+  keep(69,77);mark(482,'凱旋站 3 號出口');
+  keep(78,147);
+  keep(148,156);mark(510,'時代大道路口');
+  keep(157,178);mark(712,'時代大道南側');
+  // South crossing of Zhonghua 5th Rd, then the mall forecourt, not the
+  // loading bay on the opposite side. Surveyed kerb and OSM 443220175.
+  line([[1922.4,1488],[1910.3,1492.3],[1900.6,1495.8],[1891.3,1499.1],[1882.7,1502.1]]);
+  mark(727,'中華五路行穿線');
+  // Stay inside the measured southern paving ring as it curves around
+  // the taxi bay (P775–808). GPS drift here clips asphalt and palm pits.
+  const mall=(s,r)=>[1867.77671-.94074*s-.33910*r,1476.618675+.33910*s-.94074*r];
+  trace(728,741);
+  line([[45,-26.4],[72,-26.1],[97,-27],[109,-26.8],[119,-30.8],
+    [130,-35.8],[140,-36.4],[162,-36.2],[178,-36.1],[189,-36.2],[197,-34.1],
+    [206,-30],[215,-27],[240,-27],[259,-27.2],[294,-27.25],[309,-27.25],
+    [320,-26.65],[332,-26.65],[339,-27.4]].map(([s,r])=>mall(s,r)));
+  keep(216,221);mark(901,'夢時代・時代大道南側');
+  keep(222,227);mark(1122,'成功二路西側・跨河步道');
+  keep(228,lane.full.length-1);
+  const fullLengths=stationsAlong(full);
+  const forkIndex=oldToNew[77],joinIndex=oldToNew[147];
+  const main=[...full.slice(0,forkIndex+1),...full.slice(joinIndex+1)];
+  const mainLengths=stationsAlong(main);
+  const shrink=i=>i<=forkIndex?i:i<joinIndex?forkIndex:i-joinIndex+forkIndex;
+  for(const part of spans)part.at=mainLengths[shrink(part.index)];
+  const access={
+    id:'decathlon',label:'迪卡儂亞灣店前庭',joinLabel:'中華五路・迪卡儂路口',
+    join:lane.full[178],points:lane.full.slice(179,191),stop:'迪卡儂亞灣店入口旁',
+    floor:()=>.12,advice:mode=>(mode==='bike'?'請下車牽行。':'')+'沿行穿線到北側，再往右進入前庭。'
+  };
+  return {full,fullLengths,main,mainLengths,origin:0,forkIndex,joinIndex,source,spans,access,
+    oldToNew,rawIndices:lane.rawIndices,laneIndices:lane.laneIndices.map(i=>oldToNew[i]),
+    atOld:i=>mainLengths[shrink(oldToNew[i])],
+    street:d=>spans.find(s=>d<=s.at)?.label};
 }
