@@ -199,6 +199,17 @@ export function panhuaBridges({nearby,key,beam,panel,P,slab,tree,points}){
       panel([x-.43,z],[x+.43,z-.18],.52,.94,.62,0xa8b0ac);
       panel([x-.42,z+.324],[x+.43,z+.15],.46,.54,.056,0xb5bcb6);
     }
-    for(const [x,z] of [[236.6,-4357],[242.8,-4360],[252,-4364],[266,-4368]])tree(x,z,1.24,1.17);
+    // A full camera-facing trunk swings out over this narrow bend as
+    // the walker looks back. Keep the bases in both mapped verges.
+    for(const [x,z] of [[236.6,-4357],[242.8,-4360],[252,-4364],[266,-4368]]){
+      const base=P([x,z],.058),fork=P([x+.09,z],2.48);
+      beam(base,fork,.17,0x675a4a);
+      for(const direction of [-1,1]){
+        const end=P([x+.63*direction,z+.24*direction],3.85);
+        beam(fork,end,.094,0x6b5c4d);
+        beam(end,P([x+1.22*direction,z+.2*direction],4.4),.063,0x746555);
+      }
+      tree(x,z,1.24,1.17,3.45,.5,true);
+    }
   }
 }

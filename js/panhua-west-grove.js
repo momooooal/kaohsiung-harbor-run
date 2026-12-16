@@ -15,17 +15,17 @@ const crowns=[
 export function panhuaWestGrove({key,nearby,group,tree,beam,P,panel,slab}){
   if(!crowns.some(([x,z])=>nearby.has(key(x,z))))return;
   for(const [x,z,r] of crowns){
-    const trunk=1.4+r*.10;
+    const trunk=Math.max(2.28,1.4+r*.10);
     beam(P([x,z],.06),P([x+.25,z],trunk),r*.026,0x807362);
     // Two spreading limbs make the park-side canopy legible when travelling
     // either way. Reuse the park tree atlas and existing grouped cylinders.
     const angle=(x+z)*.73;
     for(const side of [-1,1]){
       const dx=side*Math.sin(angle)*r*.27,dz=side*Math.cos(angle)*r*.27;
-      beam(P([x+.25,z],trunk),P([x+dx,z+dz],r*.49),r*.017,0x827764);
-      // The two crowns by Zhiping overhang the walk. Their trunk is
-      // already modelled above. Start the sprite at the branching height.
-      tree(x+dx,z+dz,r*.118,1.40,x===251.9?trunk:r*.11);
+      const fork=Math.max(trunk+.54,r*.49);
+      beam(P([x+.25,z],trunk),P([x+dx,z+dz],fork),r*.017,0x827764);
+      // Only the leafy part of the atlas belongs at the end of a limb.
+      tree(x+dx,z+dz,r*.118,1.40,fork-.22,.5,true);
     }
   }
 

@@ -1,5 +1,5 @@
 import river from '../data/preview-river.js';
-import {bankBreaks,benchLevel,appendBankSection,cutBankMaterial,offUpperWalk} from './panhua-south-bank.js?v=park16';
+import {bankBreaks,benchLevel,appendBankSection,cutBankMaterial,offUpperWalk} from './panhua-south-bank.js?v=bankwalk16';
 
 // The two monotone shores between Longgu and Longxin are part of the same
 // OSM river polygon. Use its vertices for both the terrain cut and bank mesh.

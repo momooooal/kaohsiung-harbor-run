@@ -39,8 +39,14 @@ export function cutBankMaterial(material){
       '#include <begin_vertex>\nparkBankXZ=(modelMatrix*vec4(transformed,1.)).xz;');
     shader.fragmentShader='varying vec2 parkBankXZ;\nbool belowParkWalk(vec2 p){'+crest+'return false;}\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',
       '#include <clipping_planes_fragment>\nif(belowParkWalk(parkBankXZ))discard;');
+    // Keep the grain of the ground texture. Match the mown park strip
+    // on the terrain and the cut-out bank, without tinting the streets.
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      float bankLuma=dot(diffuseColor.rgb,vec3(.23,.65,.12));
+      float bankTurf=1.-smoothstep(-4330.,-4270.,parkBankXZ.y);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.171,.066)*(.52+2.35*clamp(bankLuma,0.,.57)),bankTurf);`);
   };
-  material.customProgramCacheKey=()=>cache+'/panhua-quay';
+  material.customProgramCacheKey=()=>cache+'/panhua-quay-grass';
 }
 
 // Substitute the finish on the mapped strip itself. The green strip beside

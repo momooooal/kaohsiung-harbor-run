@@ -19,7 +19,12 @@ export function panhuaQuay({key,group,panel,beam,P,tree,slab}){
     const across=(t,l,r,w,c)=>panel(at(t,l),at(t,r),.071,.004,w,c);
     if(d<3)continue;
     const east=a[0]>681;
-    for(const s of [-1.255,1.255])panel(at(0,s),at(d,s),.062,.047,.09,0x969489);
+    for(const s of [-1.255,1.255]){
+      // The park-side edge turns into the toilet path at the mapped T.
+      const left=s>0&&a[0]===637.3?1.1:0;
+      const right=s>0&&b[0]===637.3?2.05:0;
+      panel(at(left,s),at(d-right,s),.062,.047,.09,0x969489);
+    }
     if(east){
       panel(at(0,1.39),at(d,1.39),.055,.036,.17,0x807e72);
       for(let t=.62;t<d-.37;t+=7.1)

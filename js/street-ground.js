@@ -52,7 +52,7 @@ import {terminalPaving} from '../data/central-terminal-paving.js';
 import {hedongFrontApron} from '../data/hedong-bank.js';
 import {raisedTerraceWay,westLakeFanFinish,westLakePlaza} from './west-lake-terrace.js';
 import {westShoreSurface} from './west-lake-shore.js';
-import {cutBankMaterial,southBankWalk} from './panhua-south-bank.js?v=park16';
+import {cutBankMaterial,southBankWalk} from './panhua-south-bank.js?v=bankwalk16';
 import {showcasePaving} from './panhua-showcase.js';
 import {chenggongSouthGround,dreamMallBoulevard} from './chenggong-south.js';
 import {restroomSpurPaving} from './panhua-restroom.js';
@@ -367,6 +367,7 @@ export function streetGround(parent,points){
       }
       prev=sides;
     }
+    return prev;
   }
   portWalkGround({strip,quad,near,key});
   centralFootways({strip,quad,near,key,finish});
@@ -406,6 +407,19 @@ export function streetGround(parent,points){
       if(approach){strip(approach,w,surfaceType[s]||'path',.069);continue;}
       if(showcasePaving(p,w,quad))continue;
       if(restroomSpurPaving(p,w,quad))continue;
+      // End the toilet approach at the inland edge of the paved towpath.
+      // The raw ways meet at their centres, so simply drawing both there
+      // produces two coplanar surfaces on the turn.
+      if(p[0].join()==='651.4,-4633.3'&&p.at(-1).join()==='637.3,-4664.2'){
+        // Intersections of this 2.6 m strip with the two inland edges
+        // [658.4,-4667.5] → [637.3,-4664.2] → [594.1,-4649.7].
+        // Match their mitre instead of a square cut across the grass.
+        const [l,r]=strip(p.slice(0,-2),w,'path',.069);
+        const mid=[(l[0]+r[0])/2,(l[1]+r[1])/2],corner=[637.60947,-4662.93260];
+        quad(l,mid,[636.76309,-4662.64851],corner,.069,'path');
+        quad(mid,r,corner,[639.42416,-4663.21641],.069,'path');
+        continue;
+      }
       if(retailPath(p,w,strip))continue;
     }
     if(kind==='path'&&(timesMappedApron(p)||dreamTimesFootway(p)))continue; // covered by municipal pavement polygons below

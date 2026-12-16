@@ -159,7 +159,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&harbor)clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=r13dec16'));({mappedSurroundings}=await import('./preview-surroundings.js?v=r13dec16'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=r13dec16'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=bankwalk16'));({mappedSurroundings}=await import('./preview-surroundings.js?v=bankwalk16'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=bankwalk16'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -506,6 +506,13 @@ export function mountPreview(data,route,sectionId){
     if(heart&&!visit&&p.z< -5135){
       return {weight:clamp((-p.z-5135)/5,0,1),level:.097};
     }
+    // The upper bank and both service aprons are laid at 69 mm, not
+    // the generic 140 mm deck height. Leave the ramps and decks alone.
+    if(heart&&!visit&&p.x> -157&&p.x<1146&&p.z< -4280&&
+       !deckEdges[toFull(i)]&&!terraceEdges[toFull(i)]&&!visionLandings[toFull(i)]){
+      const weight=clamp(Math.min(p.x+157,1146-p.x)/9,0,1);
+      return {level:.069,weight};
+    }
     if(run&&!visit&&deckEdges[toFull(i)]?.span?.id==='472258210')return {weight:1,level:.14};
     if(!startSurface||visit||deckEdges[toFull(i)]||terraceEdges[toFull(i)])return null;
     return run?.ferryFloor(toFull(i),p)??startSurface(p,direction);
@@ -772,7 +779,7 @@ export function mountPreview(data,route,sectionId){
     const sole=restingContactY(mode);
     const streetFloor=station?.streetContact?.(p)??groundContact(index,p,tangent)??restroomApproachFloor(p.x,p.z);
     const streetOffset=streetFloor?(streetFloor.level-p.y-.14-sole)*streetFloor.weight:0;
-    const groundOffset=visit?-sole:streetOffset+showcaseContact(p.x,p.z,sole);
+    const groundOffset=visit?-sole:streetFloor?streetOffset:showcaseContact(p.x,p.z,sole);
     avatar.root.position.copy(p);avatar.root.position.y+=.14+visionContactAdjustment(p.x,p.z,mode,visionLandings[toFull(index)]?.(p))+groundOffset;avatar.root.rotation.y=lastHeading+Math.PI;avatar.root.visible=third;
     const step=free?Math.sign(move)*Math.hypot(walked,offset-previousOffset):walked;
     const walkingBike=mode==='bike'&&(visit||segments[toFull(index)]?.modes.bike.status==='dismount');

@@ -43,11 +43,11 @@ import {penglaiMargins,penglaiShelters} from './penglai-walk.js?v=c13';
 import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js?v=dayi';
 import {lakeBankWalk} from './lake-bank-walk.js';
 import {boaiStreet} from './boai-walk.js?v=r13dec16';
-import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js?v=r13dec16';
+import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js?v=bankwalk16';
 import {restroomShellKeys} from './panhua-restroom.js';
 import {westLakeShore} from './west-lake-shore.js';
-import {panhuaBridges} from './panhua-bridges.js?v=park16';
-import {panhuaQuay} from './panhua-quay.js?v=park16';
+import {panhuaBridges} from './panhua-bridges.js?v=bankwalk16';
+import {panhuaQuay} from './panhua-quay.js?v=bankwalk16';
 import {chenggongFrontage,steelTowerKey} from './chenggong-frontage.js';
 import {hedongLanding} from './hedong-landing.js';
 import {c6RoofKeys} from './chenggong-c6.js';
@@ -149,10 +149,24 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
   const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
   const foliage=surfaceTexture('tree.png');
   const leaves=new THREE.SpriteMaterial({map:foliage,transparent:true,alphaTest:.18,depthWrite:false});
-  function tree(x,z,scale=1,width=1,ground=0,trunkAnchor=.5){
+  let crownGeometry;
+  function tree(x,z,scale=1,width=1,ground=0,trunkAnchor=.5,crown=false){
     if(!nearby.has(key(x,z)))return;
     const height=(6.6+Math.abs(Math.round(x+z))%3)*scale;
-    const tree=new THREE.Sprite(leaves);tree.center.x=trunkAnchor;tree.position.set(x,ground+height/2,z);tree.scale.set(height*.87*width,height,1);group(x,z).add(tree);
+    const tree=new THREE.Sprite(leaves);
+    if(crown){
+      // The lower 44% contains the second, photographed trunk. Clip
+      // the UVs on one shared quad, keeping all other tree sprites intact.
+      if(!crownGeometry){
+        crownGeometry=tree.geometry.clone();
+        const uv=crownGeometry.attributes.uv;
+        for(let i=0;i<uv.count;i++)uv.setY(i,.44+.56*uv.getY(i));
+      }
+      tree.geometry=crownGeometry;
+    }
+    const h=crown?height*.56:height;
+    tree.center.x=trunkAnchor;tree.position.set(x,ground+h/2,z);
+    tree.scale.set(height*.87*width,h,1);group(x,z).add(tree);
   }
   shihjiaSchool({nearby,key,group,panel,beam,P,slab});
   if(!precinctOnly){
@@ -465,6 +479,6 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     for(const g of groups.values()){
       parent.remove(g);g.traverse(o=>{if(o.isInstancedMesh)o.dispose?.();else if(o.isMesh){o.geometry.dispose();o.material.dispose();}});
     }
-    foliage.dispose();leaves.dispose();box.dispose();round.dispose();material.dispose();
+    crownGeometry?.dispose();foliage.dispose();leaves.dispose();box.dispose();round.dispose();material.dispose();
   }};
 }
