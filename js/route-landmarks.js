@@ -41,6 +41,7 @@ import {buildRouteDecks} from './route-decks.js?v=run-slope';
 import {whaleWalkEdge} from './whale-trackside.js';
 import {penglaiMargins,penglaiShelters} from './penglai-walk.js?v=c13';
 import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js?v=dayi';
+import {boaiStreet} from './boai-walk.js';
 import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js';
 import {restroomShellKeys} from './panhua-restroom.js';
 import {westLakeShore} from './west-lake-shore.js';
@@ -212,6 +213,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     if(nearby.has(key(-1855,-1004)))fishFront({panel,beam,P,tree,slab});
     lovePierViaduct({nearby,key,group,beam,panel,P,slab});
     dayiParkTrees({nearby,key,tree,beam,P});
+    if(points.some(p=>p.z < -4800 && p.x>1300))boaiStreet({panel,beam,P,tree,slab,group});
     heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree});
     westLakeShore({nearby,key,group,panel,beam,P,tree});
     panhuaBridges({nearby,key,beam,panel,P,slab,tree,points});

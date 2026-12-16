@@ -1,3 +1,4 @@
+import {boaiPavement} from './boai-walk.js';
 import {centralFootways} from './central-street-edges.js';
 import {portWalkGround,portStreetWidths} from './port-east-walk.js';
 import streets from '../data/route-streets.js';
@@ -363,6 +364,7 @@ export function streetGround(parent,points){
   if(near.has(key(1299,1008)))c6Ground(strip,quad);
   if(near.has(key(1174,683))||near.has(key(1117,523)))westTramGround(quad);
   if(near.has(key(1294,-278)))libraryTurnGround(quad);
+  if(near.has(key(1360,-5100)))boaiPavement(quad,finish);
   if(near.has(key(985,126))||near.has(key(1112,-54)))exhibitionGround(quad,finish,materials);
   if(near.has(key(812,-21))||near.has(key(526,-86)))starGround(quad,strip);
   if(near.has(key(696,-22))){
