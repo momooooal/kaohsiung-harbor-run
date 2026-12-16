@@ -4,7 +4,7 @@ import relief from '../data/walking-relief.js';
 import {streetShells} from './walking-corridors.js';
 import {isChenggongShopFace} from './chenggong-frontage.js';
 import {gymFrontEdge} from './gym-shopfront.js';
-import {mappedTransit} from './transit-street.js';
+import {mappedTransit} from './transit-street.js?v=pier20';
 
 function addRelief(scene) {
   const positions = [], indices = [], w = relief.rows[0].length;

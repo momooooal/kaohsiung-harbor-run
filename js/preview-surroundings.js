@@ -19,16 +19,17 @@ import {c7Canopies} from './west-tram.js';
 import {c6RoofKeys} from './chenggong-c6.js';
 import {chenggongSouthFootprints} from './chenggong-south.js';
 import {surfaceTexture} from './daylight.js';
-import {streetFrontages} from './street-frontages.js';
+import {streetFrontages} from './street-frontages.js?v=pier20';
 import streets from '../data/route-streets.js';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=reading20';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=pier20';
 import {theatreKey} from './r9-park-features.js';
-import {addRouteArchitecture} from './route-architecture.js?v=run-c8';
+import {addRouteArchitecture} from './route-architecture.js?v=pier20';
 import {aozihdiArcade,isAozihdiArcade} from './aozihdi-arcade.js';
 import {hedongFrontage,hedongShophouse} from './hedong-shophouses.js';
 import {isMinshengCornerFront,minshengCornerFront} from './minsheng-corner-front.js';
 import {isLiteratureMuseum,literatureMuseum} from './literature-museum.js';
 import {commercialCornerProfile,siweiProfile,siweiCorner,siweiNortheast} from './siwei-junction.js?v=west-5';
+import {c8Roofs} from './star-promenade.js';
 import {isStarPlace,starPlaceExterior} from './wufu-star-place.js';
 import {edgeShell,pavilion} from './park-corner.js?v=corner-1';
 import {tongmengProfile,tongmengBuilding} from './tongmeng-frontage.js';
@@ -95,7 +96,7 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false){
  covered.add('-92,-992'); // Elevated gallery, also present in preview-context.
  covered.add(steelTowerKey);
  for(const key of retailBuildingKeys)covered.add(key);
- for(const key of [...c6RoofKeys,...c7Canopies,officeKey])covered.add(key);
+ for(const key of [...c6RoofKeys,...c7Canopies,...c8Roofs,officeKey])covered.add(key);
  for(const id of chenggongSouthFootprints)covered.add(id);
  // The same two 173 m towers occur in rounded and sub-metre street layers.
  // Keep only the skyline geometry at every viewing distance.

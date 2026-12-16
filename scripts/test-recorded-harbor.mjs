@@ -32,7 +32,10 @@ assert.ok(main.at(-1).distanceTo(project(track.at(-1)))<2); // clear the station
 assert.ok(mainLengths.every((d,i)=>i===0?d===0:d>mainLengths[i-1]));
 // Same recording, including the narrow railway-side correction, not a
 // crossing at the earlier exhibition zebra or a detour through the office.
-assert.ok(Math.abs(mainLengths.at(-1)-11660.38)<.1);
+assert.ok(Math.abs(mainLengths.at(-1)-11659.86)<.1);
+const westGate=main.filter(p=>p.x>791&&p.x<794&&p.z>-21&&p.z<-8);
+assert.equal(westGate.length,2);
+assert.ok(westGate[0].z < -18 && westGate[1].z > -11,'C8 outbound pavement must be distinct from the return crossing');
 const [firstRail,lastRail]=run.railEdges;
 const officeEdge=full.slice(firstRail,lastRail+1);
 const across=p=>(p.x-1514)*.9403+(1620-p.z)*.3404;

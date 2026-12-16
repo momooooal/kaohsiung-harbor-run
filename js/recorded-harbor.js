@@ -154,8 +154,9 @@ export function recordedLane(lane,track,project){
   line(northWalk.slice(1,-1));
   mark(2060,'新光路北側・往成功二路');
   line([northWalk.at(-1),[945.7,-73.8],[931,-69.2],[916.8,-67.9]]);
-  trace(2086,2127);
-  line([[792,-13.8],[783,-11.2],[777,-9.9]]);
+  // P2128–2149 stay on the outer pavement behind the north shelter.
+  // The crossing at the west platform end is only on the return pass.
+  trace(2086,2149,.45);
   trace(2150,2185);
   trace(2186,2191);
   // West end of the station: turn on the walk between the two hedges.

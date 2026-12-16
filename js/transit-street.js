@@ -50,21 +50,35 @@ export function lightRailStreet(code,root,length=39,platforms=null,hasMappedShel
         box(x+s*.59,deck+.20,offset+d,.15,.42,1.52,0x8c9288);
       }
     }
-    const c8Waterfront=code==='C8'&&platforms&&s>0;
+    const c8Waterfront=code==='C8'&&platforms;
     if(c8Waterfront){
       // The walk from Xinguang crosses at the end of the platforms. The
       // white pickets and shelter are on the OUTER edge of this platform,
       // leaving the paved end approach and the track crossing open.
-      const outer=x+s*1.51,half=len/2,roofHalf=half-6.5;
+      const outer=x+s*1.51,half=len/2,roofHalf=8.28;
+      // Both small roof polygons are the open shelters. The track and
+      // crossing can be seen through the lower glazing from either walk.
+      const panes=new THREE.Mesh(new THREE.BoxGeometry(.042,2.76,2*roofHalf),
+        new THREE.MeshPhongMaterial({color:0x83adad,transparent:true,opacity:.35,depthWrite:false}));
+      panes.position.set(outer,deck+1.48,offset);root.add(panes);
+      for(const h of [.38,1.99,2.89])box(outer,deck+h,offset,.09,.057,roofHalf*2,0xb3bcb7);
+      for(const end of [-1,1]){
+        const z=offset+end*4.81;
+        box(outer,deck+1.39,z,.072,.73,3.54,0xa9c0ba);
+        box(x+.75*s,deck+.47,z,.77,.092,3.04,0x887962);
+        box(x+.88*s,deck+.24,z,.18,.42,2.56,0x666461);
+        box(x,deck+2.93,z,.19,.08,5.76,0xf4efcb);
+      }
       box(x,deck+3.29,offset,3.7,.14,roofHalf*2,0xd5dbce);
       box(x-s*1.80,deck+3.22,offset,.11,.20,roofHalf*2,0x819a80);
       for(let i=0;i<=5;i++){
         const z=offset-roofHalf+2*roofHalf*i/5;
         box(outer,deck+1.62,z,.16,3.24,.23,0xe0e2d7);
+        if(i%2===1)box(outer,deck+3.85,z,.12,1.2,.12,0xe0e2d7);
         box(x,deck+3.10,z,3.62,.24,.23,0xd9ded3);
       }
       for(const end of [-1,1]){
-        const first=roofHalf-1.6,last=half-1.2,span=last-first;
+        const first=roofHalf,last=half-1.2,span=last-first;
         const middle=offset+end*(first+last)/2;
         for(const y of [.22,.98])box(outer,deck+y,middle,.085,.066,span,0xe6e6d9);
         const posts=Math.ceil(span/.27);

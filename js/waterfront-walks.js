@@ -1,4 +1,4 @@
-import {shorePath} from './shore-paths.js';
+import {shorePath} from './shore-paths.js?v=pier20';
 import {stationExitById} from '../data/station-exits.js';
 import {clipStationGround} from './station-entrance.js';
 import {stationPrecincts,hasStationPrecinct} from './station-precincts.js?v=run-r7';
@@ -142,9 +142,10 @@ export function waterfrontWalks({nearby,key,group,panel,beam,P,tree}){
   if(precinct)stationPrecincts({nearby,key,quad,crown,group,panel,beam,P,materials});
   for(const {site,line} of paths){
     const {at,cumulative,length}=alignment(line);
-    function band(name,left,right,h,tileAcross,tileAlong){
+    function band(name,left,right,h,tileAcross,tileAlong,start=0){
       for(let i=1;i<cumulative.length;i++){
-        const a=cumulative[i-1],b=cumulative[i];
+        const a=Math.max(start,cumulative[i-1]),b=cumulative[i];
+        if(a>=b)continue;
         const l=typeof left==='function'?left(a):left,r=typeof left==='function'?left(b):left;
         quad(name,h,at(a,l),at(a,right),at(b,r),at(b,right),0,a/tileAlong,(right-(l+r)/2)/tileAcross,b/tileAlong);
       }

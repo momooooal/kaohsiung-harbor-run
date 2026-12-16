@@ -10,7 +10,7 @@ import {binhaiStreetShell} from './binhai-east-frontage.js';
 import {formerPlantFootprints} from '../data/shihjia-zhongshan-aprons.js';
 import {walkingScenery} from './walking-scenery.js?v=cseven16';
 import {northBase} from './xinguang-north.js';
-import {addRouteArchitecture} from './route-architecture.js?v=run-c8';
+import {addRouteArchitecture} from './route-architecture.js?v=pier20';
 import {walkingCorridors,streetShells} from './walking-corridors.js?v=run-arcade';
 import infill from '../data/walking-infill.js';
 import environment from '../data/walking-environment.js';

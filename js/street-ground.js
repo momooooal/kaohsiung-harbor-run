@@ -10,6 +10,7 @@ import {whaleReserveGround,whaleWalkVerge} from './whale-light-rail.js';
 import {whaleParkingGround} from './whale-parking-landing.js';
 import {musicApron,dayiApron} from './music-quay.js?v=p2';
 import {fishGround} from './fishing-port.js?v=xinbin';
+import {starGround,starRoad} from './star-promenade.js';
 import {libraryTurnGround} from './library-turn.js';
 import {northPaving} from './xinguang-north.js';
 import {portGround} from './kw2.js';
@@ -361,6 +362,7 @@ export function streetGround(parent,points){
   if(near.has(key(1174,683))||near.has(key(1117,523)))westTramGround(quad);
   if(near.has(key(1294,-278)))libraryTurnGround(quad);
   if(near.has(key(985,126))||near.has(key(1112,-54)))exhibitionGround(quad,finish,materials);
+  if(near.has(key(812,-21))||near.has(key(526,-86)))starGround(quad,strip);
   if(near.has(key(696,-22))){
     strip([[687.8,-25.2],[691,-23.7],[695.3,-21.7],[749.5,3.5],[766.5,2.9],[792,-9.6]],2.62,'slabs',.097);
   }
@@ -371,6 +373,7 @@ export function streetGround(parent,points){
   if(near.has(key(2010,696))||near.has(key(2372,1190)))shihjiaStreetGround(quad,strip);
   if(near.has(key(1976,644)))zhengqinParkingGround(quad,strip);
   for(const [kind,w,n,s,p] of groundRoads){
+    if(kind==='road'&&starRoad(p,strip))continue;
     if(kind==='path'){
       if(greenwayWalk(p,w,quad,strip))continue;
       if(bridgeLandingPaving(p,w,strip,quad))continue;

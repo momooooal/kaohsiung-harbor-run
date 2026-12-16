@@ -1,4 +1,11 @@
 import {mappedBuilding,mappedHeight,mappedColour} from './mapped-building.js';
+// These four old shed footprints are now the open north verge and the
+// outer walk by C8. Newer reverse views EQa4lDfF3sM1r2iZ_oa1Mw (2025-11)
+// and CIABIhDpoRnXVSUtpQosRBMu1qhx (2026-03); keep the source rings.
+const c8FormerSheds=new Set(['758,-23','747,-31','755,-20','775,-12']);
+// CIHM0ogKEICAgIDv08b7CQ (2024-12) looks across marked parking
+// bays towards the exhibition hall, not occupied retail buildings.
+const pier21Lot=new Set(['566,-16','531,-16','551,-45','536,-62','551,20']);
 import footprints from '../data/route-infill.js';
 import {behindMinshengParking} from './minsheng-corner-front.js';
 import {remainingGarage} from './marathons-world-front.js';
@@ -42,7 +49,7 @@ export function streetFrontages(parent, routePoints) {
     tri(batch,A,B,C,tint,[0,bt,rep,bt,rep,t]);tri(batch,A,C,D,tint,[0,bt,rep,t,0,t]);
   }
   for (const footprint of footprints) {
-    if(formerPlantFootprints.has(footprint[0].join()))continue;
+    if(formerPlantFootprints.has(footprint[0].join())||c8FormerSheds.has(footprint[0].join())||pier21Lot.has(footprint[0].join()))continue;
     const ring=remainingGarage(behindMinshengParking(footprint));
     // This inferred four-storey shell falls within Pier 22's open paved
     // northern apron in the NLSC orthophoto. The occupied circular terrace
