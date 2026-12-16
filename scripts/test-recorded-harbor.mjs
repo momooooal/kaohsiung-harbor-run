@@ -30,7 +30,31 @@ const {main,mainLengths,spans,source,full,forkIndex,joinIndex}=run;
 assert.ok(main[0].equals(project(track[0])));
 assert.ok(main.at(-1).distanceTo(project(track.at(-1)))<2); // clear the station sidewall
 assert.ok(mainLengths.every((d,i)=>i===0?d===0:d>mainLengths[i-1]));
-assert.ok(Math.abs(mainLengths.at(-1)-11652.25)<.1);
+// Same recording, including the narrow railway-side correction, not a
+// crossing at the earlier exhibition zebra or a detour through the office.
+assert.ok(Math.abs(mainLengths.at(-1)-11655.09)<.1);
+const [firstRail,lastRail]=run.railEdges;
+const officeEdge=full.slice(firstRail,lastRail+1);
+const across=p=>(p.x-1514)*.9403+(1620-p.z)*.3404;
+assert.ok(across(officeEdge[0])<5);
+assert.ok(across(officeEdge.at(-1))>16);
+assert.match(run.street(4000),/展覽館北側/);
+assert.match(run.street(4050),/成功二路/);
+assert.match(run.street(4300),/新光路南側/);
+for(const t of track.slice(1531,1561)){
+  const p=project(t);
+  assert.ok(officeEdge.slice(1).some((b,i)=>
+    new THREE.Line3(officeEdge[i],b).closestPointToPoint(p,true,new THREE.Vector3()).distanceTo(p)<3.6));
+}
+for(let i=firstRail;i<=lastRail;i++){
+  assert.equal(run.railMargin(i).modes.wheelchair.status,'unverified');
+  assert.equal(run.railMargin(i).modes.bike.status,'dismount');
+}
+assert.equal(run.railMargin(lastRail+1),null);
+for(const p of officeEdge.slice(-2)){
+  const s=(1514-p.x)*.3404+(1620-p.z)*.9403;
+  assert.ok(across(p)>16-(s-1640)*.015&&across(p)<18-(s-1640)*.015);
+}
 assert.deepEqual(spans.map(s=>s.end),[70,444,482,503,712,727,901,1122,1428,1475,
   1707,1817,2060,2291,2540,2810,2924,3023,3166,3456,3641,3779,3858,3946,4028,4076,4390,4738]);
 assert.deepEqual(run.starts.map(s=>s.id),['xinguang-north','dolphin-west','dayong-passage','kw2','xinbin']);

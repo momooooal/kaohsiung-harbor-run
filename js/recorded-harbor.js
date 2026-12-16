@@ -1,3 +1,4 @@
+import {fitRailEdge,railMargin} from './exhibition-edge.js';
 import {northWalk} from './xinguang-north.js';
 import {dolphinDescent} from './route-decks.js?v=run-slope';
 import {stationExits,exitPoint} from '../data/station-exits.js';
@@ -69,8 +70,8 @@ export function recordedLane(lane,track,project){
   const line=coords=>coords.forEach(p=>append(vector(p)));
   const keep=(a,b)=>{for(let i=a;i<=b;i++)append(lane.full[i],i);};
   // Retain corners, including short double-backs. Never sort by proximity.
-  function trace(a,b,tolerance=.75){
-    const raw=track.slice(a-1,b).map(project);
+  function trace(a,b,tolerance=.75,fit=p=>p){
+    const raw=track.slice(a-1,b).map(project).map(fit);
     function simplify(lo,hi){
       let split=-1,error=tolerance*tolerance;
       const edge=new THREE.Line3(raw[lo],raw[hi]),q=new THREE.Vector3();
@@ -126,7 +127,9 @@ export function recordedLane(lane,track,project){
   // No detour into the entrance or across to the CSC frontage.
   keep(277,282);mark(1475,'高雄展覽館・陸側步道');
   trace(1482,1531);
-  trace(1532,1561);
+  const approachRail=full.length-2,firstRail=full.length-1;
+  trace(1532,1561,.34,fitRailEdge);
+  const lastRail=full.length-1;
   line([[948.2,16.5],[962.9,12.2]]);
   keep(287,296);mark(1707,'新光路南側・總館前');
   // Cross Zhonghua first, then cross Xinguang on the eastern leg.
@@ -349,6 +352,8 @@ export function recordedLane(lane,track,project){
     approach('ruh5','路人咖啡五號店','大義碼頭・路人咖啡路口',476,468,'從碼頭轉入倉庫間的步道，沿店面走到咖啡店。'),
     approach('ice','福泉冰店','輪渡站・福泉冰店路口',544,539,'沿濱海一路南側綠色標線前往店外，經巷口請留意車輛。')
   ];
+  const northGate=mainLengths[shrink(oldToNew[282])],lightRail=mainLengths[shrink(firstRail)];
+  const turnEast=mainLengths[shrink(oldToNew[287])];
   const nearFerry=i=>i>=oldToNew[544]&&i<oldToNew[590];
   const ferryFloor=(i,p)=>{
     if(i>=oldToNew[590]&&i<source.length)return {weight:1,level:i>=stationFrom ? .099 : .096};
@@ -358,10 +363,14 @@ export function recordedLane(lane,track,project){
     return {weight:1,level};
   };
   return {nearFerry,ferryFloor,full,fullLengths,main,mainLengths,origin:0,forkIndex,joinIndex,source,spans,starts,accesses,advisories,descentStart,
+    railMargin:i=>i>=approachRail&&i<=lastRail?railMargin:null,
+    railEdges:[firstRail,lastRail],
     dismount:i=>i>=crossing&&i<warehouseEnd,
     oldToNew,rawIndices:lane.rawIndices,laneIndices:lane.laneIndices.map(i=>oldToNew[i]),
     atOld:i=>mainLengths[shrink(oldToNew[i])],
     tunnelAt,linhaiAt,
-    street:d=>d>linhaiAt&&d<=tunnelAt
+    street:d=>d>northGate&&d<turnEast
+      ?(d<lightRail?'高雄展覽館北側・沿軌道外側':'成功二路・新光路口')
+      :d>linhaiAt&&d<=tunnelAt
       ?'西子灣隧道口・路口折返':spans.find(s=>d<=s.at)?.label};
 }

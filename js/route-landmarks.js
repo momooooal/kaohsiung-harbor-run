@@ -1,6 +1,7 @@
 import {northFrontage} from './xinguang-north.js';
 import portBlocks from '../data/walking-blocks.js';
 import {musicQuay,musicScreen,dayiQuay} from './music-quay.js?v=p2';
+import {exhibitionEdge,officeKey} from './exhibition-edge.js';
 import {westTramObjects,c7Canopies} from './west-tram.js';
 import {greenwayObjects,westSignal} from './chenggong-greenway.js';
 import {hamasenFrontage,linhaiSignal} from './hamasen-apron.js';
@@ -77,7 +78,7 @@ restoredFootprints.add(steelTowerKey);
 restoredFootprints.add(parkGalleryKey);
 for(const key of retailBuildingKeys)restoredFootprints.add(key);
 for(const key of shihjiaSchoolFootprints)restoredFootprints.add(key);
-for(const key of [...c6RoofKeys,...c7Canopies])restoredFootprints.add(key);
+for(const key of [...c6RoofKeys,...c7Canopies,officeKey])restoredFootprints.add(key);
 for(const key of kaixuanRoofKeys)restoredFootprints.add(key);
 for(const id of chenggongSouthFootprints)restoredFootprints.add(id);
 restoredFootprints.add(binhaiStopFootprint);
@@ -198,6 +199,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     if(nearby.has(key(-1256,-946)))portFront({panel,beam,P,tree,slab});
     shoreFrontage({nearby,key,panel,beam,P,tree,slab});
     westTramObjects({nearby,key,panel,beam,P,tree,group});
+    exhibitionEdge({nearby,key,panel,beam,P,tree});
     greenwayObjects({nearby,key,panel,beam,P,tree});
     hamasenFrontage({nearby,key,panel,beam,P,tree,group});
     if(nearby.has(key(-1855,-1004)))fishFront({panel,beam,P,tree,slab});

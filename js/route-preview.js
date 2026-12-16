@@ -146,7 +146,7 @@ export function mountPreview(data,route,sectionId){
   const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight,stationModule,shihjiaModule,recordedLane,recording;try{
     audit=await loadAudit(route.variantId);
     if(harbor){
-      const run=await import('./recorded-harbor.js?v=cseven16');
+      const run=await import('./recorded-harbor.js?v=lands16');
       recordedLane=run.recordedLane;
       [stationModule,shihjiaModule,recording]=await Promise.all([
       import('./r6-station-visit.js?v=service-entry-1'),import('./r7-visit.js?v=r7-2'),run.recordedRun()
@@ -159,7 +159,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&harbor)clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=cseven16'));({mappedSurroundings}=await import('./preview-surroundings.js?v=cseven16'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=cseven16'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=lands16'));({mappedSurroundings}=await import('./preview-surroundings.js?v=lands16'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=lands16'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -228,6 +228,8 @@ export function mountPreview(data,route,sectionId){
       cane:{...unknown,action:'請注意杖尖與軌槽的間隙。'}
     }};
   }
+  // Keep the stronger survey restrictions when one already exists.
+  if(run)for(let i=0;i<segments.length;i++)if(!segments[i])segments[i]=run.railMargin(i);
   const at=tag=>laneIndices[rawIndices[course[tag]]];
   const stops=[...new Set(route.stopIds)].map(id=>{const p=data.pois.find(p=>p.poiId===id);return {id,name:p.name,point:p.coordinates&&project(p.coordinates)};}).filter(p=>p.point);
   const nearest=p=>stops.reduce((a,b)=>a.point.distanceToSquared(p)<b.point.distanceToSquared(p)?a:b);
@@ -714,7 +716,15 @@ export function mountPreview(data,route,sectionId){
       if(out.textContent!==cue)out.textContent=cue;
     }
     const previousOffset=offset;
-    const sideLimit=visit ? .8 : free ? 3.5 : 2.1;
+    // Ease lateral movement inside the retaining edge and the red road
+    // margin in both directions. Do not constrain service walks or detours.
+    let sideLimit=visit ? .8 : free ? 3.5 : 2.1;
+    if(run&&!visit){
+      const [first,last]=run.railEdges;
+      const d=spurEnabled?next:fullStation(next);
+      const gap=Math.max(0,fullLengths[first]-d,d-fullLengths[last]);
+      sideLimit=Math.min(sideLimit,.47+gap*.25);
+    }
     const side=leadIn?Math.sign(offset)*Math.max(0,Math.abs(offset)-Math.abs(move)):clamp(offset+(free?move*Math.sin(yaw):turn*dt*2),-sideLimit,sideLimit);
     let pose=poseAt(next,side),walked=next-distance;
     if(walked||side!==offset){
@@ -781,7 +791,9 @@ export function mountPreview(data,route,sectionId){
       // the C6 glazing or the canal railing. Approach and leave gradually.
       const westWalk=run&&!visit&&Math.abs(p.x-1304.14-(p.z-1046.18)*.36)<8
         ?clamp((1269-p.z)/20,0,1)*clamp((p.z-963)/19,0,1):0;
-      const shoulder=1.65-1.48*Math.max(market,arcade,westWalk);
+      const corridor=run&&!visit&&Math.abs(p.x-930-p.z*.36)<23
+        ?clamp((557-p.z)/27,0,1)*clamp((p.z-390)/20,0,1):0;
+      const shoulder=1.65-1.48*Math.max(market,arcade,westWalk,corridor);
       camera.position.copy(target).addScaledVector(forward,-3.85).addScaledVector(right,shoulder);
       camera.position.y=target.y+1.18+pitch*2;
       let hit=obstruction(target,camera.position);
