@@ -1,4 +1,4 @@
-import {boaiPavement} from './boai-walk.js';
+import {boaiPavement} from './boai-walk.js?v=r13dec16';
 import {centralFootways} from './central-street-edges.js';
 import {portWalkGround,portStreetWidths} from './port-east-walk.js';
 import streets from '../data/route-streets.js';

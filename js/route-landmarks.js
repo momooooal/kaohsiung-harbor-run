@@ -42,8 +42,8 @@ import {whaleWalkEdge} from './whale-trackside.js';
 import {penglaiMargins,penglaiShelters} from './penglai-walk.js?v=c13';
 import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js?v=dayi';
 import {lakeBankWalk} from './lake-bank-walk.js';
-import {boaiStreet} from './boai-walk.js';
-import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js';
+import {boaiStreet} from './boai-walk.js?v=r13dec16';
+import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js?v=r13dec16';
 import {restroomShellKeys} from './panhua-restroom.js';
 import {westLakeShore} from './west-lake-shore.js';
 import {panhuaBridges} from './panhua-bridges.js?v=park16';
@@ -217,7 +217,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     if(nearby.has(key(-1855,-1004)))fishFront({panel,beam,P,tree,slab});
     lovePierViaduct({nearby,key,group,beam,panel,P,slab});
     dayiParkTrees({nearby,key,tree,beam,P});
-    if(points.some(p=>p.z < -4800 && p.x>1300))boaiStreet({panel,beam,P,tree,slab,group});
+    if(points.some(p=>p.z < -4800 && p.x>1300))boaiStreet({panel,beam,P,tree,slab,group,eastExit:survey.features.r13East.line});
     if(nearby.has(key(1160,-4665)))lakeBankWalk({key,group,panel,beam,P,tree,slab});
     if(nearby.has(key(660,-4660)))panhuaQuay({key,group,panel,beam,P,tree,slab});
     if(nearby.has(key(84,-4366)))tongmengQuay({panel,beam,P,tree,slab});
@@ -377,7 +377,9 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
         }
         for(let i=0;i<n;i++){const p=mix(a,b,i/n),q=mix(a,b,(i+1)/n),h=height(mix(p,q,.5));
           if(['centralMrt','r13East','r13West'].includes(id)){
-            if(i%2===0)beam(P(p),P(q,h),.105,id==='centralMrt'?0xdeac35:0x879a93);
+            // The west-facing mouth of exit 2 has clear steps and
+            // straight posts. The canopy braces stop at the side walls.
+            if(i%2===0 && !(id==='r13East'&&j===line.length-1))beam(P(p),P(q,h),.105,id==='centralMrt'?0xdeac35:0x879a93);
             panel(p,q,h-.14,.28,.32,0xd4d9d2);
           }else{
             panel(p,q,h/2,h,.18,0xd8dad9);

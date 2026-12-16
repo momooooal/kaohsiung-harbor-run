@@ -7,10 +7,10 @@ import {clipHarborStationTerrain} from './station-entrance.js?v=r7-2';
 import {harborStartSurface} from './harbor-start-surface.js?v=run-music';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
 import {nearbyWalks} from './nearby-walks.js';
-import {harborServices, endpointActions} from './harbor-services.js?v=c9-entry20';
+import {harborServices, endpointActions} from './harbor-services.js?v=r13dec16';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
-import {assemblePreviewLane} from './preview-lane.js?v=park-3';
+import {assemblePreviewLane} from './preview-lane.js?v=r13dec16';
 import {bindRouteDecks,deckHeight,dolphinDescent} from './route-decks.js?v=lake16';
 import {terraceEdge} from './west-lake-terrace.js';
 import {centralGroundLegs} from '../data/ground-passages.js';
@@ -159,7 +159,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&harbor)clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=vision16'));({mappedSurroundings}=await import('./preview-surroundings.js?v=vision16'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=vision16'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=r13dec16'));({mappedSurroundings}=await import('./preview-surroundings.js?v=r13dec16'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=r13dec16'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -503,6 +503,9 @@ export function mountPreview(data,route,sectionId){
   }
   const startSurface=harbor?harborStartSurface(scene,full,fullLengths,origin,fullLengths.at(-1)):null;
   function groundContact(i,p,direction){
+    if(heart&&!visit&&p.z< -5135){
+      return {weight:clamp((-p.z-5135)/5,0,1),level:.097};
+    }
     if(run&&!visit&&deckEdges[toFull(i)]?.span?.id==='472258210')return {weight:1,level:.14};
     if(!startSurface||visit||deckEdges[toFull(i)]||terraceEdges[toFull(i)])return null;
     return run?.ferryFloor(toFull(i),p)??startSurface(p,direction);
@@ -793,7 +796,11 @@ export function mountPreview(data,route,sectionId){
         ?clamp((1269-p.z)/20,0,1)*clamp((p.z-963)/19,0,1):0;
       const corridor=run&&!visit&&Math.abs(p.x-930-p.z*.36)<23
         ?clamp((557-p.z)/27,0,1)*clamp((p.z-390)/20,0,1):0;
-      const shoulder=1.65-1.48*Math.max(market,arcade,westWalk,corridor);
+      // Ease the chase camera away from the trunks in both directions.
+      const forecourt=heart&&!visit?clamp((-p.z-5119)/16,0,1):0;
+      const longde=heart&&!visit?clamp((p.z+4929)/16,0,1)*clamp((-4847-p.z)/16,0,1):0;
+      const grove=heart&&!visit?clamp((p.x-210)/35,0,1)*clamp((650-p.x)/45,0,1):0;
+      const shoulder=1.65-1.48*Math.max(market,arcade,westWalk,corridor,forecourt,longde,grove);
       camera.position.copy(target).addScaledVector(forward,-3.85).addScaledVector(right,shoulder);
       camera.position.y=target.y+1.18+pitch*2;
       let hit=obstruction(target,camera.position);

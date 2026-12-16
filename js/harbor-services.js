@@ -252,6 +252,15 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
 }
 
 export function endpointActions(data,route) {
+  if(route.variantId==='heart-5'){
+    // The loop starts and ends on the shop side. Do not reuse the
+    // station-wide arrival on the opposite side of Bo'ai.
+    const exit=data.pois.find(p=>p.poiId==='aozihdi')?.exits?.find(e=>String(e.number)==='2');
+    if(exit){
+      const url='https://www.google.com/maps/dir/?api=1&amp;destination='+encodeURIComponent(exit.coordinates.join())+'&amp;travelmode=walking';
+      return ['前往起點','前往終點'].map(label=>'<a class="btn outline" href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>').join(' ');
+    }
+  }
   if(route.variantId==='harbor-108'){
     // Use the recorded street start and the clear apron at O1-2.
     // These are walking directions to points, not an accessible route.

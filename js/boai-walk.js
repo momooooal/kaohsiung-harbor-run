@@ -15,7 +15,12 @@ export function boaiPavement(quad,finish){
     field(at,a,b,r,t,.082,k);
     for(let s=a+2;s<b;s+=2.6)field(at,s,s+.028,r,t,.084,'path');
   }
-  path(forecourt,-3,76,-2.2,5.6);
+  path(forecourt,-3,77,-2.2,5.6);
+  path(forecourt,9,36,5.6,9.1);
+  path(forecourt,36,76,5.6,10.6);
+  field(forecourt,67,76,10.6,20,.081,'boaiStone');
+  field(forecourt,76,80,5.6,10.6,.081,'boaiStone');
+  field(forecourt,77,80,-1.4,5.6,.081,'boaiStone');
   path(west,-1,34,-5.8,3.6);
   path(west,34,70,-3.6,3.55,'boaiClay');
   path(west,72,94,-4.4,3.65);
@@ -47,7 +52,7 @@ export function boaiPavement(quad,finish){
   }
 }
 
-export function boaiStreet({panel,beam,P,tree,slab,group}){
+export function boaiStreet({panel,beam,P,tree,slab,group,eastExit}){
   const steel=0x787f81,stone=0xd8d7ce,shade=0x37434a;
   const pole=(q,h,r,c,b=.09)=>beam(P(q,b),P(q,h),r,c);
   // Bank, seen from both roads: white bands turn the corner while the
@@ -77,12 +82,99 @@ export function boaiStreet({panel,beam,P,tree,slab,group}){
     ctx.fillText(label,256,72,456);
     const map=new THREE.CanvasTexture(canvas);map.encoding=THREE.sRGBEncoding;
     const o=new THREE.Mesh(new THREE.PlaneGeometry(b-a,h),new THREE.MeshBasicMaterial({map}));
-    const [x,z]=at((a+b)/2,r),p=at(a),q=at(b);
+    const [x,z]=at((a+b)/2,r),p=at(a,r),q=at(b,r);
     o.position.set(x,y,z);o.rotation.y=Math.atan2(q[1]-p[1],p[0]-q[0]);
     o.material.addEventListener('dispose',()=>map.dispose());
     o.name=label;group(x,z).add(o);
   }
   sign(west,10,21,-2.53,4.03,1.29,'彰化銀行','#d9d7c9','#544033');
+  // R13 exit 2, facing west. The canopy is already drawn from way
+  // 550050532 in route-landmarks; the front two corners locate its steps.
+  const [north,,,southEdge]=eastExit;
+  const mouth=(s,t=0)=>{
+    const a=.5+s/6,dx=(southEdge[0]-north[0])/6,dz=(southEdge[1]-north[1])/6;
+    return [north[0]+6*a*dx+t*dz,north[1]+6*a*dz-t*dx];
+  };
+  const sill=(t,w,y,h,d,c)=>panel(mouth(-w,t),mouth(w,t),y,h,d,c);
+  for(let j=0;j<5;j++){
+    const t=-1.5+j*.32;
+    sill(t,2.55,.164+j*.145,.15,.32,0xada99d);
+    sill(t-.14,2.55,.24+j*.145,.012,.048,0xcfc9bd);
+  }
+  sill(.99,2.55,.746,.15,1.98,0xbeb9aa);
+  sill(.12,2.52,.829,.018,.36,0xe2dbc3);
+  sill(4.32,2.89,1.67,3.32,.16,0x242b2b);
+  for(const s of [-2.73,2.73]){
+    pole(mouth(s,.18),3.46,.145,stone);
+    panel(mouth(s,-1.68),mouth(s,2.1),.587,1.02,.4,0xb5b2a7);
+    for(let j=0;j<7;j++){
+      panel(mouth(s,j*2.5+.15),mouth(s,j*2.5+2.61),1.64,3.18,.082,0x657b7b);
+      pole(mouth(s,2.5*j+.15),3.41,.066,stone);
+    }
+    panel(mouth(s,.2),mouth(s,17.8),.55,.85,.24,0xaba99f);
+  }
+  for(const s of [-2.44,0,2.44]){
+    for(const [t,y] of [[-1.53,.22],[.05,.81],[1.32,.81]])pole(mouth(s,t),y+.89,.04,steel,y);
+    const rail=(t,y,r,z)=>beam(P(mouth(s,t),y),P(mouth(s,r),z),.044,steel);
+    rail(-1.7,1.1,-1.53,1.1);rail(-1.53,1.1,.05,1.7);rail(.05,1.7,1.33,1.7);rail(1.33,1.7,3.9,.55);
+  }
+  sill(0,2.64,3.012,.65,.17,0xd5d7ce);
+  sign((s,t)=>mouth(-s,t),-2.56,2.56,-.105,3.02,.64,'R13   凹子底站      2','#e1e0d6','#263e41');
+  for(const t of [1.35,3.54])sill(t,1.98,3.43,.084,.24,0xf5f2dc);
+  // Close the paving between the arcade piers and the recessed glazing.
+  // Tactile strip across the foot of the stairs, not a ramp.
+  for(let j=0;j<4;j++)sill(-2-j*.08,2.87,.112,.026,.042,0xb5aea1);
+  for(let j=0;j<4;j++)panel(mouth(j*.09,-2.34),mouth(j*.09,-9.1),.109,.016,.047,0xb0aa9d);
+  const at=forecourt;
+  // Three different frontages south of the arched arcade. The cream
+  // corner bends into Dashun. The signs here face west, not the roadway
+  // on the far side of the block.
+  function frontage(a,b,h,c,depth){
+    const rear=depth+14,back=at(b,rear);
+    panel(at(a,rear),back,h/2,h,.18,c);
+    for(const t of [a,b])panel(at(t,depth),at(t,rear),(h+3.5)/2,h-3.5,.18,c);
+    panel(at(a,depth+7),at(b,depth+7),h,.18,14,c);
+    panel(at(a,depth),at(b,depth),(h+3.5)/2,h-3.5,.22,c);
+    panel(at(a,depth+1.58),at(b,depth+1.58),3.58,.23,3.7,0xa39b8f);
+    panel(at(a,depth+3.26),at(b,depth+3.26),1.78,3.55,.22,0x3c484b);
+    for(const s of [a+.24,b-.24])panel(at(s-.22,depth),at(s+.22,depth),1.83,3.52,.66,c);
+    for(let t=a+.45;t<b;t+=1.6)panel(at(t,depth+3.1),at(t+.058,depth+3.1),1.6,3.2,.1,steel);
+    for(let y=6.9;y<h-1;y+=3.23){
+      panel(at(a+.37,depth-.14),at(b-.4,depth-.14),y,1.98,.11,0x495359);
+      for(let t=a+.53;t<b;t+=2.48)panel(at(t,depth-.27),at(t+.15,depth-.27),y,2.21,.22,c);
+    }
+    for(const t of [a,b])panel(at(t,depth+3.32),at(t,rear),1.79,3.58,.18,c);
+  }
+  frontage(36.0,46.5,20,0x9d8171,5.6);
+  frontage(46.5,56.7,15,0xe7e4db,5.9);
+  frontage(56.7,67,17.5,0xad9985,5.9);
+  panel(at(37,6.16),at(45.8,6.16),3.21,.49,1.72,0x755447);
+  panel(at(46.9,5.61),at(56.34,5.61),4.5,1.87,.65,0xebeae5);
+  sign((s,r)=>at(56.7-s,r),1.1,9,5.23,4.52,1.27,'SINGMATE','#e3e6e4','#35717b');
+  panel(at(57,5.56),at(66.75,5.56),7.69,8.08,.5,0x252a31);
+  panel(at(56.8,5.32),at(67,5.32),4.24,.88,.36,0x364143);
+  const curve=t=>at(67+6.5*Math.sin(t),12.4-6.5*Math.cos(t));
+  for(let i=0;i<12;i++){
+    const a=curve(i*Math.PI/24),b=curve((i+1)*Math.PI/24);
+    panel(a,b,10.5,14,.24,0xd7d2c5);
+    for(let y=3.8;y<13;y+=.42)panel(a,b,y,.069,.34,0xa29d93);
+    if(i%4===0)pole(a,3.62,.35,stone);
+    panel(a,b,3.49,.24,.64,stone);
+    const mid=at(67,12.4);
+    slab([mid,a,b,mid],17.5,stone);slab([mid,a,b,mid],3.45,0x9b978b);
+  }
+  panel(curve(Math.PI/2),at(73.5,20),10.5,14,.21,stone);
+  slab([at(67,12.4),at(73.5,12.4),at(73.5,20),at(67,20),at(67,12.4)],17.5,stone);
+  panel(at(67,9.2),at(67,20),1.83,3.54,.2,shade);
+  // Bike docks, low rectangular bollards and drain covers at the corner.
+  for(let s=56;s<65.6;s+=1.15){
+    panel(at(s-.12,-1.35),at(s+.12,-1.35),.4,.65,.21,0xe5e1d4);
+    panel(at(s-.1,-1.35),at(s+.1,-1.35),.74,.094,.25,steel);
+  }
+  for(const s of [74,75.57,77.14]){
+    panel(at(s-.095,-1.25),at(s+.095,-1.25),.44,.68,.19,0x797976);
+    panel(at(s-.13,-1.25),at(s+.13,-1.25),.79,.07,.24,0xb6a376);
+  }
   // West side: shallow shop row, separate parking access and shed. The
   // louvred corner at Longde is supplied by longde-corner.js.
   function bays(at,a,b,r,d,h,count,c,top,glass){
@@ -133,7 +225,7 @@ export function boaiStreet({panel,beam,P,tree,slab,group}){
     pole(far(i*2.37,-.18),5.73,.085,stone);
   }
   panel(far(0),far(73.47),6.45,1.6,1.2,stone);
-  for(const [at,r,points] of [[forecourt,-1.79,[24,38,57]],[west,2.4,[44,53,64,82,91,106,116,126,136]],
+  for(const [at,r,points] of [[forecourt,-1.79,[24]],[west,2.4,[44,53,64,82,91,106,116,126,136]],
     [south,3.24,[-4,5,13,22,48,59,72]],[east,-1.96,[55,70,85,107,128]]]){
     for(const s of points){
       panel(at(s-1.32,r),at(s+1.32,r),.12,.13,1.11,0x999584);

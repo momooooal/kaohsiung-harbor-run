@@ -3,7 +3,7 @@ import river from '../data/preview-river.js';
 import survey from '../data/preview-landmarks.js';
 import streets from '../data/route-streets.js';
 import {panhuaRibbonSeating} from './panhua-ribbon-seating.js';
-import {panhuaWestGrove} from './panhua-west-grove.js';
+import {panhuaWestGrove} from './panhua-west-grove.js?v=r13dec16';
 import {longxinRiverBend} from './longxin-river-bend.js';
 import {tongmengGarden} from './tongmeng-frontage.js';
 import {parkShowcase} from './panhua-showcase.js';

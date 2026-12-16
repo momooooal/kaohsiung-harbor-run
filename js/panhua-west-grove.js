@@ -23,7 +23,9 @@ export function panhuaWestGrove({key,nearby,group,tree,beam,P,panel,slab}){
     for(const side of [-1,1]){
       const dx=side*Math.sin(angle)*r*.27,dz=side*Math.cos(angle)*r*.27;
       beam(P([x+.25,z],trunk),P([x+dx,z+dz],r*.49),r*.017,0x827764);
-      tree(x+dx,z+dz,r*.118,1.40,r*.11);
+      // The two crowns by Zhiping overhang the walk. Their trunk is
+      // already modelled above. Start the sprite at the branching height.
+      tree(x+dx,z+dz,r*.118,1.40,x===251.9?trunk:r*.11);
     }
   }
 
