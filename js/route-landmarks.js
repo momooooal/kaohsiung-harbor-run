@@ -1,3 +1,4 @@
+import {whaleAprons} from './whale-aprons.js';
 import {terminalBend} from './terminal-bend.js';
 import {c8Roofs,starPromenade} from './star-promenade.js';
 import {libraryTurn} from './library-turn.js';
@@ -25,11 +26,11 @@ import {centralStreetEdges} from './central-street-edges.js';
 import {portStreetFurniture} from './port-east-walk.js';
 import {isLibraryFrontageRow,libraryTreePosition} from './library-boulevard.js?v=port-1';
 import {xinguangTreeRow,xinguangTreePosition,xinguangSignalControl} from './xinguang-frontage.js';
-import {waterfrontBuildings} from './exhibition-quay-buildings.js';
+import {waterfrontBuildings} from './exhibition-quay-buildings.js?v=whales20';
 import {expoWestMarina} from './expo-west-marina.js';
 import {guoyanTowers,whaleHalls} from '../data/exhibition-quay.js';
-import {coralFrontage,terminalEnvelope} from './harbor-frontages.js?v=quay20';
-import {waterfrontWalks} from './waterfront-walks.js?v=quay20';
+import {coralFrontage,terminalEnvelope} from './harbor-frontages.js?v=whales20';
+import {waterfrontWalks} from './waterfront-walks.js?v=whales20';
 import {libraryPlaza} from './library-plaza.js';
 import {surfaceTexture} from './daylight.js';
 import streets from '../data/route-streets.js';
@@ -301,6 +302,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     if(f.library.some(p=>nearby.has(key(...p))))libraryPlaza(f.library,{panel,beam,slab,P,mix,group,tree});
     const facade={panel,beam,slab,P,mix};
     waterfrontBuildings({...facade,nearby,key,group,tree});
+    whaleAprons({...facade,nearby,key,group,tree});
     if(nearby.has(key(-71,-978))){
       const [,gallery]=portBlocks.buildings.find(([,r])=>r[0][0]===-92&&r[0][1]===-992);
       const rim=[...gallery,gallery[0]];

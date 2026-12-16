@@ -33,7 +33,7 @@ assert.ok(main.at(-1).distanceTo(project(track.at(-1)))<2); // clear the station
 assert.ok(mainLengths.every((d,i)=>i===0?d===0:d>mainLengths[i-1]));
 // Same recording, including the narrow railway-side correction, not a
 // crossing at the earlier exhibition zebra or a detour through the office.
-assert.ok(Math.abs(mainLengths.at(-1)-11658.01)<.1);
+assert.ok(Math.abs(mainLengths.at(-1)-11653.22)<.1);
 const westGate=main.filter(p=>p.x>791&&p.x<794&&p.z>-21&&p.z<-8);
 assert.equal(westGate.length,2);
 assert.ok(westGate[0].z < -18 && westGate[1].z > -11,'C8 outbound pavement must be distinct from the return crossing');
@@ -96,6 +96,13 @@ for(let i=run.oldToNew[353];i<run.oldToNew[355];i++){
 }
 const landing=c9Frame(full[run.oldToNew[357]].x,full[run.oldToNew[357]].z);
 assert.ok(Math.hypot(landing[0]+64.7,landing[1]+1)<.6);
+const pierTurn=run.oldToNew[369];
+assert.ok(full[pierTurn+5].equals(project(track[2573])));
+for(let i=pierTurn+1;i<pierTurn+6;i++){
+  const {x,z}=full[i];
+  assert.ok(.893*(x-79.4)+.45*(z+397.7)>1,'quay corner should not scrape the waterside rail');
+  assert.ok(z<full[i-1].z,'turn north on the ground-level apron');
+}
 const gymTip=run.oldToNew[310];
 assert.ok(full[gymTip].equals(project(track[1813])));
 assert.ok(full[gymTip-1].equals(full[gymTip+1]));

@@ -29,6 +29,13 @@ export function coralFrontage(line,{panel,beam,slab,P,mix}){
     const a=ring[i],b=ring[(i+1)%6];
     panel(a,b,7.82,.57,.19,0xecece4);
     beam(P(a,7.46),P(b,7.46),.037,0xbabcb3);
+    // The roof flares around a high hexagonal reveal. Leave the sky open.
+    const out=p=>[p[0]+(p[0]-(ring[0][0]-2.95))*.39,p[1]+(p[1]-ring[0][1])*.39];
+    for(let k=0;k<3;k++){
+      const c=mix(a,b,k/3);
+      beam(P(c,7.49),P(out(c),7.27),.029,0x9da4a3);
+    }
+    beam(P(out(a),7.27),P(out(b),7.27),.032,0xb4b3b0);
   }
   const glazed=[[161,-946],[175,-950],[189,-956],[208,-945],[215,-959],[220,-970]];
   const gallery=[[173,-978],[184,-985],[190,-998],[188,-1007],[196,-1010]];
@@ -42,6 +49,25 @@ export function coralFrontage(line,{panel,beam,slab,P,mix}){
         beam(P(p,.14),P(p,7.66),.05,glass?0x152b34:0xbabebd);
       }
       for(const y of [.26,3.6,5.73])panel(a,b,y,.094,.22,glass?0x192d34:0xa9aeaa);
+      if(glass){
+        for(let k=0;k<n;k++){
+          const p=mix(a,b,(k+.055)/n),q=mix(a,b,(k+.945)/n);
+          panel(p,q,2.03,2.71,.207,[0x3e555a,0x456064,0x304649][k%3]);
+          panel(p,q,4.65,1.91,.207,k%2?0x51666d:0x384d58);
+          panel(p,q,6.67,1.66,.207,k%2?0x3d515c:0x30424c);
+        }
+        // Door pair and recessed black frame, facing the passage beside
+        // the light well. No new connection into the shop.
+        if(j===2){
+          for(const t of [.67,.76,.85])panel(mix(a,b,t-.004),mix(a,b,t+.004),1.69,3.1,.29,0x15242d);
+          panel(mix(a,b,.67),mix(a,b,.85),3.22,.12,.37,0x24343a);
+          for(const t of [.745,.775])panel(mix(a,b,t-.001),mix(a,b,t+.001),1.43,.85,.4,0xb4b7b1);
+        }
+      }else if(j===1){
+        const p=mix(a,b,.44),q=mix(a,b,.60);
+        panel(p,q,1.62,3.03,.26,0x5f6263);
+        panel(p,q,1.56,2.86,.27,0xa4a5a2);
+      }
     }
   }
   for(const foot of [[169,-962.8],[184,-959.2],[189,-979.7],[208,-981.8],[200,-997],[216,-993]]){
@@ -53,7 +79,7 @@ export function coralFrontage(line,{panel,beam,slab,P,mix}){
     }
   }
   // Continuous floor with six-sided inlays, batched with the facade trim.
-  slab([[156,-956],[175,-975],[192,-995],[211,-1010],[220,-996],[204,-965],[188,-951],[158,-941],[156,-956]],.114,0xbebcb0);
+  // Underfoot hex tiles continue into the outer court (whaleCourtGround).
   for(let i=0;i<9;i++)for(let j=0;j<6;j++){
     const x=163+i*5.025,z=-950-j*5.802-(i%2)*2.901-(i>5?18:0);
     if(x+z< -807||x+z> -769||!inside([x,z]))continue;
@@ -69,6 +95,15 @@ export function coralFrontage(line,{panel,beam,slab,P,mix}){
     }
     panel(c,d,3.76,7.22,.15,0x35464c);
     panel(c,d,3.95,.30,.30,0x293c43);
+    if(i>=20&&i<=40){
+      // Deep dark panes, a dark skirt and panel joints below the canopy.
+      for(let k=0;k<3;k++){
+        const u=mix(c,d,(k+.03)/3),v=mix(c,d,(k+.97)/3);
+        panel(u,v,2.2,3.13,.172,k===1?0x344854:0x25343e);
+        panel(u,v,5.76,3.17,.175,k===1?0x485d69:0x344752);
+      }
+      panel(c,d,.31,.36,.23,0x232f33);
+    }
     panel(a,b,roof,.55,.52,0xedece4);
     for(const t of [.06,.35,.68]){
       const p=mix(c,d,t);beam(P(p,.15),P(p,roof-.45),.047,0x6c797b);

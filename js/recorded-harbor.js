@@ -180,7 +180,11 @@ export function recordedLane(lane,track,project){
   mark(2540,'旅運中心・往光榮碼頭');
   // Turn left on the quay, not inland to the C10 carriageway. The
   // fixed waterfront follows the wharf-side path in the OSM extract.
-  line([[79.4,-397.7],[144.4,-526.5],[238.1,-712.1],[281.7,-798.5],
+  // P2569–2576 curve onto the landward half of the striped apron.
+  // The old square corner took the player to the very edge of the quay.
+  line([[90.5,-392.4],[85.3,-395.4],[83.3,-398.7],[83.4,-401.6]]);
+  append(project(track[2573]));
+  line([[144.4,-526.5],[238.1,-712.1],[281.7,-798.5],
     [283.2,-805.4],[285,-813.7],[284.7,-848.6],[274.7,-859.6],[273,-883.1]]);
   keep(404,408);mark(2810,'光榮碼頭・鯨魚堤岸');
   // P2855–2914: through the open lower arcade. The 26 m gap at

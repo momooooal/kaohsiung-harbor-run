@@ -266,7 +266,8 @@ export function whaleHall(ring,{panel,beam,P,mix,slab,group}){
   const dx=(b[0]-a[0])/length,dz=(b[1]-a[1])/length;
   const inland=p=>(p[0]-a[0])*(-dz)+(p[1]-a[1])*dx;
   const depth=Math.max(...ring.map(inland));
-  const stepped=whaleHalls.slice(0,3).includes(ring);
+  const number=whaleHalls.indexOf(ring)+1;
+  const stepped=number>0&&number<=3;
   const foot=stepped ? .14 : .8;
   const h=p=>foot+(8.6-foot)*(1-THREE.MathUtils.clamp(inland(p)/depth,0,1));
   slab(ring,.12,0xc7c7be);
@@ -285,21 +286,43 @@ export function whaleHall(ring,{panel,beam,P,mix,slab,group}){
       const g=inset(l),i=inset(r);
       for(let t=0;t<6;t++){
         const c=mix(g,i,t/6),d=mix(g,i,(t+1)/6);
-        for(const [bot,top,tint] of [[lower,2.55,0x52676b],[2.55,5.35,0x6b8992],[5.35,upper,0x99afb4]])
+        for(const [bot,top,tint] of [[lower,2.55,0x253540],[2.55,5.35,0x354851],[5.35,upper,0x637888]])
           mesh.quad(xyz(c,bot),xyz(d,bot),xyz(d,top),xyz(c,top),tint);
         beam(P(c,lower),P(c,upper),.042,0xbcc6c4);
       }
       for(const y of [lower,2.55,5.35,upper])panel(g,i,y,.065,.13,0xc1c9c5);
+      panel(l,r,.61,.82,.16,0x525451);
+      for(const y of [8.99,9.52])panel(p,q,y,.035,.052,0xa0a4a4);
+      for(let k=0;k<=9;k++)beam(P(mix(p,q,k/9),8.56),P(mix(p,q,k/9),9.54),.028,0x878e8b);
     }else{
       const planted=stepped&&j>=7;
       mesh.quad(xyz(p,.1),xyz(q,.1),xyz(q,h(q)),xyz(p,h(p)),planted?0x647957:0xc7ccc3);
+      // 2026-02: the number faces the south court beside the glazed end.
+      // Keep the openings on this side clear of the internal approach.
+      if(j===ring.length-1){
+        const mat=new THREE.MeshLambertMaterial({color:0xf9f8ed});
+        const canvas=document.createElement('canvas');canvas.width=256;canvas.height=128;
+        const ctx=canvas.getContext('2d');
+        ctx.font='bold 103px Georgia, serif';ctx.textAlign='center';
+        ctx.shadowColor='#343638';ctx.shadowBlur=8;ctx.shadowOffsetY=6;
+        ctx.fillStyle='#ffffff';ctx.fillText(String(number).padStart(2,'0'),128,96);
+        mat.map=new THREE.CanvasTexture(canvas);mat.map.encoding=THREE.sRGBEncoding;
+        mat.alphaTest=.32;mat.addEventListener('dispose',()=>mat.map.dispose());
+        const digits=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.3),mat);
+        const along=Math.atan2(p[1]-q[1],p[0]-q[0]);
+        digits.position.set(q[0]+1.59*Math.cos(along)-.06*Math.sin(along),1.92,q[1]+1.59*Math.sin(along)+.06*Math.cos(along));
+        digits.rotation.y=-along;group(...q).add(digits);
+      }
       if(stepped&&(j===5||j===6))continue; // Grass and the low stair entrance meet the east apron.
       beam(P(p,h(p)),P(q,h(q)),.095,0xc5cac4);
       if(Math.hypot(q[0]-p[0],q[1]-p[1])>9){
         for(let n=0;n<8;n++){
           const t=n/8,m=mix(p,q,t);
           if(h(m)>2.6&&n%2===1){const side=mix(p,q,t+.075),y=h(m)*.47;
-            mesh.quad(xyz(mix(m,side,.5),y-.43),xyz(side,y),xyz(mix(m,side,.5),y+.43),xyz(m,y),0x547377);}
+            // Offset the navy panes clear of the concrete, avoiding coplanar flicker.
+            const len=Math.hypot(q[0]-p[0],q[1]-p[1]);
+            const win=(t,r)=>xyz([t[0]+.025*(q[1]-p[1])/len,t[1]-.025*(q[0]-p[0])/len],r);
+            mesh.quad(win(mix(m,side,.5),y-.43),win(side,y),win(mix(m,side,.5),y+.43),win(m,y),0x243849);}
           beam(P(m,h(m)+.04),P(m,h(m)+.94),.028,0x929b91);
         }
         for(const y of [.53,.96])beam(P(p,h(p)+y),P(q,h(q)+y),.033,0xaeb6af);

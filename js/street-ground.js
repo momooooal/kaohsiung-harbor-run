@@ -5,6 +5,7 @@ import {stationExits} from '../data/station-exits.js';
 import {clipHarborStationTerrain} from './station-entrance.js?v=r7-1';
 import {paintedCrossing,parkCrossing,curbInset,edgeLine} from './r9-park-features.js?v=r9-8';
 import {surfaceTexture} from './daylight.js';
+import {whaleCourtGround} from './whale-aprons.js';
 import {terminalPavingBend} from './terminal-bend.js';
 import {trackside,isWhaleWalk} from './whale-trackside.js';
 import {whaleReserveGround,whaleWalkVerge} from './whale-light-rail.js';
@@ -369,6 +370,7 @@ export function streetGround(parent,points){
   }
 
   if(near.has(key(312,-192)))terminalPavingBend(quad,strip);
+  if(near.has(key(198,-624)))whaleCourtGround(quad);
   if(near.has(key(224,-532)))whaleReserveGround(quad);
   if(near.has(key(2445,1300))||near.has(key(1936,1481)))kaixuanLinkGround(quad,strip);
   if(near.has(key(1710,1534)))dreamTimesGround(quad,strip);

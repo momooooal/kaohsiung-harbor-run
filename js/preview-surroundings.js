@@ -1,4 +1,4 @@
-import {whaleHalls,marinaWater,guoyanTowers} from '../data/exhibition-quay.js';
+import {whaleHalls,marinaWater,quayEdge,guoyanTowers} from '../data/exhibition-quay.js';
 import {innerMarinaWater} from '../data/expo-west-marina.js';
 import {stationFootprints} from '../data/station-exits.js';
 import {terminalRoofKeys,haibianArcadeKey} from './terminal-c9-frontage.js';
@@ -19,11 +19,11 @@ import {c7Canopies} from './west-tram.js';
 import {c6RoofKeys} from './chenggong-c6.js';
 import {chenggongSouthFootprints} from './chenggong-south.js';
 import {surfaceTexture} from './daylight.js';
-import {streetFrontages} from './street-frontages.js?v=quay20';
+import {streetFrontages} from './street-frontages.js?v=whales20';
 import streets from '../data/route-streets.js';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=quay20';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=whales20';
 import {theatreKey} from './r9-park-features.js';
-import {addRouteArchitecture} from './route-architecture.js?v=quay20';
+import {addRouteArchitecture} from './route-architecture.js?v=whales20';
 import {aozihdiArcade,isAozihdiArcade} from './aozihdi-arcade.js';
 import {hedongFrontage,hedongShophouse} from './hedong-shophouses.js';
 import {isMinshengCornerFront,minshengCornerFront} from './minsheng-corner-front.js';
@@ -121,7 +121,11 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false){
  // The scenic lake is an OSM multipolygon. Its island is dry land.
  sites.push({height:0,ring:lakeShore,holes:[lakeIsland],style:3});
  // Join the more detailed quay outline to the coarser harbour polygon on its wet side.
- sites.push({height:0,style:3,ring:marinaWater});
+ // Extend the harbour fill to the same edge as the chained posts south of Hall 04.
+ const [join,southEdge]=quayEdge.slice(-2);
+ const shore=marinaWater.flatMap(p=>p[0]===join[0]&&p[1]===join[1]?
+    [p,southEdge,[76.86,-398.98],[54,-410]]:[p]);
+ sites.push({height:0,style:3,ring:shore});
  sites.push({height:0,style:3,ring:innerMarinaWater});
  for(const ring of [...context.green,...survey.green])sites.push({height:0,ring,style:5});
  const roads=streetGround(scene,points);

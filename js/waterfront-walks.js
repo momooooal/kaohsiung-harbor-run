@@ -1,4 +1,4 @@
-import {shorePath} from './shore-paths.js?v=quay20';
+import {shorePath} from './shore-paths.js?v=whales20';
 import {stationExitById} from '../data/station-exits.js';
 import {clipStationGround} from './station-entrance.js';
 import {stationPrecincts,hasStationPrecinct} from './station-precincts.js?v=run-r7';
@@ -11,8 +11,8 @@ import {landingPlanting} from './hedong-landing.js';
 // interpret the dated ground-level references listed in DATA-SOURCES.md.
 const sites=[
   {kind:'coralApron',anchor:[331.6,-898.3],span:[5,10]},
-  {kind:'wharfTurn',anchor:[164.9,-356.7],span:[0,3]},
-  {kind:'wharf',anchor:[164.9,-356.7],span:[2,5]},
+  {kind:'wharfTurn',anchor:[164.9,-356.7],span:[0,2]},
+  {kind:'wharf',anchor:[164.9,-356.7],span:[1,6]},
   {kind:'terminalSide',anchor:[685.6,-5.5],span:[0,3]},
   {kind:'park',anchor:[749.8,669.9]},
   {kind:'hedongStreet',anchor:[-104.7,-1885.8],span:[0,7],reverse:true},
@@ -95,23 +95,17 @@ export function waterfrontWalks({nearby,key,group,panel,beam,P,tree}){
     materials.get('quayPaving').onBeforeCompile=s=>{
       s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
         float grain=dot(diffuseColor.rgb,vec3(.30,.59,.11));
-        vec2 grid=vUv;grid.x+=.5*mod(floor(grid.y),2.);
-        vec2 joint=abs(fract(grid)-.5);float stone=fract(sin(dot(floor(grid),vec2(17.91,63.02)))*8761.);
-        diffuseColor.rgb=vec3(.235,.244,.24)*(.56+1.45*grain+stone*.24)*(1.-.23*smoothstep(.475,.495,max(joint.x,joint.y)));`);
+        // Narrow transverse strips with a wider change of tone every
+        // few boards. Fade joints in the distance, particularly on phones.
+        float row=floor(vUv.y),shade=fract(sin(row*73.7)*331.134);
+        vec2 grid=vec2(vUv.x+floor(row/3.)*.47,vUv.y);
+        vec2 joint=abs(fract(grid)-.5);
+        vec2 line=smoothstep(vec2(.469),vec2(.5),joint)*(1.-smoothstep(vec2(.07),vec2(.51),fwidth(grid)));
+        vec3 plank=mix(vec3(.34,.30,.255),vec3(.49,.44,.38),.33*shade+.6*mod(floor(row/3.),2.));
+        diffuseColor.rgb=plank*(.74+.95*grain)*(1.-.24*max(line.x,line.y));`);
     };
   }
   if(paths.some(({site})=>['wharfTurn','hedongStreet'].includes(site.kind)))surface('asphalt','concrete_pavement_02.jpg',0x606363);
-  if(paths.some(({site})=>site.kind==='coralApron')){
-    surface('hex','concrete_pavement_02.jpg',0xc4c0b0);
-    materials.get('hex').onBeforeCompile=s=>{
-      s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-        vec2 p=vUv*7.,cell=vec2(1.,1.73205);
-        vec2 a=mod(p,cell)-cell*.5,b=mod(p-cell*.5,cell)-cell*.5;
-        vec2 nearest=abs(dot(a,a)<dot(b,b)?a:b);
-        float edge=max(nearest.x,dot(nearest,vec2(.5,.866025)));
-        diffuseColor.rgb*=1.-.30*smoothstep(.46,.50,edge);`);
-    };
-  }
   const batches=new Map(),crownCells=new Map(),dummy=new THREE.Object3D();
   const crownGeometry=new THREE.PlaneGeometry(1,1);
   const leaf=surfaceTexture('tree.png');textures.push(leaf);
@@ -142,9 +136,9 @@ export function waterfrontWalks({nearby,key,group,panel,beam,P,tree}){
   if(precinct)stationPrecincts({nearby,key,quad,crown,group,panel,beam,P,materials});
   for(const {site,line} of paths){
     const {at,cumulative,length}=alignment(line);
-    function band(name,left,right,h,tileAcross,tileAlong,start=0){
+    function band(name,left,right,h,tileAcross,tileAlong,start=0,end=length){
       for(let i=1;i<cumulative.length;i++){
-        const a=Math.max(start,cumulative[i-1]),b=cumulative[i];
+        const a=Math.max(start,cumulative[i-1]),b=Math.min(cumulative[i],end);
         if(a>=b)continue;
         const l=typeof left==='function'?left(a):left,r=typeof left==='function'?left(b):left;
         quad(name,h,at(a,l),at(a,right),at(b,r),at(b,right),0,a/tileAlong,(right-(l+r)/2)/tileAcross,b/tileAlong);

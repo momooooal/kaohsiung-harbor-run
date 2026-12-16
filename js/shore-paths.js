@@ -26,10 +26,11 @@ export function shorePath(kind,{length,at,band,panel,beam,P,planting,bench,cumul
     return;
   }
   if(kind==='wharfTurn'){
-    // The landward approach bends onto the quay at the second mapped vertex.
+    // Only the inland connector is asphalt. The waterside portion is
+    // one continuous striped deck from the south car park to Hall 01.
     band('stone',-1.85,1.85,.108,1.65,1.9);
-    band('asphalt',-1.52,1.52,.123,2,2);
-    const corner=cumulative[1];
+    band('asphalt',-1.52,1.52,.123,2,2,0,length-5.4);
+    const corner=length;
     for(let d=10;d<corner-6;d+=15){
       planting(d,4.7,.96,1.22);
       bench(d+3,3.15);
@@ -41,18 +42,15 @@ export function shorePath(kind,{length,at,band,panel,beam,P,planting,bench,cumul
       }
       panel(at(d-.31,-2.1),at(d+.31,-2.1),4.06,.08,.36,0xe0e2d6);
     }
-    // Trees and benches stay inland after the turn; leave the water side open.
-    for(let d=corner+12;d<length-6;d+=22){
-      planting(d,5.8,.96,1.12);
-      bench(d+2,3.45);
-    }
+    // No benches across the turn into the waterfront promenade.
     return;
   }
   const apron=kind==='coralApron';
   // Intersect each walking cross-section with the surveyed harbour edge.
   // Its offset changes along the path, particularly north of Whale Hall 02.
   function edge(d){
-    if(apron)return -4.25;
+    // South of the first mapped edge the apron meets the car park.
+    if(d<cumulative[1])return -2.85+(edge(cumulative[1])+2.85)*d/cumulative[1];
     const [x,z]=at(d,0),side=at(d,1),nx=side[0]-x,nz=side[1]-z;
     let best=Infinity,offset=0;
     for(let i=1;i<quayEdge.length;i++){
@@ -64,7 +62,7 @@ export function shorePath(kind,{length,at,band,panel,beam,P,planting,bench,cumul
     }
     return offset;
   }
-  band(apron?'hex':'quayPaving',edge,apron?6.4:9,.113,1.46,.78);
+  if(!apron)band('quayPaving',edge,5.4,.113,3.64,.255);
   if(apron){
     // The walking line cuts across the open forecourt. Put the rail on the
     // quay, including its landward bend, leaving the crossing free.
@@ -78,8 +76,11 @@ export function shorePath(kind,{length,at,band,panel,beam,P,planting,bench,cumul
     }
     return;
   }
-  const step=3.65;
-  for(let d=2;d+step<length;d+=step){
+  const last=coralBank.at(-1);
+  beam(P(last,.12),P(last,1.04),.041,0xa8b4b3);
+  const spans=Math.round((length-2)/3.65),step=(length-2)/spans;
+  for(let i=0;i<spans;i++){
+    const d=2+i*step;
     // Painted gooseneck bollards, a low curb pipe and a hanging light chain.
     const side=edge(d)+.29,p=at(d,side);
     beam(P(p,.09),P(p,.7),.095,0xe4e5dc);
@@ -89,15 +90,12 @@ export function shorePath(kind,{length,at,band,panel,beam,P,planting,bench,cumul
       const tip=P(at(d-.23*(1-Math.cos(a)),side),.7+.23*Math.sin(a));
       beam(prev,tip,.087,0xe6e7df);prev=tip;
     }
-    beam(P(at(d,side+.27),.16),P(at(d+step,side+.27),.16),.065,0xe5e5dc);
+    const next=i===spans-1?last:at(d+step,edge(d+step)+.29);
+    beam(P(p,.16),P(next,.16),.065,0xe5e5dc);
+    const link=t=>P([p[0]+(next[0]-p[0])*t,p[1]+(next[1]-p[1])*t],.69-.27*4*t*(1-t));
     for(let k=0;k<6;k++){
-      const link=t=>P(at(d+step*t,side),.69-.27*4*t*(1-t));
       beam(link(k/6),link((k+1)/6),.018,0xc4c7be);
     }
   }
-  for(let d=10;d<length-7;d+=21){
-    // The through lane is clear. Trees sit inland in individual square grates.
-    planting(d,7.6,.64,.87);
-    panel(at(d-.65,7.6),at(d+.65,7.6),.123,.022,1.34,0x747b66);
-  }
+  // Plaza tree pits and fittings are positioned per hall in whale-aprons.
 }
