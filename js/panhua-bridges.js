@@ -38,7 +38,13 @@ export function panhuaBridges({nearby,key,beam,panel,P,slab,tree,points}){
       }
     }
     for(const f of [.492,.507])panel(at(.035,f),at(.95,f),.119,.012,.10,0xe3ddba);
+    // South crossing, transverse blue lines and separate white pedestrian
+    // stripes. The original lane still runs across this mouth, not up the road.
     for(let i=0;i<8;i++)strip(-.085,-.016,.135+i*.096,.184+i*.096,.12,0xe5e1d3);
+    for(const t of [-.133,-.094])strip(t,t+.005,.145,.88,.121,0x408baa);
+    const q=[1179.4,-4686.5];
+    beam(P(q),P(q,2.79),.053,0xabb4ae);
+    beam(P([1179.36,-4686.58],2.67),P([1179.44,-4686.42],2.67),.34,0x216296);
   }
   const south=[671.2,-4669],north=[670.4,-4707.4],southTop=[671.4,-4659.5],northTop=[670.4,-4710];
   if(active(south)){

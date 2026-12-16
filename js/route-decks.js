@@ -97,8 +97,9 @@ export function buildRouteDecks({nearby,key,group,beam,panel,P}){
   if(nearby.has(key(1300,-4689)))westLakeGallery({edges,group,beam,panel,P});
   const surface=(id,wood)=>{
     if(materials.has(id))return materials.get(id);
-    const color=wood?new THREE.Color(0xa96b55).convertSRGBToLinear():0xc7c4b9;
+    const color=wood?new THREE.Color(0x885749).convertSRGBToLinear():0xc7c4b9;
     const mat=new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide});
+    mat.customProgramCacheKey=()=> 'deck-surface-'+id;
     mat.onBeforeCompile=s=>{
       s.vertexShader='varying vec2 deckUv;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ndeckUv=uv;');
       const period=wood?'.16':'2.4';
@@ -167,6 +168,19 @@ export function buildRouteDecks({nearby,key,group,beam,panel,P}){
           beam(at(lo,side,h),at(end,side,h),h===1.08?.055:.025,0x858b89);
         }
       }
+    }
+    // Solid structural web behind the outboard tubular edging, visible
+    // from the low lakeside walk. Never make the web a second walk surface.
+    if(wood){
+      const web=[],corner=(t,s,h)=>P(point(t,s),height(t)+h).toArray();
+      for(const [[s,h],[u,k]] of [[[-1.25,.04],[-.89,-.68]],[[-.89,-.68],[.89,-.68]],[[.89,-.68],[1.25,.04]]]){
+        const a=corner(0,s,h),b=corner(1,s,h),c=corner(1,u,k),d=corner(0,u,k);
+        web.push(...a,...b,...c,...a,...c,...d);
+      }
+      const geom=new THREE.BufferGeometry();
+      geom.setAttribute('position',new THREE.Float32BufferAttribute(web,3));geom.computeVertexNormals();
+      const grey=new THREE.Color(0x939690).convertSRGBToLinear();
+      group(...point(.5)).add(new THREE.Mesh(geom,new THREE.MeshLambertMaterial({color:grey,side:THREE.DoubleSide})));
     }
     // Shore-side views below the main deck show forked white columns in the
     // plaza and a broad concrete pier near the water. Spacing is approximate.

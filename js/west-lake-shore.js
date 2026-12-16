@@ -118,6 +118,14 @@ export function westLakeShore({nearby,key,group,beam,panel,P,tree}){
     for(const side of [-2.25,2.25])face(vertex(i-1,side,false),vertex(i,side,false),vertex(i,side,true),vertex(i-1,side,true));
     face(vertex(i-1,-2.25,true),vertex(i,-2.25,true),vertex(i,2.25,true),vertex(i-1,2.25,true));
   }
+  // The low bank sees an abutment at the landing, not daylight all
+  // the way through. Retain the open bays further east.
+  for(let i=line.length-2;i<line.length;i++){
+    const l=vertex(i-1,-1.92,true),r=vertex(i-1,1.92,true);
+    const m=vertex(i,-1.92,true),s=vertex(i,1.92,true);
+    const foot=p=>[p[0],.036,p[2]];
+    for(const [a,b] of [[l,m],[s,r],...(i===line.length-2?[[r,l]]:[])])face(a,b,foot(b),foot(a));
+  }
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.computeVertexNormals();geo.computeBoundingBox();
   const girder=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:new THREE.Color(0xc7c6b8).convertSRGBToLinear(),side:THREE.DoubleSide}));
   girder.name='愛河之心景觀橋實腹橋梁';group(...line[Math.floor(line.length/2)]).add(girder);
