@@ -1,6 +1,6 @@
 import {boaiPavement} from './boai-walk.js?v=r13space16';
 import {centralFootways} from './central-street-edges.js';
-import {portWalkGround,portStreetWidths} from './port-east-walk.js';
+import {portWalkGround,portStreetWidths} from './port-east-walk.js?v=haibian16';
 import streets from '../data/route-streets.js';
 import {stationExits} from '../data/station-exits.js';
 import {clipHarborStationTerrain} from './station-entrance.js?v=r7-1';
@@ -114,7 +114,20 @@ export function streetGround(parent,points){
   if(near.has(key(-960,-1120)))promenadeGround(quad,finish);
   if(near.has(key(-1256,-946)))portGround(quad,finish,strip);
   if(near.has(key(-1855,-1004)))fishGround(quad,finish);
-  if(near.has(key(224,-532))||near.has(key(1514,1620))||near.has(key(1299,1008))){
+  if(near.has(key(704,-166))||near.has(key(332,-212))){
+    finish('haibianBrick','concrete_pavement_02.jpg',0xf0d2bd);
+    materials.get('haibianBrick').onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        vec2 brick=vUv.x<107.2?mat2(.896,-.445,.445,.896)*vUv:mat2(.943,.333,-.333,.943)*vUv;
+        brick*=16.;
+        vec2 derivative=max(fwidth(brick),vec2(.001));
+        vec2 joint=1.-smoothstep(vec2(.008),vec2(.025)+derivative,abs(fract(brick+.5)-.5));
+        float strength=1.-smoothstep(.16,.49,max(derivative.x,derivative.y));
+        float tint=fract(dot(floor(brick),vec2(.715,.345)));
+        diffuseColor.rgb*=vec3(1.23,.99,.99)*(1.0+(.14*(tint-.5)-.24*max(joint.x,joint.y))*strength);`);
+    };
+  }
+  if(near.has(key(704,-166))||near.has(key(224,-532))||near.has(key(1514,1620))||near.has(key(1299,1008))){
     for(const [name,color] of [['quayTurf',0x758a4c],['quayTurfRail',0x7a8b54],['chenggongTurf',0x859659],['tramLawn',0x77914b]]){
       const turf=materials.get('grass').clone();
       turf.color.setHex(color).convertSRGBToLinear();
@@ -402,6 +415,12 @@ export function streetGround(parent,points){
     if(kind==='road'&&starRoad(p,strip))continue;
     if(kind==='path'){
       if(greenwayWalk(p,w,quad,strip))continue;
+      if(p[0][0]===315.5&&p[0][1]===-198.9){
+        strip(p,w,i=>i===p.length-2?'haibianBrick':'road',.0685);continue;
+      }
+      if((p[0][0]===859&&p[0][1]===-223)||(p[0][0]===684&&p[0][1]===-159.2)){
+        strip(p,w,i=>i<(p[0][0]===859?1:5)?'haibianBrick':'path',.069);continue;
+      }
       if(bridgeLandingPaving(p,w,strip,quad))continue;
       const approach=shidaiSidewalkEnd(p);
       if(approach){strip(approach,w,surfaceType[s]||'path',.069);continue;}
@@ -627,7 +646,7 @@ export function streetGround(parent,points){
     geo.setAttribute('uv',new THREE.Float32BufferAttribute(ring.flatMap(([x,z])=>[x*.2,z*.2]),2));
     geo.setIndex(triangles.flatMap(([a,b,c])=>[c,b,a]));
     geo.computeVertexNormals();geo.computeBoundingBox();
-    const type=id==='909621616'?'islandSoil':areaFinishes[surface]||'path';
+    const type=id==='haibian-8361'&&materials.has('haibianBrick')?'haibianBrick':id==='909621616'?'islandSoil':areaFinishes[surface]||'path';
     const mesh=new THREE.Mesh(geo,materials.get(type));mesh.receiveShadow=true;
     parent.add(mesh);objects.push([mesh,geo.boundingBox]);
   }

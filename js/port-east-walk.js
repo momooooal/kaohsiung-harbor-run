@@ -6,7 +6,7 @@ function frame(a,b){
   return {length,at:(s,q)=>[a[0]+(s*dx-q*dz)/length,a[1]+(s*dz+q*dx)/length]};
 }
 
-// Haibian north pavement, broken at Yongping S Rd. Reverse (park)
+// Haibian north pavement, broken at Yongtai S Rd. Reverse (park)
 // frontage belongs to the other side of the street. Street View 2024-05:
 // CIHM0ogKEICAgIDjkbfGjQE → CIHM0ogKEICAgIDjkbfGtQE
 // → CIHM0ogKEICAgIDjkbfG1QE → CIHM0ogKEICAgIDjkbe5BQ.
@@ -35,12 +35,39 @@ export function portStreetWidths(line){
   // pedestrian plaza between the north curb and traffic. Fit one road skin.
   return line.map(([x])=>x>538?19.3:x>350?16.8:14.8);
 }
+// The inland side is a field behind the paved walk. The 2024 screens
+// are gone in the June 2026 views from Yongtai South and C9. Stop at
+// the cross street, parking boundary and raised bike station pavement.
+const portSide=frame([534.67,-112.18],[330.29,-213.6]);
+export const yongtaiSignal=([x,z])=>x===692.4&&z===-167.4;
+function haibianGround(quad,strip){
+  const [east,west]=westBlocks;
+  const field=(a,b,c,d)=>quad(a,b,c,d,.055,'quayTurf');
+  for(const {at,length:n} of westBlocks){
+    const depth=at===east.at?36:67;
+    field(at(2,1.34),at(2,depth),at(n-2,1.34),at(n-2,depth));
+    strip([at(4,-2.93),at(n-5,-2.93)],.1,'parkCurbRed',.073);
+  }
+  const {at,length:n}=portSide;
+  field(at(0,.06),at(0,88),at(n-1,.06),at(n-1,88));
+  // Fill only the open wedge inside the bend, between the two surveyed
+  // pavements. The lawn stops short of the loading side of the harbour.
+  field(west.at(west.length-2,1.34),west.at(west.length-2,67),at(0,.06),at(0,88));
+  // Join the red side of the 8361/8443 pavement at the control
+  // point, where an asphalt footway previously painted over the corner.
+  quad([323.83,-213.62],[322.77,-215.02],[328.54,-210.04],[330.29,-213.6],.068,'haibianBrick');
+  strip([at(0,-4.25),at(n-6,-4.25)],.1,'parkCurbRed',.076);
+  for(const q of [-11.83,-12.08])strip([at(16,q),at(n-12,q)],.098,'yellow',.064);
+  for(const q of [-8.32,-15.35])for(let s=18;s<n-18;s+=10)
+    strip([at(s,q),at(s+3,q)],.113,'line',.064);
+}
 export function portWalkGround({strip,quad,near,key}){
+  if(near.has(key(704,-166)))haibianGround(quad,strip);
   if(near.has(key(704,-166)))for(const {at,length:n} of westBlocks){
     const lane=(q,w,kind,h)=>strip([at(5,q),at(n-6,q)],w,kind,h);
     // Separate the tree wells from the north pavement and keep the
     // side-road crossings clear at both ends of each block.
-    lane(-2.04,1.23,'grass',.071);
+    lane(-2.04,1.23,'quayTurf',.071);
     lane(-2.78,.18,'slabs',.071);
     for(const q of [-10.94,-11.16])lane(q,.108,'yellow',.064);
     for(const q of [-7.6,-14.4])for(let s=10;s<n-12;s+=10)
@@ -50,7 +77,7 @@ export function portWalkGround({strip,quad,near,key}){
       for(let s=9;s<n-10;s+=6.25)strip([at(s,q),at(s,q+(q<-10?-1:1)*1.93)],.09,'line',.064);
     }
     quad(at(5,-21.4),at(5,-24.6),at(n-5,-21.4),at(n-5,-24.6),.068,'brick');
-    quad(at(6,-24.6),at(6,-39),at(n-6,-24.6),at(n-6,-39),.048,'grass');
+    quad(at(6,-24.6),at(6,-39),at(n-6,-24.6),at(n-6,-39),.049,'quayTurf');
   }
   if(near.has(key(260,-241)))for(const {at,length:n} of [turn,bend]){
     quad(at(1,-1.68),at(1,0),at(n-1,-1.68),at(n-1,0),.07,'grass');
@@ -84,6 +111,46 @@ export function portStreetFurniture({nearby,key,panel,beam,tree,P}){
       }
       for(let d=16+(sign+1)*4;d<n-8;d+=31.2)lamp(at,d,s,-sign*2.45,7.25);
     }
+  }
+  if(nearby.has(key(704,-166))){
+    // Low concrete garden edging, rose paving on its street side. Keep
+    // clear of both corners and the official crossing on the side road.
+    for(const [i,{at,length:n}] of westBlocks.entries()){
+      panel(at(2,1.4),at(n-2,1.4),.119,.156,.15,0xbfbeb2);
+      for(let d=i?11:8;d<n-12;d+=i?12:10.4){
+        const a=at(d,-2.07);
+        for(const side of [-1,1])beam(P(at(d+side*.72,-2.23),.1),P(a,1.54),.038,0x796346);
+        if(i||d>n-40)panel(at(d+1,-2.04),at(d+6.9,-2.04),.282,.42,.81,0x647d3c);
+      }
+    }
+    // The crossing node in the road centre locates the signal *phase*.
+    // Its vertical support stands on the inland corner, not in the zebra.
+    const p=(d,r,y)=>P(westBlocks[1].at(d,r),y);
+    beam(p(2.7,-1.87,.075),p(2.7,-1.87,6.23),.155,0x7a8685);
+    beam(p(2.7,-1.87,5.94),p(2.7,-8.56,5.94),.097,0x889391);
+    beam(p(2.7,-1.87,4.92),p(2.7,-4.13,5.95),.069,0x7c8789);
+    const arm=(d,r,q,y,h,c)=>panel(westBlocks[1].at(d,r),westBlocks[1].at(d,q),y,h,.16,c);
+    arm(2.7,-5.25,-2.7,5.45,.78,0x365f87);
+    arm(2.7,-8.03,-6.64,5.48,.48,0x24373b);
+    for(const r of [-7.8,-7.34,-6.88])arm(2.56,r-.15,r+.15,5.5,.26,0x17201e);
+    arm(2.7,-2.18,-1.59,3.31,.83,0x31433d);
+
+    const east=westBlocks[0],s=east.length-6.6;
+    const box=(a,b,y,h,q,w,c)=>panel(east.at(a,q),east.at(b,q),y,h,w,c);
+    box(s,s+2,.165,.22,2.17,1.24,0xa39c8e);
+    box(s+.12,s+1.88,.99,1.43,2.17,.88,0x818f86);
+    for(let j=0;j<2;j++)for(let k=0;k<7;k++)
+      box(s+.18+j*.84,s+.96+j*.84,.6+k*.115,.04,1.718,.035,0x4d5f62);
+    const {at,length:n}=portSide;
+    panel(at(1,.12),at(n-4,.12),.133,.144,.15,0xccc3b3);
+    // The bicycle docks and planted ends facing C9 are modelled by
+    // terminalC9Frontage. Continue the verge only up to that run.
+    for(let d=13;d<n-70;d+=12.6){
+      tree(...at(d,-3.45),.75+.09*Math.sin(d),.86);
+      for(const side of [-1,1])beam(P(at(d+side*.8,-3.69),.09),P(at(d,-3.45),1.7),.044,0x715645);
+      panel(at(d+1.2,-3.54),at(d+10.9,-3.54),.315,.49,1,0x68843e);
+    }
+    for(let d=18;d<n-12;d+=32)lamp(at,d,-3.82,-2.1,7.5);
   }
   if(nearby.has(key(266,-241))){
     for(const {at,length:n} of [turn,bend]){

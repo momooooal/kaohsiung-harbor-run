@@ -23,7 +23,7 @@ import {isShizhongJunctionSignal} from './shizhong-junction.js';
 import {bridgeSignalApproach,drawBridgeSignalCorners} from './kaohsiung-bridge-crossings.js';
 import {drawKaohsiungTrafficDeck} from './kaohsiung-bridge-deck.js?v=port-1';
 import {centralStreetEdges} from './central-street-edges.js';
-import {portStreetFurniture} from './port-east-walk.js';
+import {portStreetFurniture,yongtaiSignal} from './port-east-walk.js?v=haibian16';
 import {isLibraryFrontageRow,libraryTreePosition} from './library-boulevard.js?v=port-1';
 import {xinguangTreeRow,xinguangTreePosition,xinguangSignalControl} from './xinguang-frontage.js';
 import {waterfrontBuildings} from './exhibition-quay-buildings.js?v=whales20';
@@ -415,7 +415,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     for(const [kind,line] of survey.edges)if(kind==='railing')for(let i=1;i<line.length;i++)if(nearby.has(key(...line[i])))rail(line[i-1],line[i]);
     for(const [kind,p] of streets.fixtures){
       const [x,z]=p;if(!nearby.has(key(x,z)))continue;
-      if(kind==='signal'&&(westSignal(p)||linhaiSignal(p)||isShizhongJunctionSignal(p)||bridgeSignalApproach(p)||xinguangSignalControl(p)||shidaiSouthTwoControl(p)))continue; // Curbside mast assemblies.
+      if(kind==='signal'&&(yongtaiSignal(p)||westSignal(p)||linhaiSignal(p)||isShizhongJunctionSignal(p)||bridgeSignalApproach(p)||xinguangSignalControl(p)||shidaiSouthTwoControl(p)))continue; // Curbside mast assemblies.
       if(kind==='tree'){tree(x,z);continue;}
       if(kind==='lamp'||kind==='signal'){
         const top=kind==='signal'?3.8:6.3;
