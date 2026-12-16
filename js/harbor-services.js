@@ -72,7 +72,8 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     places.push({p,point,marker,resource,services,walk,doors,interactionRadius,name:p.poiId==='kaixuan'?'捷運凱旋站':names[p.poiId]||p.name});
   }
   const escBoard = () => {dialog.close();};
-  dialog.querySelector('.visit-close').onclick = escBoard;
+  const closeButton=dialog.querySelector('.visit-close'),closeLabel=closeButton.textContent;
+  closeButton.onclick = escBoard;
   // close fires asynchronously. Do not clear a movement key that was
   // already pressed after the player returned focus to the scene.
   dialog.onclose = () => { if(document.activeElement!==stage)focusStage(); };
@@ -82,7 +83,11 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     const {p,resource,services,name} = place;
     dialog.querySelector('h3').textContent = name;
     const entrance=resource.display?.entrance || p.address || '';
-    dialog.querySelector('.visit-entrance').textContent = place.interactionRadius ? entrance : entrance.replace(/[。.]$/,'')+'。附近設施可能需繞行至入口。';
+    const lobby=arrived==='terminal'&&p.poiId===arrived;
+    closeButton.textContent=lobby?'關閉資訊':closeLabel;
+    const directions=place.interactionRadius ? entrance : entrance.replace(/[。.]$/,'')+'。附近設施可能需繞行至入口。';
+    dialog.querySelector('.visit-entrance').textContent = lobby ?
+      entrance.replace(/[。.]$/,'')+'。一樓門廳外，按 ↓ 可原路走回 C9。' : directions;
     dialog.querySelector('.visit-hours').textContent = openingHours(p,resource,'開放時段請先詢問。');
     dialog.querySelector('details')?.remove();
     menu.replaceChildren(); reply.textContent = '';

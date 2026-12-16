@@ -7,7 +7,7 @@ import {clipHarborStationTerrain} from './station-entrance.js?v=r7-2';
 import {harborStartSurface} from './harbor-start-surface.js?v=run-music';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
 import {nearbyWalks} from './nearby-walks.js';
-import {harborServices, endpointActions} from './harbor-services.js?v=run-places';
+import {harborServices, endpointActions} from './harbor-services.js?v=c9-entry20';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=park-3';
@@ -823,7 +823,11 @@ export function mountPreview(data,route,sectionId){
     shihjia?.updateStreetModel(p);
     if(visit){
       const status=el('preview-position');
-      if(run?.accesses.includes(visit))services?.atEntrance(total-distance<4?visit.id:null,mode);
+      // The C9 walk is shared with the park route, so it comes from
+      // nearbyWalks, not the GPX-specific stops. Reuse the same POI card.
+      if(run&&(visit.id==='terminal'||run.accesses.includes(visit))){
+        services?.atEntrance(total-distance<4?visit.id:null,mode);
+      }
       status.dataset.service=visit.id;status.dataset.serviceDistance=distance.toFixed(2);
       status.dataset.distance=returnPath.distance.toFixed(2);
       status.textContent=(distance>=total-.02?visit.stop:visit.label)+' · 往回走可接回跑步路線';
