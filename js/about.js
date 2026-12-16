@@ -21,7 +21,7 @@ export function mountAbout(){
  }
  shadow.addEventListener('click',jump);
  let unmount;
- Promise.all([import('../assets/about-studio/page.js?v=steps-1215'),ready]).then(([page])=>{
+ Promise.all([import('../assets/about-studio/page.js?v=workshop-1216'),ready]).then(([page])=>{
    if(!host.isConnected)return;
    unmount=page.mount(container);host.removeAttribute('aria-busy');
  }).catch(()=>{if(host.isConnected){host.removeAttribute('aria-busy');container.textContent='計畫介紹暫時無法載入，請重新整理再試。';}});

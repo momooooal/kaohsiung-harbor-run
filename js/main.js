@@ -1,13 +1,13 @@
 import {contactPage,mountContact} from './contact.js?v=managed-4';
 import {publicRoutes} from './public-routes.js';
-import {aboutPage,mountAbout} from './about.js?v=steps-1215';
-import {communityPage,mountCivic} from './civic.js?v=survey-1215';
+import {aboutPage,mountAbout} from './about.js?v=workshop-1216';
+import {communityPage,mountCivic} from './civic.js?v=workshop-1216';
 import {previewPage,mountPreview} from './route-preview.js?v=whales20-entry';
 let catalog;
 import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=fuquan-label-1215';
 import {gpxPage,mountGpx} from './gpx.js?v=stop10';
 import { friendlyDirectory } from './friendly-directory.js';
-import {notesSection} from './field-notes.js';
+import {notesSection} from './field-notes.js?v=workshop-1216';
 import {reportMap,ride} from './report.js?v=bay-gpx';
 import { loadData, publicItems, safeImagePath } from './data.js';
 import { mountMap } from './map.js';

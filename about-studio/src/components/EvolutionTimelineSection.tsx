@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, ArrowUpRight, Pause, Play, X } from 'lucide-react';
 import { LINKS } from '../data/programData';
 
-import {history} from '../../../data/project-history.js';
+import {history, workshopRegistrations} from '../../../data/project-history.js';
 
 const decimal = (value: number, scale: number) =>
   (value / scale).toLocaleString('zh-TW', {maximumFractionDigits: 2});
@@ -112,7 +112,7 @@ const STAGES: StageItem[] = [
     accentSoft: '#e6f5f3',
     metrics: [
       { label: '蒐集心聲', value: '519 份（跑者＋店家）' },
-      { label: '座談實到', value: '32 人' },
+      { label: '座談報名', value: `${workshopRegistrations} 人` },
       { label: '港灣踩線', value: '105 人次' },
     ],
     cta: { label: '立即查看友善地圖', href: LINKS.map },
