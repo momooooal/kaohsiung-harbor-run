@@ -13,13 +13,13 @@ function bankStations(){
     return ring.slice(i,j+1).sort((p,q)=>p[0]-q[0]);
   };
   const north=section([1176,-4734],[690,-4707]);
-  const south=section([721,-4672],[1061,-4619]);
+  const south=section([721,-4672],[1164,-4689]);
   const ordinate=(line,x)=>{
     const i=line.findIndex(p=>p[0]>=x),a=line[Math.max(0,i-1)],b=line[i];
     return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]||1);
   };
-  const xs=[...new Set([724,735,748,756,1028,1042,1053,1060,...bankBreaks,...north.concat(south).map(p=>p[0])])];
-  return xs.filter(x=>x>=724&&x<=1060).sort((a,b)=>a-b).map(x=>[x,ordinate(north,x),ordinate(south,x)]);
+  const xs=[...new Set([724,735,748,756,1028,1042,1053,1060,1130,1151,1164,...bankBreaks,...north.concat(south).map(p=>p[0])])];
+  return xs.filter(x=>x>=724&&x<=1164).sort((a,b)=>a-b).map(x=>[x,ordinate(north,x),ordinate(south,x)]);
 }
 
 const stations=bankStations();
@@ -36,7 +36,7 @@ function cutChannel(material){
     existing(shader,renderer);
     shader.vertexShader='varying vec2 shorePosition;\n'+shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nshorePosition=(modelMatrix*vec4(transformed,1.)).xz;');
-    shader.fragmentShader='varying vec2 shorePosition;\nbool inChannel(vec2 p){if(p.x<724.||p.x>=1060.||p.y< -4710.||p.y> -4560.)return false;\n'+clipCode+'\nreturn false;}\n'+
+    shader.fragmentShader='varying vec2 shorePosition;\nbool inChannel(vec2 p){if(p.x<724.||p.x>=1164.||p.y< -4735.||p.y> -4560.)return false;\n'+clipCode+'\nreturn false;}\n'+
       shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(inChannel(shorePosition))discard;');
   };
   material.customProgramCacheKey=()=>baseKey+'/longxin-river';
@@ -53,13 +53,13 @@ function mesh(scene,positions,material,name){
 }
 
 export function longxinRiverChannel(scene,points,water,park){
-  if(!points.some(p=>p.x>724&&p.x<1060&&p.z> -4710&&p.z< -4560))return null;
+  if(!points.some(p=>p.x>724&&p.x<1164&&p.z> -4735&&p.z< -4560))return null;
   const surface=water.clone();surface.onBeforeCompile=water.onBeforeCompile;
   const concrete=new THREE.MeshLambertMaterial({color:0x89877c,side:THREE.DoubleSide});
   const waterFaces=[],bankFaces=[],upperBank={ledge:[],slope:[],steps:[],risers:[]};
   const quad=(array,a,b,c,d)=>array.push(...a,...b,...c,...a,...c,...d);
   function crossSection([x,n,s]){
-    const factor=Math.min(1,(x-724)/32,(1060-x)/32);
+    const factor=Math.min(1,(x-724)/32,(1164-x)/23);
     const y=.024-factor*1.25,offset=factor*.64;
     return [[x,.024,n],[x,y,n+offset],[x,y,s-offset],[x,benchLevel(x),s]];
   }

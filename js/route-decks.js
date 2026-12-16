@@ -85,6 +85,15 @@ function jointOpening(edge,p,y){
 }
 export function buildRouteDecks({nearby,key,group,beam,panel,P}){
   const materials=new Map();
+  // The folded end screens belong to the long lake bridge only. Double
+  // sided for the low bank view. Fade subpixel perforations in the distance.
+  const screens=[],screenUV=[];
+  function screen(points){
+    for(const i of [0,1,2,2,1,3]){
+      screens.push(...points[i].toArray());
+      screenUV.push(i%2,i<2?0:1);
+    }
+  }
   if(nearby.has(key(1300,-4689)))westLakeGallery({edges,group,beam,panel,P});
   const surface=(id,wood)=>{
     if(materials.has(id))return materials.get(id);
@@ -105,7 +114,7 @@ export function buildRouteDecks({nearby,key,group,beam,panel,P}){
   for(const e of edges){
     const {span,i,len,point,height}=e,wood=span.id==='71001367',half=span.width/2;
     if(![e.a,e.b,point(.5)].some(p=>nearby.has(key(...p))))continue;
-    const n=Math.ceil(len/2.3),verts=[],uv=[];
+    const n=Math.ceil(len/(wood?1.16:2.3)),verts=[],uv=[];
     for(let j=0;j<n;j++){
       const lo=j/n,hi=(j+1)/n;
       for(const [t,s] of [[lo,-half],[lo,half],[hi,-half],[hi,-half],[lo,half],[hi,half]]){
@@ -128,6 +137,19 @@ export function buildRouteDecks({nearby,key,group,beam,panel,P}){
         if(wood){
           const elbow=at(lo,side+sign*.20,.75);
           beam(base,elbow,.057,0xe2e3d9);beam(elbow,top,.069,0xe7e8df);
+          const rail=(t,h)=>at(t,side+sign*(h<=.75?h*.20/.75:.20-(h-.75)*.08/.33),h);
+          const x=point(mid)[0];
+          if(x<1249.5||x>1318.9){
+            for(const [u,v] of [[.11,.75],[.75,1.03]])screen([rail(lo,u),rail(end,u),rail(lo,v),rail(end,v)]);
+            beam(rail(lo,.11),rail(end,.11),.035,0xabb5b7);
+          }else{
+            for(const h of [.2,.37,.54,.71,.88])beam(rail(lo,h),rail(end,h),.016,0xbec3c2);
+          }
+          beam(top,rail(end,1.08),.068,0xf1eee3);
+          beam(at(lo,side,-.19),at(end,side,-.19),.11,0xacb5b7);
+          if(j%2===0)beam(at(lo,side,-.18),at(lo,side-sign*.63,-.48),.064,0xbec5c1);
+          beam(at(lo,side-sign*.63,-.48),at(end,side-sign*.63,-.48),.083,0x939d9c);
+          continue;
         }else beam(base,top,.045,0x7c8282);
         if(span.id==='1019915763'&&i>=29){
           // Low kick rail and inclined handrail seen from the landing.
@@ -141,9 +163,8 @@ export function buildRouteDecks({nearby,key,group,beam,panel,P}){
             beam(at(hi,side,1.08),at(hi,out,1.31),.04,0x787d7c);
           }
         }
-        for(const h of wood?[.22,.39,.55,.72,.88,1.08]:[.41,.71,1.08]){
-          const offset=side+sign*h*(wood?.12:0);
-          beam(at(lo,offset,h),at(end,offset,h),h===1.08?.055:.025,wood?0xeae9e1:0x858b89);
+        for(const h of [.41,.71,1.08]){
+          beam(at(lo,side,h),at(end,side,h),h===1.08?.055:.025,0x858b89);
         }
       }
     }
@@ -162,5 +183,20 @@ export function buildRouteDecks({nearby,key,group,beam,panel,P}){
     geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
     const mesh=new THREE.Mesh(geo,surface(wood?'wood':'slab',wood));mesh.name='route-deck-'+span.id;mesh.userData.walkingSurface=true;mesh.receiveShadow=true;
     group(...point(.5)).add(mesh);
+  }
+  if(screens.length){
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(screens,3));
+    geo.setAttribute('uv',new THREE.Float32BufferAttribute(screenUV,2));geo.computeVertexNormals();
+    const material=new THREE.MeshLambertMaterial({color:0xe8ebe4,side:THREE.DoubleSide});
+    material.onBeforeCompile=s=>{
+      s.vertexShader='varying vec2 holes;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nholes=uv*vec2(17.,10.);');
+      s.fragmentShader='varying vec2 holes;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+        float detail=1.-smoothstep(.15,.55,length(fwidth(holes)));
+        if(length(fract(holes)-.5)<.27*detail)discard;
+        diffuseColor.rgb*=mix(.79,1.,detail);`);
+    };
+    const mesh=new THREE.Mesh(geo,material);mesh.name='西湖長橋兩端折板';
+    group(1286,-4682).add(mesh);
   }
 }

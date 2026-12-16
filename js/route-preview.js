@@ -11,7 +11,7 @@ import {harborServices, endpointActions} from './harbor-services.js?v=c9-entry20
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=park-3';
-import {bindRouteDecks,deckHeight,dolphinDescent} from './route-decks.js?v=run-slope';
+import {bindRouteDecks,deckHeight,dolphinDescent} from './route-decks.js?v=lake16';
 import {terraceEdge} from './west-lake-terrace.js';
 import {centralGroundLegs} from '../data/ground-passages.js';
 import {visionTurn} from './vision-course.js';
@@ -159,7 +159,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&harbor)clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=boai16'));({mappedSurroundings}=await import('./preview-surroundings.js?v=boai16'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=boai16'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=lake16'));({mappedSurroundings}=await import('./preview-surroundings.js?v=lake16'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=lake16'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);

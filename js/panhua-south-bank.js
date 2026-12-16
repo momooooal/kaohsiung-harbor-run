@@ -38,8 +38,16 @@ export function southBankWalk(line,width,base,strip){
   if(line[0][0]!==1384.3||line[0][1]!==-4663.3)return false;
   const a=line.findIndex(p=>p[0]===863.1&&p[1]===-4599.2);
   if(a<0||line[a+1]?.[0]!==796.6||line[a+2]?.[0]!==745)return false;
-  const split=[...line.slice(0,a+1),[835,pathZ(835)],line[a+1],[768,pathZ(768)],...line.slice(a+2)];
-  strip(split,width,i=>i===a+1||i===a+2?'panhuaStone':base,.069);
+  const junction=line.findIndex(p=>p[0]===1167.7&&p[1]===-4677.9);
+  if(junction<0)return false;
+  const start=line[junction],next=line[junction+1];
+  const edge=start.map((v,i)=>v+(next[i]-v)*(23.4/Math.hypot(next[0]-start[0],next[1]-start[1])));
+  const split=[...line.slice(0,junction+1),edge,...line.slice(junction+1,a+1),[835,pathZ(835)],line[a+1],[768,pathZ(768)],...line.slice(a+2)];
+  strip(split,width,i=>{
+    if(i===junction)return 'road';
+    if(i===junction+1||i===junction+2)return 'panhuaStone';
+    return i===a+2||i===a+3?'panhuaStone':base;
+  },.069);
   return true;
 }
 

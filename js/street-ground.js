@@ -52,7 +52,7 @@ import {terminalPaving} from '../data/central-terminal-paving.js';
 import {hedongFrontApron} from '../data/hedong-bank.js';
 import {raisedTerraceWay,westLakeFanFinish,westLakePlaza} from './west-lake-terrace.js';
 import {westShoreSurface} from './west-lake-shore.js';
-import {cutBankMaterial,southBankWalk} from './panhua-south-bank.js';
+import {cutBankMaterial,southBankWalk} from './panhua-south-bank.js?v=lake16';
 import {showcasePaving} from './panhua-showcase.js';
 import {chenggongSouthGround,dreamMallBoulevard} from './chenggong-south.js';
 import {restroomSpurPaving} from './panhua-restroom.js';
