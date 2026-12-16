@@ -23,7 +23,7 @@ import {formerPlantFootprints} from '../data/shihjia-zhongshan-aprons.js';
 
 // Additional measured footprints. Storeys and storefront finishes are interpreted.
 // A cell shares two draw calls. No Google imagery is used for the facade atlas.
-export function streetFrontages(parent, routePoints) {
+export function streetFrontages(parent, routePoints, replaced) {
   const cells = new Map(), nearby = new Set(), size = 85;
   const cellKey = (x,z) => Math.floor(x/size)+','+Math.floor(z/size);
   for(let i=0;i<routePoints.length;i++){
@@ -63,6 +63,7 @@ export function streetFrontages(parent, routePoints) {
   const boai=routePoints.some(p=>p.z < -4800 && p.x>1300);
   const boaiReplacements=new Set(['1420,-5056','1429,-5041','1391,-5133']);
   for (const footprint of footprints) {
+    if(replaced?.has(footprint[0].join()))continue;
     if(boai && boaiReplacements.has(footprint[0].join()))continue;
     if(formerPlantFootprints.has(footprint[0].join())||c8FormerSheds.has(footprint[0].join())||pier21Lot.has(footprint[0].join())||quayApron.has(footprint[0].join()))continue;
     const ring=remainingGarage(behindMinshengParking(footprint));

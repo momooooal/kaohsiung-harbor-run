@@ -23,6 +23,7 @@ import {isShizhongJunctionSignal} from './shizhong-junction.js';
 import {bridgeSignalApproach,drawBridgeSignalCorners} from './kaohsiung-bridge-crossings.js';
 import {drawKaohsiungTrafficDeck} from './kaohsiung-bridge-deck.js?v=port-1';
 import {centralStreetEdges} from './central-street-edges.js';
+import {boulevardObjects,zhongshanBlocks} from './zhongshan-boulevard.js?v=lingya16';
 import {portStreetFurniture,yongtaiSignal} from './port-east-walk.js?v=haibian16';
 import {isLibraryFrontageRow,libraryTreePosition} from './library-boulevard.js?v=port-1';
 import {xinguangTreeRow,xinguangTreePosition,xinguangSignalControl} from './xinguang-frontage.js';
@@ -95,6 +96,7 @@ restoredFootprints.add(binhaiStopFootprint);
 restoredFootprints.add(guyuanRearKey);
 restoredFootprints.add(sanduoStationFootprint);
 restoredFootprints.add(haibianArcadeKey);
+for(const id of zhongshanBlocks)restoredFootprints.add(id);
 for(const id of guoyanTowers)restoredFootprints.add(id);
 for(const ring of whaleHalls)restoredFootprints.add(ring[0].map(Math.round).join());
 // The rounded walking-blocks extract rounds Whale Hall 02's 188.50 m
@@ -184,6 +186,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     southwestFeatures({nearby,key,group,tree,panel,beam,P});
     portStreetFurniture({nearby,key,panel,beam,tree,P});
     centralStreetEdges({nearby,key,panel,beam,tree,P,group});
+    boulevardObjects({nearby,key,panel,beam,tree,P,group,slab});
     terminalC9Frontage({nearby,key,panel,beam,P,tree,slab});
     if(nearby.has(key(370,-163)))c9LobbyFront({panel,beam,P,slab,tree,group});
     haibianArcade({nearby,key,panel,slab});

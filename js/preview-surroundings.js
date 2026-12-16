@@ -1,6 +1,7 @@
 import {whaleHalls,marinaWater,quayEdge,guoyanTowers} from '../data/exhibition-quay.js';
 import {innerMarinaWater} from '../data/expo-west-marina.js';
 import {stationFootprints} from '../data/station-exits.js';
+import {zhongshanBlocks,zhongshanInfill} from './zhongshan-boulevard.js?v=lingya16';
 import {terminalRoofKeys,haibianArcadeKey} from './terminal-c9-frontage.js';
 import {sanduoStationFootprint} from './sanduo-station-shell.js';
 import {binhaiStopFootprint} from './binhai-harbor-stop.js';
@@ -20,9 +21,9 @@ import {c7Canopies} from './west-tram.js';
 import {c6RoofKeys} from './chenggong-c6.js';
 import {chenggongSouthFootprints} from './chenggong-south.js';
 import {surfaceTexture} from './daylight.js';
-import {streetFrontages} from './street-frontages.js?v=r13space16';
+import {streetFrontages} from './street-frontages.js?v=lingya16';
 import streets from '../data/route-streets.js';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=haibian16';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=lingya16';
 import {theatreKey} from './r9-park-features.js';
 import {addRouteArchitecture} from './route-architecture.js?v=whales20';
 import {boaiShells} from './boai-walk.js?v=r13space16';
@@ -95,6 +96,7 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false,ha
  for(const key of kaixuanRoofKeys)covered.add(key);
  for(const key of terminalRoofKeys)covered.add(key);
  covered.add(haibianArcadeKey);
+ for(const id of zhongshanBlocks)covered.add(id);
  covered.add('-92,-992'); // Elevated gallery, also present in preview-context.
  covered.add(steelTowerKey);
  for(const key of retailBuildingKeys)covered.add(key);
@@ -133,7 +135,7 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false,ha
  sites.push({height:0,style:3,ring:innerMarinaWater});
  for(const ring of [...context.green,...survey.green])sites.push({height:0,ring,style:5});
  const roads=streetGround(scene,points);
- const frontages=streetFrontages(group,points);
+ const frontages=streetFrontages(group,points,zhongshanInfill);
  for(const [kind,ring] of streets.areas)sites.push({height:0,ring,style:kind==='water'?3:kind==='green'?5:6});
  for(const [width,source] of [...(city?[]:blocks.roads),...context.roads,...survey.roads])for(const line of uncoveredRoadRuns(source)){
   const left=[],right=[];for(let i=0;i<line.length;i++){const prev=line[Math.max(0,i-1)],next=line[Math.min(line.length-1,i+1)],dx=next[0]-prev[0],dz=next[1]-prev[1],k=width/(2*(Math.hypot(dx,dz)||1)),[x,z]=line[i];left.push([x-dz*k,z+dx*k]);right.push([x+dz*k,z-dx*k]);}

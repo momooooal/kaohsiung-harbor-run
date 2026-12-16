@@ -1,5 +1,6 @@
 import {boaiPavement} from './boai-walk.js?v=r13space16';
 import {centralFootways} from './central-street-edges.js';
+import {boulevardGround} from './zhongshan-boulevard.js?v=lingya16';
 import {portWalkGround,portStreetWidths} from './port-east-walk.js?v=haibian16';
 import streets from '../data/route-streets.js';
 import {stationExits} from '../data/station-exits.js';
@@ -384,6 +385,7 @@ export function streetGround(parent,points){
   }
   portWalkGround({strip,quad,near,key});
   centralFootways({strip,quad,near,key,finish});
+  if(near.has(key(1235,-1100)))boulevardGround({strip,quad,finish});
   if(near.has(key(875,-1436)))southwestGround({strip,quad});
   if(near.has(key(1488,1551)))chenggongSouthGround(strip,quad);
   if(near.has(key(1514,1620))||near.has(key(1346,1162)))greenwayGround(quad,strip,finish,materials);
