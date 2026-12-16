@@ -158,7 +158,7 @@ export function dreamMallBoulevard(line,strip){
 // PHOTO2 footprint seen from above; grass, hardstand and track bed stay
 // separate. Public access to either parcel is not implied.
 export function chenggongSouthGround(strip,quad){
-  quad([1375.5,1278.5],[1201.8,1340.7],[1490.2,1594.5],[1200.4,1698.1],.031,'grass');
+  quad([1375.5,1278.5],[1201.8,1340.7],[1490.2,1594.5],[1200.4,1698.1],.031,'chenggongTurf');
   const park=axis([1521.6,1478.0],[1706.4,1411.8]);
   quad(park(0,0),park(0,55),park(322,0),park(322,55),.046,'road');
   for(const row of [4,16,31,43]){
@@ -166,13 +166,13 @@ export function chenggongSouthGround(strip,quad){
     strip([park(5,row),park(309,row)],.11,'line',.059);
   }
   for(const [from,to] of [[17,190],[205,391]]){
-    quad(corridor(from,-3.48),corridor(from,3.48),corridor(to,-3.48),corridor(to,3.48),.079,'grass');
+    quad(corridor(from,-3.48),corridor(from,3.48),corridor(to,-3.48),corridor(to,3.48),.079,'tramLawn');
   }
   // Street views from both sides show turf between the two boarding faces.
   // Limit the bed to their surveyed length; the separate crossing to the north
   // keeps its inset paving and the steel rails remain visible above both.
   const [west,east]=platforms;
-  quad(west[3],east[5],west[2],east[0],.079,'grass');
+  quad(west[3],east[5],west[2],east[0],.079,'tramLawn');
   // Paved level-crossing strips set into the track bed. They follow the
   // railway corridor through the junction rather than the running line.
   for(const [from,to] of [[-27,17],[190,205]]){

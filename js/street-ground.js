@@ -29,7 +29,7 @@ import {xintianCornerPaving} from './xintian-corner.js';
 import {binhaiBrickApron} from './binhai-harbor-stop.js';
 import {exhibitionGround} from './exhibition-edge.js';
 import {westTramGround} from './west-tram.js';
-import {greenwayGround,greenwayWalk} from './chenggong-greenway.js';
+import {greenwayGround,greenwayWalk} from './chenggong-greenway.js?v=greenport16';
 import {hamasenWalk} from './hamasen-apron.js';
 import {shorePaving} from './binhai-shore.js';
 import {binhaiEastGround} from './binhai-east-frontage.js';
@@ -54,9 +54,9 @@ import {raisedTerraceWay,westLakeFanFinish,westLakePlaza} from './west-lake-terr
 import {westShoreSurface} from './west-lake-shore.js';
 import {cutBankMaterial,southBankWalk} from './panhua-south-bank.js?v=bankwalk16';
 import {showcasePaving} from './panhua-showcase.js';
-import {chenggongSouthGround,dreamMallBoulevard} from './chenggong-south.js';
+import {chenggongSouthGround,dreamMallBoulevard} from './chenggong-south.js?v=greenport16';
 import {restroomSpurPaving} from './panhua-restroom.js';
-import {c6Ground} from './chenggong-c6.js';
+import {c6Ground} from './chenggong-c6.js?v=greenport16';
 import {forecourtGround,retailPaving,retailPath} from './decathlon-forecourt.js';
 import {kaixuanPaving,kaixuanLinkGround,timesMappedApron,timesSideRoad} from './kaixuan-link-scene.js';
 import {shidaiPavementFinish} from './shidai-east-frontage.js';
@@ -114,8 +114,8 @@ export function streetGround(parent,points){
   if(near.has(key(-960,-1120)))promenadeGround(quad,finish);
   if(near.has(key(-1256,-946)))portGround(quad,finish,strip);
   if(near.has(key(-1855,-1004)))fishGround(quad,finish);
-  if(near.has(key(224,-532))){
-    for(const [name,color] of [['quayTurf',0x758a4c],['quayTurfRail',0x7a8b54]]){
+  if(near.has(key(224,-532))||near.has(key(1514,1620))||near.has(key(1299,1008))){
+    for(const [name,color] of [['quayTurf',0x758a4c],['quayTurfRail',0x7a8b54],['chenggongTurf',0x859659],['tramLawn',0x77914b]]){
       const turf=materials.get('grass').clone();
       turf.color.setHex(color).convertSRGBToLinear();
       turf.onBeforeCompile=shader=>{

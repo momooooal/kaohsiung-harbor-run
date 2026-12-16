@@ -29,7 +29,7 @@ export function c6Ground(strip,quad){
   // platform ends. Continue the grass between these openings and the junction.
   const north=[1267.8,927.2],south=[1337.5,1114.6],rail=(d,n)=>offset(north,south,d,n);
   for(const [a,b] of [[0,43],[51,111],[119,197]]){
-    quad(rail(a,-4.1),rail(a,4.1),rail(b,-4.1),rail(b,4.1),.074,'grass');
+    quad(rail(a,-4.1),rail(a,4.1),rail(b,-4.1),rail(b,4.1),.074,'tramLawn');
   }
   for(const [a,b] of [[43,51],[111,119]]){
     quad(rail(a,-4.3),rail(a,4.3),rail(b,-4.3),rail(b,4.3),.076,'slabs');

@@ -5,7 +5,7 @@ import {terminalRoofKeys,haibianArcadeKey} from './terminal-c9-frontage.js';
 import {sanduoStationFootprint} from './sanduo-station-shell.js';
 import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {binhaiStreetShell} from './binhai-east-frontage.js';
-import {citySkyline} from './city-skyline.js';
+import {citySkyline} from './city-skyline.js?v=greenport16';
 import {retailBuildingKeys} from './decathlon-forecourt.js';
 import {longxinRiverChannel} from './longxin-river-channel.js?v=rivergrove16';
 import {visionRiverChannel} from './vision-river-channel.js?v=vision16';
@@ -22,7 +22,7 @@ import {chenggongSouthFootprints} from './chenggong-south.js';
 import {surfaceTexture} from './daylight.js';
 import {streetFrontages} from './street-frontages.js?v=r13space16';
 import streets from '../data/route-streets.js';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=r13space16';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=greenport16';
 import {theatreKey} from './r9-park-features.js';
 import {addRouteArchitecture} from './route-architecture.js?v=whales20';
 import {boaiShells} from './boai-walk.js?v=r13space16';
@@ -50,7 +50,7 @@ import context from '../data/preview-context.js';
 import blocks from '../data/walking-blocks.js';
 
 // The walking survey stores east/south metres around this geographic origin.
-export function mappedSurroundings(project,scene,points,city,hasR9Model=false){
+export function mappedSurroundings(project,scene,points,city,hasR9Model=false,harbor=false){
  const origin=project([22.61,120.29]);
  const east=project([22.61,120.29+1/102820]).x-origin.x;
  const south=project([22.61-1/110750,120.29]).z-origin.z;
@@ -74,7 +74,7 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false){
    `);
  };
  const parking=surfaceTexture('asphalt_02.jpg');parking.wrapS=parking.wrapT=THREE.RepeatWrapping;parking.repeat.set(.18,.18);materials[6].map=parking;
- const skyline=citySkyline(scene,points);
+ const skyline=citySkyline(scene,points,harbor);
  const riverChannel=longxinRiverChannel(scene,points,materials[3],materials[5]);
  const visionWater=visionRiverChannel(scene,points,materials[3],materials[5]);
  const facade=document.createElement('canvas');facade.width=128;facade.height=96;

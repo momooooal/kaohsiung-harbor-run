@@ -128,7 +128,27 @@ export function corridorDetails({nearby,key,group,points,beam,panel,slab,P,tree}
       }else if(kind==='pier'){
         panel(a,b,.085,.075,1.8,0xa9a299);
       }else if(kind==='wall'||kind==='hedge'){
-        const hedge=kind==='hedge',reach=id==='w427358174'?len-57:len,n=Math.ceil(reach/3);
+        // The boundary from the canal to C6 is open mesh, not a second
+        // solid wall in front of the mature trees. Keep the same endpoints.
+        if(id==='w427358174'){
+          const end=len-57;
+          for(let d=0;d<end;d+=3.5){
+            const u=Math.min(end,d+3.5);
+            panel(at(d),at(u),.16,.17,.22,0x85867c);
+            for(const h of [.26,.78,1.34,1.89,2.29])panel(at(d),at(u),h,.023,.036,0x425351);
+            for(let k=0;k<15;k++){
+              const q=at(d+(u-d)*k/15);
+              beam(P(q,.22),P(q,k?2.29:2.37),k?.011:.044,0x36494a);
+            }
+            if(d>6){
+              panel(at(d,-.55),at(u,-.55),.48,.76,.84,0x516644);
+              panel(at(d,-.55),at(u,-.55),.91,.15+.06*Math.sin(d),.85,0x627c4c);
+            }
+          }
+          beam(P(at(end),.08),P(at(end),2.37),.044,0x36494a);
+          continue;
+        }
+        const hedge=kind==='hedge',reach=len,n=Math.ceil(reach/3);
         for(let j=0;j<n;j++){
           const start=at(reach*j/n),end=at(reach*(j+1)/n);
           panel(start,end,hedge?.56:.86,hedge?.98:1.58,hedge?.82:.22,hedge?0x71805a:0xb7b4ab);

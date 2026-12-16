@@ -65,9 +65,16 @@ export function greenwayGround(quad,strip,finish,materials){
   for(const r of [34.82,35.23])band(first,-11.4,19,r,r+.12,.072,'line');
   // Soft verge beyond the walk, drive and river access stay open.
   for(const [a,b] of [[4,69],[71,145],[146,189],[207,318],[319,365]]){
-    band(at,a,b,-2.08,-1.34,.077,'grass');
-    band(at,a,b,-2.22,-2.08,.084,'slabs');
-    if(a<190)band(at,a,b,-11.6,-2.22,.067,'grass');
+    // The wide, hard strip west of the rails reaches the grass edge.
+    // Beyond the junction a separate service road takes its place.
+    band(at,a,b,-2.08,-1.30,.084,'slabs');
+    band(at,a,b,-2.22,-2.08,.086,'path');
+    if(a<190){
+      band(at,a,b,-11.6,-3.08,.067,'chenggongTurf');
+      band(at,a,b,-3.08,-2.22,.082,'slabs');
+    }
+    band(at,a,b,1.30,1.65,.087,'slabs');
+    band(at,a,b,1.65,2.01,.083,'tramLawn');
   }
   // Aprons on both banks and the kerb-side footway beside traffic.
   for(const [line,a,b] of [[canal,-1.65,-.09],[north,.08,1.8]]){
@@ -75,8 +82,8 @@ export function greenwayGround(quad,strip,finish,materials){
     band(line,a,b,-1.48,-1.36,.134,'line');
   }
   for(const [a,b] of [[11,71],[80,114]]){
-    band(north,a,b,-6.1,-1.36,.078,'grass');
-    band(north,a,b,1.42,3.9,.078,'grass');
+    band(north,a,b,-6.1,-1.36,.078,'chenggongTurf');
+    band(north,a,b,1.42,3.9,.078,'tramLawn');
   }
   for(const [a,b] of [[24,162],[205,370]]){
     band(at,a,b,12.46,14.36,.078,'brick');
@@ -141,6 +148,24 @@ export function greenwayObjects({nearby,key,tree,beam,panel,P}){
       const p=at(s,r);tree(...p,h,.89);post(p,.04,2,.055,0x836851);
       for(const d of [-1,1])beam(P(at(s+.45*d,r+.24),.075),P(p,1.46),.029,0x968467);
     }
+    // Two-sided arched standards on the open side of the track.
+    // The hydrant is alongside the paving, not a barrier in the lane.
+    for(const s of [36,112,180]){
+      const r=-3.55;
+      post(at(s,r),.05,7.92,.075,0x929f96);
+      for(const side of [-1,1]){
+        const h=side<0?7.9:5.45,arm=side<0?1.72:1.11;
+        const tip=at(s,r+arm*side),knee=at(s,r+.34*arm*side);
+        beam(P(at(s,r),h-.68),P(knee,h-.12),.047,silver);
+        beam(P(knee,h-.12),P(tip,h),.043,silver);
+        panel(at(s,r+arm*side*.86),at(s,r+arm*side*1.19),h,.105,.22,iron);
+      }
+      for(let j=0;j<6;j++)post(at(s,r),.17+j*.18,.35+j*.18,.087,j%2?slate:0xd5b141);
+    }
+    const tap=at(101,1.42);
+    post(tap,.08,1.02,.108,0xae342b);
+    post(tap,.94,1.02,.13,0xcb4b38);
+    beam(P(at(100.78,1.42),.69),P(at(101.22,1.42),.69),.068,0x9c3433);
     // The small striped forecourt faces west, before the glazed logistics
     // rotunda. Keep the open space between pump islands and road.
     for(const [a,b,y,h,c] of [[116,155,5.51,.81,0xe3e2d8],[116,155,5.72,.23,0x2362a2],[116,155,5.23,.18,0x2a6db1]]){
@@ -198,14 +223,24 @@ export function greenwayObjects({nearby,key,tree,beam,panel,P}){
     for(const h of [1.3,10.9,14.8])panel(rim(j),rim(j+1),h,.13,.51,0x758576);
     if(j%3===0)post(rim(j),.04,15.8,.25,0x997141);
   }
+  // Across the canal the tank rises behind tree crowns and a horizontal
+  // service gallery. The sloping bank follows the north abutment.
+  const row=frame(north(1,-7.5),north(1,-123));
+  panel(row(0),row(row.lengthM),.44,.77,1.1,0x96968b);
+  for(const [s,r,h,w] of [[4,4,.73,1.04],[10,4,1.08,1.31],[17,8,1.12,1.1],
+    [24,6,.91,1.42],[29,5,.68,1.18],[37,6,.81,1.17],[46,7,.79,1.21],[54,5,.82,1.24],
+    [61,8,.88,1.16],[68,6,.78,1.23],[75,3,.83,1.26],[84,5,1.33,1.13],
+    [88,9,1.14,1.36],[99,4,1.2,1.4],[110,7,1.1,1.28]]){
+    tree(...row(s,r),h,w);
+  }
+  for(const s of [11,19,28,36,45,56,69,84,95,108])tree(...north(s,-12.6-2*Math.sin(s)),1.14+.13*Math.sin(.3*s),1.42);
+  for(const r of [-35.6,-29.2]){
+    panel(north(21,r),north(63,r),5.19,.33,.47,0x879b8a);
+    for(let s=21;s<=63;s+=7)post(north(s,r),.08,5.2,.098,0x7b8580);
+  }
+  panel(north(21,-32.4),north(63,-32.4),5.48,.27,7.4,0x9fae99);
   for(const [a,b] of [[5,69],[81,117]]){
-    // Low planted edge behind the open fence. No invented gate.
-    for(let s=a;s<b;s+=4.2){
-      panel(north(s,-7.8),north(Math.min(b,s+4.2),-7.8),.54,.95,1.14,0x61764d);
-      post(north(s,-6.37),.08,2.07,.053,iron);
-    }
-    for(const h of [.28,1.22,2.05])panel(north(a,-6.37),north(b,-6.37),h,.036,.053,iron);
-    for(let s=a;s<b;s+=.37)post(north(s,-6.37),.22,2.04,.012,0x64766b);
+    // The planted margin and mesh are located together on w427358174.
     for(let s=a+2;s<b;s+=11.7){
       const p=north(s,-5.28);tree(...p,.86+.21*Math.sin(s),1.25);
       post(p,.064,2.8,.14,0x70634e);
