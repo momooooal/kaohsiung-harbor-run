@@ -14,12 +14,13 @@ import {parkGalleryKey} from './wang-park-frontage.js';
 import {shihjiaSchoolFootprints} from './shihjia-school.js';
 import {kaixuanRoofKeys} from './kaixuan-link-scene.js';
 import {steelTowerKey} from './chenggong-frontage.js';
+import {c7Canopies} from './west-tram.js';
 import {c6RoofKeys} from './chenggong-c6.js';
 import {chenggongSouthFootprints} from './chenggong-south.js';
 import {surfaceTexture} from './daylight.js';
 import {streetFrontages} from './street-frontages.js';
 import streets from '../data/route-streets.js';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=greenway16';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=cseven16';
 import {theatreKey} from './r9-park-features.js';
 import {addRouteArchitecture} from './route-architecture.js?v=run-c8';
 import {aozihdiArcade,isAozihdiArcade} from './aozihdi-arcade.js';
@@ -93,7 +94,7 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false){
  covered.add('-92,-992'); // Elevated gallery, also present in preview-context.
  covered.add(steelTowerKey);
  for(const key of retailBuildingKeys)covered.add(key);
- for(const key of c6RoofKeys)covered.add(key);
+ for(const key of [...c6RoofKeys,...c7Canopies])covered.add(key);
  for(const id of chenggongSouthFootprints)covered.add(id);
  // The same two 173 m towers occur in rounded and sub-metre street layers.
  // Keep only the skyline geometry at every viewing distance.

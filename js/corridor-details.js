@@ -98,6 +98,10 @@ export function corridorDetails({nearby,key,group,points,beam,panel,slab,P,tree}
     for(let i=1;i<line.length;i++){
       const a=line[i-1],b=line[i],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
       if(len<.05)continue;
+      // The generalized polygon closes the entrance to the industrial
+      // park. Keep the southern boundary to the first fence return.
+      // The rest is rendered by westTramObjects with the paired gate piers.
+      if(id==='w427358174'&&i>1)continue;
       const at=(d,offset=0)=>[a[0]+(dx*d-dz*offset)/len,a[1]+(dz*d+dx*offset)/len];
       if(kind==='track'){
         const outside=(id==='w224342035'||id==='w435657359')&&whaleRailJoin(a,b);
@@ -124,9 +128,9 @@ export function corridorDetails({nearby,key,group,points,beam,panel,slab,P,tree}
       }else if(kind==='pier'){
         panel(a,b,.085,.075,1.8,0xa9a299);
       }else if(kind==='wall'||kind==='hedge'){
-        const hedge=kind==='hedge',n=Math.ceil(len/3);
+        const hedge=kind==='hedge',reach=id==='w427358174'?len-57:len,n=Math.ceil(reach/3);
         for(let j=0;j<n;j++){
-          const start=at(len*j/n),end=at(len*(j+1)/n);
+          const start=at(reach*j/n),end=at(reach*(j+1)/n);
           panel(start,end,hedge?.56:.86,hedge?.98:1.58,hedge?.82:.22,hedge?0x71805a:0xb7b4ab);
           if(!hedge)panel(start,end,1.67,.08,.27,0xa29f96);
         }

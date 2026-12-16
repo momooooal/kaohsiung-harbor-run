@@ -8,7 +8,7 @@ import {coffeeWindow} from './coffee-window.js';
 import {ferryStreet,detailedFerryBuildings} from './ferry-street.js?v=quay15';
 import {binhaiStreetShell} from './binhai-east-frontage.js';
 import {formerPlantFootprints} from '../data/shihjia-zhongshan-aprons.js';
-import {walkingScenery} from './walking-scenery.js';
+import {walkingScenery} from './walking-scenery.js?v=cseven16';
 import {northBase} from './xinguang-north.js';
 import {addRouteArchitecture} from './route-architecture.js?v=run-c8';
 import {walkingCorridors,streetShells} from './walking-corridors.js?v=run-arcade';

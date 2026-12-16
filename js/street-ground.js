@@ -22,6 +22,7 @@ import {westBlockGround,xingzhongRoad,xingzhongPaint} from './zhongshan-west-blo
 import {minshengSidewalk,minshengCrosswalkPaint} from './minsheng-arcades.js';
 import {xintianCornerPaving} from './xintian-corner.js';
 import {binhaiBrickApron} from './binhai-harbor-stop.js';
+import {westTramGround} from './west-tram.js';
 import {greenwayGround,greenwayWalk} from './chenggong-greenway.js';
 import {hamasenWalk} from './hamasen-apron.js';
 import {shorePaving} from './binhai-shore.js';
@@ -355,6 +356,7 @@ export function streetGround(parent,points){
   if(near.has(key(1881,507)))campusTrackGround(quad);
   if(near.has(key(2115,755)))oppositeGround(quad,strip);
   if(near.has(key(1299,1008)))c6Ground(strip,quad);
+  if(near.has(key(1174,683))||near.has(key(1117,523)))westTramGround(quad);
   if(near.has(key(696,-22))){
     strip([[687.8,-25.2],[691,-23.7],[695.3,-21.7],[749.5,3.5],[766.5,2.9],[792,-9.6]],2.62,'slabs',.097);
   }

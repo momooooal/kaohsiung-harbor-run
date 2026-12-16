@@ -37,7 +37,10 @@ export function walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings=false}
     // Recommended routes render its stone base and wire courses in corridorDetails.
     const courtFence=mappedKind==='wall' && line[0][0]===1910 && line[0][1]===1422 &&
       line.at(-1)[0]===2034 && line.at(-1)[1]===1378;
-    if(sharedCrossings && courtFence)continue;
+    // corridorDetails and westTramObjects own the surveyed gate on this
+    // perimeter. The rounded copy runs straight through the guard booth.
+    const parkBoundary=mappedKind==='wall'&&line[0].join()==='1344,1170'&&line.at(-1).join()==='1208,786';
+    if(sharedCrossings && (courtFence||parkBoundary))continue;
     const kind=courtFence?'fence':mappedKind;
     const h=recorded||({hedge:.83,fence:1.43,wall:1.48,retaining_wall:.65,quay:.30,kerb:.13}[kind]??1.02);
     trace(line,(x,z,dx,dz,length)=>{
