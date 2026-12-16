@@ -84,7 +84,14 @@ export function drawVisionBridge({nearby,key,group,beam,panel,P}){
       strip(joint,joint+.005,lo,hi,k=>roadY(k)+.009,0x414443);
       for(let j=0;j<6;j++)strip(joint+j*.0008,joint+j*.0008+.00025,lo,hi,k=>roadY(k)+.012,0x777977);
     }
-    for(const ratio of [.497,.505])roadwayStripe(t,u,ratio,0xd4a848,.12);
+    // June 2026: taper at the south end and hatching between the
+    // centre lines. Painting stops before the open northern intersection.
+    const gap=k=>.004+.022*Math.max(0,1-k/.47);
+    for(const sign of [-1,1]){
+      const centre=(k,o)=>roadPoint(k,.5+sign*gap(k)+o);
+      strip(t,u,k=>centre(k,-.0027),k=>centre(k,.0027),k=>roadY(k)+.006,0xe6ab41);
+    }
+    if(i<18)strip(t,t+.0023,k=>roadPoint(k,.5-gap(k)),k=>roadPoint(k,.5+gap(k)),k=>roadY(k)+.006,0xe6ab41);
     if(i%5<2)for(const ratio of [.167,.335,.665,.833])roadwayStripe(t,u,ratio,0xe5e3d8);
     for(const side of [-1,1]){
       const outer=k=>riverEdge(k,side),inner=k=>sidewalk(k,side,-side*halfWidth(k));
@@ -151,7 +158,22 @@ export function drawVisionBridge({nearby,key,group,beam,panel,P}){
       }
       for(let k=1;k<14;k++){
         const t=k/14,at=.048+.904*t,base=sidewalk(at,side,side*(n===0?-halfWidth(at)-.20:halfWidth(at)-.06));
-        beam(P(base,top(at)+.18),rib(t,n),.037,0xabb2ad);
+        const anchor=P(base,top(at)+.18),suspension=rib(t,n);
+        beam(anchor,suspension,.037,0xabb2ad);
+        const direction=suspension.clone().sub(anchor).normalize();
+        beam(anchor,anchor.clone().addScaledVector(direction,.44),.108,0xe9e9df);
+        beam(anchor.clone().addScaledVector(direction,.44),anchor.clone().addScaledVector(direction,.88),.068,0xc6ccc8);
+        // Narrow steel joint plates and circular covers on the outside face.
+        const outward=new THREE.Vector3(normal[0],0,normal[1]).multiplyScalar(side*(n?1:-1));
+        const rivet=(p,a,b,w,c)=>beam(p.clone().addScaledVector(outward,a),p.clone().addScaledVector(outward,b),w,c);
+        if(k%3===1){
+          const seam=rib(t,n);
+          for(let u=-2;u<=2;u++){
+            const edge=rib(t+u*.0026,n),q=edge.clone().addScaledVector(outward,.286);
+            beam(q.clone().addScaledVector(new THREE.Vector3(0,-1,0),.41),q.clone().addScaledVector(new THREE.Vector3(0,1,0),.41),.028,0xbcc4c0);
+          }
+          rivet(seam,.27,.31,.073,0xd3d8d1);
+        }else rivet(suspension,.268,.31,.139,0xc6ccc7);
         if(k%2){
           const light=rib(t,n),head=light.clone();head.y+=.95;
           beam(light,head,.057,0xabafa9);

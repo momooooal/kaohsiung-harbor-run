@@ -9,7 +9,7 @@ import {citySkyline} from './city-skyline.js';
 import {retailBuildingKeys} from './decathlon-forecourt.js';
 import {longxinRiverChannel} from './longxin-river-channel.js?v=rivergrove16';
 import {visionRiverChannel} from './vision-river-channel.js?v=vision16';
-import {bankEnclosures} from './tongmeng-quay.js?v=vision16';
+import {bankEnclosures} from './tongmeng-quay.js?v=archwest16';
 import {shihjiaTowerKey} from './shihjia-alignment.js';
 import {parkGalleryKey} from './wang-park-frontage.js';
 import {shihjiaSchoolFootprints} from './shihjia-school.js';

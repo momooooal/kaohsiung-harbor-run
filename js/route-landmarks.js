@@ -61,8 +61,8 @@ import {sanduoStationFootprint,sanduoStationShell} from './sanduo-station-shell.
 import {gymShopfront} from './gym-shopfront.js';
 import {gymMedianTree} from './gym-approach-ground.js';
 import {decathlonForecourt,retailBuildingKeys,retailMedianPalm} from './decathlon-forecourt.js';
-import {drawVisionBridge} from './vision-bridge.js?v=vision16';
-import {tongmengQuay,bankEnclosures} from './tongmeng-quay.js?v=vision16';
+import {drawVisionBridge} from './vision-bridge.js?v=archwest16';
+import {tongmengQuay,bankEnclosures} from './tongmeng-quay.js?v=archwest16';
 import {xintianCornerScreen} from './xintian-corner.js';
 import {kaixuanLinkStructures,kaixuanRoofKeys} from './kaixuan-link-scene.js';
 import {shidaiSouthTwoControl} from './shidai-west-frontage.js';
@@ -240,7 +240,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     }
     if(nearby.has(key(1160,-4665)))lakeBankWalk({key,group,panel,beam,P,tree,slab});
     if(nearby.has(key(660,-4660)))panhuaQuay({key,group,panel,beam,P,tree,slab});
-    if(nearby.has(key(84,-4366)))tongmengQuay({panel,beam,P,tree,slab});
+    if(nearby.has(key(84,-4366)))tongmengQuay({key,group,panel,beam,P,tree,slab});
     heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree});
     westLakeShore({nearby,key,group,panel,beam,P,tree});
     if(nearby.has(key(1317,-4737)))lakeRelief({panel,beam,P,slab,tree});

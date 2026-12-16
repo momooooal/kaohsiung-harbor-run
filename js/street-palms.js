@@ -21,7 +21,7 @@ export function streetPalms({key,group,beam,P},name){
     if(!cells.has(id))cells.set(id,{p,pos:[],inks:[]});
 
     beam(P(p,.14),P(p,h),.205,0x877765);
-    for(let j=0;j<7;j++)beam(P(p,.42+j*.76),P(p,.48+j*.76),.22,0x948374);
+    for(let j=0;j<7&&.48+j*.76<h;j++)beam(P(p,.42+j*.76),P(p,.48+j*.76),.22,0x948374);
     for(let k=0;k<13;k++)leaf(p,h,k,p[1]*.011);
   }
   function finish(){

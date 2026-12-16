@@ -1,5 +1,6 @@
 import streets from '../data/route-streets.js';
 import river from '../data/preview-river.js';
+import {streetPalms} from './street-palms.js?v=archwest16';
 
 // The two small compounds west of Zhiping are low and screened, not
 // three-storey retail blocks. Keep their actual perimeters and side path.
@@ -11,7 +12,7 @@ function basis(a,b){
   const d=len(a,b),u=(b[0]-a[0])/d,v=(b[1]-a[1])/d;
   return (t,l)=>[a[0]+u*t+v*l,a[1]+v*t-u*l];
 }
-export function tongmengQuay({panel,beam,P,tree,slab}){
+export function tongmengQuay({key,group,panel,beam,P,tree,slab}){
   const pole=(p,l,h,r,c)=>beam(P(p,l),P(p,h),r,c);
   const lamp=p=>{
     pole(p,.04,.47,.137,0x343f40);
@@ -107,6 +108,28 @@ export function tongmengQuay({panel,beam,P,tree,slab}){
   // low edge of the facilities and at both traffic islands.
   for(const [x,z,s] of [[309,-4391,.8],[301,-4384,.91],[295,-4383,1.02],[273,-4369,.83],[255,-4366,.95],
     [156,-4362,.84],[144,-4364,1.08],[122,-4363,.74],[90,-4368,.8],[53,-4381,.93],[38,-4385,1.25]])tree(x,z,s,1.21);
+  // Side view from Tongmeng, April 2024. Low fans at the water's edge
+  // are separate from the tall Phoenix palms in the road median.
+  const fans=streetPalms({key,group,beam,P},'同盟三路南岸矮棕櫚');
+  for(const [x,z,h] of [[6,-4407,2.8],[1,-4408,3.2],[-5,-4410,2.91],
+    [-14,-4414,3],[-106,-4433,3.3],[-114,-4435,2.8],[-119,-4437,3.18],
+    [-128,-4439,3.1],[-134,-4440,2.96],[-142,-4442,3.24]])fans.add([x,z],h);
+  fans.finish();
+  // Branches spreading over the promenade are carried by fixed forks,
+  // never an image of a second trunk rotating through the running strip.
+  for(const [x,z,w,h] of [[154,-4364,1.1,7],[133,-4367,-.6,8],[103,-4367,1,7],
+    [66,-4379,.9,9],[49,-4383,-.7,7.4],[30,-4387,1,7.7],[20,-4392,-.7,9.2],
+    [-8,-4399,1.4,7.3],[-19,-4403,.3,6.4],[-35,-4406,1.1,6.2],[-55,-4411,.5,8.4],
+    [-72,-4415,-1,7.2],[-89,-4421,.7,7.4],[-101,-4426,-1.1,8],[-121,-4431,2.65,9.5],
+    [-138,-4432,1.3,8],[-151,-4433,.7,8.2],[-168,-4436,1,6.3]]){
+    const fork=P([x+w,z-.28],2.62);
+    beam(P([x,z],.02),fork,.192,0x5b5143);
+    for(const sign of [-1,1]){
+      const p=[x+w+sign*1.44,z+sign*1.07];
+      beam(fork,P(p,h*.54),.109,0x685d4e);
+      tree(...p,h/8,1.32,h*.41,.5,true);
+    }
+  }
   // Rescue ring just west of the screened facilities.
   pole([54,-4394.3],.04,1.55,.051,0x858784);
   const arc=i=>P([54+.354*Math.cos(i*Math.PI/10),-4394.2],1.13+.354*Math.sin(i*Math.PI/10));
@@ -150,6 +173,38 @@ export function tongmengQuay({panel,beam,P,tree,slab}){
     if(j===0||j===2||j===5){
       panel(wall(t+.8,-.45),wall(t+1.82,-.45),4.75,.79,.66,0xc8c9bf);
       for(let k=0;k<5;k++)panel(wall(t+.93,-.81),wall(t+1.68,-.81),4.51+k*.12,.04,.07,0x73766b);
+    }
+  }
+  // North-east corner seen across Hexi 1st Rd. Continue the low,
+  // pale green metal shop across its splayed corner. Keep the footprint.
+  const bends=[[-193.8,-4541.9],[-192.8,-4538.9],[-190.9,-4536.4],[-187.7,-4535.2],[-151,-4533.8]];
+  for(let i=1;i<bends.length;i++){
+    const a=bends[i-1],b=bends[i],d=len(a,b),at=basis(a,b);
+    panel(at(0,-.13),at(d,-.13),6.38,5.99,.25,0xa6b5a6);
+    panel(at(0,-.21),at(d,-.21),8.95,.17,.58,0xd8d7c8);
+    for(let u=0;u<d;u+=.39)panel(at(u,-.29),at(u+.036,-.29),5.07,2.77,.044,0x829686);
+    for(let u=.4;u<d-1;u+=3.9){
+      panel(at(u,-.36),at(u+.92,-.36),5.08,2.44,.082,0x396d66);
+      panel(at(u,-.29),at(u+1.91,-.29),7.76,1.28,.12,0x565d59);
+      panel(at(u,-.4),at(u+1.91,-.4),7.10,.077,.27,0xa6977b);
+    }
+  }
+  // Terracotta upper floors and roof frames set back from the low arcade.
+  for(const [x0,x1,z0,z1,base,h] of [[-187,-153,-4563,-4541,9,14.8],
+    [-102,-31,-4615,-4594,9,40],[-54,-34,-4545,-4533,9,29]]){
+    const r=[[x0,z0],[x1,z0],[x1,z1],[x0,z1],[x0,z0]];
+    slab(r,h,0xb3a18a);
+    for(let i=1;i<r.length;i++){
+      const a=r[i-1],b=r[i],gaps=Math.max(2,Math.floor(len(a,b)/3.56));
+      panel(a,b,(base+h)/2,h-base,.24,0xb17b59);
+      for(let k=0;k<gaps;k++){
+        const l=mix(a,b,(k+.16)/gaps),u=mix(a,b,(k+.77)/gaps);
+        for(let y=h-2.08;y>base+.87;y-=3.2){
+          panel(l,u,y,1.59,.32,0x475a5c);
+          panel(l,u,y-.8,.143,.52,0xd2bc99);
+        }
+      }
+      if(h>25)panel(a,b,h-.25,.42,.61,0x70594c);
     }
   }
   // Signal bodies do not simulate the present phase.
