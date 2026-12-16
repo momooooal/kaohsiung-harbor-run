@@ -59,7 +59,8 @@ import {sanduoStationFootprint,sanduoStationShell} from './sanduo-station-shell.
 import {gymShopfront} from './gym-shopfront.js';
 import {gymMedianTree} from './gym-approach-ground.js';
 import {decathlonForecourt,retailBuildingKeys,retailMedianPalm} from './decathlon-forecourt.js';
-import {drawVisionBridge} from './vision-bridge.js';
+import {drawVisionBridge} from './vision-bridge.js?v=vision16';
+import {tongmengQuay,bankEnclosures} from './tongmeng-quay.js?v=vision16';
 import {xintianCornerScreen} from './xintian-corner.js';
 import {kaixuanLinkStructures,kaixuanRoofKeys} from './kaixuan-link-scene.js';
 import {shidaiSouthTwoControl} from './shidai-west-frontage.js';
@@ -106,6 +107,7 @@ restoredFootprints.add('-92,-992'); // Suspended gallery above the pier, not gro
 for(const ring of penglaiShelters)restoredFootprints.add(ring[0].map(Math.round).join());
 restoredFootprints.add(parkShowcase[0].map(Math.round).join());
 for(const key of restroomShellKeys)restoredFootprints.add(key);
+for(const key of bankEnclosures)restoredFootprints.add(key);
 for(const id of linhaiFootprints)restoredFootprints.add(id);
 restoredFootprints.add('-1539,-1305'); // Open fuel canopy, not a full-height infill block.
 export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false) {
@@ -218,6 +220,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     if(points.some(p=>p.z < -4800 && p.x>1300))boaiStreet({panel,beam,P,tree,slab,group});
     if(nearby.has(key(1160,-4665)))lakeBankWalk({key,group,panel,beam,P,tree,slab});
     if(nearby.has(key(660,-4660)))panhuaQuay({key,group,panel,beam,P,tree,slab});
+    if(nearby.has(key(84,-4366)))tongmengQuay({panel,beam,P,tree,slab});
     heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree});
     westLakeShore({nearby,key,group,panel,beam,P,tree});
     panhuaBridges({nearby,key,beam,panel,P,slab,tree,points});

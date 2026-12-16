@@ -9,12 +9,12 @@ function shore(from,to){
   const last=ring.findIndex(p=>p[0]===to[0]&&p[1]===to[1]);
   return ring.slice(first,last+1).sort((a,b)=>a[0]-b[0]);
 }
-const north=shore([12,-4447],[-390,-4440]),south=shore([-330,-4419],[31,-4401]);
+const north=shore([303,-4423],[-390,-4440]),south=shore([-330,-4419],[271,-4377]);
 function ordinate(line,x){
   const i=line.findIndex(p=>p[0]>=x),b=line[i],a=line[Math.max(0,i-1)];
   return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]||1);
 }
-const start=-316,end=12;
+const start=-316,end=270; // meet the Longxin channel at its exact end section
 const positions=[...new Set([start,end,-285,-268,-70,-40,...north.concat(south).map(p=>p[0])])]
   .filter(x=>x>=start&&x<=end).sort((a,b)=>a-b);
 const banks=positions.map(x=>[x,ordinate(north,x),ordinate(south,x)]);
@@ -30,7 +30,7 @@ function cut(material){
     before(shader,renderer);
     shader.vertexShader='varying vec2 visionRiverXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nvisionRiverXZ=(modelMatrix*vec4(transformed,1.)).xz;');
-    shader.fragmentShader='varying vec2 visionRiverXZ;\nbool insideVisionReach(vec2 p){if(p.x< -316.||p.x>=12.||p.y< -4510.||p.y> -4380.)return false;\n'+branches+'\nreturn false;}\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',
+    shader.fragmentShader='varying vec2 visionRiverXZ;\nbool insideVisionReach(vec2 p){if(p.x< -316.||p.x>=270.||p.y< -4510.||p.y> -4350.)return false;\n'+branches+'\nreturn false;}\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',
       '#include <clipping_planes_fragment>\nif(insideVisionReach(visionRiverXZ))discard;');
   };
   material.customProgramCacheKey=()=>cache+'/vision-river';

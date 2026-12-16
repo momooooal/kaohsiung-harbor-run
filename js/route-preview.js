@@ -1,5 +1,5 @@
 import {loadAudit,edgeKey,advice,transitLinks} from './mobility.js';
-import {visionContactAdjustment} from './vision-bridge.js';
+import {visionContactAdjustment} from './vision-bridge.js?v=vision16';
 import {bindVisionLandings} from './vision-landing-surface.js';
 import {showcaseContact} from './panhua-showcase.js';
 import {restroomApproachFloor} from './panhua-restroom.js';
@@ -159,7 +159,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&harbor)clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=park16'));({mappedSurroundings}=await import('./preview-surroundings.js?v=park16'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=park16'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=vision16'));({mappedSurroundings}=await import('./preview-surroundings.js?v=vision16'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=vision16'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);

@@ -77,6 +77,13 @@ export function drawVisionBridge({nearby,key,group,beam,panel,P}){
   for(let i=0;i<sections;i++){
     const t=i/sections,u=(i+1)/sections;
     strip(t,u,k=>trafficEdge(k,-1),k=>trafficEdge(k,1),roadY,0x626363);
+    for(const ratio of [.006,.994])roadwayStripe(t,u,ratio,0xa94f42,.115);
+    if(i===0||i===sections-1){
+      const joint=i===0?.006:.988;
+      const lo=k=>trafficEdge(k,-1),hi=k=>trafficEdge(k,1);
+      strip(joint,joint+.005,lo,hi,k=>roadY(k)+.009,0x414443);
+      for(let j=0;j<6;j++)strip(joint+j*.0008,joint+j*.0008+.00025,lo,hi,k=>roadY(k)+.012,0x777977);
+    }
     for(const ratio of [.497,.505])roadwayStripe(t,u,ratio,0xd4a848,.12);
     if(i%5<2)for(const ratio of [.167,.335,.665,.833])roadwayStripe(t,u,ratio,0xe5e3d8);
     for(const side of [-1,1]){
@@ -84,8 +91,11 @@ export function drawVisionBridge({nearby,key,group,beam,panel,P}){
       strip(t,u,inner,outer,top,0xcccbc1);
       // Reddish longitudinal paving inboard, pale paving on the river side.
       // Ends open directly onto the grey shore paving on each bank.
-      if(i>=2&&i<sections-2)sideStripe(t,u,side,k=>-side*.74,k=>top(k)+.003,0xb79e94,1.42);
-      strip(t,u,k=>trafficEdge(k,side),inner,k=>top(k)+.075,0xd9d8d0);
+      if(i>=2&&i<sections-2){
+        sideStripe(t,u,side,()=>-side*.88,k=>top(k)+.003,0xb07f72,1.51);
+        sideStripe(t,t+.0017,side,()=>-side*.106,k=>top(k)+.009,0xf0dabc,.065);
+      }
+      strip(t,u,k=>trafficEdge(k,side),inner,k=>top(k)+.075,0x595952);
       const a=outer(t),b=outer(u);
       quad(0x969991,vertex(a,top(t)),vertex(b,top(u)),vertex(b,top(u)-.36),vertex(a,top(t)-.36));
       quad(0x555f5d,vertex(a,top(t)-.36),vertex(b,top(u)-.36),vertex(b,top(u)-.90),vertex(a,top(t)-.90));
@@ -97,8 +107,15 @@ export function drawVisionBridge({nearby,key,group,beam,panel,P}){
       for(const h of [.46,.61,.76]){const a=sidewalk(t,side,g(t)),b=sidewalk(u,side,g(u));
         panel(a,b,(top(t)+top(u))/2+h,.17,.13,h===.61?0xd1d2cf:0xe8e8de);}
       if(i%2===1)beam(at(t,g(t),.04),at(t,g(t),.87),.082,0xc9cbc6);
-      if(i%2===1)beam(at(t,r(t),.03),at(t,r(t),1.26),.055,0xd7d9cf);
-      for(const h of [.39,.63,.86,1.24])beam(at(t,r(t),h),at(u,r(u),h),h>1?.064:.030,0xe1e3da);
+      if(i%2===1){
+        beam(at(t,r(t),.03),at(t,r(t)+side*.12,.62),.055,0xd7d9cf);
+        beam(at(t,r(t)+side*.12,.62),at(t,r(t),1.26),.055,0xd7d9cf);
+        beam(at(t,r(t),.01),at(t,r(t),.13),.091,0xbdbfb7);
+      }
+      for(const h of [.26,.46,.67,.9,1.24]){
+        const shift=side*.12*(1-Math.abs(h-.62)/.62);
+        beam(at(t,r(t)+shift,h),at(u,r(u)+shift,h),h>1?.064:.030,0xe1e3da);
+      }
     }
   }
 
@@ -135,6 +152,16 @@ export function drawVisionBridge({nearby,key,group,beam,panel,P}){
       for(let k=1;k<14;k++){
         const t=k/14,at=.048+.904*t,base=sidewalk(at,side,side*(n===0?-halfWidth(at)-.20:halfWidth(at)-.06));
         beam(P(base,top(at)+.18),rib(t,n),.037,0xabb2ad);
+        if(k%2){
+          const light=rib(t,n),head=light.clone();head.y+=.95;
+          beam(light,head,.057,0xabafa9);
+          beam(head,head.clone().addScaledVector(new THREE.Vector3(0,1,0),.15),.151,0x696d69);
+          for(const off of [-.285,.285]){
+            const lug=light.clone().addScaledVector(new THREE.Vector3(normal[0],0,normal[1]),off);
+            const p=lug.clone(),q=lug.clone();p.y-=.37;q.y+=.37;
+            beam(p,q,.052,0xbdbdb4);
+          }
+        }
       }
     }
     for(const t of [.22,.39,.61,.78])beam(rib(t,0),rib(t,1),.17,0xd9dcd4);
@@ -148,13 +175,26 @@ export function drawVisionBridge({nearby,key,group,beam,panel,P}){
     for(let i=0;i<5;i++){
       const p=between(a,b,(i+.5)/5);
       beam(P(p,.075),P(p,.64),.145,0x817f77);
-      beam(P(p,.47),P(p,.52),.148,0xc0aa66);
+      for(const h of [.44,.56])beam(P(p,h),P(p,h+.043),.148,0xc0aa66);
     }
   }
   const g=group(...east[0]);
   for(const [ink,positions] of surfaces){
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.computeVertexNormals();
     const part=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:new THREE.Color(ink).convertSRGBToLinear(),side:THREE.DoubleSide}));
+    if([0xcccbc1,0xb07f72,0xc6c4bb].includes(ink)){
+      part.material.onBeforeCompile=shader=>{
+        shader.vertexShader='varying vec2 deckGrid;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+          '#include <begin_vertex>\ndeckGrid=mat2(.9982,-.0597,.0597,.9982)*position.xz*3.;');
+        shader.fragmentShader='varying vec2 deckGrid;\n'+shader.fragmentShader.replace('#include <map_fragment>',
+          `#include <map_fragment>
+          vec2 j=abs(fract(deckGrid)-.5);
+          float fade=1.-smoothstep(.12,.57,max(fwidth(deckGrid.x),fwidth(deckGrid.y)));
+          float joint=smoothstep(.43,.493,max(j.x,j.y));
+          float tint=fract(dot(floor(deckGrid),vec2(.313,.821)));
+          diffuseColor.rgb*=.93+fade*(.112*tint-.35*joint);`);
+      };
+    }
     part.name='願景橋'+(ink===ribInk?'拱肋':'橋面與橋頭');
     // Thin surfaces and road paint do not block a horizontal movement ray.
     // The steel arch, vertical risers, and all rails retain real collisions.

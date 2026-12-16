@@ -142,6 +142,25 @@ export function streetGround(parent,points){
       float grain=dot(diffuseColor.rgb,vec3(.23,.65,.12));
       diffuseColor.rgb=vec3(.36,.35,.32)*(.67+.64*grain);`);
   };
+  if(near.has(key(84,-4366))){
+    // Grey running strip, reddish square-paved margins. Texture origin
+    // stays in world space across tile boundaries and on the return.
+    finish('bankAsphalt','asphalt_02.jpg',0xffffff);
+    materials.get('bankAsphalt').onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        diffuseColor.rgb=vec3(.164,.169,.164)+.38*diffuseColor.rgb;`);
+    };
+    finish('bankSquares','concrete_pavement_02.jpg',0xffffff);
+    materials.get('bankSquares').onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        vec2 cell=vUv*12.5;
+        if(vUv.x<17.)cell=mat2(.96,-.28,.28,.96)*cell;
+        vec2 j=abs(fract(cell)-.5);
+        float fade=1.-smoothstep(.24,.66,max(fwidth(cell.x),fwidth(cell.y)));
+        float joint=fade*smoothstep(.432,.498,max(j.x,j.y));
+        diffuseColor.rgb=vec3(.39,.245,.194)*(.57+diffuseColor.g-.24*joint);`);
+    };
+  }
   finish('islandSoil','aerial_grass_rock.jpg',0xc2a998);
   materials.get('islandSoil').onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
@@ -413,7 +432,31 @@ export function streetGround(parent,points){
     if(kind==='path'&&s==='grass'&&p[0].join()==='230.3,-4357.6'&&p.at(-1).join()==='1161.8,-4678.3'){
       strip(p,w,'grass',.024);continue;
     }
-    if(kind==='path'&&southBankWalk(p,w,surfaceType[s]||'path',strip))continue;
+    if(kind==='path'&&materials.has('bankSquares')){
+      // Zhiping's western corner to Vision Bridge. Let the shore turn
+      // with the mapped bends. Leave the zebra and the sloped deck free.
+      if(p[0].join()==='172.2,-4355.1'&&p.at(-1).join()==='-185,-4429.1'){
+        strip(p,[6.2,6.4,6,6.5,6.2,5.1,5.3,5.5,5.7,6.2],'bankSquares',.059);
+        strip(p,w,i=>i===0?'panhuaStone':'bankAsphalt',.069);continue;
+      }
+      if(p[0].join()==='-193.6,-4517.7'&&p[2]?.join()==='-178.7,-4518.7'){
+        // The actual ramp faces are supplied by visionLandingStrips.
+        // Only the paving outside those faces belongs here.
+        quad([-195,-4524.9],[-184,-4524.8],[-195,-4516.1],[-184,-4515.9],.058,'panhuaStone');
+        quad([-184,-4524.8],[-151,-4514.2],[-184,-4515.9],[-151,-4508.6],.058,'panhuaStone');
+        strip(p.slice(2),w,'panhuaStone',.069);
+        continue;
+      }
+      if(p[0].join()==='1384.3,-4663.3'){
+        const i=p.findIndex(([x])=>x===356.5);
+        if(i>=0){
+          strip(p.slice(i,i+3),[2.6,6.1,6.5],'bankSquares',.059);
+          quad([225,-4360],[234,-4360],[225,-4351],[234,-4353],.06,'bankSquares');
+          quad([166,-4359],[174,-4359],[166,-4352],[174,-4352],.06,'bankSquares');
+        }
+      }
+    }
+    if(kind==='path'&&southBankWalk(p,w,'panhuaStone',strip))continue;
     if(kind==='path'&&siweiSidewalk(p,w,surfaceType[s]||'path',strip))continue;
     if(kind==='path'&&xinguangSidewalk(p,w,strip,quad))continue;
     if(kind==='path'&&westShoreSurface(p,w,surfaceType[s]||'path',strip,quad))continue;
@@ -526,6 +569,12 @@ export function streetGround(parent,points){
     if(source[0][0]===-2068.7&&source[0][1]===-1553.8&&source[1][0]===-2061.4)continue;
     const crossing=xingzhongPaint(source);
     if(shidaiCrossingPaint(crossing,quad,strip))continue;
+    // The parallel mapped crossings south of Zhiping are a pedestrian
+    // zebra and a marked cycle passage, not two rows of pedestrian bars.
+    if(crossing[0].join()==='225.4,-4353.2'&&crossing[1]?.[0]===216.2){
+      for(const z of [-4354.55,-4351.65])strip([[224,z],[175,z]],.13,'line',.084);
+      continue;
+    }
     // OSM 1289248491 runs lengthwise inside the R6 west plaza. July views
     // show plain paving throughout; its cycleway=crossing tag is not paint.
     if(crossing[0][0]===2501.4&&crossing[0][1]===1363.3&&crossing.at(-1)[0]===2585.1)continue;
