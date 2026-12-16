@@ -77,7 +77,17 @@ export function longxinRiverChannel(scene,points,water,park){
     ['臨河側階踏面',upperBank.steps,0xbdb6a8],['臨河側階立面',upperBank.risers,0x837c75]]){
     const finish=polys===upperBank.slope?park.clone():
       new THREE.MeshLambertMaterial({color:new THREE.Color(ink).convertSRGBToLinear(),side:THREE.DoubleSide});
-    if(polys===upperBank.slope)finish.color.setHex(0x989b78).convertSRGBToLinear();
+    if(polys===upperBank.slope){
+      // A cloned grass map was multiplied by a second dark tint. Keep its
+      // detail but match the sunlit grass at the upper edge of the bank.
+      finish.color.setHex(0xffffff);
+      finish.onBeforeCompile=shader=>{
+        shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+          float grain=dot(diffuseColor.rgb,vec3(.24,.65,.11));
+          diffuseColor.rgb=vec3(.173,.213,.095)*(.69+1.16*min(grain,.52));`);
+      };
+      finish.customProgramCacheKey=()=>'panhua-sunlit-bank';
+    }
     parts.push(mesh(scene,polys,finish,name));
   }
   cutChannel(water);cutChannel(park);

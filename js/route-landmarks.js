@@ -41,7 +41,7 @@ import {buildRouteDecks} from './route-decks.js?v=lakeview16';
 import {whaleWalkEdge} from './whale-trackside.js';
 import {penglaiMargins,penglaiShelters} from './penglai-walk.js?v=c13';
 import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js?v=dayi';
-import {lakeBankWalk} from './lake-bank-walk.js';
+import {lakeBankWalk} from './lake-bank-walk.js?v=rivergrove16';
 import {lakeRelief} from './lake-relief.js';
 import {boaiStreet} from './boai-walk.js?v=r13space16';
 import {stationSquare} from './aozihdi-street.js?v=c24view16';
@@ -49,7 +49,7 @@ import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.j
 import {restroomShellKeys} from './panhua-restroom.js';
 import {westLakeShore} from './west-lake-shore.js?v=lakeview16';
 import {panhuaBridges} from './panhua-bridges.js?v=lakeview16';
-import {panhuaQuay} from './panhua-quay.js?v=bankwalk16';
+import {panhuaQuay} from './panhua-quay.js?v=rivergrove16';
 import {chenggongFrontage,steelTowerKey} from './chenggong-frontage.js';
 import {hedongLanding} from './hedong-landing.js';
 import {c6RoofKeys} from './chenggong-c6.js';

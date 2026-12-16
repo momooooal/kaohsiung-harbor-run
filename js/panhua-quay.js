@@ -93,6 +93,57 @@ export function panhuaQuay({key,group,panel,beam,P,tree,slab}){
   const palms=streetPalms({key,group,beam,P},'盤花公園西段園路旁棕櫚');
   for(const [x,z,h] of [[479,-4530,6.6],[488,-4540,7.5],[498,-4549,6.3],[510,-4554,6.8],
     [488,-4523,6.4],[498,-4532,6.8],[507,-4542,7.2],[519,-4552,6.9]])palms.add([x,z],h);
+  // Upper grove, seen behind the low terrace and the pair of broad stairs.
+  // Park-side distances are measured on the adopted path, not the northern
+  // camera lane. The openings at the gallery, slip path and shrine stay clear.
+  const grove=(p,height,turn)=>{
+    const [x,z]=p;
+    const tip=[x+.24,z-.1],fork=height*.39;
+    pole(p,.04,fork,.21,0x655642);
+    for(const k of [-1,1]){
+      const q=[tip[0]+1.28*k*Math.cos(turn),tip[1]+1.28*k*Math.sin(turn)];
+      beam(P(p,fork-.35),P(q,fork+1.58),.122,0x645541);
+      tree(...q,height*.115,1.04,fork+.56,.5,true);
+    }
+  };
+  for(const [x,z,h] of [[635,-4654,5.5],[622,-4648,7],[596,-4640,8.8],[584,-4632,9],
+    [559,-4618,9],[547,-4600,8],[565,-4599,10],[555,-4592,8],[545,-4580,9],
+    [524,-4579,7.6],[521,-4572,7.9],[517,-4564,8.2],[534,-4562,9.2],
+    [493,-4538,9.1],[481,-4531,10],[472,-4520,8.8],[461,-4513,9.4],
+    [456,-4504,8.5],[466,-4510,9.6],[443,-4494,8.3],[437,-4485,9],
+    [428,-4475,9.8],[417,-4466,8.4],[400,-4445,9.2],[391,-4438,8.4],
+    [372,-4422,7.6],[359,-4400,6.5],[339,-4395,7.3],[322,-4387,7.1]])grove([x,z],h,x*.94);
+  for(const [i,x] of [478,483,489,495,501,514,519,525,530].entries()){
+    const z=-4526-(x-478)*.96;
+    palms.add([x,z],6.3+Math.sin(i)*.68);
+  }
+  // The tree and chain strip by Lane 433 is across the water. Follow the
+  // measured kinks of the OSM water edge. Skip Longgu and the ramp heads.
+  const edge=bank.slice(bank.findIndex(p=>p[0]===1022&&p[1]===-4626),bank.findIndex(p=>p[0]===303&&p[1]===-4423)+1);
+  let next=0;
+  for(let i=1;i<edge.length;i++){
+    const a=edge[i-1],b=edge[i],d=span(a,b);
+    const point=(t,s)=>[a[0]+((b[0]-a[0])*t-(b[1]-a[1])*s)/d,a[1]+((b[1]-a[1])*t+(b[0]-a[0])*s)/d];
+    const rail=!(a[0]<=690&&a[0]>528);
+    const foot=point(0,.28),end=point(d,.28);
+    panel(foot,end,.029,.075,.55,0xb7b1a0);
+    if(rail){
+      const n=Math.ceil(d/3.25);
+      for(let j=0;j<n;j++){
+        const u=j*d/n,p=point(u,.5);
+        pole(p,.04,.81,.132,0xa6a198);pole(p,.81,.9,.176,0xbdb7ab);
+        const mid=P(point(u+d/n/2,.5),.43);
+        beam(P(p,.71),mid,.02,0x4e4d48);beam(mid,P(point(u+d/n,.5),.71),.02,0x4e4d48);
+      }
+    }
+    for(;next<d;next+=6.4+Math.cos(next*12)){
+      const q=point(next,1.52);
+      if(q[0]>636&&q[0]<710)continue;
+      if(q[0]>=816&&q[0]<1020&&Math.sin(q[0])>.13)palms.add(q,5.1+.85*Math.cos(q[0]));
+      else tree(...q,.81+.23*Math.sin(q[0]/3),1.15);
+    }
+    next-=d;
+  }
   palms.finish();
   for(const [x,z,s] of [[529,-4583,.81],[557,-4610,1.06],[579,-4626,1.25],[590,-4634,1.15],
     [638,-4646,.91],[430,-4486,.72],[410,-4467,.96],[371,-4421,.81],

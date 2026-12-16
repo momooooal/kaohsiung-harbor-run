@@ -33,6 +33,27 @@ export function lakeBankWalk({key,group,panel,beam,P,tree,slab}){
       if(t+1.05<b)for(let j=0;j<6;j++)panel(at(t+j*.057,1.33),at(t+j*.057,1.45),.083,.004,.023,0x494e49);
     }
   }
+  // Shelter apron, capped side wall, stand and square inset from the
+  // east-facing sequence. The pole line and centre strip remain unobstructed.
+  line(10.5,13.4,3.1,.51,.91,.21,0x928d81);
+  panel(at(13.41,1.95),at(13.41,4.6),.51,.91,.19,0xb7afa2);
+  post(at(14.1,1.73),.83,.139,0xe6a936);
+  for(let i=0;i<5;i++){
+    const u=18.6+i*.58;
+    post(at(u,1.85),.48,.027,0x364042);
+    post(at(u+.34,1.85),.48,.027,0x364042);
+    line(u,u+.34,1.85,.48,.055,.055,0x364042);
+  }
+  for(const [s,w,c] of [[.6,.72,0x918980],[.60,.58,0xb3aa9f],[.6,.48,0x938b81]]){
+    line(60.25-w/2,60.25+w/2,s,.073+.008*(1-w),.002,w,c);
+  }
+  line(72.4,72.97,-1.46,.48,.8,.35,0x496044);
+  line(72.38,72.99,-1.46,.895,.043,.38,0x5d704d);
+  // Concrete drainage edge seen just inside the tree row.
+  for(const [a,b] of [[23.4,83.5],[83.76,158.5]]){
+    line(a,b,1.63,.047,.027,.32,0xa9a598);
+    for(let t=a+5;t<b-.42;t+=8.88)line(t,t+.4,1.63,.064,.012,.282,0x585749);
+  }
   const timber=0x5d4134;
   line(13.5,21.8,3.5,.113,.18,3.54,0x735140);
   for(const u of [13.9,17.7,21.5]){
@@ -56,7 +77,16 @@ export function lakeBankWalk({key,group,panel,beam,P,tree,slab}){
   for(const [d,s,h] of [[5,6,1.4],[11,5.9,1.6],[20,9,1.5],[29,4,1.5],[34,7,1.12],[42,4.5,1.4],[50,9,1.6],
     [55,4.3,1.4],[60,12,1.3],[65,6.3,1.08],[73,4.7,1.6],[80,10,1.5],[84,5.1,1.3],[94,5.8,1.55],
     [99,11.2,1.4],[106,4.9,1.3],[115,7.1,1.5],[120,4.6,1.4],[131,10,1.45],[137,4.8,1.22]]){
-    const p=at(d,s);tree(...p,h,1.22);tree(...at(d+1,s+6),h*.78,1.1);
+    const p=at(d,s);
+    // Tall, spreading crowns over the concrete walk, independently of the
+    // fixed trunks. The old single flat tree card left the path in the open.
+    post(p,2.84,.23,0x65594b);
+    for(const j of [-1,1]){
+      const q=at(d+j*1.3,s+j*1.68);
+      beam(P(p,2.38),P(q,4.32),.135,0x605546);
+      tree(...q,h*.94,1.29,3.31,.5,true);
+    }
+    tree(...at(d+1,s+6),h*.78,1.1);
   }
   const lake=along([[1187.1,-4684.9],[1204.9,-4676.9],[1222.9,-4667.5],[1237.7,-4660.5],[1243.1,-4657.2]]);
   for(const [t,s] of [[6,6],[13,4],[19,8],[25,4],[31,7],[39,5],[49,6],[54,9]]){

@@ -7,7 +7,7 @@ import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {binhaiStreetShell} from './binhai-east-frontage.js';
 import {citySkyline} from './city-skyline.js';
 import {retailBuildingKeys} from './decathlon-forecourt.js';
-import {longxinRiverChannel} from './longxin-river-channel.js?v=bankwalk16';
+import {longxinRiverChannel} from './longxin-river-channel.js?v=rivergrove16';
 import {visionRiverChannel} from './vision-river-channel.js?v=vision16';
 import {bankEnclosures} from './tongmeng-quay.js?v=vision16';
 import {shihjiaTowerKey} from './shihjia-alignment.js';
