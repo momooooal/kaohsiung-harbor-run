@@ -146,7 +146,7 @@ export function mountPreview(data,route,sectionId){
   const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,lookoutHeight,stationModule,shihjiaModule,recordedLane,recording;try{
     audit=await loadAudit(route.variantId);
     if(harbor){
-      const run=await import('./recorded-harbor.js?v=hamasen15');
+      const run=await import('./recorded-harbor.js?v=greenway16');
       recordedLane=run.recordedLane;
       [stationModule,shihjiaModule,recording]=await Promise.all([
       import('./r6-station-visit.js?v=service-entry-1'),import('./r7-visit.js?v=r7-2'),run.recordedRun()
@@ -159,7 +159,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&harbor)clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=hamasen15'));({mappedSurroundings}=await import('./preview-surroundings.js?v=hamasen15'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=hamasen15'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=greenway16'));({mappedSurroundings}=await import('./preview-surroundings.js?v=greenway16'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=greenway16'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -501,6 +501,7 @@ export function mountPreview(data,route,sectionId){
   }
   const startSurface=harbor?harborStartSurface(scene,full,fullLengths,origin,fullLengths.at(-1)):null;
   function groundContact(i,p,direction){
+    if(run&&!visit&&deckEdges[toFull(i)]?.span?.id==='472258210')return {weight:1,level:.14};
     if(!startSurface||visit||deckEdges[toFull(i)]||terraceEdges[toFull(i)])return null;
     return run?.ferryFloor(toFull(i),p)??startSurface(p,direction);
   }
@@ -776,7 +777,11 @@ export function mountPreview(data,route,sectionId){
       // Ease the camera back over the walker in both directions. The
       // side view at the Linhai shops would otherwise enter the pillars.
       const arcade=run&&!visit?clamp(((spurEnabled?mainStation(distance):distance)-run.linhaiAt+15)/15,0,1):0;
-      const shoulder=1.65-1.48*Math.max(market,arcade);
+      // On the west walk the usual shoulder offset puts the camera beyond
+      // the C6 glazing or the canal railing. Approach and leave gradually.
+      const westWalk=run&&!visit&&Math.abs(p.x-1304.14-(p.z-1046.18)*.36)<8
+        ?clamp((1269-p.z)/20,0,1)*clamp((p.z-963)/19,0,1):0;
+      const shoulder=1.65-1.48*Math.max(market,arcade,westWalk);
       camera.position.copy(target).addScaledVector(forward,-3.85).addScaledVector(right,shoulder);
       camera.position.y=target.y+1.18+pitch*2;
       let hit=obstruction(target,camera.position);

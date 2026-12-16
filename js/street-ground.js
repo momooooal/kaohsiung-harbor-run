@@ -22,6 +22,7 @@ import {westBlockGround,xingzhongRoad,xingzhongPaint} from './zhongshan-west-blo
 import {minshengSidewalk,minshengCrosswalkPaint} from './minsheng-arcades.js';
 import {xintianCornerPaving} from './xintian-corner.js';
 import {binhaiBrickApron} from './binhai-harbor-stop.js';
+import {greenwayGround,greenwayWalk} from './chenggong-greenway.js';
 import {hamasenWalk} from './hamasen-apron.js';
 import {shorePaving} from './binhai-shore.js';
 import {binhaiEastGround} from './binhai-east-frontage.js';
@@ -345,6 +346,7 @@ export function streetGround(parent,points){
   centralFootways({strip,quad,near,key,finish});
   if(near.has(key(875,-1436)))southwestGround({strip,quad});
   if(near.has(key(1488,1551)))chenggongSouthGround(strip,quad);
+  if(near.has(key(1514,1620))||near.has(key(1346,1162)))greenwayGround(quad,strip,finish,materials);
   if(near.has(key(1055.4,-1444.1))){
     finish('wufuApron','concrete_pavement_02.jpg',0xb39693);
     wufuShelterPaving(quad);
@@ -364,6 +366,7 @@ export function streetGround(parent,points){
   if(near.has(key(1976,644)))zhengqinParkingGround(quad,strip);
   for(const [kind,w,n,s,p] of groundRoads){
     if(kind==='path'){
+      if(greenwayWalk(p,w,quad,strip))continue;
       if(bridgeLandingPaving(p,w,strip,quad))continue;
       const approach=shidaiSidewalkEnd(p);
       if(approach){strip(approach,w,surfaceType[s]||'path',.069);continue;}
