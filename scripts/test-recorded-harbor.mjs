@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {previewCourse,clearanceGeometry} from '../js/preview-course.js';
 import {assemblePreviewLane} from '../js/preview-lane.js';
 import clear from '../data/preview-clearance.js';
+import {c9Frame} from '../js/c9-passenger-walk.js';
 import {northWalk} from '../js/xinguang-north.js';
 import {deckHeight,dolphinDescent} from '../js/route-decks.js';
 import {readRun,recordedLane} from '../js/recorded-harbor.js';
@@ -32,7 +33,7 @@ assert.ok(main.at(-1).distanceTo(project(track.at(-1)))<2); // clear the station
 assert.ok(mainLengths.every((d,i)=>i===0?d===0:d>mainLengths[i-1]));
 // Same recording, including the narrow railway-side correction, not a
 // crossing at the earlier exhibition zebra or a detour through the office.
-assert.ok(Math.abs(mainLengths.at(-1)-11659.86)<.1);
+assert.ok(Math.abs(mainLengths.at(-1)-11658.01)<.1);
 const westGate=main.filter(p=>p.x>791&&p.x<794&&p.z>-21&&p.z<-8);
 assert.equal(westGate.length,2);
 assert.ok(westGate[0].z < -18 && westGate[1].z > -11,'C8 outbound pavement must be distinct from the return crossing');
@@ -79,7 +80,22 @@ for(const a of run.accesses){
   assert.ok(main.includes(a.join)&&!main.includes(a.points.at(-1)),a.id);
 }
 assert.equal(source.length,full.length-1);
-for(const i of [352,353,354,355,356,414,431])assert.ok(source.includes(i));
+for(const i of [352,355,356,357,414,431])assert.ok(source.includes(i));
+// The whole runner corridor must clear the C9 ramp and both guardrails.
+// Check edges too. Cutting the corner previously went right over the toe.
+for(let i=run.oldToNew[353];i<run.oldToNew[355];i++){
+  assert.equal(source[i],null);
+  assert.equal(run.advisories[i],i<run.oldToNew[354]?353:354);
+  for(let j=0;j<=100;j++){
+    const p=full[i].clone().lerp(full[i+1],j/100);
+    const [u,v]=c9Frame(p.x,p.z);
+    if(u<20)assert.ok(v>.4);
+    if(u<7.5)assert.ok(v>4&&v<8);
+    assert.ok(Math.hypot(u-13.4,v-2.1)>1);
+  }
+}
+const landing=c9Frame(full[run.oldToNew[357]].x,full[run.oldToNew[357]].z);
+assert.ok(Math.hypot(landing[0]+64.7,landing[1]+1)<.6);
 const gymTip=run.oldToNew[310];
 assert.ok(full[gymTip].equals(project(track[1813])));
 assert.ok(full[gymTip-1].equals(full[gymTip+1]));

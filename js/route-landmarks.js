@@ -1,3 +1,4 @@
+import {terminalBend} from './terminal-bend.js';
 import {c8Roofs,starPromenade} from './star-promenade.js';
 import {libraryTurn} from './library-turn.js';
 import {northFrontage} from './xinguang-north.js';
@@ -27,8 +28,8 @@ import {xinguangTreeRow,xinguangTreePosition,xinguangSignalControl} from './xing
 import {waterfrontBuildings} from './exhibition-quay-buildings.js';
 import {expoWestMarina} from './expo-west-marina.js';
 import {guoyanTowers,whaleHalls} from '../data/exhibition-quay.js';
-import {coralFrontage,terminalEnvelope} from './harbor-frontages.js?v=pier';
-import {waterfrontWalks} from './waterfront-walks.js?v=pier20';
+import {coralFrontage,terminalEnvelope} from './harbor-frontages.js?v=quay20';
+import {waterfrontWalks} from './waterfront-walks.js?v=quay20';
 import {libraryPlaza} from './library-plaza.js';
 import {surfaceTexture} from './daylight.js';
 import streets from '../data/route-streets.js';
@@ -153,6 +154,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     gymShopfront({nearby,key,group,panel});
     libraryTurn({nearby,key,group,panel,beam,P,tree});
     starPromenade({nearby,key,group,panel,beam,P,tree,slab});
+    if(nearby.has(key(312,-192)))terminalBend({panel,beam,P,tree});
     literatureForecourt({nearby,key,group});
     zhongshanShopHouses({nearby,key,group});
     westernArcades({nearby,key,group,panel,beam,tree,P});

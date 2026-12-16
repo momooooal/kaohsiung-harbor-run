@@ -93,10 +93,11 @@ export function coralFrontage(line,{panel,beam,slab,P,mix}){
 }
 
 export function terminalEnvelope(line,{panel,beam,slab,P,mix},roads,route){
-  // The public approach passes under the east wing. Its lower facade is
-  // dark louvred metal. The taller west volume has closely spaced fins.
+  // The raised office end is southeast, looking SW from Haibian Road
+  // (JpCgys74XqijY1D__USnYw, 2026-06). The shell descends towards C9.
+  // Keep the lower structure, taxi deck, portico and doors in place.
   const min=Math.min(...line.map(p=>p[0])),max=Math.max(...line.map(p=>p[0]));
-  const height=p=>{const t=(p[0]-min)/(max-min);return 10.7+21*Math.pow(1-t,2.5)+2.3*Math.sin(t*Math.PI*2);};
+  const height=p=>{const t=(p[0]-min)/(max-min);return 10.7+24*Math.pow(t,2.8)+3.1*Math.sin(t*Math.PI*2);};
   const base=5.15;
   slab(line,0,0xa5aeb0,height);slab(line,base,0x444b4c);
   // The March 2024 view from the service road shows heavy round columns
@@ -142,7 +143,11 @@ export function terminalEnvelope(line,{panel,beam,slab,P,mix},roads,route){
       panel(p,q,(base+h)/2,h-base,.24,0x46575e);
       panel(p,q,base+.11,.22,.45,0x8f9b9e);
       if(h>15){
-        beam(P(p,base+.2),P(q,h-.4),.14,0x9aa6a9,.22);
+        for(const t of [.06,.54]){
+          const foot=mix(p,q,t),tip=mix(p,q,t+.29);
+          beam(P(foot,base+.2),P(tip,height(tip)-.22),.115,0x9aa6a9,.22);
+        }
+        for(let y=8.7;y<h-1.1;y+=3.45)panel(p,q,y,.22,.26,0x22343e);
       }else{
         for(let y=base+.4;y<h-.3;y+=.46)panel(p,q,y,.075,.34,0x728087);
       }

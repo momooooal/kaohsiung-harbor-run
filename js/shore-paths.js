@@ -8,7 +8,7 @@ export function shorePath(kind,{length,at,band,panel,beam,P,planting,bench,cumul
     band('grass',1.3,3.7,.079,2.6,2.6,145);
     band('stone',-1.3,1.3,.094,1.42,2.3,142);
     band('brick',2.4,3.2,.092,1.8,1.8,145);
-    for(let d=8+17*8.4;d<length-6;d+=8.4){
+    for(let d=8+17*8.4;d<length-19;d+=8.4){
       for(const side of [-2.3,2.0]){
         const p=at(d,side);
         // Ground panorama looking NW at the terminal. On the track side the

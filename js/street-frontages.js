@@ -6,6 +6,16 @@ const c8FormerSheds=new Set(['758,-23','747,-31','755,-20','775,-12']);
 // CIHM0ogKEICAgIDv08b7CQ (2024-12) looks across marked parking
 // bays towards the exhibition hall, not occupied retail buildings.
 const pier21Lot=new Set(['566,-16','531,-16','551,-45','536,-62','551,20']);
+// Open apron of piers 16/17. The old infill extract interprets parked
+// objects as masonry shops. Use only the surveyed lot, never a buffer
+// around the runner. Views i-FrgFAPx40Wpx6anR3OoA (2025-11) and the
+// waterfront looking inland CIABIhC4JPqQj7f8o-YE4hsmofMY (2026-03).
+const quayApron=new Set([
+  '134,-204','54,-276','91,-290','61,-256','80,-295','84,-368','147,-231',
+  '75,-238','123,-267','79,-272','109,-280','82,-280','93,-285','119,-313',
+  '103,-319','109,-219','76,-367','108,-235','101,-368','64,-301','209,-224',
+  '100,-337','69,-237','106,-238','61,-263','69,-324'
+]);
 import footprints from '../data/route-infill.js';
 import {behindMinshengParking} from './minsheng-corner-front.js';
 import {remainingGarage} from './marathons-world-front.js';
@@ -49,7 +59,7 @@ export function streetFrontages(parent, routePoints) {
     tri(batch,A,B,C,tint,[0,bt,rep,bt,rep,t]);tri(batch,A,C,D,tint,[0,bt,rep,t,0,t]);
   }
   for (const footprint of footprints) {
-    if(formerPlantFootprints.has(footprint[0].join())||c8FormerSheds.has(footprint[0].join())||pier21Lot.has(footprint[0].join()))continue;
+    if(formerPlantFootprints.has(footprint[0].join())||c8FormerSheds.has(footprint[0].join())||pier21Lot.has(footprint[0].join())||quayApron.has(footprint[0].join()))continue;
     const ring=remainingGarage(behindMinshengParking(footprint));
     // This inferred four-storey shell falls within Pier 22's open paved
     // northern apron in the NLSC orthophoto. The occupied circular terrace

@@ -1,3 +1,4 @@
+import {c9Point} from './c9-passenger-walk.js';
 import {fitRailEdge,railMargin} from './exhibition-edge.js';
 import {northWalk} from './xinguang-north.js';
 import {dolphinDescent} from './route-decks.js?v=run-slope';
@@ -166,7 +167,17 @@ export function recordedLane(lane,track,project){
   line([[749.5,3.5],[766.5,2.9],[792,-9.6],[794.2,-2.5],[795.7,3.5],[804.3,15.7],
     [778.3,24.2],[755.6,27.3],[725.7,28.7],[707.3,10.1],[695.1,4.6],[690,3.8],[683.3,-.1]]);
   mark(2291,'高雄展覽館站・水岸廣場');
-  keep(352,369);mark(2540,'旅運中心・往光榮碼頭');
+  keep(352,353);
+  // P2422–2432 approach the SE ramp. The old miter touched the track
+  // at u=0. Take the outside of the handrail via the same measured apron
+  // as the optional passenger walk. No change to the NW boarding spur.
+  line([[19.4,.53],[15,.66],[12.2,1.32],[10.4,3.1],[8.4,4.2]].map(pair=>c9Point(...pair)));
+  oldToNew[354]=full.length-1;
+  advise(oldToNew[353],353);
+  append(vector(c9Point(3,6.1)));
+  keep(355,369);
+  advise(oldToNew[354],354);
+  mark(2540,'旅運中心・往光榮碼頭');
   // Turn left on the quay, not inland to the C10 carriageway. The
   // fixed waterfront follows the wharf-side path in the OSM extract.
   line([[79.4,-397.7],[144.4,-526.5],[238.1,-712.1],[281.7,-798.5],

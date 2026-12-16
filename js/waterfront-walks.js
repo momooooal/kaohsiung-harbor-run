@@ -1,4 +1,4 @@
-import {shorePath} from './shore-paths.js?v=pier20';
+import {shorePath} from './shore-paths.js?v=quay20';
 import {stationExitById} from '../data/station-exits.js';
 import {clipStationGround} from './station-entrance.js';
 import {stationPrecincts,hasStationPrecinct} from './station-precincts.js?v=run-r7';
