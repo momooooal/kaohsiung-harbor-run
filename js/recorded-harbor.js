@@ -136,7 +136,15 @@ export function recordedLane(lane,track,project){
   line([[1319,-112.7],[1322.5,-113.9],[1333.5,-117.9],[1337.4,-119.3],
     [1349.7,-135.1],[1344.4,-151.2],[1336.5,-177.7],[1335.9,-179.9],
     [1331.4,-196.3]]);
-  keep(309,310);mark(1817,'中華四路・泓荒之力');
+  // Use the actual turning cluster P1811–17 in front of the recessed
+  // glass. Keep the menu anchor and original safety notices but do not
+  // inherit the geometry or the deck of an edge that has moved.
+  keep(309,309);
+  append(project(track[1813]));
+  oldToNew[310]=full.length-1;
+  advisories[full.length-2]=309;
+  advisories[full.length-1]=310;
+  mark(1817,'中華四路・泓荒之力');
   // P1818 jumps into the carriageway. Return on the shop pavement,
   // then cross back on the north zebra, not the outbound crossing.
   keep(311,314);

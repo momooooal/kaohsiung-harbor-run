@@ -21,7 +21,7 @@ import {chenggongSouthFootprints} from './chenggong-south.js';
 import {surfaceTexture} from './daylight.js';
 import {streetFrontages} from './street-frontages.js';
 import streets from '../data/route-streets.js';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=lands16';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=reading20';
 import {theatreKey} from './r9-park-features.js';
 import {addRouteArchitecture} from './route-architecture.js?v=run-c8';
 import {aozihdiArcade,isAozihdiArcade} from './aozihdi-arcade.js';

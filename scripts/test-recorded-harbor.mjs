@@ -32,7 +32,7 @@ assert.ok(main.at(-1).distanceTo(project(track.at(-1)))<2); // clear the station
 assert.ok(mainLengths.every((d,i)=>i===0?d===0:d>mainLengths[i-1]));
 // Same recording, including the narrow railway-side correction, not a
 // crossing at the earlier exhibition zebra or a detour through the office.
-assert.ok(Math.abs(mainLengths.at(-1)-11655.09)<.1);
+assert.ok(Math.abs(mainLengths.at(-1)-11660.38)<.1);
 const [firstRail,lastRail]=run.railEdges;
 const officeEdge=full.slice(firstRail,lastRail+1);
 const across=p=>(p.x-1514)*.9403+(1620-p.z)*.3404;
@@ -77,6 +77,11 @@ for(const a of run.accesses){
 }
 assert.equal(source.length,full.length-1);
 for(const i of [352,353,354,355,356,414,431])assert.ok(source.includes(i));
+const gymTip=run.oldToNew[310];
+assert.ok(full[gymTip].equals(project(track[1813])));
+assert.ok(full[gymTip-1].equals(full[gymTip+1]));
+assert.deepEqual(run.advisories.slice(gymTip-1,gymTip+1),[309,310]);
+assert.ok(Math.abs(run.atOld(310)-4699.24)<.1);
 // P1818–2060: the return from the gym stays on the north side. Keep
 // the Ziqiang crosswalk and the 85 Tower forecourt separate from bays.
 const northIndex=full.findIndex(p=>p.x===northWalk[0][0]&&p.z<0);

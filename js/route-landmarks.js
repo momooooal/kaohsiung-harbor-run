@@ -1,3 +1,4 @@
+import {libraryTurn} from './library-turn.js';
 import {northFrontage} from './xinguang-north.js';
 import portBlocks from '../data/walking-blocks.js';
 import {musicQuay,musicScreen,dayiQuay} from './music-quay.js?v=p2';
@@ -149,6 +150,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
   if(!precinctOnly){
     sanduoStationShell({nearby,key,panel,beam,P});
     gymShopfront({nearby,key,group,panel});
+    libraryTurn({nearby,key,group,panel,beam,P,tree});
     literatureForecourt({nearby,key,group});
     zhongshanShopHouses({nearby,key,group});
     westernArcades({nearby,key,group,panel,beam,tree,P});
