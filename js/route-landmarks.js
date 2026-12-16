@@ -46,7 +46,8 @@ import {boaiStreet} from './boai-walk.js';
 import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js';
 import {restroomShellKeys} from './panhua-restroom.js';
 import {westLakeShore} from './west-lake-shore.js';
-import {panhuaBridges} from './panhua-bridges.js';
+import {panhuaBridges} from './panhua-bridges.js?v=park16';
+import {panhuaQuay} from './panhua-quay.js?v=park16';
 import {chenggongFrontage,steelTowerKey} from './chenggong-frontage.js';
 import {hedongLanding} from './hedong-landing.js';
 import {c6RoofKeys} from './chenggong-c6.js';
@@ -216,6 +217,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     dayiParkTrees({nearby,key,tree,beam,P});
     if(points.some(p=>p.z < -4800 && p.x>1300))boaiStreet({panel,beam,P,tree,slab,group});
     if(nearby.has(key(1160,-4665)))lakeBankWalk({key,group,panel,beam,P,tree,slab});
+    if(nearby.has(key(660,-4660)))panhuaQuay({key,group,panel,beam,P,tree,slab});
     heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree});
     westLakeShore({nearby,key,group,panel,beam,P,tree});
     panhuaBridges({nearby,key,beam,panel,P,slab,tree,points});

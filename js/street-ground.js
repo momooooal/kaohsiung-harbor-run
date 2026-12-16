@@ -52,7 +52,7 @@ import {terminalPaving} from '../data/central-terminal-paving.js';
 import {hedongFrontApron} from '../data/hedong-bank.js';
 import {raisedTerraceWay,westLakeFanFinish,westLakePlaza} from './west-lake-terrace.js';
 import {westShoreSurface} from './west-lake-shore.js';
-import {cutBankMaterial,southBankWalk} from './panhua-south-bank.js?v=lake16';
+import {cutBankMaterial,southBankWalk} from './panhua-south-bank.js?v=park16';
 import {showcasePaving} from './panhua-showcase.js';
 import {chenggongSouthGround,dreamMallBoulevard} from './chenggong-south.js';
 import {restroomSpurPaving} from './panhua-restroom.js';
@@ -408,6 +408,11 @@ export function streetGround(parent,points){
     }
     if(kind==='path'&&isLibrarySidewalk(p)){librarySidewalk(p,w,quad);continue;}
     if(kind==='path'&&libraryGardenWalk(p,w,strip))continue;
+    // The adjacent mapped turf line shares part of the upper paving.
+    // It belongs on the park terrain, not coplanar with the 69 mm slabs.
+    if(kind==='path'&&s==='grass'&&p[0].join()==='230.3,-4357.6'&&p.at(-1).join()==='1161.8,-4678.3'){
+      strip(p,w,'grass',.024);continue;
+    }
     if(kind==='path'&&southBankWalk(p,w,surfaceType[s]||'path',strip))continue;
     if(kind==='path'&&siweiSidewalk(p,w,surfaceType[s]||'path',strip))continue;
     if(kind==='path'&&xinguangSidewalk(p,w,strip,quad))continue;

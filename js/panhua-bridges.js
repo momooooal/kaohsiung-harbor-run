@@ -89,7 +89,20 @@ export function panhuaBridges({nearby,key,beam,panel,P,slab,tree,points}){
       for(const side of [-1,1]){
         const p=at(t,side*2),q=at(u,side*2);
         beam(P(p,y-.34),P(q,h-.34),.24,0xd6d5c7);
+        // The underside is visible from both banks through the landing.
+        const chord=f=>P(at(f,side*1.53),deck(f)-.82);
+        beam(chord(t),chord(u),.26,0x6e7775);
+        beam(chord(j%2?u:t),P(j%2?p:q,(j%2?y:h)-.12),.125,0xe1e2d6);
         beam(arc(t,side),arc(u,side),.17,0xeee7d3);
+        if(j%2===0&&j>1&&j<23)beam(arc(t,side),P(at(t+(j<12?-1:1)/12,side*2),y-.12),.028,0x78807b);
+        if(j>=7&&j<17){
+          const outer=at(t,side*1.92),end=at(u,side*1.92);
+          const inner=at(t,side*.09),tip=at(u,side*.09);
+          const top=f=>deck(f)+2.76+.55*Math.sin((f-.29)*7.55);
+          slab([outer,end,tip,inner,outer],0,0xf1ebd9,v=>top(v===tip||v===end?u:t)+(v===tip||v===inner ? .55:0));
+          beam(P(outer,top(t)),P(inner,top(t)+.56),.06,0xebe5d3);
+          if(j%2)beam(P(outer,y),P(outer,top(t)),.081,0xe3dccd);
+        }
         if(j%2===0&&j>0)beam(arc(t,side),P(p,y+.15),.033,0x868e86);
         for(const dh of [.45,.78,1.12])beam(P(p,y+dh),P(q,h+dh),dh===1.12?.051:.022,0xc4c7c0);
         if(j%2===0)beam(P(p,y),P(at(t,side*2.13),y+1.12),.054,0xe4ded0);

@@ -1,32 +1,43 @@
 // S57 and S73 share this upper path. The lower quay, seen looking south
 // from Lane 433 in January 2026, is separate from the running surface.
-const west=762,east=835;
-const upperAxis=[[745,-4659.6],[796.6,-4642.9],[863.1,-4599.2]];
-const sideSteps=[[766.0,768.6],[812.2,815.3]];
-function pathZ(x){
-  const i=x<upperAxis[1][0]?0:1,[a,b]=upperAxis.slice(i,i+2);
+// Keep the two visible reaches separate. Do not dig through the bridge
+// abutment or the approaches to the toilet and former ticket booth.
+const reaches=[
+  {west:350,east:657,axis:[[350,-4411.1],[356.5,-4415.3],[464.3,-4527.9],[494.3,-4556],
+    [503.2,-4572.2],[505,-4573.3],[564.8,-4632.8],[594.1,-4651.5],[637.3,-4665.85],[657,-4669]]},
+  {west:762,east:835,axis:[[745,-4660.92],[796.6,-4644.22],[863.1,-4600.52]]}
+];
+const sideSteps=[[450,452.6],[480,483],[486,489],[513,516],[766,768.6],[812.2,815.3]];
+const reach=x=>reaches.find(r=>x>=r.west&&x<=r.east);
+const upperZ=x=>{
+  const axis=reach(x).axis;
+  const i=Math.max(1,axis.findIndex(p=>x<=p[0])),a=axis[i-1],b=axis[i];
   return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);
-}
-const upperZ=x=>pathZ(x)-1.32;
-export const bankBreaks=[west,west+3,787,796.6,823,east-4,east,...sideSteps.flat()];
+};
+const pathZ=x=>upperZ(x)+1.32;
+export const bankBreaks=[...reaches.flatMap(({west,east,axis})=>[west,west+3,...axis.map(p=>p[0]),east-4,east]),...sideSteps.flat()];
 export function benchLevel(x){
-  const strength=Math.max(0,Math.min(1,(x-west)/3,(east-x)/4));
-  return .024-strength*.86;
+  const r=reach(x);
+  return r ? .024-.86*Math.min(1,(x-r.west)/3,(r.east-x)/4):.024;
 }
 export function offUpperWalk(x,z){
-  return x>west&&x<east&&z> -4672&&z<upperZ(x)-.035;
+  const r=reach(x);
+  return !!r&&x>r.west&&x<r.east&&z>upperZ(x)-23&&z<upperZ(x)-.035;
 }
 // Keep the park ground and the mapped grass edge out of the stepped bank.
 // These use world coordinates even on the terrain that follows the viewer.
 export function cutBankMaterial(material){
   const previous=material.onBeforeCompile,cache=material.customProgramCacheKey();
   const segment=(a,b)=>a[1].toFixed(4)+'+((p.x-'+a[0].toFixed(4)+')*'+((b[1]-a[1])/(b[0]-a[0])).toFixed(7)+')';
-  const crest='((p.x<796.6?'+segment(upperAxis[0],upperAxis[1])+':'+segment(upperAxis[1],upperAxis[2])+')-1.32)';
+  const crest=reaches.map(({west,east,axis})=>{
+    const edges=axis.slice(1).map((q,i)=>'if(p.x<'+q[0].toFixed(3)+'){float z='+segment(axis[i],q)+';return p.y>z-23.&&p.y<z;}');
+    return 'if(p.x>'+west+'.&&p.x<'+east+'.){'+edges.join('')+'}';
+  }).join('');
   material.onBeforeCompile=function(shader,renderer){
     previous.call(this,shader,renderer);
     shader.vertexShader='varying vec2 parkBankXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nparkBankXZ=(modelMatrix*vec4(transformed,1.)).xz;');
-    shader.fragmentShader='varying vec2 parkBankXZ;\nbool belowParkWalk(vec2 p){return p.x>'+west+'.&&p.x<'+east+'.&&p.y> -4672.&&p.y<'+crest+';}\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',
+    shader.fragmentShader='varying vec2 parkBankXZ;\nbool belowParkWalk(vec2 p){'+crest+'return false;}\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',
       '#include <clipping_planes_fragment>\nif(belowParkWalk(parkBankXZ))discard;');
   };
   material.customProgramCacheKey=()=>cache+'/panhua-quay';
@@ -45,8 +56,8 @@ export function southBankWalk(line,width,base,strip){
   const split=[...line.slice(0,junction+1),edge,...line.slice(junction+1,a+1),[835,pathZ(835)],line[a+1],[768,pathZ(768)],...line.slice(a+2)];
   strip(split,width,i=>{
     if(i===junction)return 'road';
-    if(i===junction+1||i===junction+2)return 'panhuaStone';
-    return i===a+2||i===a+3?'panhuaStone':base;
+    if(i>junction&&split[i+1][0]>=356)return 'panhuaStone';
+    return base;
   },.069);
   return true;
 }
@@ -82,10 +93,10 @@ export function southBankPosts({P,beam,panel}){
 // Use the existing OSM shoreline, never a second water surface. Each cross
 // section joins the retaining wall below to the existing upper path above.
 export function appendBankSection(a,b,faces){
-  if(a[0]<west||b[0]>east)return;
+  if(!reaches.some(r=>a[0]>=r.west&&b[0]<=r.east))return;
   const q=(list,aa,bb,cc,dd)=>list.push(...aa,...bb,...cc,...aa,...cc,...dd);
   const at=(s,t,y)=>{
-    const toe=s[2]+1.24;
+    const toe=s[2]+(s[0]<660?1.95:1.24);
     return [s[0],y,toe+(upperZ(s[0])-toe)*t];
   };
   const lowA=benchLevel(a[0]),lowB=benchLevel(b[0]);

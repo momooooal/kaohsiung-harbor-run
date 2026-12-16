@@ -1,5 +1,5 @@
 import river from '../data/preview-river.js';
-import {bankBreaks,benchLevel,appendBankSection,cutBankMaterial,offUpperWalk} from './panhua-south-bank.js';
+import {bankBreaks,benchLevel,appendBankSection,cutBankMaterial,offUpperWalk} from './panhua-south-bank.js?v=park16';
 
 // The two monotone shores between Longgu and Longxin are part of the same
 // OSM river polygon. Use its vertices for both the terrain cut and bank mesh.
@@ -12,14 +12,14 @@ function bankStations(){
     const j=ring.findIndex(p=>p[0]===b[0]&&p[1]===b[1]);
     return ring.slice(i,j+1).sort((p,q)=>p[0]-q[0]);
   };
-  const north=section([1176,-4734],[690,-4707]);
-  const south=section([721,-4672],[1164,-4689]);
+  const north=section([1176,-4734],[229,-4401]);
+  const south=section([266,-4376],[1164,-4689]);
   const ordinate=(line,x)=>{
     const i=line.findIndex(p=>p[0]>=x),a=line[Math.max(0,i-1)],b=line[i];
     return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]||1);
   };
-  const xs=[...new Set([724,735,748,756,1028,1042,1053,1060,1130,1151,1164,...bankBreaks,...north.concat(south).map(p=>p[0])])];
-  return xs.filter(x=>x>=724&&x<=1164).sort((a,b)=>a-b).map(x=>[x,ordinate(north,x),ordinate(south,x)]);
+  const xs=[...new Set([270,302,724,735,748,756,1028,1042,1053,1060,1130,1151,1164,...bankBreaks,...north.concat(south).map(p=>p[0])])];
+  return xs.filter(x=>x>=270&&x<=1164).sort((a,b)=>a-b).map(x=>[x,ordinate(north,x),ordinate(south,x)]);
 }
 
 const stations=bankStations();
@@ -36,7 +36,7 @@ function cutChannel(material){
     existing(shader,renderer);
     shader.vertexShader='varying vec2 shorePosition;\n'+shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nshorePosition=(modelMatrix*vec4(transformed,1.)).xz;');
-    shader.fragmentShader='varying vec2 shorePosition;\nbool inChannel(vec2 p){if(p.x<724.||p.x>=1164.||p.y< -4735.||p.y> -4560.)return false;\n'+clipCode+'\nreturn false;}\n'+
+    shader.fragmentShader='varying vec2 shorePosition;\nbool inChannel(vec2 p){if(p.x<270.||p.x>=1164.||p.y< -4735.||p.y> -4350.)return false;\n'+clipCode+'\nreturn false;}\n'+
       shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(inChannel(shorePosition))discard;');
   };
   material.customProgramCacheKey=()=>baseKey+'/longxin-river';
@@ -53,13 +53,13 @@ function mesh(scene,positions,material,name){
 }
 
 export function longxinRiverChannel(scene,points,water,park){
-  if(!points.some(p=>p.x>724&&p.x<1164&&p.z> -4735&&p.z< -4560))return null;
+  if(!points.some(p=>p.x>270&&p.x<1164&&p.z> -4735&&p.z< -4350))return null;
   const surface=water.clone();surface.onBeforeCompile=water.onBeforeCompile;
   const concrete=new THREE.MeshLambertMaterial({color:0x89877c,side:THREE.DoubleSide});
   const waterFaces=[],bankFaces=[],upperBank={ledge:[],slope:[],steps:[],risers:[]};
   const quad=(array,a,b,c,d)=>array.push(...a,...b,...c,...a,...c,...d);
   function crossSection([x,n,s]){
-    const factor=Math.min(1,(x-724)/32,(1164-x)/23);
+    const factor=Math.min(1,(x-270)/32,(1164-x)/23);
     const y=.024-factor*1.25,offset=factor*.64;
     return [[x,.024,n],[x,y,n+offset],[x,y,s-offset],[x,benchLevel(x),s]];
   }
@@ -74,7 +74,7 @@ export function longxinRiverChannel(scene,points,water,park){
   }
   const parts=[mesh(scene,waterFaces,surface,'龍心橋南岸河灣水面'),mesh(scene,bankFaces,concrete,'河灣兩岸擋土面')];
   for(const [name,polys,ink] of [['臨水下層平台',upperBank.ledge,0xa7a397],['園路與低岸之間的草坡',upperBank.slope,0x8d956b],
-    ['兩處臨河側階踏面',upperBank.steps,0xbdb6a8],['臨河側階立面',upperBank.risers,0x837c75]]){
+    ['臨河側階踏面',upperBank.steps,0xbdb6a8],['臨河側階立面',upperBank.risers,0x837c75]]){
     const finish=polys===upperBank.slope?park.clone():
       new THREE.MeshLambertMaterial({color:new THREE.Color(ink).convertSRGBToLinear(),side:THREE.DoubleSide});
     if(polys===upperBank.slope)finish.color.setHex(0x989b78).convertSRGBToLinear();
