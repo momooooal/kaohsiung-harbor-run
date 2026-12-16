@@ -42,8 +42,9 @@ import {whaleWalkEdge} from './whale-trackside.js';
 import {penglaiMargins,penglaiShelters} from './penglai-walk.js?v=c13';
 import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js?v=dayi';
 import {lakeBankWalk} from './lake-bank-walk.js';
-import {boaiStreet} from './boai-walk.js?v=r13dec16';
-import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js?v=bankwalk16';
+import {boaiStreet} from './boai-walk.js?v=r13space16';
+import {stationSquare} from './aozihdi-street.js?v=r13space16';
+import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js?v=r13space16';
 import {restroomShellKeys} from './panhua-restroom.js';
 import {westLakeShore} from './west-lake-shore.js';
 import {panhuaBridges} from './panhua-bridges.js?v=bankwalk16';
@@ -231,7 +232,11 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     if(nearby.has(key(-1855,-1004)))fishFront({panel,beam,P,tree,slab});
     lovePierViaduct({nearby,key,group,beam,panel,P,slab});
     dayiParkTrees({nearby,key,tree,beam,P});
-    if(points.some(p=>p.z < -4800 && p.x>1300))boaiStreet({panel,beam,P,tree,slab,group,eastExit:survey.features.r13East.line});
+    if(points.some(p=>p.z < -4800 && p.x>1300)){
+      const site={panel,beam,P,tree,slab,group,eastExit:survey.features.r13East.line,westExit:survey.features.r13West.line};
+      boaiStreet(site);
+      stationSquare(site);
+    }
     if(nearby.has(key(1160,-4665)))lakeBankWalk({key,group,panel,beam,P,tree,slab});
     if(nearby.has(key(660,-4660)))panhuaQuay({key,group,panel,beam,P,tree,slab});
     if(nearby.has(key(84,-4366)))tongmengQuay({panel,beam,P,tree,slab});
@@ -360,7 +365,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     if(nearby.has(key(-700,-990)))pierWarehouses({P,panel,beam,slab,group,tree,swingHeight});
     if(f.coral.some(p=>nearby.has(key(...p))))coralFrontage(f.coral,facade);
     if(f.terminal.some(p=>nearby.has(key(...p))))terminalEnvelope(f.terminal,facade,streets.roads,points);
-    for(const id of ['music','centralMrt','r13East','r13West']){
+    for(const id of ['music','centralMrt']){
       if(id==='centralMrt'&&hasR9Model)continue; // Same surveyed outline, modelled by r9-exit.
       const line=f[id];if(!line.some(p=>nearby.has(key(...p))))continue;
       const xs=line.map(p=>p[0]),min=Math.min(...xs),span=Math.max(1,Math.max(...xs)-min);
@@ -390,10 +395,10 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
           musicScreen(a,b,height,facade,j===35);continue;
         }
         for(let i=0;i<n;i++){const p=mix(a,b,i/n),q=mix(a,b,(i+1)/n),h=height(mix(p,q,.5));
-          if(['centralMrt','r13East','r13West'].includes(id)){
+          if(id==='centralMrt'){
             // The west-facing mouth of exit 2 has clear steps and
             // straight posts. The canopy braces stop at the side walls.
-            if(i%2===0 && !(id==='r13East'&&j===line.length-1))beam(P(p),P(q,h),.105,id==='centralMrt'?0xdeac35:0x879a93);
+            if(i%2===0)beam(P(p),P(q,h),.105,id==='centralMrt'?0xdeac35:0x879a93);
             panel(p,q,h-.14,.28,.32,0xd4d9d2);
           }else{
             panel(p,q,h/2,h,.18,0xd8dad9);

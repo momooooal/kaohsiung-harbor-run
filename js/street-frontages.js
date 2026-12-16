@@ -58,7 +58,12 @@ export function streetFrontages(parent, routePoints) {
     const A=[a[0],low,a[1]],B=[b[0],low,b[1]],C=[b[0],high,b[1]],D=[a[0],high,a[1]];
     tri(batch,A,B,C,tint,[0,bt,rep,bt,rep,t]);tri(batch,A,C,D,tint,[0,bt,rep,t,0,t]);
   }
+  // The roof over the open forecourt at 536 and the two inferred street
+  // blocks now have site-specific envelopes. Do not extrude them twice.
+  const boai=routePoints.some(p=>p.z < -4800 && p.x>1300);
+  const boaiReplacements=new Set(['1420,-5056','1429,-5041','1391,-5133']);
   for (const footprint of footprints) {
+    if(boai && boaiReplacements.has(footprint[0].join()))continue;
     if(formerPlantFootprints.has(footprint[0].join())||c8FormerSheds.has(footprint[0].join())||pier21Lot.has(footprint[0].join())||quayApron.has(footprint[0].join()))continue;
     const ring=remainingGarage(behindMinshengParking(footprint));
     // This inferred four-storey shell falls within Pier 22's open paved

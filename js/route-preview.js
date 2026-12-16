@@ -159,7 +159,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&harbor)clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=bankwalk16'));({mappedSurroundings}=await import('./preview-surroundings.js?v=bankwalk16'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=bankwalk16'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=r13space16'));({mappedSurroundings}=await import('./preview-surroundings.js?v=r13space16'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=r13space16'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -274,7 +274,7 @@ export function mountPreview(data,route,sectionId){
   const scale=Math.min(134/(bounds.max.x-bounds.min.x||1),94/(bounds.max.z-bounds.min.z||1));
   const flat=p=>[75+(p.x-(bounds.min.x+bounds.max.x)/2)*scale,55+(p.z-(bounds.min.z+bounds.max.z)/2)*scale];
   let mode='run',avatar=routeActor(mode),distance=origin,offset=0,yaw=0,facingSign=1,third=false,paused=false;
-  let last=0,frame,dirty=true,phase=0,inStride=false,look=0,pitch=0,drag=null,lastHeading=null,active=true;
+  let last=0,frame,dirty=true,phase=0,inStride=false,look=route.variantId==='heart-5' ? .46 : 0,pitch=0,drag=null,lastHeading=null,active=true;
 
   let spurEnabled=false;
   const spur=el('preview-spur');

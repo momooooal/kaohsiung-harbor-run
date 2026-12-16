@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {previewCourse} from '../js/preview-course.js';
 import {assemblePreviewLane} from '../js/preview-lane.js';
+import {stationSquare} from '../js/aozihdi-street.js';
 import {boaiStreet} from '../js/boai-walk.js';
 import survey from '../data/preview-landmarks.js';
 import {fixedModelBounds} from '../js/fixed-model-bounds.js';
@@ -45,9 +46,16 @@ for(const outbound of [true,false]){
 // One invalid transform on a sign would hide its entire streaming cell.
 globalThis.THREE=scope.THREE;
 const noop=()=>{};
-globalThis.document={createElement:()=>({getContext:()=>({fillRect:noop,fillText:noop})})};
+globalThis.document={createElement:()=>({getContext:()=>({fillRect:noop,fillText:noop,scale:noop})})};
 const signs=new THREE.Group();
-boaiStreet({panel:noop,beam:noop,slab:noop,tree:noop,P:noop,group:()=>signs,eastExit:survey.features.r13East.line});
+const site={panel:noop,beam:noop,slab:noop,tree:noop,P:noop,group:()=>signs,
+  eastExit:survey.features.r13East.line,westExit:survey.features.r13West.line};
+boaiStreet(site);
+stationSquare(site);
+const east=signs.children.find(c=>c.name==='R13 2'),west=signs.children.find(c=>c.name.includes('凹子底站   1'));
+assert(east.position.x>main[0].x && west.position.x<main[0].x);
+assert(Math.sin(east.rotation.y)<-.97 && Math.cos(west.rotation.y)>.97);
+assert(signs.children.some(c=>c.name==='博愛蕙馨醫院'));
 assert(signs.children.some(c=>c.name.includes('凹子底站')));
 assert(Number.isFinite(fixedModelBounds(signs).distanceToPoint(main[0])));
 console.log('R13 signs, exit 2, forecourt beds, Longde crossing and tree line OK both ways.');

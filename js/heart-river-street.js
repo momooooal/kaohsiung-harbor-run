@@ -67,7 +67,13 @@ export function heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree}){
     function promenade(side,width){
       const f=side===0?width/44:1-width/44;
       const a=point(0,side),b=point(1,side);
-      slab([a,b,point(1,f),point(0,f),a],.146,0xa59f91);
+      slab([a,b,point(1,f),point(0,f),a],.146,side===0?0x656360:0xa59f91);
+      if(side===0){
+        // The dark aggregate strip is level with the other bridge footway.
+        panel(point(0,f-.004),point(1,f-.004),.165,.038,.086,0xba5845);
+        for(let i=1;i<14;i++)panel(point(i/14,0),point(i/14,f),.15,.007,.032,0x4f5051);
+        panel(point(0,.04),point(1,.04),.154,.009,.03,0x898781);
+      }
       panel(point(0,f),point(1,f),.15,.17,.21,0xa4a097);
       for(let i=0;i<12;i++){
         const t=i/12,u=(i+1)/12,lo=point(t,side),hi=point(u,side);
@@ -80,6 +86,33 @@ export function heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree}){
     }
     slab([nw,ne,se,sw,nw],.096,0x74736f);
     promenade(0,5.15);promenade(1,3.35);
+    for(const t of [.28,.8])for(const f of [.2,.365]){
+      panel(point(t-.062,f),point(t+.008,f),.109,.009,.18,0xe2ded0);
+      for(const d of [-1,1])panel(point(t-.018,f+.014*d),point(t+.014,f),.11,.01,.17,0xe2ded0);
+    }
+    // Behind the arch: paired verges and the two street faces of the
+    // corner high-rise. Footprint from route-streets, height approximate.
+    for(const [x,z,x2,z2] of [[1422.2,-4633.1,1453.4,-4631.5],[1419.9,-4590,1422.2,-4633.1],
+      [1453.4,-4631.5,1451.1,-4588.4],[1451.1,-4588.4,1419.9,-4590]]){
+      const a=[x,z],b=[x2,z2],len=span(a,b),at=(t,u)=>[x+(x2-x)*t+(z2-z)*u/len,z+(z2-z)*t-(x2-x)*u/len];
+      panel(a,b,43,68,.58,0x424956);
+      for(let i=0;i<20;i++){
+        const y=11.4+3.34*i;
+        panel(at(0,.47),at(1,.47),y,.85,1.31,0xb9a995);
+        panel(at(.01,.91),at(.99,.91),y+.81,.12,.18,0x918476);
+      }
+      for(let i=0;i<=7;i++)panel(at(i/7-.012,1.14),at(i/7+.012,1.14),39.25,76,.76,0xd6c9ba);
+      panel(a,b,77.32,.89,3.01,0xc2b6a3);
+      panel(a,b,5.13,9.4,1.42,0x817568);
+      for(let i=0;i<7;i++)panel(at((i+.14)/7,.84),at((i+.86)/7,.84),4.9,6.64,.27,0x434d50);
+    }
+    slab([[1422.2,-4633.1],[1453.4,-4631.5],[1451.1,-4588.4],[1419.9,-4590],[1422.2,-4633.1]],77.7,0xc0b9aa);
+    for(const d of [11,19,29,40,51,59,69,79,93]){
+      const x=1389-d*.049,z=-4758+d;
+      panel([x,z-3],[x-.29,z+2.9],.32,.57,1.6,0x5d7337);
+      tree(x,z,1.19+.24*Math.sin(d),1.1,.12);
+      if(d>31)tree(x-8.6,z+2,1.47,.96,.17);
+    }
     for(const f of [.28,.74])for(let i=0;i<5;i++)panel(point(.04+i*.19,f),point(.10+i*.19,f),.105,.009,.13,0xe4e0c9);
   }
   const orchard=streets.rows.filter(l=>heartPalmRow(l)&&l.some(active));
