@@ -46,12 +46,20 @@ for(const outbound of [true,false]){
 // One invalid transform on a sign would hide its entire streaming cell.
 globalThis.THREE=scope.THREE;
 const noop=()=>{};
-globalThis.document={createElement:()=>({getContext:()=>({fillRect:noop,fillText:noop,scale:noop})})};
+globalThis.document={createElement:()=>({getContext:()=>({fillRect:noop,fillText:noop,scale:noop,save:noop,restore:noop,
+  translate:noop,rotate:noop,beginPath:noop,moveTo:noop,quadraticCurveTo:noop,fill:noop,clearRect:noop})})};
 const signs=new THREE.Group();
 const site={panel:noop,beam:noop,slab:noop,tree:noop,P:noop,group:()=>signs,
   eastExit:survey.features.r13East.line,westExit:survey.features.r13West.line};
 boaiStreet(site);
 stationSquare(site);
+for(const [name,x0,x1] of [['西側順行',1287,1342],['東側逆行',1382,1433]]){
+  const panes=signs.children.filter(c=>c.name==='C24 '+name+'月台');
+  assert(panes.length>20);
+  for(const {position:{x,z}} of panes){
+    assert(x>x0&&x<x1&&Math.abs(z+5118.1+.255*(x-1380))<1.8,'C24 screen outside the paired rails');
+  }
+}
 const east=signs.children.find(c=>c.name==='R13 2'),west=signs.children.find(c=>c.name.includes('凹子底站   1'));
 assert(east.position.x>main[0].x && west.position.x<main[0].x);
 assert(Math.sin(east.rotation.y)<-.97 && Math.cos(west.rotation.y)>.97);

@@ -16,7 +16,7 @@ import {promenadeFront} from './dayong-walk.js';
 import {pierWarehouses} from './pier-two.js';
 import {corridorDetails} from './corridor-details.js?v=cseven16';
 import {fixedModelBounds} from './fixed-model-bounds.js';
-import {cityStreetDetails} from './city-street-details.js';
+import {cityStreetDetails} from './city-street-details.js?v=c24view16';
 import {terminalC9Frontage,haibianArcade,haibianArcadeKey} from './terminal-c9-frontage.js';
 import {c9LobbyFront} from './c9-lobby-front.js';
 import {isShizhongJunctionSignal} from './shizhong-junction.js';
@@ -44,7 +44,7 @@ import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viadu
 import {lakeBankWalk} from './lake-bank-walk.js';
 import {lakeRelief} from './lake-relief.js';
 import {boaiStreet} from './boai-walk.js?v=r13space16';
-import {stationSquare} from './aozihdi-street.js?v=r13space16';
+import {stationSquare} from './aozihdi-street.js?v=c24view16';
 import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js?v=r13space16';
 import {restroomShellKeys} from './panhua-restroom.js';
 import {westLakeShore} from './west-lake-shore.js?v=lakeview16';
@@ -430,6 +430,9 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
       }
     }
     for(const line of streets.rows){
+      // This old median row overlaps C24's reverse platform. Its eastern
+      // continuation is planted beyond the cabinets in c24-platforms.
+      if(line[0][0]===1386.3&&line[0][1]===-5120)continue;
       if(heartPalmRow(line)||(hasR9Model&&palmRows.includes(line)))continue;
       const libraryRow=isLibraryFrontageRow(line[0]),xinguangRow=xinguangTreeRow(line[0]);
       let next=0;

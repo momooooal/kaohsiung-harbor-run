@@ -1,3 +1,5 @@
+import {c24Platforms} from './c24-platforms.js';
+
 // R13: site-specific shells. Metres in the same east / south frame as the
 // surveyed entrances. Street elevations are visual estimates, not clearances.
 export function stationSquare({panel,beam,P,tree,slab,group,eastExit,westExit}){
@@ -268,38 +270,11 @@ export function stationSquare({panel,beam,P,tree,slab,group,eastExit,westExit}){
   }
   for(const r of [-.45,3.59])panel(street(-8,r),street(72,r),.102,.007,.12,0x968b7a);
   text(street(46.89,5.24),street(56.34,5.24),3.86,.47,'欣美牙醫診所','#438692','#fbfaf4');
-  dashunCrossing({street,along,tree,face,text,post,bar,panel,iron,basalt,steel,silver,chalk});
+  dashunCrossing({street,along,tree,face,text,post,bar,panel,iron,basalt,steel,silver,chalk,slab,group});
 }
 
-function dashunCrossing({street,along,tree,face,text,post,bar,panel,iron,basalt,steel,silver,chalk}){
-  // The two light rail platforms are staggered, on opposite sides of
-  // Bo'ai. The rail reserve changes from grass to ochre in the junction.
-  const track=(x,r=0)=>[x,-5117.2-.226*(x-1380)+r];
-  for(const [a,b] of [[1268,1334],[1334,1388],[1388,1447]]){
-    panel(track(a),track(b),.065,.035,6.91,a===1334?0xd6a355:0x72804d);
-    for(const d of [-2.52,-1.08,1.08,2.52]){
-      panel(track(a,d),track(b,d),.085,.013,.21,iron);
-      panel(track(a,d),track(b,d),.093,.011,.084,steel);
-    }
-  }
-  // Narrow tactile border on the platform, no fence across the zebra.
-  for(const [a,b,r] of [[1281,1330,5.1],[1396,1442,-5.1]]){
-    const sg=Math.sign(r);
-    panel(track(a,r),track(b,r),.21,.37,3.45,0xb1afa4);
-    panel(track(a,r-sg*1.3),track(b,r-sg*1.3),.4,.022,.25,0xe2c477);
-    panel(track(a,r+sg*.82),track(b,r+sg*.82),3.37,.22,2.16,chalk);
-    panel(track(a,r-sg*.95),track(b,r-sg*.95),3.54,.21,1.88,silver);
-    for(let j=a+1;j<b;j+=3){
-      const q=track(j,r+sg*1.65);
-      post(q,.4,1.51,.039,steel);
-      if(j+3<b)for(const y of [.58,1.08,1.45])bar(q,y,track(j+3,r+sg*1.65),y,.036,steel);
-      if((j-a)%6!==1)continue;
-      post(track(j,r+sg*.94),.4,3.33,.104,silver);
-      bar(track(j,r+sg*.94),2.23,track(j,r-sg*1.64),3.48,.075,chalk);
-      panel(track(j,r+sg*.77),track(j+2.38,r+sg*.77),1.83,2.67,.11,0x728d91);
-      panel(track(j,r+sg*.43),track(j+2.38,r+sg*.43),.87,.13,.48,steel);
-    }
-  }
+function dashunCrossing({street,along,tree,face,text,post,bar,panel,iron,basalt,steel,silver,chalk,slab,group}){
+  c24Platforms({panel,bar,post,group,slab,text,tree});
   const lights=(q,d,back,name)=>{
     const a=s=>[q[0]+s*d[0],q[1]+s*d[1]];
     post(q,.09,7.06,.097,0x696e6a);
