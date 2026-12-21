@@ -35,7 +35,10 @@ export function panhuaQuay({key,group,panel,beam,P,tree,slab}){
     for(const s of east?[-.65,0,.65]:[-.44,.44])panel(at(0,s),at(d,s),.07,.004,.011,0xa09887);
     if(east&&d>12)for(let j=0;j<Math.round(d/23);j++){
       if(a[0]<836&&a[0]>764)continue;
-      const p=at((j+.44)*d/Math.round(d/23),-1.46);
+      // A uniform interval puts a post through the Longgu deck. Keep
+      // this river-side fixture in the clear reach east of the opening.
+      const setback=a[0]===681.3&&b[0]===662.7?3.2:(j+.44)*d/Math.round(d/23);
+      const p=at(setback,-1.46);
       pole(p,.05,.72,.14,0xa5aaa6);pole(p,.72,4.15,.085,0x75817d);
       for(let k=0;k<4;k++)pole(p,3.68+k*.115,3.73+k*.115,.23,0xd8d5c4);
       pole(p,4.09,4.23,.39,0x686d66);

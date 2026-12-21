@@ -112,10 +112,38 @@ export function westLakeTerrace({key,nearby,panel,slab,group,beam,P}){
     }
     beam(P(foot,top-.075),P(foot,top),.265,0xd8d9d1);
   }
+  // Low white rail above the exposed wall between the timber crossing
+  // and the wide stair. Neither end extends across a walking surface.
+  const rail=[[1339.58,-4708.26],[1342.72,-4707.54],[1344.82,-4707.96]];
+  for(let i=1;i<rail.length;i++){
+    const a=rail[i-1],b=rail[i];
+    panel(a,b,grade+.14,.28,.36,0x949184);
+    panel(a,b,grade+.284,.045,.38,0xbab9a8);
+    beam(P(a,grade+.53),P(b,grade+.53),.051,0xf4f2e9);
+    for(let j=0;j<=3;j++){
+      const p=mix(a,b,j/3);
+      beam(P(p,grade+.29),P(p,grade+.54),.027,0xe0e0d8);
+    }
+  }
   function stair(a,b,secondary){
     const len=Math.hypot(b[0]-a[0],b[1]-a[1]),half=secondary?3.55:1.58;
     const at=(t,side)=>{const p=mix(a,b,t);return [p[0]-(b[1]-a[1])*side/len,p[1]+(b[0]-a[0])*side/len];};
     if(secondary){
+      // From the opposite low bank the south stair fans out around a
+      // planted pocket. Its edge remains inside the stair footprint;
+      // the through promenade passes in front, under the long bridge.
+      const bay=(a,b,lo,hi,depth,c)=>panel(at(...a),at(...b),(lo+hi)/2,hi-lo,depth,c);
+      const faceTone=0xa69e8d;
+      for(const [x,y] of [[-.77,-.66],[.60,.54]]){
+        for(const [s,t] of [[.38,.55],[.55,.72]]){
+          const h=.205+flightLevel(t,true);
+          bay([s,x],[t,y],.09,h,.115,faceTone);
+          bay([s,x],[t,y],h,h+.052,.148,0xd5cdb8);
+        }
+      }
+      bay([.387,-.74],[.387,.59],.091,.34,.14,faceTone);
+      bay([.72,-.74],[.72,.59],.1,1.44,.12,faceTone);
+      bay([.39,-.05],[.71,-.05],.1,.26,1.15,0x706249);
       for(const side of [-1,1]){
         const toe=at(eastApron,side*half),top=at(eastStairTop,side*half);
         const strip=[toe,at(eastApron,side*(half+.24)),at(eastStairTop,side*(half+.24)),top];
@@ -155,11 +183,15 @@ export function westLakeTerrace({key,nearby,panel,slab,group,beam,P}){
       [0,.28,...Array.from({length:8},(_,i)=>.28+(i+1)*.24/8),.64,...Array.from({length:7},(_,i)=>.64+(i+1)*.25/7),1];
     for(let i=1;i<breaks.length;i++){
       const left=breaks[i-1],right=breaks[i],h=flightLevel((left+right)/2,secondary);
-      const p=at(left,-half),q=at(left,half),r=at(right,half),s=at(right,-half);
-      slab([p,q,r,s,p],.13+h,0xb9b5a7);
-      if(i>1&&h>0){
-        const step=.128;
-        panel(p,q,.13+h-step/2,step,.019,0x89897d);
+      const divided=secondary&&left>=eastApron-1e-6&&right<=.72+1e-6;
+      const spans=divided?[[-half,-.7],[.57,half]]:[[-half,half]];
+      for(const [lo,hi] of spans){
+        const a=at(left,lo),b=at(left,hi),c=at(right,hi),d=at(right,lo);
+        slab([a,b,c,d,a],.13+h,secondary?0x9d998c:0xb9b5a7);
+        if(i>1&&h>0){
+          panel(a,b,.13+h-.064,.128,.019,0x797970);
+          panel(a,b,.131+h,.008,.041,0xc8c4b9);
+        }
       }
     }
   }

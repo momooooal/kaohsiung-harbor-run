@@ -1,3 +1,4 @@
+import {cheekPairs} from './lake-parapets.js';
 import {deckWays} from '../data/route-decks.js';
 import {c6WestPath} from '../data/chenggong-c6-access.js';
 import {kaohsiungSideDeck} from './kaohsiung-bridge-deck.js';
@@ -116,6 +117,24 @@ export function buildRouteDecks({nearby,key,group,beam,panel,P}){
     const {span,i,len,point,height}=e,wood=span.id==='71001367',half=span.width/2;
     if(![e.a,e.b,point(.5)].some(p=>nearby.has(key(...p))))continue;
     const n=Math.ceil(len/(wood?1.16:2.3)),verts=[],uv=[];
+    const rockEnd=wood&&i===0 ? 3/n : 0;
+    if(rockEnd){
+      const cheeks=cheekPairs({group,origin:e.a,name:'西湖長橋・平台端石護欄'});
+      const at=(t,side,h)=>P(point(t,side),height(t)+.14+h);
+      for(const side of [-1,1]){
+        const end=rockEnd*.69;
+        cheeks.wall(at,side,[
+          [0,1.51,.86,.46,-.25,0xb3afa3,0xdddcd1],
+          [end/2,1.51,.97,.46,-.25,0xb8b4a7,0xe1dfd1],
+          [end,1.51,1.02,.46,-.25,0xb3afa3,0xdddcd1],
+          [rockEnd,1.65,1.08,.27,-.20,0x78a5a4,0xaccac4]
+        ]);
+        beam(at(0,side*1.515,.36),at(end,side*1.515,.36),.013,0x65675e);
+        for(const t of [end/2,end])beam(at(t,side*1.51,.01),at(t,side*1.51,.89),.014,0x817e71);
+        beam(at(end,side*1.65,1.02),at(rockEnd,side*1.75,1.08),.042,0xd8dad6);
+      }
+      cheeks.finish();
+    }
     for(let j=0;j<n;j++){
       const lo=j/n,hi=(j+1)/n;
       for(const [t,s] of [[lo,-half],[lo,half],[hi,-half],[hi,-half],[lo,half],[hi,half]]){
@@ -135,6 +154,7 @@ export function buildRouteDecks({nearby,key,group,beam,panel,P}){
         if(end-lo<.001)continue;
         const at=(t,s,h)=>P(point(t,s),height(t)+.14+h);
         const base=at(lo,side,0),top=at(lo,side+sign*(wood?.12:0),1.08);
+        if(lo<rockEnd)continue;
         if(wood){
           const elbow=at(lo,side+sign*.20,.75);
           beam(base,elbow,.057,0xe2e3d9);beam(elbow,top,.069,0xe7e8df);

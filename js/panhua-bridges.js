@@ -2,7 +2,65 @@
 // 1093723498) and the arched Longgu footbridge in Panhua Park (215797520,
 // 1093723497) are separate crossings. Neither is a shortcut in the course.
 const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
-export function panhuaBridges({nearby,key,beam,panel,P,slab,tree,points}){
+// Upper promenade below the south end of 215797520. Photo DSC8866 shows
+// flared white wings, a narrow drain on the park side and twin floodlights.
+// Follow the kink of the existing towpath. No wall across the GPX.
+function longguUnderpass({panel,group,slab},height){
+  const at=(s,r)=>[671.3+s+.159*r,-4666.29-s*.1613+r];
+  const cap=height-.26,cement=0x999487;
+  for(const side of [-1,1]){
+    const edge=(x,r=0)=>at(x,side*(1.68+r));
+    const a=edge(-1.47),b=edge(1.47);
+    panel(a,b,cap/2,cap,.18,0xe1e1d9);
+    panel(a,b,.122,.108,.192,0x71736d);
+    for(const dir of [-1,1]){
+      const q=edge(dir*1.49);
+      panel(q,edge(dir*1.49,.21),height/2,height,.21,cement);
+      panel(q,edge(dir*1.49,.24),height-.26,.26,.24,0x4e544f);
+      panel(edge(dir*1.64,.01),edge(dir*1.64,.22),height-.265,.15,.047,0xe1e3d5);
+      // The exposed, sloped wings are visible on the west side.
+      if(dir>0)continue;
+      // One closed section per wing, with a continuous coping. The top
+      // falls towards the park, the bottom is buried at the toe.
+      const vertices=[];
+      const quad=(a,b,c,d)=>vertices.push(...a,...b,...c,...a,...c,...d);
+      let last;
+      for(let i=0;i<=12;i++){
+        const t=i/12,level=.23+1.99*(1-t)**1.33;
+        const point=(offset,h)=>{
+          const [x,z]=at(-1.53-5.05*t,side*(1.68+.44*t+offset));
+          return [x,h,z];
+        };
+        const rim=[point(-.09,0),point(-.09,level),point(.09,level),point(.09,0)];
+        if(last)for(let k=0;k<3;k++)quad(last[k],rim[k],rim[k+1],last[k+1]);
+        if(!i||i===12)quad(...rim);
+        last=rim;
+      }
+      const geometry=new THREE.BufferGeometry();
+      geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+      geometry.computeVertexNormals();
+      group(...q).add(new THREE.Mesh(geometry,new THREE.MeshLambertMaterial({
+        color:new THREE.Color(0xe3e2d7).convertSRGBToLinear(),side:THREE.DoubleSide
+      })));
+    }
+  }
+  for(const s of [-1.4,1.4]){
+    panel(at(s,-1.87),at(s,1.87),height-.19,.38,.23,cement);
+  }
+  for(const s of [-1.03,-.4,.36,1.06])panel(at(s,-1.64),at(s,1.64),cap-.064,.11,.14,0x6b706a);
+  // Gutter outside the main strip and a rectangular grating in its bed.
+  panel(at(-7.2,1.46),at(4.3,1.46),.057,.029,.31,0x9e9587);
+  panel(at(-4.94,1.46),at(-4.3,1.46),.073,.014,.292,0x414342);
+  for(let i=0;i<11;i++){
+    const s=-4.91+i*.058;
+    panel(at(s,1.32),at(s,1.6),.083,.009,.021,0x999b90);
+  }
+  // Paved flare up to the wing, outside the through strip.
+  const fill=[at(-6.64,-1.3),at(-1.53,-1.3),at(-1.53,-1.71),at(-6.64,-2.11)];
+  slab([...fill,fill[0]],.066,0xbab6ac);
+}
+
+export function panhuaBridges({nearby,key,group,beam,panel,P,slab,tree,points}){
   const active=p=>nearby.has(key(...p));
   const longxin=[[1152.4,-4721.7],[1165,-4729.8],[1178.4,-4687.2],[1165.5,-4682.1]];
   if(active(longxin[0])){
@@ -76,7 +134,8 @@ export function panhuaBridges({nearby,key,beam,panel,P,slab,tree,points}){
         for(let j=0;j<4;j++){const q=mix(c,d,j/4);beam(P(q,height),P(q,height+1.08),.046,0xc0c4bb);}
       }
     };
-    landing(southTop,south,2.8);landing(north,northTop,2.7);
+    landing(southTop,south,3.66);landing(north,northTop,2.7);
+    longguUnderpass({panel,group,slab},height);
     // Cast-in-place abutments stand on the banks. The south abutment is on
     // the water side of the transverse running path, leaving its passage open.
     for(const anchor of [south,north]){

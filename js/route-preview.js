@@ -2,7 +2,7 @@ import {loadAudit,edgeKey,advice,transitLinks} from './mobility.js';
 import {visionContactAdjustment} from './vision-bridge.js?v=archwest16';
 import {bindVisionLandings} from './vision-landing-surface.js';
 import {showcaseContact} from './panhua-showcase.js';
-import {restroomApproachFloor} from './panhua-restroom.js';
+import {restroomApproachFloor} from './panhua-restroom.js?v=lakewalls21';
 import {clipHarborStationTerrain} from './station-entrance.js?v=r7-2';
 import {harborStartSurface} from './harbor-start-surface.js?v=run-music';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
@@ -11,8 +11,8 @@ import {harborServices, endpointActions} from './harbor-services.js?v=lakerun21'
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=r13dec16';
-import {bindRouteDecks,deckHeight,dolphinDescent} from './route-decks.js?v=lakeview16';
-import {terraceEdge} from './west-lake-terrace.js';
+import {bindRouteDecks,deckHeight,dolphinDescent} from './route-decks.js?v=lakewalls21';
+import {terraceEdge} from './west-lake-terrace.js?v=lakewalls21';
 import {centralGroundLegs} from '../data/ground-passages.js';
 import {visionTurn} from './vision-course.js';
 
@@ -164,7 +164,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=westverge21'));({mappedSurroundings}=await import('./preview-surroundings.js?v=westverge21'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=lingya16'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=lakewalls21'));({mappedSurroundings}=await import('./preview-surroundings.js?v=lakewalls21'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=lingya16'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);

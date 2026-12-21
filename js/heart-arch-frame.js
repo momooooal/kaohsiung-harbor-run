@@ -1,3 +1,4 @@
+import {cheekPairs} from './lake-parapets.js';
 import {heartBridgeLevel} from './heart-bridge.js?v=eastarch21';
 import {eastLake} from './east-lake.js?v=bridgeview21';
 
@@ -13,6 +14,7 @@ export function archFrame(line,{P,group,beam,panel,tree,slab}){
   };
   const h=i=>.132+heartBridgeLevel(Math.max(1,i),i?1:0);
   const arch=(i,s,y)=>P(at(i,s),h(i)+y);
+  const cheeks=cheekPairs({group,origin:line.at(-1),name:'西湖跨路橋・漸升石牆'});
   const stone=0xbdb9ad,ivory=0xe8e8de,cable=0x3d484e;
   const pos=[],rgb=[];
   const face=(a,b,c,d,colour)=>{
@@ -35,13 +37,29 @@ export function archFrame(line,{P,group,beam,panel,tree,slab}){
       face(arch(j,s,-.28),arch(i,s,-.28),arch(i,t,-.28),arch(j,t,-.28),stone);
       face(arch(j,t,-.28),arch(i,t,-.28),arch(i,t,-.99),arch(j,t,-.99),0xd6d1c4);
       beam(arch(j,s,-.23),arch(i,s,-.23),.054,0x9c9b94);
-      // Slender white infill bars follow the outward kink of the posts.
-      for(const y of [.24,.49,.72,.97,1.08]){
-        const offset=sign*(1.96+(y-.13)*.19);
-        beam(arch(j,offset,y-.132),arch(i,offset,y-.132),.018,0xe4e7e1);
+      if(i===line.length-1){
+        // At the plaza the coping climbs from pavement level. The metal
+        // rail takes over only at the far end of the masonry.
+        const atWall=(t,w,dy)=>arch(j,w,dy).lerp(arch(i,w,dy),t);
+        cheeks.wall(atWall,sign,[
+          [0,1.94,1.07,.32,-.26,stone,0xd8d6ca],
+          [.57,1.93,1.04,.33,-.26,0xb8b8af,0xd8d6ca],
+          [.81,1.93,.68,.34,-.28,stone,0xd8d6ca],
+          [1,1.96,.115,.30,-.29,stone,0xd8d6ca]
+        ]);
+        for(const [a,b] of [[0,.57],[.57,.81],[.81,1]]){
+          const ys=t=>t<.6?.81:t<.9?.46:-.1;
+          beam(atWall(a,1.922*sign,ys(a)),atWall(b,1.922*sign,ys(b)),.032,0x555750);
+        }
+      }else{
+        // Slender white infill bars follow the outward kink of the posts.
+        for(const y of [.24,.49,.72,.97,1.08]){
+          const offset=sign*(1.96+(y-.13)*.19);
+          beam(arch(j,offset,y-.132),arch(i,offset,y-.132),.018,0xe4e7e1);
+        }
+        beam(arch(i,sign*1.95,.02),arch(i,sign*2.22,.87),.066,ivory);
+        beam(arch(i,sign*2.22,.87),arch(i,sign*2.12,1.08),.06,ivory);
       }
-      beam(arch(i,sign*1.95,.02),arch(i,sign*2.22,.87),.066,ivory);
-      beam(arch(i,sign*2.22,.87),arch(i,sign*2.12,1.08),.06,ivory);
       beam(arch(i,s,-.21),arch(i,t,-.72),.089,stone);
     }
     face(arch(j,-1.61,-.99),arch(i,-1.61,-.99),arch(i,1.61,-.99),arch(j,1.61,-.99),stone);
@@ -57,6 +75,7 @@ export function archFrame(line,{P,group,beam,panel,tree,slab}){
       }
     }
   }
+  cheeks.finish();
   for(const i of [14,17,2]){
     const a=at(i,-.91),b=at(i,.91),head=h(i)-1.09;
     panel(a,b,head/2,head,1.19,0xa49e8e);

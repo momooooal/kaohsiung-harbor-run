@@ -38,22 +38,22 @@ import {libraryPlaza} from './library-plaza.js';
 import {surfaceTexture} from './daylight.js';
 import streets from '../data/route-streets.js';
 import survey from '../data/preview-landmarks.js';
-import {archFrame} from './heart-arch-frame.js?v=bridgeview21';
+import {archFrame} from './heart-arch-frame.js?v=lakewalls21';
 import {heartBridgeLevel} from './heart-bridge.js?v=eastarch21';
-import {terraceHeight,westLakeTerrace} from './west-lake-terrace.js';
-import {buildRouteDecks} from './route-decks.js?v=lakeview16';
+import {terraceHeight,westLakeTerrace} from './west-lake-terrace.js?v=lakewalls21';
+import {buildRouteDecks} from './route-decks.js?v=lakewalls21';
 import {whaleWalkEdge} from './whale-trackside.js';
 import {penglaiMargins,penglaiShelters} from './penglai-walk.js?v=c13';
 import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js?v=quay21';
 import {lakeBankWalk} from './lake-bank-walk.js?v=rivergrove16';
-import {lakeRelief} from './lake-relief.js?v=bridgeview21';
+import {lakeRelief} from './lake-relief.js?v=lakewalls21';
 import {boaiStreet,northDashunSignal} from './boai-walk.js?v=dashun22';
 import {stationSquare} from './aozihdi-street.js?v=westverge21';
-import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js?v=eastarch21';
-import {restroomShellKeys} from './panhua-restroom.js';
+import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js?v=lakewalls21';
+import {restroomShellKeys} from './panhua-restroom.js?v=lakewalls21';
 import {westLakeShore} from './west-lake-shore.js?v=bridgeview21';
-import {panhuaBridges} from './panhua-bridges.js?v=lakeview16';
-import {panhuaQuay} from './panhua-quay.js?v=rivergrove16';
+import {panhuaBridges} from './panhua-bridges.js?v=lakewalls21';
+import {panhuaQuay} from './panhua-quay.js?v=lakewalls21';
 import {chenggongFrontage,steelTowerKey} from './chenggong-frontage.js';
 import {hedongLanding} from './hedong-landing.js';
 import {c6RoofKeys} from './chenggong-c6.js';
@@ -256,7 +256,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree});
     westLakeShore({nearby,key,group,panel,beam,P,tree});
     if(nearby.has(key(1317,-4737)))lakeRelief({panel,beam,P,slab,tree});
-    panhuaBridges({nearby,key,beam,panel,P,slab,tree,points});
+    panhuaBridges({nearby,key,group,beam,panel,P,slab,tree,points});
     linhaiStreet({nearby,key,group,panel,beam,P,slab,tree});
     guyuanCorner({nearby,key,group,panel,beam,P,slab,tree});
     xintianCornerScreen({nearby,key,panel,beam,P});
@@ -296,6 +296,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
           beam(P(stripe(t),level(t)+.143),P(stripe(u),level(u)+.143),.046,0xd5d1c8);
         }
       }
+      if(i===f.heartWalk.length-1)continue; // stone cheeks in archFrame
       for(const s of [-1,1]){
         for(const h of [.38,.61,.84,1.19]){
           const offset=s*(1.96+(h-.13)*.19);
