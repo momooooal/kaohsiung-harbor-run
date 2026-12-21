@@ -1,7 +1,8 @@
+import {xindeBlock,xindeKeys} from './xinde-showroom.js?v=xinde21';
 // Bo'ai on each side of Dashun and Longde. Local metres east/south.
 // Keep both return crossings and the shop spur intact. The bank and the
 // low north abutment shops replace ONLY their generic extruded facades.
-export const boaiShells=['1319,-5085','1351,-4827','1396,-5204','1368,-5247','1174,-5100','1334,-5059','1341,-5046'];
+export const boaiShells=[...xindeKeys,'1319,-5085','1351,-4827','1396,-5204','1368,-5247','1174,-5100','1334,-5059','1341,-5046'];
 const west=(s,r=0)=>[1350.1+s*.163+r,-5089.1+s];
 const east=(s,r=0)=>[1379+s*.207+r,-5096.2+s];
 const south=(s,r=0)=>[1380+s*.065+r,-4900+s];
@@ -315,24 +316,7 @@ export function boaiStreet({panel,beam,P,tree,slab,group,eastExit}){
   for(const r of [-1.82,1.78])for(const i of [82.35,92.6]){
     pole(south(i,r),.77,.15,0x918f88);pole(south(i,r),.64,.16,0xd1b359,.55);
   }
-  // East return: the high screen and recessed showroom are separate masses.
-  const far=(s,r=0)=>[1420.4+s*.1+r,-4917+s];
-  for(const [a,b] of [[.2,31],[37,71.4]]){
-    for(let s=a;s<b;s+=2.2){
-      panel(far(s,-.74),far(s+2.19,-.74),2.84,5.62,.2,s%4<2?0x485967:0x596c70);
-      pole(far(s,-.97),5.73,.065,stone);
-    }
-    panel(far(a,-.87),far(b,-.87),6.45,1.6,1.2,stone);
-  }
-  panel(far(0,-.82),far(31,-.82),15.24,19.4,1.05,0x5c707a);
-  for(let i=0;i<31;i+=.74){
-    panel(far(i,-1.65),far(i+.23,-1.65),14.9,20.23,1.07,0xd6d9d6);
-  }
-  for(const y of [7.03,12.13,17.02,22.08,25])panel(far(0,-1.33),far(31,-1.33),y,.15,1.1,stone);
-  panel(far(37,-.79),far(71.5,-.79),7.48,4.66,1.25,0xe1e0d9);
-  for(let i=37;i<71.4;i+=2.16)panel(far(i,-1.43),far(i+.056,-1.43),7.49,4.58,.07,0xa4a6a8);
-  panel(far(46.6,-1.52),far(61.7,-1.52),6.09,2.04,.59,0x254466);
-  sign((s,r)=>far(71-s,r),9.5,24.3,-1.86,6.12,1.73,'V O L V O','#254466','#fffefe');
+  xindeBlock({panel,slab,P,beam,pole,sign,tree});
   for(const [at,r,points] of [[forecourt,-1.79,[24]],[west,2.4,[44,53,64,82,91,106,116,126,136]],
     [south,3.24,[-4,5,13,22,48,59,72]],[east,-1.96,[55,70,85,107,128]]]){
     for(const s of points){

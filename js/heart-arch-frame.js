@@ -157,16 +157,8 @@ export function archFrame(line,{P,group,beam,panel,tree,slab}){
     panel([x,z],[x,z+.8],.065,.033,.49,0x535957);
     for(let i=1;i<8;i++)panel([x-.24,z+i*.1],[x+.24,z+i*.1],.085,.012,.03,0xaaa69b);
   }
-  // Along the eastern showroom frontage. Keep the existing wall, sign and
-  // building. Narrow planted strip stops before the service driveway.
-  const shop=(t,d=0)=>[1420.4+t*.1+d,-4917+t];
-  for(const y of [.54,3.62,5.03])panel(shop(37,-1.14),shop(71.4,-1.14),y,.052,.096,0xbcc2c1);
-  for(let s=37;s<71;s+=2.2)panel(shop(s,-1.14),shop(s+.063,-1.14),2.76,5.09,.12,ivory);
-  panel(shop(71.4,-1.19),shop(71.4,7),5.66,.34,1.05,ivory);
-  for(const s of [37,71.4]){
-    panel(shop(s,-1.12),shop(s,1.9),2.7,5.27,.14,0x4a5a5f);
-    for(let j=0;j<=2;j++)post(shop(s,-1.17+j*1.44),5.36,.055,ivory);
-  }
+  // Retain the public planting strip, street lights and cabinet. The
+  // return windows and service court now follow the shell in xindeBlock.
   const northVerge=z=>[1411.07+(z+4904)*.098,z];
   for(const [a,b] of [[-4898,-4881],[-4877,-4861],[-4858,-4844]]){
     panel(northVerge(a),northVerge(b),.14,.21,1.09,0xb1aea4);

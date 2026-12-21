@@ -77,6 +77,15 @@ export function recordedPaving(quad,strip,finish,materials) {
       strip([[p-w,q],[p+w,q-.15]],.033,'path',.085);
     }
   }
+  // Xinde Rd, January 2026. Complete the low wing's service court,
+  // leaving the public walk and the barrier-controlled drive distinct.
+  field([1424,-4831.2],[1492,-4821],[1426,-4814.8],[1492,-4806.2],.06,'road');
+  field([1420.3,-4833.56],[1438,-4831.15],[1422.74,-4828.08],[1436,-4825.73],.08);
+  strip([[1428.8,-4826.64],[1428.8,-4815.11]],.24,'line',.084);
+  for(const gap of [-.11,.11])strip([[1429,-4820.62+gap],[1479,-4814.52+gap]],.07,'yellow',.084);
+  field([1422,-4847.22],[1453,-4850.2],[1423.5,-4831.11],[1453,-4828.3],.079);
+  field([1415,-4916.55],[1425.59,-4921.11],[1418,-4880.3],[1432.3,-4879.7],.079,'lakeEdge');
+  field([1418,-4880.3],[1426,-4879.8],[1421,-4845],[1428,-4845],.079);
   // Open apron and tiled setback, separate from the public walk.
   for(let j=0;j<12;j++){
     const z=-4879+2.62*j,x=1417.9+(z+4883.3)*.088;
