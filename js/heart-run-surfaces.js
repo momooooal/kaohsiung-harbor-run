@@ -1,10 +1,11 @@
+import {westTransferPaving} from './r13-west-verge.js';
 import {eastSurface,eastReturn} from './east-lake.js';
 
 // R13 north court, Dashun, and the two DIFFERENT sides of the lake.
 // Same world frame and texel scale as street-ground. Keep zebra paint
 // above the roadway. None of these apron limits imply an accessible grade.
 export function recordedPaving(quad,strip,finish,materials) {
-  finish('r13Granite','concrete_pavement_02.jpg',0xd5d4c9);
+  finish('r13Granite','concrete_pavement_02.jpg',0xd5dcdf);
   finish('lakeEdge','concrete_pavement_02.jpg',0xdddcd8);
   finish('lakeBand',null,0xc07966);
   materials.get('lakeEdge').onBeforeCompile=shader=>{
@@ -36,11 +37,11 @@ export function recordedPaving(quad,strip,finish,materials) {
   // while the apron opens out in front of exit 1.
   const cross=[[1314,1324,-5304],[1316,1327.1,-5297],[1320.4,1329.8,-5250],
     [1314,1330.6,-5230],[1313,1332.7,-5208],[1313,1334,-5200],
-    [1325,1336.6,-5181],[1328.5,1339.9,-5158],[1334,1344.4,-5134],[1335,1342.4,-5126]];
+    [1325,1336.6,-5181],[1328.5,1339.9,-5158],[1334,1344.4,-5134]];
   for(let i=1;i<cross.length;i++){
     const [a,b,z]=cross[i-1],[u,v,w]=cross[i];
     field([a,z],[b,z],[u,w],[v,w]);
-    if(i<9){
+    if(i<=4){
       strip([[b-.19,z],[v-.19,w]],.34,'path',.082);
       strip([[b-1.9,z],[v-1.9,w]],.08,'slabs',.082);
     }
@@ -49,7 +50,7 @@ export function recordedPaving(quad,strip,finish,materials) {
       strip([[a+(u-a)*t,k],[b+(v-b)*t,k]],.06,'path',.082);
     }
   }
-  field([1333,-5136],[1344,-5136],[1336,-5124],[1344,-5126],.079);
+  westTransferPaving(quad,strip,finish);
   // The generic road ends short of the west rail crossing.
   field([1338,-5125],[1352,-5128],[1340.6,-5116],[1354.6,-5119],.064,'road');
   field([1342,-5109],[1357,-5112],[1345.8,-5095.8],[1360,-5099.4],.064,'road');

@@ -10,6 +10,7 @@ import clearance from '../data/preview-clearance.js';
 import landmarks from '../data/preview-landmarks.js';
 import {archFrame} from '../js/heart-arch-frame.js';
 import {lakeRelief} from '../js/lake-relief.js';
+import {vergeTrees} from '../js/r13-west-verge.js';
 import {westLakeShore} from '../js/west-lake-shore.js';
 
 const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
@@ -33,6 +34,15 @@ const before=JSON.stringify([route,survey.full,track]);
 const run=recordedHeart(survey,track,project);
 assert.equal(JSON.stringify([route,survey.full,track]),before);
 const {main,full,anchors,source,forkIndex,joinIndex,north,mainLengths:m,fullLengths:l,progress,zones,decks}=run;
+// Test both passes and the segments between track points, not just vertices.
+for(const [x,z] of vergeTrees){
+  const trunk=new ctx.THREE.Vector3(x,0,z);
+  for(let i=1;i<main.length;i++){
+    const seg=new ctx.THREE.Line3(main[i-1],main[i]);
+    const q=seg.closestPointToPoint(trunk,true,new ctx.THREE.Vector3());
+    assert(Math.hypot(q.x-x,q.z-z)>1.5,`R13 tree on walkway at ${x},${z}`);
+  }
+}
 assert.equal(anchors.length,501);
 assert.equal(anchors[500],m.at(-1));
 assert.equal(progress(m.at(-1)),track.distanceM);

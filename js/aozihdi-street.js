@@ -1,3 +1,4 @@
+import {westTransfer} from './r13-west-verge.js';
 import {northCourt} from './heart-run-court.js';
 import {northDashun} from './boai-walk.js?v=dashun22';
 import {c24Platforms} from './c24-platforms.js?v=transfer21';
@@ -229,7 +230,6 @@ export function stationSquare({panel,beam,P,tree,slab,group,eastExit,westExit}){
     panel(street(s-1,-1.18),street(s+1,-1.18),.103,.058,1.38,0x837965);
     tree(...q,s===51?1.09:1,.94,.13);
   }
-  for(const s of [5,17,30,41,52,67,76])tree(...street(s,-34.3),1.33,1,.1);
   panel(street(-14,4),street(.6,4),.25,.32,2.83,0xa5a096);
   for(let s=-13.8;s<.58;s+=.96){
     panel(street(s-.45,4),street(s+.52,4),.59+.043*Math.sin(5*s),.62,2.83,s%3<-1?0x455e31:0x4e6838);
@@ -253,17 +253,15 @@ export function stationSquare({panel,beam,P,tree,slab,group,eastExit,westExit}){
   panel(street(-24,-.54),street(-16,-.54),3.21,.16,2.56,silver);
   panel(street(-23,.51),street(-17,.51),1.62,2.49,.105,0x778e91);
   panel(street(-22,.18),street(-18,.18),.58,.12,.61,iron);
-  // The 2 and 1 entrances are separated by the divided boulevard.
-  for(const [a,b] of [[-58,1],[4,39],[42,66]]){
-    panel(street(a,-18.2),street(b,-18.2),.195,.33,.58,0xbcb9ad);
-    for(const x of [-17.6,-18.8])panel(street(a,x),street(b,x),.071,.022,.14,0xe2b754);
-  }
-  for(const s of [-12,30,65]){
-    const q=street(s,-18.2);
+  // Keep the north end of the divider aligned with its southern continuation.
+  panel(street(-58,-18.2),street(-7.1,-12.31),.195,.33,.58,0xbcb9ad);
+  for(const x of [-17.6,-18.8])panel(street(-58,x),street(-7.1,x+5.89),.071,.022,.14,0xe2b754);
+  for(const s of [-32]){
+    const q=street(s,-15.2);
     post(q,.18,10.62,.083,silver);
     for(const d of [-1,1]){
-      bar(q,10.47,street(s,-18.2+3*d),11.17,.07,silver);
-      panel(street(s,-18.2+2.9*d),street(s,-18.2+4.44*d),11.17,.15,.31,chalk);
+      bar(q,10.47,street(s,-15.2+3*d),11.17,.07,silver);
+      panel(street(s,-15.2+2.9*d),street(s,-15.2+4.44*d),11.17,.15,.31,chalk);
     }
   }
   // Inlaid strips between the taxi bay and the flagged entrance court.
@@ -292,6 +290,7 @@ function dashunCrossing({street,along,tree,face,text,post,bar,panel,iron,basalt,
     const edge=t=>{const [x,z]=a(t);return[x-.099*d[1]*back,z+.099*d[0]*back];};
     text(edge(back>0?.28:3.3),edge(back>0?3.3:.28),5.74,.85,name,'#236045','#ffffff');
   };
+  westTransfer({panel,bar,post,tree,lights,steel,basalt,chalk});
   lights([1372.18,-5138.1],[-.99,.21],1,'大順一路');
   lights([1385.62,-5097.6],[.21,.98],-1,'博愛一路');
   lights([1351.2,-5085.1],[.98,-.2],1,'大順一路');
