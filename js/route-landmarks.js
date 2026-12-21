@@ -17,13 +17,14 @@ import {promenadeFront} from './dayong-walk.js';
 import {pierWarehouses} from './pier-two.js';
 import {corridorDetails} from './corridor-details.js?v=quay21';
 import {fixedModelBounds} from './fixed-model-bounds.js';
-import {cityStreetDetails} from './city-street-details.js?v=c24view16';
+import {cityStreetDetails} from './city-street-details.js?v=minsheng21';
+import {minshengTowerKey,minshengCornerTower} from './minsheng-park-corner.js';
 import {terminalC9Frontage,haibianArcade,haibianArcadeKey} from './terminal-c9-frontage.js';
 import {c9LobbyFront} from './c9-lobby-front.js';
 import {isShizhongJunctionSignal} from './shizhong-junction.js';
 import {bridgeSignalApproach,drawBridgeSignalCorners} from './kaohsiung-bridge-crossings.js';
 import {drawKaohsiungTrafficDeck} from './kaohsiung-bridge-deck.js?v=port-1';
-import {centralStreetEdges} from './central-street-edges.js';
+import {centralStreetEdges} from './central-street-edges.js?v=minsheng21';
 import {boulevardObjects,zhongshanBlocks} from './zhongshan-boulevard.js?v=lingya16';
 import {portStreetFurniture,yongtaiSignal} from './port-east-walk.js?v=haibian16';
 import {isLibraryFrontageRow,libraryTreePosition} from './library-boulevard.js?v=port-1';
@@ -87,6 +88,7 @@ export const restoredFootprints=new Set(Object.values(survey.features).map(({lin
 // First vertex used by the legacy rounded ring assembled for the ten-stop walk.
 restoredFootprints.add("758,263");
 restoredFootprints.add(serviceWallKey);
+restoredFootprints.add(minshengTowerKey);
 restoredFootprints.add(steelTowerKey);
 restoredFootprints.add(parkGalleryKey);
 for(const key of retailBuildingKeys)restoredFootprints.add(key);
@@ -188,6 +190,10 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     southwestFeatures({nearby,key,group,tree,panel,beam,P});
     portStreetFurniture({nearby,key,panel,beam,tree,P});
     centralStreetEdges({nearby,key,panel,beam,tree,P,group});
+    if(nearby.has(key(728,-1722))){
+      const front=streets.buildings.find(([,r])=>r[0].map(Math.round).join()===minshengTowerKey);
+      if(front)minshengCornerTower(front[1],{panel,beam,slab,P,tree,mix,group});
+    }
     boulevardObjects({nearby,key,panel,beam,tree,P,group,slab});
     terminalC9Frontage({nearby,key,panel,beam,P,tree,slab});
     if(nearby.has(key(370,-163)))c9LobbyFront({panel,beam,P,slab,tree,group});

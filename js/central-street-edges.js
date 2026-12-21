@@ -6,7 +6,7 @@ const pathEnd=[817.03,-1645.19],street=[806.97,-1639.21];
 const garden=[[796.8,-1701.81],...parkFork,pathEnd];
 const museumWest=[[795.11,-1734.39],[803.21,-1712.87],[802.93,-1708.75],
   [800.22,-1703.41],garden[0]];
-const spot=[777.9,-1733.6];
+const spot=[786.05,-1731.45];
 const arc=(c,r,a,b,n=24)=>Array.from({length:n+1},(_,i)=>{
   const t=a+(b-a)*i/n;
   return [c[0]+r*Math.cos(t),c[1]+r*Math.sin(t)];
@@ -26,11 +26,33 @@ export function centralFootways({strip,quad,near,key,finish}){
     // Minsheng, June 2026 J6B7jBH_MSBmpVMWexQNzg → LhYQi15oQu9X-yWkisOqIw
     // → YlORVxeHiYeU2E7CYzNCWw → 6YdMxIp3kvMw1HqiP1MlWQ. The colour
     // bands wrap around the western sign, NOT the raised entrance terrace.
-    finish('westAggregate','concrete_pavement_02.jpg',0xad9e8c);
+    finish('westAggregate','concrete_pavement_02.jpg',0xcfc5ad);
+    // Both painted approaches are flush with the carriageway. Reinstate
+    // the asphalt between the lane strips under the existing zebra paint.
+    strip([[735.5,-1717.9],[747.7,-1722.6],[756.7,-1725.9],[771.4,-1731.8]],5.25,'road',.0785);
+    strip([[689.7,-1709.9],[707.84,-1716.31],[726,-1722.8]],6.23,'path',.076);
+    quad([725,-1725.72],[724.74,-1718.87],[731.36,-1726.39],[729.3,-1719.04],.076,'path');
+    quad([729.3,-1719.04],[731.36,-1726.39],[734,-1714.9],[737.1,-1719],.076,'path');
+    strip([[730.95,-1726.64],[732.42,-1726.08],[733.2,-1725.41],[737.1,-1720]],.14,'parkCurbRed',.081);
     finish('southPath','concrete_pavement_02.jpg',0x9d9d9a);
     quad([770.8,-1732.2],[777,-1718.2],[793.8,-1740.3],[799.6,-1725],.076,'westAggregate');
-    for(const r of [4.6,8.2,11.8,15.4])
-      strip(arc(spot,r,-.34,r<9?1.98:1.54),.29,'line',.081);
+    // Broken concentric paving bands, flush grates and grass pockets.
+    finish('parkBands','concrete_pavement_02.jpg',0xf9f6eb);
+    for(const r of [3.28,5.88,8.43])
+      strip(arc(spot,r,.47,r>8?3.67:4.28),r===3.28?.42:.235,'parkBands',.081);
+    finish('parkSand','concrete_pavement_02.jpg',0xcdaf86);
+    strip(arc(spot,4.56,.67,3.65),1.64,'parkSand',.079);
+    for(const a of [1.04,4.82])strip(arc(spot,2.48,a,a+.66),.91,'grass',.082);
+    for(const [x,z] of [[778.45,-1733.8],[779.52,-1735.23],[774.5,-1730.4]]){
+      strip([[x,z],[x+.62,z-.24]],.4,'road',.082);
+    }
+    const gutter=[[771.36,-1730.1],[771.67,-1732.8],[772.4,-1735.2],[773.79,-1737.3],[776.61,-1740.12],[782.96,-1742.54],[794.52,-1746.75]];
+    strip(gutter,.38,'parkBands',.08);
+    strip(gutter.slice(1,5),.115,'parkCurbRed',.083);
+    for(const [d,e] of [[1.75,3.6],[9,11.05],[15.4,16.65]]){
+      const p=axis(gutter[4],gutter[6]);
+      quad(p(d,.45),p(d,1.84),p(e,.45),p(e,1.84),.082,'grass');
+    }
     strip(museumWest,3.65,'southPath',.078);
     const along=axis(museumWest[0],museumWest[1]);
     for(let d=1;d<23;d+=3.4)
@@ -70,20 +92,42 @@ export function centralFootways({strip,quad,near,key,finish}){
 }
 
 function museumSign({group,panel,beam,P}){
-  // The slab and the clock frame on Wufu are different installations.
-  const front=axis([779.8,-1737.5],[789.65,-1741.1]);
-  for(let i=0;i<18;i++){
-    const s=i*.44,q=.048*(s-3.75)**2;
-    const a=front(s,q);
-    beam(P(a,.26),P(a,2.45),.035,0x6b706b);
-    panel(a,front(s+.45,.048*(s-3.3)**2),.34,.48,.78,0x948c7a);
+  // Views from both arms of the junction resolve the dark, open
+  // diagonal screen on the plaza side, white cladding on the other and
+  // a battered end pier toward the park. The floor passes below it.
+  const front=axis([789.26,-1739.34],[783.05,-1723.08]);
+  const arch=(t,s=0)=>front(t*17.4,s-3.38*Math.sin(Math.PI*t));
+  for(let i=0;i<24;i++){
+    const a=i/24,b=(i+1)/24;
+    for(const h of [2.72,4.21])panel(arch(a),arch(b),h,.19,.68,0x514a43);
+    panel(arch(a,-.28),arch(b,-.28),3.46,1.43,.1,0xe6e3d9);
+    panel(arch(a,-.18),arch(b,-.18),3.46,1.43,.095,0x454545);
+    for(const up of [true,false]){
+      const l=up?2.79:4.13,r=up?4.13:2.79;
+      beam(P(arch(a,.15),l),P(arch(b,.15),r),.061,0x242a2d);
+    }
   }
-  for(const h of [.91,1.54,2.24])for(let j=0;j<7;j++){
-    const at=d=>P(front(d,.048*(d-3.75)**2),h);
-    beam(at(j),at(j+1),.041,0x727771);
-  }
-  const sign=axis([779.65,-1737],[781.04,-1737.52]);
-  panel(sign(0,0),sign(1.48,0),1.8,3.51,.45,0x5e5448);
+  const sign=axis([788.56,-1740.2],[789.96,-1738.46]);
+  panel(sign(0,0),sign(2.24,0),2.2,4.34,.79,0x564c43);
+  panel(sign(.39,.44),sign(1.83,.44),2.13,3.95,.16,0x564c43);
+  // The taper and bench return terminate beside the lawn. Neither
+  // spans the park path nor closes the gap beneath the frieze.
+  const section=new THREE.Shape();
+  section.moveTo(-.75,.06);
+  for(const [s,h] of [[2.13,.06],[2.13,.58],[.05,4.31],[-.75,4.31]])section.lineTo(s,h);
+  section.closePath();
+  const pier=new THREE.Mesh(new THREE.ExtrudeGeometry(section,{depth:.66,bevelEnabled:false}),
+    new THREE.MeshLambertMaterial({color:new THREE.Color(0x625c51).convertSRGBToLinear()}));
+  const foot=front(17.69,0);
+  pier.rotation.y=Math.atan2(6.21,-16.26);
+  pier.position.copy(P(foot));
+  group(...foot).add(pier);
+  // Sloping cap visible edge-on from Zhonghua Road.
+  beam(P(front(17.69,2.13),.58),P(front(17.69,.05),4.31),.074,0x89877b);
+  panel(front(17.34,2.12),front(17.34,4.04),.31,.45,.48,0x524e48);
+  panel(front(17.34,2.11),front(17.34,4.19),.57,.11,.62,0x89877b);
+  panel([788.72,-1740.66],[790.9,-1741.45],.29,.45,.72,0x635f54);
+  panel([788.72,-1740.66],[790.9,-1741.45],.55,.12,.83,0x8e8980);
   const canvas=document.createElement('canvas');canvas.width=162;canvas.height=594;
   const c=canvas.getContext('2d');
   c.fillStyle='#564c43';c.fillRect(0,0,162,594);
@@ -94,8 +138,8 @@ function museumSign({group,panel,beam,P}){
   mat.addEventListener('dispose',()=>map.dispose());
   for(const side of [-1,1]){
     const face=new THREE.Mesh(new THREE.PlaneGeometry(1.01,3.14),mat);
-    const p=sign(.74,side*.24);
-    face.rotation.y=Math.atan2(.52,1.39)+(side===1?0:Math.PI);face.position.set(p[0],1.8,p[1]);
+    const p=sign(1.12,side*.54);
+    face.rotation.y=Math.atan2(-1.74,1.40)+(side===1?0:Math.PI);face.position.set(p[0],2.25,p[1]);
     face.name='高雄文學館・民生路街角';group(...p).add(face);
   }
 }
@@ -110,6 +154,17 @@ export function centralStreetEdges(ctx){
   }
   if(nearby.has(key(796,-1703))){
     museumSign(ctx);
+    for(const [x,z,k] of [[779.3,-1740,1.12],[786.2,-1742.2,.92],[791.9,-1744.48,1.13],[783,-1720.91,1.08],[787.8,-1716,1.31],[794,-1717.35,1.13],[791,-1706,1.17],[800,-1709.8,1.18]]){
+      tree(x,z,k,1.16);
+    }
+    const post=[776.81,-1739.37];
+    beam(P(post,.06),P(post,3.26),.067,0x676b67);
+    for(let i=0;i<9;i++)beam(P(post,.71+.12*i),P(post,.81+.12*i),.072,i%2?0x242d31:0xe5b530);
+    for(const side of [-1,1]){
+      const p=[post[0]+.31*side,post[1]-.22*side];
+      beam(P(post,2.21),P(p,2.36),.056,0x888f8f);
+      panel(p,[p[0]+.16*side,p[1]-.14*side],2.86,.88,.32,0x313f42);
+    }
     // Trees behind the library also visible from iaAlq6kgwdzmv9r7RUMunQ
     // (2015-11). Keep the museum entrance steps on their own raised court.
     for(const [x,z,k] of [[783,-1718,1.3],[792,-1712,1.26],[804.4,-1720,1.05],

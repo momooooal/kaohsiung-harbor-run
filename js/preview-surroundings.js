@@ -1,4 +1,5 @@
 import {whaleHalls,marinaWater,quayEdge,guoyanTowers} from '../data/exhibition-quay.js';
+import {minshengTowerKey} from './minsheng-park-corner.js';
 import {serviceWallKey} from './wave-towers.js';
 import {innerMarinaWater} from '../data/expo-west-marina.js';
 import {stationFootprints} from '../data/station-exits.js';
@@ -24,7 +25,7 @@ import {chenggongSouthFootprints} from './chenggong-south.js';
 import {surfaceTexture} from './daylight.js';
 import {streetFrontages} from './street-frontages.js?v=lingya16';
 import streets from '../data/route-streets.js';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=quay21';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=minsheng21';
 import {theatreKey} from './r9-park-features.js';
 import {addRouteArchitecture} from './route-architecture.js?v=whales20';
 import {boaiShells} from './boai-walk.js?v=r13space16';
@@ -99,6 +100,7 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false,ha
  covered.add(haibianArcadeKey);
  for(const id of zhongshanBlocks)covered.add(id);
  covered.add(serviceWallKey);
+ covered.add(minshengTowerKey);
  covered.add('-92,-992'); // Elevated gallery, also present in preview-context.
  covered.add(steelTowerKey);
  for(const key of retailBuildingKeys)covered.add(key);

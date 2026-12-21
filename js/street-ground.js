@@ -1,5 +1,5 @@
 import {boaiPavement} from './boai-walk.js?v=r13space16';
-import {centralFootways} from './central-street-edges.js';
+import {centralFootways} from './central-street-edges.js?v=minsheng21';
 import {boulevardGround} from './zhongshan-boulevard.js?v=lingya16';
 import {portWalkGround,portStreetWidths} from './port-east-walk.js?v=haibian16';
 import streets from '../data/route-streets.js';

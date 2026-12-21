@@ -53,17 +53,8 @@ export function cityStreetDetails({nearby,key,panel,beam,tree,P}){
       tree(...at(d+3,-4.8),.75,1.0);
     }
   });
-  // Minsheng Road corner, crossing and park-side curved streetlights.
-  frontage(729,-1724,68,({at,wall,pole})=>{
-    for(let d=3;d<17;d+=1.6)wall(d,d+.53,-3.6,.17,.014,5.5,0xe6e3d6);
-    for(const d of [21,52,84]){
-      pole(d,5.6,6.4,0xadb6b4,.105);
-      beam(P(at(d,5.6),5.8),P(at(d,4.6),6.58),.078,0xb6bfbb);
-      beam(P(at(d,4.6),6.58),P(at(d,3.35),6.72),.063,0xb6bfbb);
-      wall(d-.3,d+.3,3.35,6.69,.12,.36,0xd4d8c7);
-      tree(...at(d+4,9),1.22,1.4);
-    }
-  });
+  // Minsheng / Zhonghua has a continuous crossing. The old regular
+  // frontage array landed in it. Both verges now use surveyed corners.
   // Boai / Dashun corner: short stone bollards and the red kerb turn.
   // SE corner, past the crossing. The old offset landed in the LRT tracks.
   frontage(1380.8,-5106.4,169,({at,wall,pole})=>{
