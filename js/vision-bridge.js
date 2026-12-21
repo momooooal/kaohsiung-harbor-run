@@ -191,20 +191,45 @@ export function drawVisionBridge({nearby,key,group,beam,panel,P}){
 
   // Actual shared sidewalk nodes. The deck and approaches meet at the
   // same level, without a transverse threshold, stair or railing.
-  for(const {corners} of visionLandingStrips)quad(0xc6c4bb,...corners);
-  // Bollards follow curb edges rather than blocking the walking line.
-  for(const [a,b] of [[[ -225.3,-4428.8],[-235.8,-4427.0]],[[-192.6,-4523.2],[-181.6,-4521.7]]]){
-    for(let i=0;i<5;i++){
-      const p=between(a,b,(i+.5)/5);
-      beam(P(p,.075),P(p,.64),.145,0x817f77);
-      for(const h of [.44,.56])beam(P(p,h),P(p,h+.043),.148,0xc0aa66);
+  // North landing: use the contact triangles all the way around the
+  // turn. Stitch to their *edges*, not a second ribbon on top of the plaza.
+  const stone=0xa7a49b;
+  const triangle=(x,y,z)=>surfaces.get(stone).push(...x,...y,...z);
+  for(const {from,corners} of visionLandingStrips)quad(from[0]>22.6507?stone:0xc6c4bb,...corners);
+  const [[a,b,c,d],[,,e,f]]=visionLandingStrips.slice(-2).map(s=>s.corners);
+  const ground=(x,z)=>[x,.071,z];
+  const kerb=[ground(-196,-4520.26),ground(-195.65,-4521.95),ground(-194.11,-4523.33),
+    ground(-191.4,-4523.7),ground(-187,-4523.44),ground(-178.08,-4521.64),ground(-151,-4514.2)];
+  const [k,l,m,n,o,p,q]=kerb;
+  quad(stone,a,k,l,d);quad(stone,d,l,m,n);
+  triangle(d,n,o);quad(stone,d,o,p,f);
+  const rail=ground(-191.32,-4516.12),bend=ground(-188.32,-4517.04),end=ground(-179.23,-4515.16);
+  quad(stone,b,c,bend,rail);quad(stone,c,e,end,bend);
+  const far=ground(-151,-4508.6);
+  triangle(f,p,q);quad(stone,f,q,far,e);triangle(e,far,end);
+  // Edge paint breaks at the crossing. Do not infer curb height from it.
+  for(let i=1;i<kerb.length;i++){
+    const [x,,z]=kerb[i-1],[u,,v]=kerb[i];
+    if(i!==3&&i!==4)panel([x,z],[u,v],.076,.009,.127,0xac5041);
+  }
+  for(const pt of [[-195.4,-4520.85],[-194.43,-4522.51],[-191.5,-4523.1],[-188.88,-4523.11],[-186.41,-4522.82]]){
+    beam(P(pt,.067),P(pt,.69),.157,0x817f77);
+    beam(P(pt,.45),P(pt,.601),.16,0x383a3b);
+    for(let i=0;i<6;i++){
+      const r=i*Math.PI/3,at=t=>[pt[0]+.16*Math.cos(t),pt[1]+.16*Math.sin(t)];
+      beam(P(at(r),.469),P(at(r+.55),.585),.026,i%3?0xe8b54d:0xe4dfcb);
     }
+  }
+  for(let i=0;i<5;i++){
+    const pt=between([-225.3,-4428.8],[-235.8,-4427.0],(i+.5)/5);
+    beam(P(pt,.075),P(pt,.64),.145,0x817f77);
+    for(const h of [.44,.56])beam(P(pt,h),P(pt,h+.043),.148,0xc0aa66);
   }
   const g=group(...east[0]);
   for(const [ink,positions] of surfaces){
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.computeVertexNormals();
     const part=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:new THREE.Color(ink).convertSRGBToLinear(),side:THREE.DoubleSide}));
-    if([0xcccbc1,0xb07f72,0xc6c4bb].includes(ink)){
+    if([0xcccbc1,0xb07f72,0xc6c4bb,stone].includes(ink)){
       part.material.onBeforeCompile=shader=>{
         shader.vertexShader='varying vec2 deckGrid;\n'+shader.vertexShader.replace('#include <begin_vertex>',
           '#include <begin_vertex>\ndeckGrid=mat2(.9982,-.0597,.0597,.9982)*position.xz*3.;');

@@ -503,11 +503,15 @@ export function streetGround(parent,points){
         strip(p,w,i=>i===0?'panhuaStone':'bankAsphalt',.069);continue;
       }
       if(p[0].join()==='-193.6,-4517.7'&&p[2]?.join()==='-178.7,-4518.7'){
-        // The actual ramp faces are supplied by visionLandingStrips.
-        // Only the paving outside those faces belongs here.
-        quad([-195,-4524.9],[-184,-4524.8],[-195,-4516.1],[-184,-4515.9],.058,'panhuaStone');
-        quad([-184,-4524.8],[-151,-4514.2],[-184,-4515.9],[-151,-4508.6],.058,'panhuaStone');
-        strip(p.slice(2),w,'panhuaStone',.069);
+        // Hexi junction. Connected asphalt to the curbs, including the
+        // full width of the bridge and the two separate east crossings.
+        // drawVisionBridge owns the north turn and its paved margins.
+        quad([-225.8,-4539],[-196.12,-4539],[-225.8,-4516.5],[-196.12,-4516.9],.046,'road');
+        quad([-196.12,-4538.4],[-191.8,-4535],[-196.12,-4516.9],[-191.8,-4517.85],.046,'road');
+        quad([-191.8,-4535],[-187.91,-4533],[-191.8,-4522],[-187.91,-4522],.046,'road');
+        quad([-187.91,-4533],[-151,-4531.82],[-187.91,-4522],[-151,-4513.8],.046,'road');
+        quad([-151,-4531.82],[-117,-4530],[-151,-4513.8],[-117,-4509.8],.046,'road');
+        strip([[-151,-4511.36],...p.slice(3)],w,'panhuaStone',.069);
         continue;
       }
       if(p[0].join()==='1384.3,-4663.3'){
@@ -642,6 +646,24 @@ export function streetGround(parent,points){
     // OSM 1289248491 runs lengthwise inside the R6 west plaza. July views
     // show plain paving throughout; its cycleway=crossing tag is not paint.
     if(crossing[0][0]===2501.4&&crossing[0][1]===1363.3&&crossing.at(-1)[0]===2585.1)continue;
+    // Jan 2026 looking south and June 2026 looking east: the bars
+    // stop at the corner. A parallel cycle strip is on the bridge side.
+    if(crossing[0].join()==='-191.6,-4520.8'&&crossing[1]?.[1]===-4528.2){
+      for(const x of [-194.94,-193.02])strip([[x,-4523.54],[x,-4537.28]],.124,'line',.084);
+      for(let j=0;j<10;j++){
+        const z=-4524.15-j*1.09;
+        quad([-192.71,z],[-189.52,z],[-192.71,z-.46],[-189.52,z-.46],.084,'line');
+      }
+      continue;
+    }
+    if(crossing[0].join()==='-223.1,-4516.6'&&crossing[1]?.[1]===-4516.9){
+      // Keep the northern zebra clear of the deck joint.
+      const z=x=>-4519.02-(x+223.1)*.039;
+      for(let x=-222.7;x< -196.6;x+=1.07)
+        quad([x,z(x)],[x,z(x)-3.1],[x+.48,z(x+.48)],[x+.48,z(x+.48)-3.1],.084,'line');
+      for(const i of [3.32,5.11])strip([[-223,-4519.02-i],[-196.35,-4520.07-i]],.116,'line',.084);
+      continue;
+    }
     if(crossing===parkCrossing){
       // Park-side carriageway to the curb. The generic road strip only
       // covers the centre of this lane and stops short of the red line.

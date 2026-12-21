@@ -65,8 +65,8 @@ import {sanduoStationFootprint,sanduoStationShell} from './sanduo-station-shell.
 import {gymShopfront} from './gym-shopfront.js';
 import {gymMedianTree} from './gym-approach-ground.js';
 import {decathlonForecourt,retailBuildingKeys,retailMedianPalm} from './decathlon-forecourt.js';
-import {drawVisionBridge} from './vision-bridge.js?v=archwest16';
-import {tongmengQuay,bankEnclosures} from './tongmeng-quay.js?v=archwest16';
+import {drawVisionBridge} from './vision-bridge.js?v=hexi21';
+import {tongmengQuay,bankEnclosures} from './tongmeng-quay.js?v=hexi21';
 import {xintianCornerScreen} from './xintian-corner.js';
 import {kaixuanLinkStructures,kaixuanRoofKeys} from './kaixuan-link-scene.js';
 import {shidaiSouthTwoControl} from './shidai-west-frontage.js';

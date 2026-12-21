@@ -2,9 +2,14 @@ import streets from '../data/route-streets.js';
 import river from '../data/preview-river.js';
 import {streetPalms} from './street-palms.js?v=archwest16';
 
+import {hexiWorkshops,hexiKey} from './hexi-workshops.js?v=hexi21';
+
 // The two small compounds west of Zhiping are low and screened, not
 // three-storey retail blocks. Keep their actual perimeters and side path.
-export const bankEnclosures=['77,-4383','109,-4377'];
+const screenedLots=['77,-4383','109,-4377'];
+// Both loaders use the replacement keys. Only the two south-bank lots
+// have the blue enclosure and hedge, never the Hexi shopfront.
+export const bankEnclosures=[...screenedLots,hexiKey];
 const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
 const jitter=x=>.5+.5*Math.sin(x*53.291);
 const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -73,7 +78,7 @@ export function tongmengQuay({key,group,panel,beam,P,tree,slab}){
   // Actual OSM bank outlines. The vegetation masks inner equipment;
   // leave it unresolved. No through-connection to the water is implied.
   for(const [,ring] of streets.buildings){
-    if(!bankEnclosures.includes(ring[0].map(Math.round).join()))continue;
+    if(!screenedLots.includes(ring[0].map(Math.round).join()))continue;
     slab(ring,.68,0x78814c);
     for(let i=1;i<ring.length;i++){
       const a=ring[i-1],b=ring[i],n=Math.ceil(len(a,b)/1.34);
@@ -114,6 +119,8 @@ export function tongmengQuay({key,group,panel,beam,P,tree,slab}){
   for(const [x,z,h] of [[6,-4407,2.8],[1,-4408,3.2],[-5,-4410,2.91],
     [-14,-4414,3],[-106,-4433,3.3],[-114,-4435,2.8],[-119,-4437,3.18],
     [-128,-4439,3.1],[-134,-4440,2.96],[-142,-4442,3.24]])fans.add([x,z],h);
+  // The palm is behind the rail, not in the landing.
+  fans.add([-187.6,-4514.94],6.05);
   fans.finish();
   // Branches spreading over the promenade are carried by fixed forks,
   // never an image of a second trunk rotating through the running strip.
@@ -135,15 +142,18 @@ export function tongmengQuay({key,group,panel,beam,P,tree,slab}){
   const arc=i=>P([54+.354*Math.cos(i*Math.PI/10),-4394.2],1.13+.354*Math.sin(i*Math.PI/10));
   for(let i=0;i<20;i++)beam(arc(i),arc(i+1),.073,i%5===0?0xf6eede:0xe36931);
 
-  function cabinet(x,z){
+  function cabinet(x,z,facing=1){
     panel([x-.88,z],[x+.88,z],.19,.35,.99,0x53595a);
-    for(let j=0;j<7;j++)beam(P([x-.8+j*.24,z+.498],.07),P([x-.63+j*.24,z+.498],.33),.051,0xf2bd50);
+    for(let j=0;j<7;j++)beam(P([x-.8+j*.24,z+facing*.498],.07),P([x-.63+j*.24,z+facing*.498],.33),.051,0xf2bd50);
     panel([x-.79,z],[x+.79,z],1.01,1.32,.8,0xd5d3c6);
     panel([x-.85,z],[x+.85,z],1.7,.077,.86,0xa6aaa3);
-    pole([x,z+.41],.38,1.65,.013,0x7a807c);
-    for(let j=0;j<6;j++)for(const dx of [-.38,.38])panel([x+dx-.29,z+.4],[x+dx+.29,z+.4],.52+.047*j,.022,.023,0x757876);
+    pole([x,z+facing*.41],.38,1.65,.013,0x7a807c);
+    for(let j=0;j<6;j++)for(const dx of [-.38,.38])panel([x+dx-.29,z+facing*.4],[x+dx+.29,z+facing*.4],.52+.047*j,.022,.023,0x757876);
   }
-  cabinet(10,-4390.9);cabinet(11.9,-4390.9);cabinet(-182,-4523.1);cabinet(-180.1,-4522.8);
+  cabinet(10,-4390.9);cabinet(11.9,-4390.9);
+  // January view back at the bridge from Hexi: cabinets against the
+  // river return. Leave the curb, cycle paint and waiting area clear.
+  cabinet(-189.17,-4516.44,-1);cabinet(-187.3,-4516.28,-1);
   // The east guard curls away from the north end of the bridge to
   // follow Hexi 1st Road. The path turns BEHIND this return, on land.
   const turn=[[-191.37,-4516.15],[-190.94,-4516.6],[-190,-4517.1],[-188.3,-4517.16],[-171,-4513.73],[-152,-4508.8]];
@@ -159,38 +169,16 @@ export function tongmengQuay({key,group,panel,beam,P,tree,slab}){
     }
   }
   for(const [x,z] of [[-189,-4509.7],[-175.6,-4511.6],[-172,-4511.3],[-159,-4505.6],[-142.2,-4500.3]])tree(x,z,.75,1.1);
-  // Corrugated awning across the street. Use the south face of the
-  // existing building instead of erecting another volume at its corner.
-  const a=[-188,-4534.87],b=[-151,-4533.84],wall=basis(a,b);
-  panel(wall(0,-1.1),wall(37,-1.1),3.49,.19,2.47,0xd4d3c6);
-  panel(wall(0,-2.36),wall(37,-2.36),3.33,.29,.1,0x989a8d);
-  for(let j=0;j<9;j++){
-    const t=j*4.06;
-    panel(wall(t,-.19),wall(t+4,-.19),1.64,3.28,.21,[0x686963,0x475359,0x5b6769][j%3]);
-    panel(wall(t,-.62),wall(t+.24,-.62),1.72,3.42,1.1,0xbeb8a7);
-    for(const h of [1.17,2.71])panel(wall(t,-.305),wall(t+4,-.305),h,.08,.09,0xb5b1a4);
-    for(let k=0;k<9;k++)panel(wall(t+k*.45,-2.4),wall(t+k*.45,-.1),3.6,.04,.06,0xafafa7);
-    if(j===0||j===2||j===5){
-      panel(wall(t+.8,-.45),wall(t+1.82,-.45),4.75,.79,.66,0xc8c9bf);
-      for(let k=0;k<5;k++)panel(wall(t+.93,-.81),wall(t+1.68,-.81),4.51+k*.12,.04,.07,0x73766b);
-    }
+  // Rounded stone inset at the change from horizontal to vertical rails.
+  const stone=basis([-184.8,-4516.57],[-181.8,-4515.98]);
+  for(let i=-11;i<=11;i++){
+    const x=i*.092,h=.54+Math.sqrt(1.06**2-x**2);
+    panel(stone(x,0),stone(x+.089,0),h*.5,h,.48,0xb0ada1);
+    if(i<11)beam(P(stone(x,.24),h),P(stone(x+.092,.24),.54+Math.sqrt(1.06**2-(x+.092)**2)),.058,0x8c887f);
   }
-  // North-east corner seen across Hexi 1st Rd. Continue the low,
-  // pale green metal shop across its splayed corner. Keep the footprint.
-  const bends=[[-193.8,-4541.9],[-192.8,-4538.9],[-190.9,-4536.4],[-187.7,-4535.2],[-151,-4533.8]];
-  for(let i=1;i<bends.length;i++){
-    const a=bends[i-1],b=bends[i],d=len(a,b),at=basis(a,b);
-    panel(at(0,-.13),at(d,-.13),6.38,5.99,.25,0xa6b5a6);
-    panel(at(0,-.21),at(d,-.21),8.95,.17,.58,0xd8d7c8);
-    for(let u=0;u<d;u+=.39)panel(at(u,-.29),at(u+.036,-.29),5.07,2.77,.044,0x829686);
-    for(let u=.4;u<d-1;u+=3.9){
-      panel(at(u,-.36),at(u+.92,-.36),5.08,2.44,.082,0x396d66);
-      panel(at(u,-.29),at(u+1.91,-.29),7.76,1.28,.12,0x565d59);
-      panel(at(u,-.4),at(u+1.91,-.4),7.10,.077,.27,0xa6977b);
-    }
-  }
+  hexiWorkshops({basis,slab,panel,beam,P,tree});
   // Terracotta upper floors and roof frames set back from the low arcade.
-  for(const [x0,x1,z0,z1,base,h] of [[-187,-153,-4563,-4541,9,14.8],
+  for(const [x0,x1,z0,z1,base,h] of [[-187,-153,-4563,-4545,4,15.84],
     [-102,-31,-4615,-4594,9,40],[-54,-34,-4545,-4533,9,29]]){
     const r=[[x0,z0],[x1,z0],[x1,z1],[x0,z1],[x0,z0]];
     slab(r,h,0xb3a18a);
@@ -208,7 +196,7 @@ export function tongmengQuay({key,group,panel,beam,P,tree,slab}){
     }
   }
   // Signal bodies do not simulate the present phase.
-  for(const [x,z,dx] of [[228,-4359.8,-1],[170,-4359.5,1],[17,-4382.5,-1],[-172,-4425.8,-1],[-186,-4524.6,-1]]){
+  for(const [x,z,dx] of [[228,-4359.8,-1],[170,-4359.5,1],[17,-4382.5,-1],[-172,-4425.8,-1],[-195.21,-4519.24,-1]]){
     pole([x,z],.035,5.82,.117,0xdddcd5);
     beam(P([x,z],5.78),P([x+dx*4.65,z],5.78),.083,0xc5c8c2);
     beam(P([x,z],4.97),P([x+dx*2.53,z],5.78),.045,0xb6bab6);
