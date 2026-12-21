@@ -1,3 +1,5 @@
+import {readTrack} from './recording-track.js';
+
 // Download pages are deliberately separate from the geographic map and cards.
 export const recordings = [
   {
@@ -66,24 +68,7 @@ export function gpxPage(track = recordings[0]) {
 `;
 }
 
-// Draw the exact download, maintaining segment boundaries and track order.
-function readTrack(xml) {
-  const doc = new DOMParser().parseFromString(xml, 'application/xml');
-  if (doc.documentElement.localName !== 'gpx') throw new Error('Invalid GPX');
-  let distanceM = 0;
-  const segments = Array.from(doc.querySelectorAll('trkseg'), (seg) => {
-    let previous;
-    return Array.from(seg.querySelectorAll('trkpt'), (pt) => {
-      const coord = L.latLng(Number(pt.getAttribute('lat')), Number(pt.getAttribute('lon')));
-      if (previous) distanceM += previous.distanceTo(coord);
-      previous = coord;
-      return [coord.lat, coord.lng, distanceM];
-    });
-  });
-  const points = segments.flat();
-  if (points.length < 2) throw new Error('Empty GPX');
-  return { distanceM, segments, points };
-}
+
 
 export function mountGpx(catalog, track = recordings[0]) {
   const abort = new AbortController();

@@ -1,3 +1,4 @@
+import {northCourt} from './heart-run-court.js';
 import {northDashun} from './boai-walk.js?v=dashun22';
 import {c24Platforms} from './c24-platforms.js?v=transfer21';
 
@@ -271,6 +272,7 @@ export function stationSquare({panel,beam,P,tree,slab,group,eastExit,westExit}){
   }
   for(const r of [-.45,3.59])panel(street(-8,r),street(72,r),.102,.007,.12,0x968b7a);
   text(street(46.89,5.24),street(56.34,5.24),3.86,.47,'欣美牙醫診所','#438692','#fbfaf4');
+  northCourt({slab,post,bar,panel,text,tree,along,steel,silver,chalk,basalt});
   dashunCrossing({street,along,tree,face,text,post,bar,panel,iron,basalt,steel,silver,chalk,slab,group});
 }
 

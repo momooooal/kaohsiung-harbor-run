@@ -251,10 +251,13 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
   }};
 }
 
-export function endpointActions(data,route) {
+export function endpointActions(data,route,endpoints) {
+  if(endpoints)return endpoints.map((p,i)=>{
+    const url='https://www.google.com/maps/dir/?api=1&amp;destination='+encodeURIComponent(p.join())+'&amp;travelmode=walking';
+    return '<a class="btn outline" href="'+url+'" target="_blank" rel="noopener noreferrer">'+(i?'前往終點':'前往起點')+' ↗</a>';
+  }).join(' ');
   if(route.variantId==='heart-5'){
-    // The loop starts and ends on the shop side. Do not reuse the
-    // station-wide arrival on the opposite side of Bo'ai.
+    // Only for the original geographic itinerary. The recording has distinct endpoints.
     const exit=data.pois.find(p=>p.poiId==='aozihdi')?.exits?.find(e=>String(e.number)==='2');
     if(exit){
       const url='https://www.google.com/maps/dir/?api=1&amp;destination='+encodeURIComponent(exit.coordinates.join())+'&amp;travelmode=walking';

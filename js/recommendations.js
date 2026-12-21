@@ -1,4 +1,4 @@
-import {recordingFor} from './gpx.js?v=heart-run';
+import {recordingFor} from './gpx.js?v=lakerun21';
 import {publicRoutes} from './public-routes.js';
 import {serviceEntryLink} from './nearby-walks.js';
 import {applyFriendlyMapUpdates,applyFriendlyMapResources} from './friendly-map-updates.js?v=20261209-5';
