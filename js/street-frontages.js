@@ -66,7 +66,12 @@ export function streetFrontages(parent, routePoints, replaced) {
     if(replaced?.has(footprint[0].join()))continue;
     if(boai && boaiReplacements.has(footprint[0].join()))continue;
     if(formerPlantFootprints.has(footprint[0].join())||c8FormerSheds.has(footprint[0].join())||pier21Lot.has(footprint[0].join())||quayApron.has(footprint[0].join()))continue;
-    const ring=remainingGarage(behindMinshengParking(footprint));
+    // Only the northern wing of this inferred block reaches through
+    // the low, chamfered street wall at 437 Dashun. The two returns
+    // and the Marathons World garage behind them keep their own shape.
+    const dashun=boai&&footprint[0].join()==='1400,-5090'&&footprint[2]?.join()==='1429,-5121';
+    const retained=dashun?[[1400,-5090],[1404.8,-5093.7],[1438,-5097],...footprint.slice(3)]:footprint;
+    const ring=remainingGarage(behindMinshengParking(retained));
     // This inferred four-storey shell falls within Pier 22's open paved
     // northern apron in the NLSC orthophoto. The occupied circular terrace
     // farther south and the two waterfront lots have their own surveyed model.

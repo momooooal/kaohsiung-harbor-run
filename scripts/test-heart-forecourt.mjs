@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import {previewCourse} from '../js/preview-course.js';
 import {assemblePreviewLane} from '../js/preview-lane.js';
 import {stationSquare} from '../js/aozihdi-street.js';
+import {c24Pavement} from '../js/c24-platforms.js';
 import {boaiStreet} from '../js/boai-walk.js';
 import survey from '../data/preview-landmarks.js';
 import {fixedModelBounds} from '../js/fixed-model-bounds.js';
@@ -59,6 +60,28 @@ for(const [name,x0,x1] of [['西側順行',1287,1342],['東側逆行',1382,1433]
   for(const {position:{x,z}} of panes){
     assert(x>x0&&x<x1&&Math.abs(z+5118.1+.255*(x-1380))<1.8,'C24 screen outside the paired rails');
   }
+}
+// An approach pylon, its striped foot and the accessible sign all stand
+// OUTSIDE the walk across the two rails, on both passes of the course.
+const pylons=signs.children.filter(c=>c.name==='C24 站柱');
+assert.equal(pylons.length,4);
+assert.equal(signs.children.filter(c=>c.name==='C24 月台口標示').length,2);
+const tileEnds=[];
+c24Pavement((a,b,c,d,h,type)=>{
+  if(type==='c24Tiles')tileEnds.push([a,b,c,d].map(p=>new Vector3(p[0],0,p[1])));
+},noop);
+assert.equal(tileEnds.length,2);
+for(const obj of [...pylons,...signs.children.filter(c=>c.name==='C24 月台口標示')]){
+  const pos=obj.position.clone();pos.y=0;
+  for(let i=1;i<main.length;i++){
+    const l=new Line3(main[i-1],main[i]);
+    assert(l.closestPointToPoint(pos,true,new Vector3()).distanceTo(pos)>1.3,'C24 marker on through lane');
+  }
+}
+for(const [name,d] of [['西台順行',-1],['東台逆行',1]]){
+  const markers=signs.children.filter(c=>c.name==='C24 '+name);
+  assert.equal(markers.length,2);
+  for(const m of markers)assert((m.position.x-1360)*d>18,'C24 boarding sign on wrong platform');
 }
 const east=signs.children.find(c=>c.name==='R13 2'),west=signs.children.find(c=>c.name.includes('凹子底站   1'));
 assert(east.position.x>main[0].x && west.position.x<main[0].x);

@@ -55,17 +55,8 @@ export function cityStreetDetails({nearby,key,panel,beam,tree,P}){
   });
   // Minsheng / Zhonghua has a continuous crossing. The old regular
   // frontage array landed in it. Both verges now use surveyed corners.
-  // Boai / Dashun corner: short stone bollards and the red kerb turn.
-  // SE corner, past the crossing. The old offset landed in the LRT tracks.
-  frontage(1380.8,-5106.4,169,({at,wall,pole})=>{
-    for(const [d,r] of [[3.55,-3.8],[4.68,-2.5],[6.72,-1.62],[8.72,-1.43]]){
-      wall(d-.13,d+.13,r,.46,.74,.27,0xb6b2a5);
-      wall(d-.14,d+.14,r,.84,.045,.29,0xd6d0c3);
-    }
-    for(const [a,b,r,t] of [[3.25,4.8,-6.1,-2.84],[4.8,7.1,-2.84,-2],[7.1,9.37,-2,-1.84]])
-      panel(at(a,r),at(b,t),.17,.08,.14,0xbb6962);
-    pole(5.7,-2.07,3.6,0x666963,.088);
-    wall(5.53,5.87,-2.07,2.88,.74,.29,0x404944);
-  });
+  // The low blocks at Boai / Dashun in June 2020 are absent on both
+  // January 2026 approaches. The pole and kerb follow the corner in
+  // aozihdi-street and c24-platforms.
 }
 

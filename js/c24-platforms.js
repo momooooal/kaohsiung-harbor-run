@@ -2,19 +2,162 @@
 // east stop faces the northern/westbound rail. Each opens at the crossing.
 // Local metres approximate the scene, not engineering or accessible grades.
 const at=(x,z=0)=>[x+.247*z,-5118.1-.255*(x-1380)+.97*z];
-export function c24Platforms({panel,bar,post,group,slab,text,tree}){
+const limits=[1340.6,1383.7];
+// Use the same axes as the runners' two ends of the zebra, the rails and
+// the ramp toes. The highway's yellow surface ends before the platforms.
+export function c24Pavement(quad,finish){
+  // Southeast corner. A mineral paving fan wraps round the angled
+  // shutter. Leave the main zebra, drain covers and guide line clear.
+  finish('dashunCourt','concrete_pavement_02.jpg',0xe5e2d9);
+  const east=(t,r)=>[1384.9+.19*t-.982*r,-5099.8+.982*t+.19*r];
+  // The older, narrower road strip leaves a grass wedge against the
+  // shopfront and extends the brick path out through the corner radius.
+  quad(east(-13,-64.2),east(-10,-8),east(-6.1,-64.2),east(-4.6,-8),.081,'road');
+  quad(east(-10,-8),east(-10,8.6),east(2.15,-8),east(2.15,8.6),.081,'road');
+  for(let i=0;i<9;i++){
+    const u=-8-i*6.1,v=u-3,t=-8.48+.048*u;
+    quad(east(t,u),east(t+.108,u),east(t-.144,v),east(t-.036,v),.083,'line');
+  }
+  quad(east(-5.4,-5.7),east(-13.9,-5.7),east(-5.4,-5.94),east(-13.9,-5.94),.083,'line');
+  const lip=[[-7.83,-64.2],[-5.08,-7.7],[-4.88,1.52],[-4.6,3.6],
+    [-4.08,4.94],[-2.75,6.02],[-1.4,6.48],[1.44,6.61],[5.5,6.59],[15.5,6.52]];
+  for(let i=1;i<lip.length;i++){
+    const [t,r]=lip[i-1],[s,l]=lip[i];
+    const a=east(t,r),b=east(s,l);
+    const n=Math.hypot(l-r,s-t),shift=(k,v,h)=>east(k-(l-r)*h/n,v+(s-t)*h/n);
+    if(i===1)quad(a,b,east(.1,r),east(.1,l),.092,'dashunCourt');
+    else if(i===2)quad(a,b,east(.1,r),east(1.44,-4.1),.092,'dashunCourt');
+    else if(i<=7)quad(a,b,east(1.44,-4.1),east(1.44,-4.1),.092,'dashunCourt');
+    else quad(a,b,east(t,-4.1),east(s,-4.1),.092,'dashunCourt');
+    quad(a,b,shift(t,r,-.28),shift(s,l,-.28),.095,'slabs');
+    quad(a,b,shift(t,r,.108),shift(s,l,.108),.096,'parkCurbRed');
+  }
+  for(const t of [-56,-43,-26,-14,-8]){
+    const edge=-4.25+.048*t;
+    quad(east(edge,t),east(edge,t+.65),east(edge+.45,t),east(edge+.45,t+.65),.098,'road');
+  }
+  for(const s of [-11,-7,-3,.08]){
+    quad(east(-4.58,s),east(-4.58,s+.027),east(-.06,s),east(-.06,s+.027),.096,'road');
+  }
+  finish('c24Grass','aerial_grass_rock.jpg',0x90b15d);
+  finish('c24Tiles','concrete_pavement_02.jpg',0xe1d9c7);
+  finish('c24Red','concrete_pavement_02.jpg',0xbd8b80);
+  const deck=(a,b,r,t,h,k)=>quad(at(a,r),at(a,t),at(b,r),at(b,t),h,k);
+  for(const [k,end] of limits.entries()){
+    const d=k?1:-1,edge=k?1448:1266;
+    const tile=(a,b,r,t,y,f)=>deck(end-d*a,end-d*b,r,t,y,f);
+    for(const side of [-1,1]){
+      const u=side*3.28;
+      deck(end,edge,u-1.51,u+1.51,.081,'c24Grass');
+      deck(end,edge,side*5,side*5.105,.074,'yellow');
+      // Short bars near the island at the track bed, outside the crossing.
+      for(let j=0;j<6;j++)tile(-.04-j*.33,-.20-j*.33,side*4.687,side*4.87,.18,'yellow');
+    }
+    tile(0,7.56,-4.83,4.83,.0855,'c24Tiles');
+    for(const u of [-4.25,-2.22,0,2.22,4.25])
+      tile(0,7.54,u-.27,u+.27,.087,'c24Red');
+    for(const x of [1.1,3.15,5.2,7.25])
+      tile(x,x+.26,-4.8,4.8,.0876,'c24Red');
+    tile(.02,7.49,-.11,.11,.089,'yellow');
+    for(const z of [-4.83,4.83])tile(0,7.56,z-.12,z+.12,.09,'yellow');
+  }
+}
+
+// Street View, January 2026, looking towards the junction from both
+// running directions. u > 0 is the train side. The stopping islands are
+// inside the track pair, beyond the pedestrian crossing on each side.
+function crossingEnd(p,band,d,{bar,post,face,panel,text}){
+  const steel=0x70797b,blue=0x2c497e,ink=0x373734;
+  const island=-7.14;
+  band(island-.37,island+.37,0,.26,.36,2.2,0xddac3c);
+  for(let i=0;i<7;i++){
+    const u=-1.02+i*.304;
+    for(const s of [-1,1])bar(p(island+s*.38,u),.115,p(island+s*.38,u+.109),.4,.063,ink);
+  }
+  // Two arms above the island and the narrow blue-capped sign.
+  const mast=p(island,.38);
+  post(mast,.42,7.87,.106,steel);
+  for(let i=0;i<8;i++)post(mast,.45+i*.17,.62+i*.17,.109,i%2?0xc48e30:ink);
+  for(const k of [1,-1]){
+    const elbow=p(island,.38+1.24*k);
+    bar(mast,7.69,elbow,8.77,.075,steel);
+    bar(elbow,8.77,p(island,.38+3.35*k),9.26,.073,steel);
+    panel(p(island,.38+3.2*k),p(island,.38+4.26*k),9.28,.15,.38,0x747872);
+  }
+  band(island-.235,island+.235,-.48,2.21,4.07,.46,0xe8e4cc);
+  band(island-.245,island+.245,-.48,4.22,.72,.48,blue);
+  for(const k of [1,-1]){
+    const t=island+k*.278;
+    const a=p(t,-.48-.22*k),b=p(t,-.48+.22*k);
+    text(a,b,4.15,.26,'C24','#29538b','#ffffff');
+    face(a,b,2.39,2.92,c=>{
+      c.fillStyle='#eae9dc';c.fillRect(0,0,768,192);
+      c.scale(4,.20);c.fillStyle='#253f7e';c.font='bold 145px "Microsoft JhengHei", sans-serif';
+      c.textAlign='center';
+      [...'愛河之心'].forEach((v,i)=>c.fillText(v,96,177+i*209));
+    },'C24 站柱');
+  }
+  // The narrow faces visible to the crossing also carry the station stripe.
+  for(const k of [-1,1]){
+    const edge=t=>p(island-t*k,-.48+k*.27);
+    text(edge(-.21),edge(.21),4.15,.24,'C24','#29538b','#ffffff');
+    face(edge(-.2),edge(.2),2.4,2.94,c=>{
+      c.fillStyle='#e6e1d3';c.fillRect(0,0,768,192);
+      c.fillStyle='#435c77';c.fillRect(118,12,84,162);
+      c.fillStyle='#426798';c.fillRect(306,20,162,100);
+      c.fillStyle='#d8b13d';c.fillRect(256,140,306,32);
+    },'C24 站柱側面');
+  }
+  const signal=p(-.86,-1.63);
+  post(signal,.08,3.12,.057,0x485446);
+  band(-1.02,-.7,-1.63,2.71,.68,.36,0x323a39);
+  for(const t of [-.69,-.089])post(p(t,-1.69),.08,2,.032,steel);
+  band(-.69,-.089,-1.69,1.61,.74,.061,blue);
+  face(p(-.68,-1.74),p(-.09,-1.74),1.61,.68,c=>{
+    c.fillStyle='#283971';c.fillRect(0,0,768,192);
+    c.scale(4,1);c.fillStyle='#ffffff';c.textAlign='center';
+    c.font='134px "Segoe UI Symbol",sans-serif';c.fillText('♿',96,146);
+  },'C24 月台口標示');
+  band(-.69,-.089,-1.65,1.61,.74,.042,steel);
+  // Soft separator posts stop before the walking band. None on the rails.
+  for(const side of [-1,1]){
+    for(const s of [-.32,-.96,-1.6,-2.24]){
+      const q=p(s,side*1.55);
+      post(q,.096,.79,.046,0xdc872d);
+      for(const y of [.51,.67])post(q,y,y+.05,.049,0xe6e2cd);
+    }
+  }
+  // The station name is on the glass at the foot of the ramp. Retain
+  // the view through the rest of the screen and between the handrails.
+  for(const side of [-1,1]){
+    const pair=side<0?[.08,2.45]:[2.45,.08];
+    face(p(pair[0],side*1.704),p(pair[1],side*1.704),.637,.86,c=>{
+      c.fillStyle='#f3f3ed';c.fillRect(0,0,768,192);
+      c.fillStyle='#6a9934';c.fillRect(0,0,768,79);
+      c.fillStyle='#ffffff';c.font='bold 49px "Microsoft JhengHei",sans-serif';
+      c.fillText('C24    愛河之心',36,56);
+      c.fillStyle='#345421';c.font='bold 42px "Microsoft JhengHei",sans-serif';
+      c.fillText(d<0?'順行   新上國小':'逆行   龍華國小',36,151);
+    },d<0?'C24 西台順行':'C24 東台逆行');
+  }
+  for(const [s,col] of [[6.31,0x97acc1],[6.54,0xe3ad47],[6.77,0xb98283]])
+    band(s,s+.2,0,.424,.009,1.72,col);
+}
+
+export function c24Platforms(site){
+  const {panel,bar,post,group,slab,text,tree}=site;
   const chalk=0xeeeae1,alloy=0xbfc5c5,steel=0x777d7a,glaze=0x90aeb3;
   // Two separate track centres enclose BOTH platforms. Keep the ochre slab
   // flush at the marked crossings and the landing between the two rails.
-  for(const [a,b] of [[1266,1340.6],[1340.6,1383.7],[1383.7,1448]]){
-    const road=a===1340.6;
+  for(const [a,b] of [[1266,limits[0]],limits,[limits[1],1448]]){
+    const road=a===limits[0];
     for(const side of [-1,1]){
       const r=side*3.28;
-      panel(at(a,r),at(b,r),.058,.045,3.03,road?0xd6aa46:0x728143);
+      if(road)panel(at(a,r),at(b,r),.058,.045,3.03,0xd6aa46);
       for(const gauge of [-.718,.718]){
         const g=r+gauge;
-        panel(at(a,g),at(b,g),.082,.012,.17,0x4b443b);
-        panel(at(a,g),at(b,g),.091,.008,.082,alloy);
+        panel(at(a,g),at(b,g),.089,.005,.17,0x4b443b);
+        panel(at(a,g),at(b,g),.095,.006,.082,alloy);
       }
       if(!road)panel(at(a,side*4.78),at(b,side*4.78),.112,.13,.18,0x929185);
     }
@@ -42,7 +185,7 @@ export function c24Platforms({panel,bar,post,group,slab,text,tree}){
   print.addEventListener('dispose',()=>tex.dispose());
   const glass=new THREE.MeshLambertMaterial({color:glaze,transparent:true,opacity:.31,side:THREE.DoubleSide,depthWrite:false});
   // Entrance first on each half. Positive lateral is always the boarding edge.
-  for(const [x0,d,length,roofStart,roofEnd] of [[1340.6,-1,52,15.2,40.4],[1383.7,1,47,14.4,38.7]]){
+  for(const [x0,d,length,roofStart,roofEnd] of [[limits[0],-1,52,15.2,40.4],[limits[1],1,47,14.4,38.7]]){
     const p=(t,u=0)=>at(x0+t*d,-u*d);
     const band=(a,b,u,y,h,w,col)=>panel(p(a,u),p(b,u),y,h,w,col);
     const pane=(a,b,u,h0,h1,mat)=>{
@@ -52,6 +195,7 @@ export function c24Platforms({panel,bar,post,group,slab,text,tree}){
       card.position.set(m[0],(h0+h1)/2,m[1]);card.rotation.y=Math.atan2(q[1]-r[1],r[0]-q[0]);
       group(...m).add(card);
     };
+    crossingEnd(p,band,d,site);
     const flat=6.2;
     band(flat,length,0,.237,.326,3.52,0xb0aba2);
     band(flat,length,0,.403,.019,3.45,0xd4d1c9);
@@ -121,7 +265,7 @@ export function c24Platforms({panel,bar,post,group,slab,text,tree}){
     const shield=(a,b,u0,u1)=>panel(p(a,u0),p(b,u1),.23,.29,.23,0xc4b6a1);
     shield(-.1,-.24,-1.65,-1.77);
     for(let t=0;t<1.7;t+=.32)band(t,t+.15,-1.7,.26,.29,.23,0x383630);
-    for(const t of [1.2,12.8,length-4.8])pane(t,t+1.85,-1.63,.48,1.36,print);
+    for(const t of [12.8,length-4.8])pane(t,t+1.85,-1.63,.48,1.36,print);
   }
   // Trees begin beyond the eastern platform; keep both rails unobstructed.
   for(const x of [1436,1443])tree(...at(x),.82,.93,.1);

@@ -17,7 +17,7 @@ import {promenadeFront} from './dayong-walk.js';
 import {pierWarehouses} from './pier-two.js';
 import {corridorDetails} from './corridor-details.js?v=quay21';
 import {fixedModelBounds} from './fixed-model-bounds.js';
-import {cityStreetDetails} from './city-street-details.js?v=minsheng21';
+import {cityStreetDetails} from './city-street-details.js?v=transfer21';
 import {minshengTowerKey,minshengCornerTower} from './minsheng-park-corner.js';
 import {terminalC9Frontage,haibianArcade,haibianArcadeKey} from './terminal-c9-frontage.js';
 import {c9LobbyFront} from './c9-lobby-front.js';
@@ -47,7 +47,7 @@ import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viadu
 import {lakeBankWalk} from './lake-bank-walk.js?v=rivergrove16';
 import {lakeRelief} from './lake-relief.js';
 import {boaiStreet} from './boai-walk.js?v=r13space16';
-import {stationSquare} from './aozihdi-street.js?v=c24view16';
+import {stationSquare} from './aozihdi-street.js?v=transfer21';
 import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js?v=r13space16';
 import {restroomShellKeys} from './panhua-restroom.js';
 import {westLakeShore} from './west-lake-shore.js?v=lakeview16';

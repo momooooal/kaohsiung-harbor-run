@@ -1,4 +1,4 @@
-import {c24Platforms} from './c24-platforms.js';
+import {c24Platforms} from './c24-platforms.js?v=transfer21';
 
 // R13: site-specific shells. Metres in the same east / south frame as the
 // surveyed entrances. Street elevations are visual estimates, not clearances.
@@ -274,7 +274,7 @@ export function stationSquare({panel,beam,P,tree,slab,group,eastExit,westExit}){
 }
 
 function dashunCrossing({street,along,tree,face,text,post,bar,panel,iron,basalt,steel,silver,chalk,slab,group}){
-  c24Platforms({panel,bar,post,group,slab,text,tree});
+  c24Platforms({panel,bar,post,group,slab,text,tree,face});
   const lights=(q,d,back,name)=>{
     const a=s=>[q[0]+s*d[0],q[1]+s*d[1]];
     post(q,.09,7.06,.097,0x696e6a);
@@ -321,23 +321,124 @@ function dashunCrossing({street,along,tree,face,text,post,bar,panel,iron,basalt,
   text(bank(12.7,-.51),bank(2.9,-.51),4.12,.74,'CHANG HWA BANK','#dfded7','#342d2b');
   text(bank(11.84,-.44),bank(3.2,-.44),7.52,.93,'彰 化 銀 行','#dfded7','#342d2b');
   blade(bank(15.72,.47),bank(15.72,-1.08),6.8,4.86,'彰化銀行','#d99c55','#362b2e');
-  // Staggered street wall round the east shop passage. End before
-  // the measured Marathon's World sign at z=-5082.
-  const east=along([1384.9,-5099.8],[1388.43,-5081.55]);
-  panel(east(0,0),east(18,0),2.93,5.86,.18,0x3b3b39);
-  panel(east(0,0),east(0,-15),2.93,5.86,.24,0x7c7772);
-  panel(east(0,-7.5),east(18,-7.5),5.94,.24,15,0x898581);
-  panel(east(.2,.64),east(18,.64),3.36,.23,1.54,0x5a544e);
-  for(const q of [.1,5.8,10,17.8])post(east(q,.94),0,3.38,.15,silver);
-  for(let j=1;j<17;j++)post(east(j,.089),0,3.13,.039,steel);
-  text(east(10,.19),east(18,.19),4.69,2.42,'欣欣票券','#bb4044','#f4efdd');
-  panel(east(10,-.14),east(18,-.14),8.27,4.8,.43,0x7f2e37);
-  // Preserve the wide raised corner sign frame without baking in campaign artwork.
-  panel(east(0,.4),east(8.8,.4),4.83,2.88,.48,chalk);
-  panel(east(0,.66),east(8.8,.66),4.85,2.49,.1,0x524345);
-  panel(east(-.21,-.12),east(-.21,-14),4.84,2.47,.33,0x6e5054);
-  for(const q of [1,4,7,10,13])post(east(-.28,-q),0,3.68,.16,silver);
+  southeastCorner({along,panel,slab,post,bar,text,blade,steel});
   boaiShops({along,post,bar,blade,text,panel,steel,iron,chalk,silver,tree});
+}
+
+// January 2026, Dashun 437 looking southeast, Bo'ai 544 looking
+// northeast. The shutter cuts the corner between the two different runs
+// of facades. The media wall stops before the sign of the running shop.
+function southeastCorner({along,panel,slab,post,bar,text,blade,steel}){
+  const e=along([1384.9,-5099.8],[1388.43,-5081.55]);
+  const cream=0xe6ddcc,jamb=0x6d5443,bronze=0xa88c6f;
+  const frame=(a,b,r,y,h,w,c)=>panel(e(a,r),e(b,r),y,h,w,c);
+  // Run the display wall parallel to the rails. A separate shutter
+  // chamfers into the shorter building along Bo'ai.
+  const n=(s,r=0)=>e(r-.048*(s-3.62),-s);
+  const north=(a,b,r,y,h,w,c)=>panel(n(a,r),n(b,r),y,h,w,c);
+  const count=10,start=3.62,span=4.42,end=start+span*count;
+  for(let i=0;i<count;i++){
+    const t=start+i*span,entry=i===5;
+    north(t,t+span,0,3.21,.58,.35,0xe5e1d8);
+    north(t,t+.61,0,1.53,2.99,.43,0xe8e5df);
+    north(t+.6,t+.8,.47,1.53,2.98,1.47,0xcccabe);
+    north(t+span-.12,t+span,.47,1.53,2.94,1.47,0xcfcbbf);
+    north(t+.08,t+.22,-.285,2.16,.163,.16,0x4a483e);
+    if(entry){
+      north(t+.65,t+span,1.77,1.74,2.52,.24,0x3a3d40);
+      for(let j=0;j<3;j++){
+        const h=.14*(j+1);
+        north(t+.7,t+span-.08,-.08+.39*j,.09+h/2,h,.4,0x686967);
+      }
+      north(t+.77,t+span,1.34,.31,.41,.89,0x525458);
+      continue;
+    }
+    north(t+.58,t+span,1.19,1.54,2.98,.19,0xe2e0d4);
+    north(t+.8,t+span-.13,1.03,1.78,1.89,.15,i%3===2?0xb0a29b:0xc4b8af);
+    north(t+.64,t+span,.49,.094,.018,1.47,0x97948e);
+  }
+  north(3.38,end,-.36,6.37,5.46,.66,0x38393e);
+  north(3.44,18.35,-.76,6.41,5.09,.21,0x514854);
+  north(18.4,end,-.76,6.41,5.23,.21,0xaaa8a3);
+  for(let j=0;j<37;j++)north(18.58+j*.19,18.62+j*.19,-.89,6.42,5.16,.05,0x77797b);
+  north(25.8,end-.8,-.91,6.48,4.39,.17,0x392e32);
+  north(25.92,end-.94,-1.016,6.48,4.09,.074,0x623646);
+  panel(n(end,-.76),n(end,18),4.58,8.98,.24,0xc8bfae);
+  panel(n(3.68,-.74),n(3.68,11),7.28,3.48,.32,0x92887b);
+  slab([n(start,-.72),n(end,-.72),n(end,12),n(start,12),n(start,-.72)],9.13,0xb6b4ae);
+  // The ochre neighbour above the eastern end of the canopy. Upper
+  // small windows, solid bands and vertical fins without temporary ads.
+  const bays=end+16;
+  for(const [a,b] of [[n(end,0),n(bays,0)],[n(bays,0),n(bays,17)],[n(bays,17),n(end,17)],[n(end,17),n(end,0)]]){
+    const point=along(a,b);
+    panel(a,b,8.94,17.77,.27,0xc3a272);
+    for(const y of [4.8,9.4,14.02,17.56])panel(a,b,y,.48,.75,cream);
+    for(let j=0;j<5;j++){
+      const d=1.13+j*2.94;
+      panel(point(d,-.2),point(d+1.74,-.2),15.71,1.39,.16,0x5d5950);
+      panel(point(d+.82,-.24),point(d+.94,-.24),15.71,1.39,.16,cream);
+      for(let k=0;k<4;k++)panel(point(d+.46*k,-.2),point(d+.46*k+.24,-.2),9.4,8.35,.29,0x846546);
+    }
+  }
+  slab([n(end,0),n(bays,0),n(bays,17),n(end,17),n(end,0)],17.74,0x998875);
+  // Shallow two-storey building behind the turn. Open at ground level
+  // under the striped awnings. Recess its windows behind the columns.
+  const corner=along(e(-.02,-3.68),e(2.05,0));
+  const panelAt=(s,t,r,y,h,d,c)=>panel(corner(s,r),corner(t,r),y,h,d,c);
+  panelAt(0,4.24,0,3.04,5.94,.22,0xc4bb90);
+  panelAt(.47,3.8,.17,1.62,3.04,.14,0x546863);
+  for(let i=0;i<32;i++)panelAt(.5,3.77,.25,.17+i*.092,.026,.04,0x82918b);
+  for(const x of [.28,3.93])panelAt(x-.12,x+.12,.19,1.59,2.91,.12,0x386757);
+  panelAt(.79,3.58,.18,4.71,1.26,.11,0x524743);
+  for(let i=0;i<=18;i++)panelAt(.79+.152*i,.815+.152*i,.247,4.69,1.32,.031,0xaaa391);
+  for(const y of [3.28,5.95])panelAt(-.12,4.28,.17,y,.145,.48,jamb);
+  frame(2.04,18,0,4.59,2.86,.22,0xd3bd96);
+  frame(2,3.77,0,1.62,3.18,.19,0xe2dacc);
+  frame(3.78,18,-2.78,1.63,3.15,.19,0x453d39);
+  frame(2.05,18,-2,3.22,.16,4.33,0x8b7e6b);
+  for(let i=0;i<48;i++)frame(2.2+i*.19,2.225+i*.19,.112,4.68,2.58,.043,bronze);
+  for(const s of [3.82,7.59]){
+    frame(s,s+3.56,.167,4.82,1.46,.15,jamb);
+    for(let i=0;i<3;i++)frame(s+.13+i*1.13,s+1.18+i*1.13,.24,4.83,1.17,.048,i===1?0x938c7f:0x444644);
+    for(let j=0;j<30;j++){
+      const p=s+j*.122;
+      bar(e(p,.23),3.34,e(p,1.22),2.92,.08,j%2?0x786555:cream);
+    }
+  }
+  for(const t of [3.81,7.57,11.25,14.77,17.84])post(e(t,.28),.072,3.3,.093,steel);
+  for(let i=0;i<6;i++)frame(11.26+i*1.09,11.33+i*1.09,-2.55,1.62,3.2,.09,steel);
+  frame(11.27,18,.24,4.81,2.98,.38,0x9e3534);
+  text(e(11.31,.46),e(17.92,.46),4.83,1.65,'欣欣票券','#a43636','#f6f0e4');
+  blade(e(17.42,.31),e(17.42,1.73),4.77,3.16,'欣欣票券','#eee4dc','#9b3434');
+  const roof=[e(.06,-3.66),e(2.08,0),e(18,0),e(18,-25.4),e(0,-25.4),e(.06,-3.66)];
+  slab(roof,6.08,0x978e7d);
+  for(const t of [3.96,7.57,11.31,14.7,17.7])post(e(t,-.42),6.08,8.83,.063,steel);
+  for(const y of [6.43,8.82])frame(3.96,17.78,-.42,y,.098,.09,steel);
+  frame(11.22,17.94,-.39,7.59,2.92,.126,0x8d3735);
+  // Shallow recesses of the bank across the junction.
+  const bay=along([1318.8,-5084.9],[1336.3,-5089.1]);
+  for(let j=0;j<9;j++){
+    const s=j*1.97;
+    panel(bay(s,-.2),bay(s+.058,-.2),18.51,27.7,.049,0x303e4d);
+    panel(bay(s,-.19),bay(s+1.97,-.19),3.78,.22,.18,0x695e51);
+  }
+  text(bay(17.4,-.232),bay(3.03,-.232),4.24,.73,'彰 化 銀 行','#e6e2d8','#4c423a');
+  // Signal at the end of the crossing in front of the Dashun display.
+  const traffic=e(-4.23,-5.91);
+  post(traffic,.09,6,.092,steel);
+  for(let i=0;i<8;i++)post(traffic,.7+i*.132,.83+i*.132,.096,i%2?0x393533:0xe6ad39);
+  north(5.77,6.09,-4.39,2.68,.75,.28,0x303237);
+  bar(traffic,5.76,e(-10.36,-5.91),5.76,.084,steel);
+  frame(-10.33,-8.41,-5.94,5.38,.56,.45,0x353d3e);
+  for(let j=0;j<3;j++){
+    const a=-10+j*.58;
+    bar(e(a,-6.2),5.37,e(a,-5.68),5.37,.17,j===0?0x703532:0x163832);
+  }
+  // Back of the existing pedestrian sign. No new public approach here.
+  const pole=e(6.95,6.1);
+  post(pole,.08,6.36,.112,steel);
+  bar(pole,5.16,e(6.95,8.85),5.16,.065,steel);
+  panel(e(6.95,6.2),e(6.95,8.87),5.32,.74,.18,0xadafac);
 }
 
 // Street elevations south of Dashun, opposite Marathon's World. Street
