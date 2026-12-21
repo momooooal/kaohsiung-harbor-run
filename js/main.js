@@ -4,8 +4,8 @@ import {aboutPage,mountAbout} from './about.js?v=workshop-1216';
 import {communityPage,mountCivic} from './civic.js?v=workshop-1216';
 import {previewPage,mountPreview} from './route-preview.js?v=dashun22';
 let catalog;
-import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=costco-tip-1217';
-import {gpxPage,mountGpx} from './gpx.js?v=stop10';
+import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=heart-run';
+import {gpxPage,mountGpx,recordings} from './gpx.js?v=heart-run';
 import { friendlyDirectory } from './friendly-directory.js';
 import {notesSection} from './field-notes.js?v=workshop-1216';
 import {reportMap,ride} from './report.js?v=bay-gpx';
@@ -153,13 +153,14 @@ function render() {
   const retiredExperience=midLeg || ['/explore/walk','/explore/activity'].includes(requested);
   const contactSection=requested.match(/^\/contact\/(runner|shop)$/)?.[1];
   const path = contactSection?'/contact':retiredExperience ? '/explore' : sectionLink ? '/explore/run/'+sectionLink[1] : entrance ? '/explore' : requested;
-  const pages = { '/': home, '/gpx': gpxPage, '/map': recommendationsPage, '/map/resources': recommendationsPage, '/routes/bay': routePage, '/explore/film': filmPage, '/explore/activity': explorePage, '/explore/short': explorePage, '/explore/walk': explorePage, '/explore': explorePage, '/community': communityPage, '/about/contact': contactPage, '/contact': contactPage, '/about': aboutPage };
+  const recording = recordings.find(item => item.path === path);
+  const pages = { '/': home, '/map': recommendationsPage, '/map/resources': recommendationsPage, '/routes/bay': routePage, '/explore/film': filmPage, '/explore/activity': explorePage, '/explore/short': explorePage, '/explore/walk': explorePage, '/explore': explorePage, '/community': communityPage, '/about/contact': contactPage, '/contact': contactPage, '/about': aboutPage };
   const previewId=path.startsWith('/explore/run/')?path.slice(13):null;const preview=!entrance&&(path==='/explore'||previewId);const chosen=catalog.routes.find(r=>r.variantId===previewId)||catalog.routes[0];
-  const showHarborResources=path==='/run/harbor-108/resources';
-  const recommendedId=showHarborResources?'harbor-108':path.startsWith('/run/')?path.slice(5):null;
+  const resourcesId=recordings.find(item=>path===`/run/${item.id}/resources`)?.id;
+  const recommendedId=resourcesId || (path.startsWith('/run/')?path.slice(5):null);
   const routeId = path.startsWith('/routes/') ? path.slice('/routes/'.length) : null;
   const extraRoute = routeId && routeId !== 'bay' ? data.routes.find(item => item.id === routeId && item.status === 'verified' && item.published && item.verifiedAt) : null;
-  app.innerHTML = shell((path==='/gpx'||showHarborResources)?'/map':path, preview ? previewPage(catalog,chosen,sectionLink?.[2]) : recommendedId ? recommendationsPage() : pages[path] ? pages[path]() : extraRoute ? genericRoutePage(extraRoute) : `${intro('404', '找不到這個頁面', '請回首頁繼續探索。')}<div class="wrap page-body"><a class="btn dark" href="#/">返回首頁</a></div>`);
+  app.innerHTML = shell((recording||resourcesId)?'/map':path, recording ? gpxPage(recording) : preview ? previewPage(catalog,chosen,sectionLink?.[2]) : recommendedId ? recommendationsPage() : pages[path] ? pages[path]() : extraRoute ? genericRoutePage(extraRoute) : `${intro('404', '找不到這個頁面', '請回首頁繼續探索。')}<div class="wrap page-body"><a class="btn dark" href="#/">返回首頁</a></div>`);
   const toggle = document.getElementById('menu-toggle');
   toggle.addEventListener('click', () => { const nav = document.getElementById('nav-links'); const open = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', String(open)); toggle.setAttribute('aria-label', open ? '關閉選單' : '開啟選單'); });
   document.querySelectorAll('#nav-links a').forEach(a => a.addEventListener('click', () => { document.getElementById('nav-links').classList.remove('open'); toggle.setAttribute('aria-expanded','false'); }));
@@ -168,8 +169,8 @@ function render() {
     const clearBase = dispose, clearReport = reportMap(data.routes.find(r=>r.id==='bay'));
     dispose = () => { clearBase(); clearReport(); };
   }
-  if(path==='/map'||path==='/map/resources'||recommendedId) dispose=mountRecommendations(recommendedId||(path==='/map/resources'?'harbor-108':null),path==='/map/resources',showHarborResources);
-  if(path==='/gpx') dispose=mountGpx(catalog);
+  if(path==='/map'||path==='/map/resources'||recommendedId) dispose=mountRecommendations(recommendedId||(path==='/map/resources'?'harbor-108':null),path==='/map/resources',Boolean(resourcesId));
+  if(recording) dispose=mountGpx(catalog,recording);
   if(preview)dispose=mountPreview(catalog,chosen,sectionLink?.[2]);
   const isGame=[...(entrance?['/explore']:[]),'/explore/activity','/explore/short','/explore/walk'].includes(path);
   if (isGame) {
@@ -187,7 +188,7 @@ function render() {
   if(path==='/about') dispose=mountAbout();
   if(path==='/contact'||path==='/about/contact') dispose=mountContact(undefined,contactSection);
   if(path==='/explore/walk'||entrance)document.querySelector('#game-stage')?.scrollIntoView({block:'center'});
-  document.title = `${path === '/' ? '跑出你的高雄' : path==='/about' ? '計畫介紹' : preview ? chosen.name+' · 3D 探索' : document.querySelector('main h1')?.textContent || '跑出你的高雄'}｜友善跑步地圖`;
+  document.title = `${path === '/' ? '跑出你的高雄' : recording ? recording.title+' · GPX' : path==='/about' ? '計畫介紹' : preview ? chosen.name+' · 3D 探索' : document.querySelector('main h1')?.textContent || '跑出你的高雄'}｜友善跑步地圖`;
 }
 
 try {
