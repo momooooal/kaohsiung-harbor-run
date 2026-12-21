@@ -1,3 +1,5 @@
+import {shennongFront} from './shennong-front.js';
+
 // North end of R13. These three OSM outlines are entrance structures
 // and an open park shade, not solid multi-storey commercial buildings.
 export const courtShells=['1303,-5367','1355,-5314','1290,-5399'];
@@ -57,12 +59,13 @@ export function northCourt({slab,post,bar,panel,text,tree,along,steel,silver,cha
     tree(x+l*.29,z,1.37,1.16,.43);
   }
   for(const [x,z,k] of [[1323.5,-5400,1.2],[1323,-5387,1.15],[1323,-5375,1.34],[1322,-5353,1.1],
-    [1322.15,-5343,1.17],[1312,-5319,1.38],[1325.4,-5280,1.28],[1326.3,-5267,1.06],[1328.5,-5242,1.24],
+    [1322.15,-5343,1.17],[1312,-5319,1.38],
     [1355,-5307,1.13],[1355,-5294,1.18],[1357.3,-5275,1.24]]){
     wall(x,z-1.1,z+1.1,.093,.018,1.94,0x74674f);
     for(const u of [-.99,.99])wall(x+u,z-1.13,z+1.13,.116,.066,.105,sand);
     tree(x,z,k,1.14,.09);
   }
+  shennongFront({slab,post,bar,panel,text,tree,steel,silver,chalk,basalt});
   // Bollards end before both marked crossings, including the return turn.
   for(const [x,z] of [[1324.7,-5350],[1324.7,-5346],[1324.6,-5342],[1324.4,-5338],[1324.5,-5328],
     [1324,-5324],[1323.4,-5320],[1322.4,-5317],[1315,-5317],[1311,-5317],

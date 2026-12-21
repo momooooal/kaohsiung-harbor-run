@@ -51,7 +51,22 @@ export function cutBankMaterial(material){
 
 // Substitute the finish on the mapped strip itself. The green strip beside
 // it remains a different surface. Width and the adopted course are unchanged.
-export function southBankWalk(line,width,base,strip){
+export function southBankWalk(line,width,base,strip,quad){
+  // The mapped grass-paver spur joins the centreline, but its surface
+  // stops at the north edge of the 2.6 m asphalt path. Intersect the
+  // two side lines with the two legs of that bend to avoid coplanar paint.
+  if(line.length===2&&line[0].join()==='1161.8,-4678.3'&&line[1].join()==='1167.7,-4677.9'){
+    const [[x,z],[cx,cz]]=line,dx=cx-x,dz=cz-z;
+    function edge(side,nx,nz){
+      const d=side*width*.5/Math.hypot(dx,dz);
+      const u=x+dz*d,v=z-dx*d;
+      const t=((cx-u)*nx+(cz-v)*nz-1.3*Math.hypot(nx,nz))/(nx*dx+nz*dz);
+      return [[u,v],[u+t*dx,v+t*dz]];
+    }
+    const [a,c]=edge(1,3.5,5.8),[b,d]=edge(-1,46.4,69.6);
+    quad(a,b,c,d,.069,'grassBlock');
+    return true;
+  }
   if(line[0][0]!==1384.3||line[0][1]!==-4663.3)return false;
   const a=line.findIndex(p=>p[0]===863.1&&p[1]===-4599.2);
   if(a<0||line[a+1]?.[0]!==796.6||line[a+2]?.[0]!==745)return false;
@@ -61,7 +76,7 @@ export function southBankWalk(line,width,base,strip){
   const edge=start.map((v,i)=>v+(next[i]-v)*(23.4/Math.hypot(next[0]-start[0],next[1]-start[1])));
   const split=[...line.slice(0,junction+1),edge,...line.slice(junction+1,a+1),[835,pathZ(835)],line[a+1],[768,pathZ(768)],...line.slice(a+2)];
   strip(split,width,i=>{
-    if(i===junction)return 'road';
+    if(i===junction)return 'bankAsphalt';
     if(i>junction&&split[i+1][0]>=356)return 'panhuaStone';
     return base;
   },.069);

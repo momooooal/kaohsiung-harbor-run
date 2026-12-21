@@ -11,6 +11,8 @@ import landmarks from '../data/preview-landmarks.js';
 import {archFrame} from '../js/heart-arch-frame.js';
 import {lakeRelief} from '../js/lake-relief.js';
 import {vergeTrees} from '../js/r13-west-verge.js';
+import {shennongTrees} from '../js/shennong-front.js';
+import {southBankWalk} from '../js/panhua-south-bank.js';
 import {westLakeShore} from '../js/west-lake-shore.js';
 
 const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
@@ -35,13 +37,25 @@ const run=recordedHeart(survey,track,project);
 assert.equal(JSON.stringify([route,survey.full,track]),before);
 const {main,full,anchors,source,forkIndex,joinIndex,north,mainLengths:m,fullLengths:l,progress,zones,decks}=run;
 // Test both passes and the segments between track points, not just vertices.
-for(const [x,z] of vergeTrees){
+for(const [x,z] of [...vergeTrees,...shennongTrees]){
   const trunk=new ctx.THREE.Vector3(x,0,z);
   for(let i=1;i<main.length;i++){
     const seg=new ctx.THREE.Line3(main[i-1],main[i]);
     const q=seg.closestPointToPoint(trunk,true,new ctx.THREE.Vector3());
     assert(Math.hypot(q.x-x,q.z-z)>1.5,`R13 tree on walkway at ${x},${z}`);
   }
+}
+// The grass-paver junction and both recorded passes must be disjoint.
+let cap;
+assert(southBankWalk([[1161.8,-4678.3],[1167.7,-4677.9]],2.6,'',null,
+  (a,b,c,d)=>{cap=[c,d]}));
+for(const [x,z] of cap){
+  const p=new ctx.THREE.Vector3(x,0,z),centre=new ctx.THREE.Vector3(1167.7,0,-4677.9);
+  const distances=[[1098.1,-4631.5],[1173.5,-4681.4]].map(([a,b])=>{
+    const seg=new ctx.THREE.Line3(centre,new ctx.THREE.Vector3(a,0,b));
+    return seg.closestPointToPoint(p,true,new ctx.THREE.Vector3()).distanceTo(p);
+  });
+  assert(Math.abs(Math.min(...distances)-1.3)<.001,'side paving should meet the asphalt edge');
 }
 assert.equal(anchors.length,501);
 assert.equal(anchors[500],m.at(-1));

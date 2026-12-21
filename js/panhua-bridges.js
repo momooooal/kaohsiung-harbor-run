@@ -60,6 +60,51 @@ function longguUnderpass({panel,group,slab},height){
   slab([...fill,fill[0]],.066,0xbab6ac);
 }
 
+// Draw only the symbols and text readable on this side. Keep the back plain.
+function prioritySign(p,P,group){
+  const c=document.createElement('canvas');
+  c.width=256;c.height=368;
+  const ctx=c.getContext('2d');
+  const circle=(x,y,r,fill)=>{
+    ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);
+    if(fill){ctx.fillStyle=fill;ctx.fill()}else ctx.stroke();
+  };
+  circle(128,128,126,'#1655a6');
+  ctx.strokeStyle='#fff';ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(5,128);ctx.lineTo(251,128);ctx.stroke();
+  circle(84,193,25);circle(173,193,25);
+  ctx.beginPath();ctx.moveTo(84,193);ctx.lineTo(109,156);ctx.lineTo(157,156);ctx.lineTo(126,193);
+  ctx.lineTo(84,193);ctx.moveTo(126,193);ctx.lineTo(103,148);ctx.lineTo(92,148);
+  ctx.moveTo(173,193);ctx.lineTo(153,144);ctx.lineTo(166,144);ctx.stroke();
+  ctx.lineCap='round';
+  for(const [x,y,d] of [[111,38,1],[155,67,.61]]){
+    circle(x,y,10*d,'#fff');ctx.lineWidth=8*d;
+    ctx.beginPath();ctx.moveTo(x,y+16*d);ctx.lineTo(x,y+46*d);
+    for(const s of [1,-1]){
+      ctx.moveTo(x,y+46*d);ctx.lineTo(x+s*8*d,y+73*d);
+      ctx.moveTo(x,y+16*d);ctx.lineTo(x+s*24*d,y+41*d);
+    }
+    ctx.stroke();
+  }
+  ctx.fillStyle='#f8f8f2';ctx.fillRect(17,266,222,95);
+  ctx.strokeStyle='#212d40';ctx.lineWidth=4;ctx.strokeRect(23,272,210,83);
+  ctx.font='bold 45px sans-serif';ctx.fillStyle='#212d40';ctx.fillText('行人優先',39,330);
+  const map=new THREE.CanvasTexture(c);map.encoding=THREE.sRGBEncoding;
+  const root=group(...p),shape=new THREE.PlaneGeometry(.72,1.035);
+  for(const back of [false,true]){
+    const mat=new THREE.MeshBasicMaterial({map,alphaTest:.55,color:back?0x000000:0xffffff});
+    if(back){mat.color.setHex(0x999999);mat.onBeforeCompile=s=>{
+      s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',
+        'diffuseColor.a*=texture2D(map,vUv).a;');
+    }}
+    const sign=new THREE.Mesh(shape,mat);
+    sign.rotation.y=2.29+(back?Math.PI:0);
+    sign.position.copy(P(p,2.67));
+    sign.translateZ(.072);root.add(sign);
+    if(!back)mat.addEventListener('dispose',()=>map.dispose());
+  }
+}
+
 export function panhuaBridges({nearby,key,group,beam,panel,P,slab,tree,points}){
   const active=p=>nearby.has(key(...p));
   const longxin=[[1152.4,-4721.7],[1165,-4729.8],[1178.4,-4687.2],[1165.5,-4682.1]];
@@ -100,6 +145,35 @@ export function panhuaBridges({nearby,key,group,beam,panel,P,slab,tree,points}){
     // stripes. The original lane still runs across this mouth, not up the road.
     for(let i=0;i<8;i++)strip(-.085,-.016,.135+i*.096,.184+i*.096,.12,0xe5e1d3);
     for(const t of [-.133,-.094])strip(t,t+.005,.145,.88,.121,0x408baa);
+    // July 2024, looking south from the bridge. Stone return, tree
+    // collar and small paved bay behind the cycle marking on the west.
+    const corner=[[1163.97,-4672.28],[1169.66,-4676.02],[1172,-4671.6],[1168.82,-4669.37],[1163.97,-4672.28]];
+    slab(corner,.071,0x989890);
+    // Join the apron at the kerb without extending a wall onto the path.
+    const curb=[1168.4,-4676.807];
+    slab([corner[0],corner[1],[1170.6,-4678.13],curb,[1163.22,-4673.35],corner[0]],.068,0x9b9b93);
+    // The original full-tree billboard shifted the trunk out of this
+    // collar when viewed obliquely. Keep the crown over a fixed trunk.
+    const stem=[1169,-4671],fork=[1169.12,-4671.15];
+    beam(P(stem,.07),P(fork,3.53),.241,0x6a5946);
+    for(const side of [1,-1])
+      beam(P(fork,2.61),P([1169+side*.71,-4671+side*.45],4.28),.123,0x75634f);
+    tree(...stem,1.77,1.29,3.18,.5,true);
+    for(const j of [0,3]){
+      const a=corner[j],b=corner[j+1];
+      panel(a,b,.324,.51,.33,0x918d86);
+      panel(a,b,.596,.04,.38,0x797671);
+    }
+    const rim=j=>[1169+Math.cos(j*Math.PI/9)*.87,-4671+Math.sin(j*Math.PI/9)*.87];
+    for(let j=0;j<18;j++)panel(rim(j),rim(j+1),.16,.19,.115,0x898481);
+    for(const [x,z] of [[1171.29,-4673.48],[1171.01,-4673.98]])
+      beam(P([x,z],.076),P([x,z],2.8),.042,0xbdb9ad);
+    // The short rail follows the outside of the footway, perpendicular
+    // to the bridge rail. Leave the zebra mouth clear.
+    const west=[1168.02,-4680.17],finish=[1165.5,-4682.1];
+    for(const h of [.29,.72,1.15])beam(P(west,h),P(finish,h),.031,0xeeeeea);
+    beam(P(west,.08),P(west,3.17),.051,0xc9c6b8);
+    prioritySign(west,P,group);
     const q=[1179.4,-4686.5];
     beam(P(q),P(q,2.79),.053,0xabb4ae);
     beam(P([1179.36,-4686.58],2.67),P([1179.44,-4686.42],2.67),.34,0x216296);

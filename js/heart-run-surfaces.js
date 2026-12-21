@@ -50,6 +50,18 @@ export function recordedPaving(quad,strip,finish,materials) {
       strip([[a+(u-a)*t,k],[b+(v-b)*t,k]],.06,'path',.082);
     }
   }
+  // Stage the street edge from Shennong to the bus bay. Through traffic
+  // stays behind the bike stands. No barrier is drawn across either pass.
+  field([1301.3,-5304],[1314,-5304],[1305.5,-5297],[1316,-5297],.08,'path');
+  field([1305.5,-5297],[1316,-5297],[1308.4,-5250],[1320.4,-5250],.08,'path');
+  field([1308.4,-5250],[1320.4,-5250],[1309.7,-5230],[1314,-5230],.08,'path');
+  field([1309.7,-5230],[1314,-5230],[1311,-5208],[1313,-5208],.08,'path');
+  strip([[1324,-5304],[1327.1,-5297],[1329.8,-5250],[1330.6,-5230]],.21,'slabs',.085);
+  strip([[1324,-5304],[1327.1,-5297],[1327.25,-5294]],.09,'parkCurbRed',.087);
+  for(const [x,z] of [[1323.77,-5304.32],[1328.49,-5278],[1329.78,-5254]]){
+    field([x,z-.47],[x+.44,z-.51],[x+.06,z+.47],[x+.5,z+.43],.069,'road');
+    for(let i=-4;i<=4;i++)strip([[x+.03,z+.096*i],[x+.42,z+.096*i-.04]],.043,'slabs',.074);
+  }
   westTransferPaving(quad,strip,finish);
   // The generic road ends short of the west rail crossing.
   field([1338,-5125],[1352,-5128],[1340.6,-5116],[1354.6,-5119],.064,'road');

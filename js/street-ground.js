@@ -55,7 +55,7 @@ import {terminalPaving} from '../data/central-terminal-paving.js';
 import {hedongFrontApron} from '../data/hedong-bank.js';
 import {raisedTerraceWay,westLakeFanFinish,westLakePlaza} from './west-lake-terrace.js?v=lakewalls21';
 import {westShoreSurface} from './west-lake-shore.js';
-import {cutBankMaterial,southBankWalk} from './panhua-south-bank.js?v=bankwalk16';
+import {cutBankMaterial,southBankWalk} from './panhua-south-bank.js?v=shennong21';
 import {showcasePaving} from './panhua-showcase.js';
 import {chenggongSouthGround,dreamMallBoulevard} from './chenggong-south.js?v=greenport16';
 import {restroomSpurPaving} from './panhua-restroom.js?v=lakewalls21';
@@ -158,7 +158,7 @@ export function streetGround(parent,points){
       float grain=dot(diffuseColor.rgb,vec3(.23,.65,.12));
       diffuseColor.rgb=vec3(.36,.35,.32)*(.67+.64*grain);`);
   };
-  if(near.has(key(84,-4366))){
+  if(near.has(key(84,-4366))||near.has(key(1167.7,-4677.9))){
     // Grey running strip, reddish square-paved margins. Texture origin
     // stays in world space across tile boundaries and on the return.
     finish('bankAsphalt','asphalt_02.jpg',0xffffff);
@@ -523,7 +523,7 @@ export function streetGround(parent,points){
         }
       }
     }
-    if(kind==='path'&&southBankWalk(p,w,'panhuaStone',strip))continue;
+    if(kind==='path'&&southBankWalk(p,w,'panhuaStone',strip,quad))continue;
     if(kind==='path'&&siweiSidewalk(p,w,surfaceType[s]||'path',strip))continue;
     if(kind==='path'&&xinguangSidewalk(p,w,strip,quad))continue;
     if(kind==='path'&&parkSideWalk(p,w,strip))continue;
