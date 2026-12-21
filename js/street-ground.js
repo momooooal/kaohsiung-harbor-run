@@ -12,7 +12,7 @@ import {terminalPavingBend} from './terminal-bend.js';
 import {trackside,isWhaleWalk} from './whale-trackside.js';
 import {whaleReserveGround,whaleWalkVerge} from './whale-light-rail.js';
 import {whaleParkingGround} from './whale-parking-landing.js';
-import {musicApron,dayiApron} from './music-quay.js?v=p2';
+import {musicApron,dayiApron} from './music-quay.js?v=quay21';
 import {fishGround} from './fishing-port.js?v=xinbin';
 import {starGround,starRoad} from './star-promenade.js';
 import {libraryTurnGround} from './library-turn.js';
@@ -20,7 +20,7 @@ import {northPaving} from './xinguang-north.js';
 import {portGround} from './kw2.js';
 import {promenadeGround} from './dayong-walk.js';
 import {warehouseWalk} from './pier-two.js';
-import {dayiParkSurface} from './love-pier-viaduct.js?v=dayi';
+import {dayiParkSurface} from './love-pier-viaduct.js?v=quay21';
 import dividedStreets from '../data/divided-streets.js';
 import {shizhongWidths,shizhongPaint} from './shizhong-junction.js';
 import {siweiSidewalk,siweiJunctionAsphalt,cornerWidth} from './siwei-junction.js?v=west-5';
@@ -257,25 +257,46 @@ export function streetGround(parent,points){
   xinguangPavers(materials.get('xinguangGranite'),true);
   finish('tactileSand',null,0xbda06d);
   finish('quayApron','asphalt_02.jpg',0xcdc9ba);
+  finish('dayiOchre','asphalt_02.jpg',0xc09b73);
+  materials.get('dayiOchre').onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      float grain=dot(diffuseColor.rgb,vec3(.21,.72,.07));
+      diffuseColor.rgb=vec3(.313,.208,.128)*(.82+.65*grain);`);
+  };
   finish('dayiPavers','concrete_pavement_02.jpg',0xb8b3a6);
   materials.get('dayiPavers').onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-      // Use the quay's local frame so seams continue across material batches.
+      // One metre grid for all mesh batches. The coloured bricks are short
+      // returns and local courses, not an identical strip every forty metres.
       vec2 q=vUv*5.+vec2(143.9,686.7);
       vec2 metres=vec2(dot(q,vec2(-.888,-.46)),dot(q,vec2(.46,-.888)))/1.000144;
-      vec2 tiles=metres/.21;
-      vec2 pair=floor(tiles);
-      vec2 cell=fract(tiles);
+      vec2 tile=metres/.252,px=fwidth(tile);
+      float detail=1.-smoothstep(.15,.59,max(px.x,px.y));
+      // Wave-edged rectangular blocks laid in alternating pairs. Distort the
+      // shared grid before choosing the orientation to keep seams coincident.
+      vec2 grid=tile+.032*(1.-4.*abs(fract(tile.yx*3.+.25)-.5))*detail;
+      vec2 pair=floor(grid),cell=fract(grid);
       if(mod(pair.x+pair.y,2.)>0.)cell=cell.yx;
+      float halfBlock=floor(cell.x*2.);
       cell.x=fract(cell.x*2.);
-      float joint=max(abs(cell.x-.5),abs(cell.y-.5));
-      float detail=1.-smoothstep(.13,.55,max(fwidth(tiles.x),fwidth(tiles.y)));
-      float band=mod(metres.x-185.,40.);
-      vec3 stone=vec3(.301,.307,.298);
-      if(metres.x<501. && band<2.52)stone=band<.84?vec3(.435,.239,.155):band<1.68?vec3(.215,.349,.298):vec3(.51,.389,.187);
+      vec2 edge=(.5-abs(cell-.5))*vec2(.5,1.);
+      float joint=1.-smoothstep(.007,.026+.42*max(px.x,px.y),min(edge.x,edge.y));
+      float w=(pair.x+.5)*.252,n=(pair.y+.5)*.252;
+      vec3 stone=vec3(.244,.247,.237),brick=vec3(.326,.152,.128),gold=vec3(.454,.316,.138),moss=vec3(.131,.234,.172);
+      if(w>133.&&w<149.&&n>10.1&&n<11.65)stone=n<10.89?gold:brick;
+      if(w>180.5&&w<182.3&&n>4.6&&n<14.8)stone=w<181.3?brick:gold;
+      if((w>205.&&w<227.&&n>9.6&&n<10.4)||(w>226.&&w<227.&&n>6.5&&n<10.))stone=brick;
+      if(w>225.&&w<226.&&n>6.5&&n<9.6)stone=gold;
+      if(w>209.&&w<223.&&n>11.2&&n<11.72)stone=moss;
+      if(w>234.&&w<248.&&n>10.6&&n<11.35)stone=brick;
+      if(w>245.&&w<248.&&n>9.8&&n<10.6)stone=moss;
+      if(w>277.&&w<279.1&&n>2.&&n<12.6)stone=w<278.?gold:brick;
+      if(w>337.&&w<344.&&n>4.&&n<4.8)stone=brick;
+      if((w>379.&&w<406.&&n>4.8&&n<5.6)||(w>405.&&w<406.&&n>5.6&&n<12.1))stone=brick;
+      if(w>406.&&w<407.&&n>5.2&&n<12.1)stone=gold;
       float grain=dot(diffuseColor.rgb,vec3(.21,.72,.07));
-      diffuseColor.rgb=stone*(.70+.76*grain);
-      diffuseColor.rgb*=1.+detail*(.045*sin(pair.x*3.57+pair.y*4.94)-.30*smoothstep(.405,.485,joint));`);
+      float variation=fract(dot(pair,vec2(.619,.353))+halfBlock*.53)-.5;
+      diffuseColor.rgb=stone*(.73+.7*grain)*(1.+detail*(.125*variation-.45*joint));`);
   };
   finish('quayHex','concrete_pavement_02.jpg',0xc1bca8);
   materials.get('quayHex').onBeforeCompile=shader=>{

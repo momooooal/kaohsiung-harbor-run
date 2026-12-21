@@ -19,16 +19,17 @@ export function citySkyline(scene,route,harbor=false){
     const paired=guoyanTowers.has(ring[0].join());
     const n=ring.length,x=ring.reduce((v,p)=>v+p[0],0)/n,z=ring.reduce((v,p)=>v+p[1],0)/n;
     if(x<extent.min.x||x>extent.max.x||z<extent.min.z||z>extent.max.z)continue;
-    // The stepped upper blocks of the 85 tower are visible from C5.
-    // Keep only those few faces beyond the normal city tile range.
-    const tall=harbor&&base>0&&x>970&&x<1095&&z>-270&&z<-95;
+    // Keep the mapped podium in the same far tile as its stepped towers.
+    // Only the podium has a near duplicate in the street layer.
+    const podium=harbor&&height===50&&ring[0][0]===1100&&ring[0][1]===-122;
+    const tall=podium||(harbor&&base>0&&x>970&&x<1095&&z>-270&&z<-95);
     const key=tall?'sky85':Math.floor(x/size)+','+Math.floor(z/size);
     if(!tiles.has(key))tiles.set(key,{pos:[],uv:[],tint:[],detail:[]});
     const t=tiles.get(key),warm=Math.abs(Math.sin(x+z));
     function tri(a,b,c,side,roof){
       for(const p of [a,b,c]){
         t.pos.push(...p);t.uv.push(side[0]*p[0]+side[1]*p[2],p[1]);
-        t.detail.push(tall?4:steel?3:paired?2:base>0?1:0,roof?1:0);
+        t.detail.push(podium?5:tall?4:steel?3:paired?2:base>0?1:0,roof?1:0);
         const light=roof?1:.79+.17*side[0]-.10*side[1];
         const rgb=base?[.24,.37,.38]:[.54+.11*warm,.55+.036*warm,.55-.05*warm];
         t.tint.push(...rgb.map(v=>v*light));
@@ -52,8 +53,8 @@ export function citySkyline(scene,route,harbor=false){
     varying vec3 tone,world;varying vec2 facade,kind;
     void main(){
       float d=length(world.xz-cameraPosition.xz);
-      if(kind.x<.5 && d<247.)discard;
-      if(kind.x>2.5 && d<335.)discard;
+      if((kind.x<.5 || kind.x>4.5) && d<247.)discard;
+      if(kind.x>2.5 && kind.x<3.5 && d<335.)discard;
       bool skyline=kind.x>3.5;
       float fade=skyline?smoothstep(1990.,2270.,d):smoothstep(1120.,1480.,d);if(fade>.998)discard;
       vec2 cell=fract(facade/vec2(3.5,3.5));

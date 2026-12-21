@@ -1,6 +1,9 @@
 // The perpendicular axes follow the two mapped quay edges at the south
 // corner, NOT the camera track. Metres inland from each waterline. February
 // 2026 pedestrian views show two distinct promenades. Dimensions are visual.
+import {berthHeads} from './dayi-pontoons.js';
+
+const paverStart=126;
 export function quay(w,n){
   return [-143.9-.888*w+.46*n,-686.7-.46*w-.888*n];
 }
@@ -17,11 +20,11 @@ export function musicApron(quad){
   band(2.6,9.5,212,231,'quayHex');
   // A separate working apron runs alongside the inland dotted walkway.
   // Preserve the openings from the waterside to the inshore path.
-  band(17.5,150,.8,16,'quayApron');
+  band(17.5,paverStart,.8,16,'quayApron');
   band(17.5,180,16,18,'path');
   band(17.5,21,18,25,'quayHex');
   band(21,180,18,27,'quayHex');
-  for(let w=31;w<148;w+=16)quad(quay(w,1.6),quay(w+.095,1.6),quay(w,15.9),quay(w+.095,15.9),.087,'line');
+  for(let w=31;w<paverStart;w+=16)quad(quay(w,1.6),quay(w+.095,1.6),quay(w,15.9),quay(w+.095,15.9),.087,'line');
 }
 
 export function musicQuay({P,panel,beam,tree}){
@@ -78,7 +81,7 @@ export function musicQuay({P,panel,beam,tree}){
       tube([x,19,.32],[x,19,.356],.091,0xd7d5bf);
     }
   }
-  for(let w=32;w<148;w+=6)for(let i=0;i<8;i++){
+  for(let w=32;w<paverStart-3;w+=6)for(let i=0;i<8;i++){
     cap([w+i*.48,1.26],[w+(i+1)*.48,1.26],.245,.34,.41,i%2?0x272a2b:0xe3b74d);
   }
   for(const w of [40,56,88,110,134,147]){
@@ -100,52 +103,96 @@ export function dayiApron(quad){
   function surface(a,b,lo,hi,material,height=.083){
     quad(dock(a,lo),dock(a,hi),dock(b,lo),dock(b,hi),height,material);
   }
-  let start=150;
-  for(const end of [180,257,314,334,470,501]){
+  let start=paverStart;
+  for(const end of [180,245,257,289,314,334,341.7,401,453.6,470,501]){
     surface(start,end,.3,16,'dayiPavers');
-    if(start>=180&&start<470)surface(start,end,16,start<334?22:18.4,'path');
+    if(start>=180&&start<470){
+      // Meet the approach wall as the track descends to grade. Retain
+      // the stepped-back flower beds and open the gaps on the same finish.
+      const limit=w=>22.08-Math.max(0,Math.min(111.9,w-341.7))*.0304;
+      surface(start,end,16,17.85,'dayiPavers');
+      quad(dock(start,17.85),dock(start,limit(start)),dock(end,17.85),dock(end,limit(end)),.083,'dayiOchre');
+      if(start>=245&&start<334){
+        const outer=w=>w<289?27.8:27.8-(w-289)*.126;
+        quad(dock(start,22.08),dock(start,outer(start)),dock(end,22.08),dock(end,outer(end)),.083,'brick');
+      }
+    }
     if(start<470)surface(start,end,1.48,1.61,'yellow',.087);
     start=end;
   }
 }
 
-export function dayiQuay({P,panel,beam}){
-  const white=0xe6e8dd,steel=0xb7c0bb,iron=0x3b464b;
-  const post=(w,d,y,z,r,c)=>beam(P(dock(w,d),y),P(dock(w,d),z),r,c);
-  const wall=(a,b,d,y,h,width,c)=>panel(dock(a,d),dock(b,d),y,h,width,c);
-  const ramps=[185,244,302];
-  // White gantries and fenced gangways. Leave the landing on the water
-  // side of the promenade and keep the marina outside navigable space.
-  for(const w of ramps){
-    panel(dock(w,1),dock(w,-15),-.04,.21,2.06,0x87877d);
-    for(const side of [-1,1]){
-      const a=w+side;
-      post(a,1,.045,2.43,.114,white);
-      post(a,.07,.05,2.43,.095,white);
-      for(let i=0;i<8;i++){
-        const d=1-2*i;
-        post(a,d,.04,1.1,.045,white);
-        for(const h of [.2,1.08])beam(P(dock(a,d),h),P(dock(a,d-2),h),.048,white);
-        beam(P(dock(a,d),i%2?.2:1.08),P(dock(a,d-2),i%2?1.08:.2),.042,white);
+// Raised concrete curbs stop at berth heads. The slanted yellow paint
+// wraps over the top and down both battered faces of each block.
+function quayFenders({P,beam,group}){
+  const rows=new Map();
+  for(let w=128;w<445;w+=5.25){
+    const length=3.94;
+    if(berthHeads.some(t=>w+length>t-1.5&&w<t+1.55))continue;
+    const g=group(...dock(w,.78));
+    if(!rows.has(g))rows.set(g,{xyz:[],rgb:[]});
+    const {xyz,rgb}=rows.get(g);
+    const color=new THREE.Color();
+    const face=(a,b,c,d,ink)=>{
+      color.setHex(ink).convertSRGBToLinear();
+      for(const v of [a,b,c,c,b,d]){
+        xyz.push(...v);rgb.push(color.r,color.g,color.b);
       }
-      post(a,-15,.04,1.1,.05,white);
+    };
+    const pt=(s,k,y)=>P(dock(w+s,k),y).toArray();
+    const profile=(x)=>[pt(x,.49,.08),pt(x,.6,.405),pt(x,.94,.405),pt(x,1.11,.08)];
+    const dark=0x323234;
+    for(let i=0;i<10;i++){
+      const end=(j)=>profile(j*length/10).map((v,k)=>{
+        if(!j||j===10||k===0||k===3)return v;
+        return pt(j*length/10+.18,k===1?.60:.94,.405);
+      });
+      const a=end(i),b=end(i+1);
+      for(let k=0;k<3;k++)face(a[k],b[k],a[k+1],b[k+1],i%2?0xd7993e:dark);
     }
-    wall(w-1.16,w+1.16,.52,2.4,.17,1.34,white);
-    wall(w-1,w+1,1,1.05,.064,.065,steel);
-    for(let i=-5;i<=5;i++)post(w+i*.175,1,.12,1.07,.024,steel);
-    if(w!==185){
-      wall(w-5.5,w-2,.77,.69,1.2,1.02,0xd1d5ce);
-      wall(w-5.6,w-1.9,.77,1.32,.08,1.14,white);
-      for(let k=0;k<5;k++)wall(w-5.24,w-2.28,1.30,.46+k*.078,.037,.054,0x7a8586);
+    for(const s of [0,length]){
+      const [a,b,c,d]=profile(s);
+      face(a,b,d,c,dark);
+    }
+    if((w-128)%21===0&&!berthHeads.some(t=>Math.abs(t-w-4.6)<1.9)){
+      const block=y=>P(dock(w+4.6,.85),y);
+      beam(block(.08),block(.38),.195,0x842b26);
+      beam(block(.38),block(.52),.29,0xad362c);
+      beam(block(.46),P(dock(w+4.6,.54),.4),.134,0x912821);
     }
   }
-  for(let w=150;w<445;w+=6){
-    if(ramps.some(r=>w+4>r-(r===185?1.4:6)&&w<r+1.4))continue;
-    for(let i=0;i<8;i++)wall(w+i*.49,w+(i+1)*.49,.85,.23,.30,.46,i%2?0x303335:0xe1b43d);
-    if((w-150)%24===0){
-      post(w+5,.95,.07,.49,.207,0x972d22);
-      post(w+5,.95,.46,.59,.294,0xb93b29);
-    }
+  for(const [g,{xyz,rgb}] of rows){
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
+    geometry.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));
+    geometry.computeVertexNormals();
+    const mesh=new THREE.Mesh(geometry,new THREE.MeshLambertMaterial({side:THREE.DoubleSide,vertexColors:true}));
+    mesh.name='大義碼頭斜紋岸緣';
+    mesh.receiveShadow=true;
+    g.add(mesh);
+  }
+}
+
+export function dayiQuay({P,panel,beam,tree,group}){
+  const white=0xe6e8dd,iron=0x3b464b;
+  const post=(w,d,y,z,r,c)=>beam(P(dock(w,d),y),P(dock(w,d),z),r,c);
+  const wall=(a,b,d,y,h,width,c)=>panel(dock(a,d),dock(b,d),y,h,width,c);
+  quayFenders({P,beam,group});
+  // The inshore lane continues behind the beds, below the railway.
+  for(let w=180.8;w<297;w+=3.3){
+    if((w>224&&w<247)||(w>283&&w<286))continue;
+    post(w,19.1,.075,.37,.089,0x353338);
+    post(w,19.1,.37,.428,.084,0xe3dcc7);
+    post(w,19.1,.427,.446,.087,0x4a4942);
+  }
+  for(const [w,n,s] of [[252,25.1,.76],[261,25.45,.83],[268,25,.63],[277,24.85,.81],[285,24.2,.75]]){
+    const foot=dock(w,n);
+    tree(...foot,s,1.21);
+    for(const side of [-1,1])beam(P(dock(w+.68*side,n),.11),P(foot,1.56),.036,0x887152);
+    wall(w-1.66,w+1.66,n,.195,.29,1.63,0x586b37);
+  }
+  for(let w=320;w<326;w+=.74){
+    panel(dock(w,18.28),dock(w+1.57,21.72),.088,.008,.23,0xd7d4be);
   }
   for(let w=447;w<=507;w+=2.5){
     post(w,.75,.065,1.14,.056,white);
@@ -160,12 +207,23 @@ export function dayiQuay({P,panel,beam}){
   for(const [a,b] of [[179,191],[195,211],[214,224],[246,262],[265,281],
     [285,297],[306,319],[333,349],[352,363],[368,383],[389,404],
     [408,419],[423,437],[442,459]]){
-    wall(a,b,16.9,.29,.43,1.54,0x995f49);
-    wall(a,b,16.9,.52,.1,1.71,0xd1b491);
-    wall(a+.14,b-.14,16.9,.75,.43,1.43,0x738132);
-    for(let w=a+.4;w<b-.3;w+=1.25){
-      const h=.2+.1*Math.sin(w);
-      wall(w,Math.min(w+1.25,b-.08),16.85,.91,h,1.28,0x96a348);
+    const clay=0x875648,cap=0xa06354;
+    wall(a,b,16.9,.28,.4,1.54,clay);
+    for(const d of [16.12,17.68]){
+      for(const y of [.208,.35])wall(a,b,d,y,.018,.037,0xb0917e);
+      for(let w=a+.24;w<b-.12;w+=.92){
+        const y=w%1>.5?.27:.424;
+        wall(w,w+.05,d,y,.119,.042,0xbe9a87);
+      }
+    }
+    wall(a-.025,b+.025,16.9,.51,.095,1.73,cap);
+    wall(a+.16,b-.16,16.9,.568,.035,1.34,0x604832);
+    for(let w=a+.24;w<b-.38;w+=.91){
+      const h=.30+.047*Math.sin(w*2.1)+.049*Math.cos(w*.49);
+      const ink=Math.cos(w*.12)>.23?0xa29f37:0x7c8b30;
+      const u=Math.min(b-.15,w+.94);
+      wall(w,u,16.88,.57+h*.5,h,1.21+.065*Math.sin(w),ink);
+      wall(w+.04,u-.02,16.94,.56+h,.074,1.09,Math.sin(w)>.28?0xb8ae42:0x9d9e3e);
     }
   }
   for(let i=0;i<4;i++){
@@ -175,11 +233,27 @@ export function dayiQuay({P,panel,beam}){
     for(const d of [.32,.53,1.42,1.63])wall(a+.19,a+2.2,16.14,d,.078,.06,iron);
   }
   for(const a of [330,487]){
-    wall(a-1.38,a+1.38,16.55,2.77,5.4,2.68,0xd9d1bc);
+    wall(a-1.38,a+1.38,16.55,2.77,5.4,2.68,0xd9d7ca);
     for(const y of [2.8,5.55]){
       wall(a-1.57,a+1.57,16.55,y,.21,3.09,white);
-      for(const d of [15.18,17.92])wall(a-.95,a+.95,d,y-1.22,1.68,.09,0x657378);
-      for(const x of [a-1.4,a+1.4])panel(dock(x,15.65),dock(x,17.45),y-1.22,1.68,.085,0x657378);
+      // Architectural monochrome panels, inset on all four faces. Draw
+      // only identifiable shapes. Leave the second tower's plain glazing.
+      for(const sign of [-1,1])for(const side of [0,1]){
+        const pt=(x,out)=>side?dock(a+sign*(1.38+out),16.55+x):dock(a+x,16.55+sign*(1.34+out));
+        const band=(l,r,out,h,t,c)=>panel(pt(l,out),pt(r,out),y-1.34+h,t,.046,c);
+        band(-1,1,.02,0,2.04,0x55636e);
+        if(a!==330)continue;
+        band(-.94,.94,.049,0,1.93,0x81909b);
+        const dark=0x313c47;
+        for(let i=0;i<3;i++){
+          const h=.57-i*.49;
+          band(-.93,-.52,.08,h,.19,dark);
+          band(.04,.82,.08,h-.15,.15,dark);
+          beam(P(pt(-.34,.093),y-1.34+h+.12),P(pt(.05,.093),y-1.34+h-.15),.083,dark);
+        }
+        for(const x of [-1.103,1.103])band(x-.11,x+.11,.1,0,2.57,white);
+        for(const h of [-1.087,1.086])band(-1,1,.106,h,.215,white);
+      }
     }
   }
   for(const w of [182,242,300,321,390,440,470]){

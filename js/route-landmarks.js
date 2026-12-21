@@ -4,7 +4,8 @@ import {c8Roofs,starPromenade} from './star-promenade.js';
 import {libraryTurn} from './library-turn.js';
 import {northFrontage} from './xinguang-north.js';
 import portBlocks from '../data/walking-blocks.js';
-import {musicQuay,musicScreen,dayiQuay} from './music-quay.js?v=p2';
+import {waveTowers,hallHeight,quayWall,serviceWallKey} from './wave-towers.js';
+import {musicQuay,musicScreen,dayiQuay} from './music-quay.js?v=quay21';
 import {exhibitionEdge,officeKey} from './exhibition-edge.js';
 import {westTramObjects,c7Canopies} from './west-tram.js';
 import {greenwayObjects,westSignal} from './chenggong-greenway.js?v=greenport16';
@@ -14,7 +15,7 @@ import {fishFront} from './fishing-port.js?v=xinbin';
 import {portFront} from './kw2.js';
 import {promenadeFront} from './dayong-walk.js';
 import {pierWarehouses} from './pier-two.js';
-import {corridorDetails} from './corridor-details.js?v=greenport16';
+import {corridorDetails} from './corridor-details.js?v=quay21';
 import {fixedModelBounds} from './fixed-model-bounds.js';
 import {cityStreetDetails} from './city-street-details.js?v=c24view16';
 import {terminalC9Frontage,haibianArcade,haibianArcadeKey} from './terminal-c9-frontage.js';
@@ -41,7 +42,7 @@ import {terraceHeight,westLakeTerrace} from './west-lake-terrace.js';
 import {buildRouteDecks} from './route-decks.js?v=lakeview16';
 import {whaleWalkEdge} from './whale-trackside.js';
 import {penglaiMargins,penglaiShelters} from './penglai-walk.js?v=c13';
-import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js?v=dayi';
+import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js?v=quay21';
 import {lakeBankWalk} from './lake-bank-walk.js?v=rivergrove16';
 import {lakeRelief} from './lake-relief.js';
 import {boaiStreet} from './boai-walk.js?v=r13space16';
@@ -85,6 +86,7 @@ import {zhongshanShopHouses} from './zhongshan-shop-houses.js';
 export const restoredFootprints=new Set(Object.values(survey.features).map(({line})=>line[0].map(Math.round).join()));
 // First vertex used by the legacy rounded ring assembled for the ten-stop walk.
 restoredFootprints.add("758,263");
+restoredFootprints.add(serviceWallKey);
 restoredFootprints.add(steelTowerKey);
 restoredFootprints.add(parkGalleryKey);
 for(const key of retailBuildingKeys)restoredFootprints.add(key);
@@ -366,7 +368,11 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
       }
     }
     if(nearby.has(key(-129,-777)))musicQuay({P,panel,beam,tree});
-    if(nearby.has(key(-420,-830)))dayiQuay({P,panel,beam});
+    if(nearby.has(key(-251,-814))){
+      const wall=streets.buildings.find(([,r])=>r[0].map(Math.round).join()===serviceWallKey);
+      if(wall)quayWall(wall[1],facade);
+    }
+    if(nearby.has(key(-420,-830)))dayiQuay({P,panel,beam,tree,group});
     if(nearby.has(key(-700,-990)))pierWarehouses({P,panel,beam,slab,group,tree,swingHeight});
     if(f.coral.some(p=>nearby.has(key(...p))))coralFrontage(f.coral,facade);
     if(f.terminal.some(p=>nearby.has(key(...p))))terminalEnvelope(f.terminal,facade,streets.roads,points);
@@ -376,14 +382,15 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
       const xs=line.map(p=>p[0]),min=Math.min(...xs),span=Math.max(1,Math.max(...xs)-min);
       const height=p=>{
         const t=(p[0]-min)/span;
-        if(id==='music')return 9+29*Math.exp(-Math.pow((t-.18)/.16,2))+18*Math.exp(-Math.pow((t-.75)/.16,2));
+        if(id==='music')return hallHeight(p);
         return id==='centralMrt'?5.6+4.2*Math.sin(t*Math.PI):3.6;
       };
       slab(line,0,0xedede6,height);
+      if(id==='music')waveTowers(line,{group,beam});
       for(let j=1;j<line.length;j++){
         const a=line[j-1],b=line[j],len=Math.hypot(a[0]-b[0],a[1]-b[1]),n=Math.max(1,Math.ceil(len/3.4));
         if(id==='music'&&j>=8&&j<=28){
-          // Keep the folded footprint and its original height profile.
+          // Keep the folded footprint around the exhibition hall.
           const h=height(mix(a,b,.5));
           panel(a,b,h/2,h,.23,0x596671);
           panel(a,b,2.2,4.26,.31,0x293d46);
@@ -396,7 +403,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
           for(let y=4.5;y<h;y+=1.16)panel(a,b,y,.12,.34,0x9ca8ab);
           continue;
         }
-        if(id==='music'&&j>=29&&j<=36){
+        if(id==='music'&&j>=29&&j<=38){
           musicScreen(a,b,height,facade,j===35);continue;
         }
         for(let i=0;i<n;i++){const p=mix(a,b,i/n),q=mix(a,b,(i+1)/n),h=height(mix(p,q,.5));

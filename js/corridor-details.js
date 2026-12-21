@@ -1,4 +1,5 @@
 import features from '../data/corridor-details.js';
+import {dayiPontoon} from './dayi-pontoons.js';
 import {penglaiGrassTrack} from './penglai-walk.js';
 import {libraryBoulevard} from './library-boulevard.js';
 import {xinguangStreetShops} from './xinguang-frontage.js';
@@ -69,6 +70,7 @@ export function corridorDetails({nearby,key,group,points,beam,panel,slab,P,tree}
     // Their rails and surface are already built by lovePierViaduct.
     if(kind==='track'&&(id==='w509451210'||id==='w509451211'))continue;
     if(!line.some(p=>nearby.has(key(...p))))continue;
+    if(kind==='pier'&&dayiPontoon(id,line,{P,panel,beam}))continue;
     if(id==='w1019682091'){
       decathlonFence({beam,panel,P});
       continue;

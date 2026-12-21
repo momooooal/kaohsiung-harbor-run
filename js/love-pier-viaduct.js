@@ -186,6 +186,20 @@ export function lovePierViaduct({nearby,key,group,beam,panel,P,slab}){
       }
     }
   }
+  // The western curve is a deeper plate girder with exposed diagonal
+  // stiffeners. Finish at the abutment, before the descending earthwork.
+  for(let i=0;i<40;i++){
+    const d=westLanding-92+i*2.3;
+    const a=frame(d),m=frame(d+1.15),b=frame(d+2.3);
+    for(const side of [0,1]){
+      const web=f=>f.side(side,-.27);
+      face(v(web(a),a.y-.55),v(web(b),b.y-.55),v(web(b),b.y-1.44),v(web(a),a.y-1.44),0xb0a89c);
+      const foot=P(m.side(side,-.21),m.y-1.41);
+      for(const f of [a,b])beam(foot,P(f.side(side,-.21),f.y-.57),.039,0x50585a);
+      beam(P(a.side(side,-.18),a.y-1.44),P(b.side(side,-.18),b.y-1.44),.093,0xcbc7bd);
+    }
+    face(v(a.side(0,-.27),a.y-1.41),v(a.side(1,-.27),a.y-1.41),v(b.side(0,-.27),b.y-1.41),v(b.side(1,-.27),b.y-1.41),0x797c76);
+  }
   for(let d=18;d<westLanding;d+=26){
     const f=frame(d);if(f.y<1.4||d>spanStart-8&&d<spanEnd+8)continue;
     const top=P(f.center,f.y-1.32);
