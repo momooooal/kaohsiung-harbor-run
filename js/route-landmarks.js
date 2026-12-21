@@ -46,8 +46,8 @@ import {penglaiMargins,penglaiShelters} from './penglai-walk.js?v=c13';
 import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js?v=quay21';
 import {lakeBankWalk} from './lake-bank-walk.js?v=rivergrove16';
 import {lakeRelief} from './lake-relief.js';
-import {boaiStreet} from './boai-walk.js?v=r13space16';
-import {stationSquare} from './aozihdi-street.js?v=transfer21';
+import {boaiStreet,northDashunSignal} from './boai-walk.js?v=dashun22';
+import {stationSquare} from './aozihdi-street.js?v=dashun22';
 import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js?v=r13space16';
 import {restroomShellKeys} from './panhua-restroom.js';
 import {westLakeShore} from './west-lake-shore.js?v=lakeview16';
@@ -431,7 +431,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     for(const [kind,line] of survey.edges)if(kind==='railing')for(let i=1;i<line.length;i++)if(nearby.has(key(...line[i])))rail(line[i-1],line[i]);
     for(const [kind,p] of streets.fixtures){
       const [x,z]=p;if(!nearby.has(key(x,z)))continue;
-      if(kind==='signal'&&(yongtaiSignal(p)||westSignal(p)||linhaiSignal(p)||isShizhongJunctionSignal(p)||bridgeSignalApproach(p)||xinguangSignalControl(p)||shidaiSouthTwoControl(p)))continue; // Curbside mast assemblies.
+      if(kind==='signal'&&(northDashunSignal(p)||yongtaiSignal(p)||westSignal(p)||linhaiSignal(p)||isShizhongJunctionSignal(p)||bridgeSignalApproach(p)||xinguangSignalControl(p)||shidaiSouthTwoControl(p)))continue; // Curbside mast assemblies.
       if(kind==='tree'){tree(x,z);continue;}
       if(kind==='lamp'||kind==='signal'){
         const top=kind==='signal'?3.8:6.3;

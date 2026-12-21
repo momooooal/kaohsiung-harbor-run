@@ -1,5 +1,5 @@
 import {c24Pavement} from './c24-platforms.js?v=transfer21';
-import {boaiPavement} from './boai-walk.js?v=r13space16';
+import {boaiPavement} from './boai-walk.js?v=dashun22';
 import {centralFootways} from './central-street-edges.js?v=minsheng21';
 import {boulevardGround} from './zhongshan-boulevard.js?v=lingya16';
 import {portWalkGround,portStreetWidths} from './port-east-walk.js?v=haibian16';
@@ -655,7 +655,10 @@ export function streetGround(parent,points){
       const a=line[i-1],b=line[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=normal(a,b);
       const p=(t,s)=>[a[0]+(b[0]-a[0])*t/len+n[0]*s,a[1]+(b[1]-a[1])*t/len+n[1]*s];
       const halfWidth=(dream?.width||3)/2;
-      for(let j=.25;j+.47<len;j+=1.05)quad(p(j,-halfWidth),p(j,halfWidth),p(j+.47,-halfWidth),p(j+.47,halfWidth),.084,'line');
+      // The first Dashun survey vertex lies on the waiting apron.
+      // Start the paint at the street edge without moving the walk.
+      const inset=a[0]===1376.3&&a[1]===-5133.1?2.35:.25;
+      for(let j=inset;j+.47<len;j+=1.05)quad(p(j,-halfWidth),p(j,halfWidth),p(j+.47,-halfWidth),p(j+.47,halfWidth),.084,'line');
     }
   }
   const objects=[];

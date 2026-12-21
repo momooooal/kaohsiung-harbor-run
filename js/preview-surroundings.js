@@ -25,10 +25,10 @@ import {chenggongSouthFootprints} from './chenggong-south.js';
 import {surfaceTexture} from './daylight.js';
 import {streetFrontages} from './street-frontages.js?v=transfer21';
 import streets from '../data/route-streets.js';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=transfer21';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=dashun22';
 import {theatreKey} from './r9-park-features.js';
 import {addRouteArchitecture} from './route-architecture.js?v=whales20';
-import {boaiShells} from './boai-walk.js?v=r13space16';
+import {boaiShells,dashunRearWing} from './boai-walk.js?v=dashun22';
 import {aozihdiArcade,isAozihdiArcade} from './aozihdi-arcade.js';
 import {hedongFrontage,hedongShophouse} from './hedong-shophouses.js';
 import {isMinshengCornerFront,minshengCornerFront} from './minsheng-corner-front.js';
@@ -115,11 +115,12 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false,ha
  covered.add(parkShowcase[0].map(Math.round).join());
  for(const key of restroomShellKeys)covered.add(key);
  if(points.some(p=>p.z < -4300&&p.x<170))for(const k of bankEnclosures)covered.add(k);
- if(points.some(p=>p.z < -4800 && p.x>1300))for(const k of boaiShells)covered.add(k);
+ const northBoai=points.some(p=>p.z < -4800 && p.x>1300);
+ if(northBoai)for(const k of boaiShells)covered.add(k);
  covered.add(binhaiStopFootprint);
  for(const id of [...linhaiFootprints,'-1715,-1334'])covered.add(id);
  for(const {line} of Object.values(survey.features))covered.add(line[0].map(Math.round).join());
- const extra=[...(city?[]:blocks.buildings),...streets.buildings,...context.buildings,...survey.buildings].map(binhaiStreetShell).map(edgeShell).filter(([,ring])=>{
+ const extra=[...(city?[]:blocks.buildings),...streets.buildings,...context.buildings,...survey.buildings].map(binhaiStreetShell).map(edgeShell).map(b=>northBoai?dashunRearWing(b):b).filter(([,ring])=>{
    return !covered.has(ring[0].map(Math.round).join())&&occupied.add(ring);
  });
  const sites=extra.map(([height,ring],i)=>({height,ring,style:i%3,corner:commercialCornerProfile(ring),tongmeng:tongmengProfile(ring),hedong:hedongFrontage(ring)}));

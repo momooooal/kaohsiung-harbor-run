@@ -7,7 +7,54 @@ const east=(s,r=0)=>[1379+s*.207+r,-5096.2+s];
 const south=(s,r=0)=>[1380+s*.065+r,-4900+s];
 const forecourt=(s,r=0)=>[1359.6+s*.174+r,-5212.9+s];
 
+// North edge of Dashun. Positive u is east towards Xiuming Street, v
+// increases towards the carriageway. Shared by arcade, kerb and signals.
+export const northDashun=(u,v=0)=>[1384.79+u,-5139.4-.265*u+v];
+export const northDashunSignal=([x,z])=>x===1386.3&&z===-5127.8;
+export function dashunRearWing(building){
+  const [h,ring]=building;
+  // The old generated window wall occupies the shop undercroft. Keep
+  // its northern residential wing behind the surveyed street wall.
+  if(ring[0][0]!==1407.8||ring[0][1]!==-5137.9||ring[4]?.[0]!==1424.6)return building;
+  const a=[1405.12,-5152.31];
+  return [h,[a,[1423.48,-5157.12],...ring.slice(4,-1),a]];
+}
+
+function northApron(quad){
+  const n=northDashun;
+  // Curve around the two north zebra heads, leaving the crossing paint
+  // and the tram islands in their own layers.
+  const lip=[[-13.64,-1.25],[-13.37,.74],[-12.74,2.35],[-11.4,3.89],
+    [-9.35,5.09],[-7.5,5.73],[-5.42,6.18],[-1.4,6.32],[12.3,6.3],
+    [30.82,6.28],[37.98,6.24],[39.5,5.9],[40.65,4.95],[41.1,3.86]];
+  for(let i=1;i<lip.length;i++){
+    const [a,b]=lip[i-1],[c,d]=lip[i],p=n(a,b),q=n(c,d);
+    const x=c-a,z=d-b-.265*x,len=Math.hypot(x,z);
+    const shift=([u,v],s)=>[u-s*z/len,v+s*x/len];
+    quad(p,q,n(a,-6.3),n(c,-6.3),.0827,i<9?'dashunAggregate':'boaiStone');
+    quad(p,q,n(a,13.17),n(c,13.17),.0804,'road');
+    quad(p,q,shift(p,-.36),shift(q,-.36),.086,'slabs');
+    if(i<4||i>=8)quad(p,q,shift(p,.115),shift(q,.115),.087,'parkCurbRed');
+  }
+  // Lane dividers, stop bar and drain slots on the STREET side.
+  for(let a=4.1;a<38;a+=6.2)quad(n(a,9.7),n(a,9.83),n(a+3,9.7),n(a+3,9.83),.083,'line');
+  for(const a of [1.52,1.88])quad(n(a,6.47),n(a+.14,6.47),n(a,12.74),n(a+.14,12.74),.083,'line');
+  for(const a of [-.3,3.7,12,23,34.7]){
+    quad(n(a,6.35),n(a+.63,6.35),n(a,6.79),n(a+.63,6.79),.084,'road');
+    for(let j=1;j<=6;j++){
+      const t=a+j*.09;
+      quad(n(t,6.36),n(t+.028,6.36),n(t,6.74),n(t+.028,6.74),.085,'slabs');
+    }
+  }
+  // Glazed lobby behind the curved band. End the warm apron before
+  // the utility cabinets where the grey slabs continue eastwards.
+  quad(n(-6,-5.4),n(12.26,-5.4),n(-6,-2.2),n(12.26,2.05),.085,'boaiClay');
+  for(let a=12.3;a<38;a+=1.43)
+    quad(n(a,0),n(a+.026,0),n(a,5.8),n(a+.026,5.8),.0835,'path');
+}
+
 export function boaiPavement(quad,finish){
+  finish('dashunAggregate','concrete_pavement_02.jpg',0xcecdc4);
   finish('boaiClay','herringbone_pavement.jpg',0xe7cabc);
   finish('boaiStone','concrete_pavement_02.jpg',0xd9d4c9);
   const field=(at,a,b,r,t,h,k)=>quad(at(a,r),at(a,t),at(b,r),at(b,t),h,k);
@@ -21,6 +68,7 @@ export function boaiPavement(quad,finish){
   field(forecourt,67,76,10.6,20,.081,'boaiStone');
   field(forecourt,76,80,5.6,10.6,.081,'boaiStone');
   field(forecourt,77,80,-1.4,5.6,.081,'boaiStone');
+  northApron(quad);
   path(west,-1,34,-5.8,3.6);
   path(west,34,70,-3.6,3.55,'boaiClay');
   path(west,72,94,-4.4,3.65);
@@ -152,19 +200,44 @@ export function boaiStreet({panel,beam,P,tree,slab,group,eastExit}){
   sign((s,r)=>at(56.7-s,r),1.1,9,5.23,4.52,1.27,'SINGMATE','#e3e6e4','#35717b');
   panel(at(57,5.56),at(66.75,5.56),7.69,8.08,.5,0x252a31);
   panel(at(56.8,5.32),at(67,5.32),4.24,.88,.36,0x364143);
-  const curve=t=>at(67+6.5*Math.sin(t),12.4-6.5*Math.cos(t));
+  const curve=(t,h=0)=>{
+    const [x,z]=at(67+(6.5+h)*Math.sin(t),12.4-(6.5+h)*Math.cos(t));
+    return [x,z-.15*Math.sin(t)**4];
+  };
+  const n=northDashun;
   for(let i=0;i<12;i++){
-    const a=curve(i*Math.PI/24),b=curve((i+1)*Math.PI/24);
-    panel(a,b,10.5,14,.24,0xd7d2c5);
-    for(let y=3.8;y<13;y+=.42)panel(a,b,y,.069,.34,0xa29d93);
-    if(i%4===0)pole(a,3.62,.35,stone);
+    const u=i*Math.PI/24,v=u+Math.PI/24,a=curve(u),b=curve(v);
+    panel(a,b,10.5,14,.24,0xece9e2);
+    for(let y=4.88;y<17.48;y+=1.31)panel(a,b,y,.047,.33,0xb8b7ae);
+    if(i%2===0)pole(curve(u,.139),17.5,.041,0xc3c4be,3.54);
+    if(i<9)panel(curve(u,.241),curve(v,.241),7.33,4.37,.159,0x505059);
+    if(i===10||i===11)panel(curve(u,.154),curve(v,.154),7.65,1.1,.11,0x638182);
+    if(i===1||i===11){
+      pole(curve(u,-.39),3.58,.527,stone);
+      pole(curve(u,-.39),3.51,.668,stone,2.72);
+      pole(curve(u,-.39),.39,.497,steel);
+    }
     panel(a,b,3.49,.24,.64,stone);
     const mid=at(67,12.4);
     slab([mid,a,b,mid],17.5,stone);slab([mid,a,b,mid],3.45,0x9b978b);
   }
-  panel(curve(Math.PI/2),at(73.5,20),10.5,14,.21,stone);
-  slab([at(67,12.4),at(73.5,12.4),at(73.5,20),at(67,20),at(67,12.4)],17.5,stone);
+  const sw=curve(Math.PI/2);
+  panel(sw,n(7.67),10.5,14,.21,0xece9e2);
+  for(let i=0;i<10;i++)panel(sw,n(7.67),4.88+i*1.31,.055,.34,0xb8b7ae);
+  for(const h of [17.5,3.45])slab([at(67,12.4),sw,n(7.67),at(67,20),at(67,12.4)],h,stone);
+  // The entrance and roller grille are behind the two return columns.
   panel(at(67,9.2),at(67,20),1.83,3.54,.2,shade);
+  for(let i=0;i<6;i++){
+    const r=10.1+1.66*i;
+    panel(at(67.21,r),at(67.21,r+.1),1.8,3.38,.09,0xb4a38c);
+    panel(at(67.18,r+.1),at(67.18,r+1.56),1.75,2.92,.07,i===2?0x393739:0x647579);
+  }
+  for(const t of [4.19,7.01]){
+    pole(n(t,-.46),3.51,.505,stone);
+    pole(n(t,-.46),3.46,.661,stone,2.77);
+  }
+  for(let i=0;i<19;i++)panel(n(3.59,-2.76),n(7.45,-2.76),.21+i*.167,.143,.14,0x736d69);
+  panel(n(3.62,-1.4),n(3.62,-3.2),1.79,3.4,.17,stone);
   // Bike docks, low rectangular bollards and drain covers at the corner.
   for(let s=56;s<65.6;s+=1.15){
     panel(at(s-.12,-1.35),at(s+.12,-1.35),.4,.65,.21,0xe5e1d4);

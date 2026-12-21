@@ -1,3 +1,4 @@
+import {northDashun} from './boai-walk.js?v=dashun22';
 import {c24Platforms} from './c24-platforms.js?v=transfer21';
 
 // R13: site-specific shells. Metres in the same east / south frame as the
@@ -285,7 +286,7 @@ function dashunCrossing({street,along,tree,face,text,post,bar,panel,iron,basalt,
       const [x,z]=a(n);
       bar([x-.32*d[1],z+.32*d[0]],6.37,[x+.32*d[1],z-.32*d[0]],6.37,.191,n<=4.3?0x713c37:0x213439);
     }
-    panel(a(.27),a(3.31),5.74,.89,.145,0x2f7058);
+    panel(a(.27),a(3.31),5.74,.89,.145,0x9ea8a3);
     const edge=t=>{const [x,z]=a(t);return[x-.099*d[1]*back,z+.099*d[0]*back];};
     text(edge(back>0?.28:3.3),edge(back>0?3.3:.28),5.74,.85,name,'#236045','#ffffff');
   };
@@ -307,7 +308,7 @@ function dashunCrossing({street,along,tree,face,text,post,bar,panel,iron,basalt,
   };
   blade(street(65.9,3.78),street(65.9,5.51),8.1,8.7,'愛爾麗診所','#f8f5f3','#964165');
   blade(street(57.7,4.17),street(57.7,5.41),9.05,9.54,'尚禾診所','#254e43','#f2f0e6');
-  panel(street(73.7,12.48),street(73.7,20),8.76,4.72,.41,0x777884);
+  // The corner screen follows the arc in boaiStreet, clear of the return windows.
   // The bank has two storeys behind the high rounded columns.
   const bank=along([1348,-5082],[1351.9,-5066]);
   for(let i=0;i<11;i++){
@@ -321,6 +322,7 @@ function dashunCrossing({street,along,tree,face,text,post,bar,panel,iron,basalt,
   text(bank(12.7,-.51),bank(2.9,-.51),4.12,.74,'CHANG HWA BANK','#dfded7','#342d2b');
   text(bank(11.84,-.44),bank(3.2,-.44),7.52,.93,'彰 化 銀 行','#dfded7','#342d2b');
   blade(bank(15.72,.47),bank(15.72,-1.08),6.8,4.86,'彰化銀行','#d99c55','#362b2e');
+  northShops({panel,post,bar,text,face,blade,steel,iron,slab,lights,chalk});
   southeastCorner({along,panel,slab,post,bar,text,blade,steel});
   boaiShops({along,post,bar,blade,text,panel,steel,iron,chalk,silver,tree});
 }
@@ -328,6 +330,108 @@ function dashunCrossing({street,along,tree,face,text,post,bar,panel,iron,basalt,
 // January 2026, Dashun 437 looking southeast, Bo'ai 544 looking
 // northeast. The shutter cuts the corner between the two different runs
 // of facades. The media wall stops before the sign of the running shop.
+// 556 -> 552 -> 544, January 2026. The glass display line runs behind
+// the corner arcade. The white fascia turns into the mint clinic and
+// the two lower shop bays by Xiuming. No copying of billboard content.
+function northShops({panel,post,bar,text,face,blade,steel,iron,chalk,slab,lights}){
+  const n=northDashun,glass=0x3d5053,gold=0xe9a438;
+  const wall=(a,b,r,y,h,d,c)=>panel(n(a,r),n(b,r),y,h,d,c);
+  const curtain=(a,b,r,count)=>{
+    wall(a,b,r,1.78,3.44,.14,glass);
+    const w=(b-a)/count;
+    for(let i=0;i<=count;i++){
+      const t=a+i*w;
+      post(n(t,r+.1),.11,3.46,.041,steel);
+      if(i<count)wall(t,t+w,r+.09,2.95,.59,.064,i%2?0x536b71:0x6c8380);
+    }
+    wall(a,b,r+.12,2.69,.076,.095,steel);
+    wall(a,b,r+.12,.26,.29,.113,iron);
+  };
+  const shell=(a,b,h,depth,c)=>{
+    for(const y of [h,3.5])slab([n(a,0),n(b,0),n(b,-depth),n(a,-depth),n(a,0)],y,c);
+    for(const t of [a,b])panel(n(t,0),n(t,-depth),h/2+1.75,h-3.5,.12,c);
+    wall(a,b,-depth,h/2,h,.24,c);
+    wall(a,b,0,h/2+1.75,h-3.5,.17,c);
+    wall(a,b,0,h-.11,.27,.47,chalk);
+    curtain(a,b,-2.56,Math.ceil((b-a)/1.64));
+    for(const t of [a+.22,b-.22]){
+      wall(t-.21,t+.21,0,1.78,3.51,.62,c);
+      panel(n(t,-2.5),n(t,-depth),1.78,3.52,.15,c);
+    }
+  };
+  // Clinic: curved facade above the black display, recessed lobby
+  // and cream piers on the return elevation.
+  wall(1.84,4.94,.134,7.35,1.26,.125,0x719193);
+  wall(3.33,3.4,.21,7.35,1.26,.12,steel);
+  for(const u of [1,3.8,6.6])post(n(u,.12),3.51,17.43,.053,0xc4c5bf);
+  blade(n(7.18,0),n(7.18,1.74),9.08,10.94,'愛爾麗診所','#f7f2f1','#80415c');
+  text(n(.15,.28),n(6.84,.28),3.44,.43,'Cosmetic Policlinic','#585248','#ebd8b3');
+  shell(7.67,18.7,15.54,11.5,0xeceae2);
+  for(let t=8;t<18.66;t+=1.54)post(n(t,.09),4.61,15.46,.014,steel);
+  for(let y=5;y<15.52;y+=1.49)wall(7.74,18.66,.09,y,.036,.06,0xccc9bd);
+  const mint=0xdbebca;
+  for(const a of [8.15,18.08])wall(a-.42,a+.42,0,1.83,3.58,.76,mint);
+  wall(7.68,18.66,.29,4.38,1.55,.38,mint);
+  for(let j=0;j<16;j++){
+    const t=7.68+j*.685;
+    wall(t,t+.69,.26,5.22+.29*Math.cos(j*.28),.75,.41,mint);
+  }
+  text(n(8.83,.51),n(13.75,.51),4.17,.81,'欣樂牙醫診所','#e6eed4','#137281');
+  text(n(10.4,.146),n(16.96,.146),7.87,1.46,'SINGMATE','#f2efe5','#5b5043');
+  // The retail fascia uses concave stars, not medical cross signs.
+  face(n(8.44,.24),n(17.86,.24),11.1,2.64,c=>{
+    c.fillStyle='#edece5';c.fillRect(0,0,768,192);
+    for(const [x,r] of [[106,44],[257,65],[456,84],[653,49]]){
+      c.fillStyle='#248fa2';c.beginPath();c.moveTo(x,96-r);
+      c.quadraticCurveTo(x+r*.14,96-r*.15,x+r,96);
+      c.quadraticCurveTo(x+r*.14,96+r*.15,x,96+r);
+      c.quadraticCurveTo(x-r*.14,96+r*.15,x-r,96);
+      c.quadraticCurveTo(x-r*.14,96-r*.15,x,96-r);c.fill();
+    }
+  },'大順一路 552 號立面');
+  // The café and estate agent extend along the corner, with a recessed
+  // column line and side windows facing the side street.
+  shell(18.7,35.7,15.15,8.05,0xb4927e);
+  for(const y of [5.67,9.56,13.43]){
+    wall(19,35.44,.123,y,2.18,.095,0x5d534d);
+    wall(19,35.44,.15,y-.95,.53,.59,0xb8866e);
+    for(let t=19;t<35.52;t+=2.33)wall(t,t+.164,.23,y,2.51,.55,0xd8bca1);
+  }
+  for(const t of [24.83,30.6])wall(t-.19,t+.19,0,1.85,3.52,.57,t>28?gold:chalk);
+  wall(18.71,24.83,.18,3.94,1.47,.56,0xeddfcc);
+  text(n(19.03,.51),n(24.53,.51),3.96,1.13,'cama','#eee0cf','#42392d');
+  wall(24.83,35.74,.34,4.34,1.94,.39,gold);
+  text(n(25.18,.6),n(32.21,.6),4.33,1.43,'永義房屋','#ffb232','#3b3830');
+  blade(n(24.96,.13),n(24.96,1.85),8.81,6.56,'永義房屋','#ffb232','#483839');
+  const side=(a,b,x,y,h,d,c)=>panel(n(x,a),n(x,b),y,h,d,c);
+  side(-8.01,.35,35.79,4.31,1.89,.36,gold);
+  side(-7.92,-2.6,35.85,1.71,3.32,.24,glass);
+  for(const y of [7.26,10.49,13.72])side(-7.66,-.28,35.82,y,1.65,.17,0x655851);
+  // The rectangular pole symbol in the road network denotes the signal
+  // movement. Its actual striped mast stands inside the red kerb.
+  const mast=n(.73,5.07);
+  lights(mast,[.256,.966],1,'博愛二路');
+  for(let j=0;j<10;j++)post(mast,.61+.166*j,.776+.166*j,.102,j%2?0x403b32:0xd18b29);
+  wall(.5,.96,5.07,.34,.49,.48,0xaba698);
+  for(const t of [.36,1.1]){
+    post(n(t,5.07),2.26,3.52,.143,iron);
+    wall(t-.108,t+.108,5.212,2.88,1.16,.14,0x233536);
+    wall(t-.086,t+.086,5.29,3.23,.138,.045,0x526b66);
+  }
+  // Slim edge rail in front of the recessed display wall.
+  for(const t of [-1.43,.94,3.29])post(n(t,1.75),.09,.45,.026,steel);
+  bar(n(-1.43,1.75),.45,n(3.29,1.75),.45,.026,steel);
+  for(let j=0;j<6;j++){
+    const t=2.31+1.68*j;
+    wall(t-.088,t+.088,5.12,.441,.71,.197,0x9c998e);
+    for(let i=0;i<4;i++)wall(t-.094+i*.047,t-.047+i*.047,5.12,.773,.09,.214,i%2?0xd1b254:0x3b3c38);
+  }
+  for(const t of [12.76,13.92,24.52]){
+    wall(t-.47,t+.47,4.39,.69,1.18,.68,0x92a19d);
+    for(let j=0;j<5;j++)wall(t-.33,t+.34,4.746,.39+.065*j,.036,.038,steel);
+  }
+}
+
 function southeastCorner({along,panel,slab,post,bar,text,blade,steel}){
   const e=along([1384.9,-5099.8],[1388.43,-5081.55]);
   const cream=0xe6ddcc,jamb=0x6d5443,bronze=0xa88c6f;

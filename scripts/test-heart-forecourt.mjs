@@ -5,7 +5,7 @@ import {previewCourse} from '../js/preview-course.js';
 import {assemblePreviewLane} from '../js/preview-lane.js';
 import {stationSquare} from '../js/aozihdi-street.js';
 import {c24Pavement} from '../js/c24-platforms.js';
-import {boaiStreet} from '../js/boai-walk.js';
+import {boaiStreet,boaiPavement,dashunRearWing,northDashun,northDashunSignal} from '../js/boai-walk.js';
 import survey from '../data/preview-landmarks.js';
 import {fixedModelBounds} from '../js/fixed-model-bounds.js';
 import {endpointActions} from '../js/harbor-services.js';
@@ -49,11 +49,34 @@ globalThis.THREE=scope.THREE;
 const noop=()=>{};
 globalThis.document={createElement:()=>({getContext:()=>({fillRect:noop,fillText:noop,scale:noop,save:noop,restore:noop,
   translate:noop,rotate:noop,beginPath:noop,moveTo:noop,quadraticCurveTo:noop,fill:noop,clearRect:noop})})};
+// Keep the walk on the apron and the signal off the road centreline.
+const surf=[];
+boaiPavement((a,b,c,d,y,k)=>{
+  if(k!=='dashunAggregate')return;
+  const v=([x,z])=>new Vector3(x,0,z);
+  surf.push(new THREE.Triangle(v(a),v(b),v(c)),new THREE.Triangle(v(c),v(b),v(d)));
+},noop);
+const onApron=([x,z])=>surf.some(t=>t.containsPoint(new Vector3(x,0,z)));
+assert(northDashunSignal([1386.3,-5127.8]));
+assert(!onApron([1386.3,-5127.8]));
+assert(onApron([1375.4,-5135.5]));
+assert(onApron(northDashun(.73,5.07)));
+const oldWing=survey.buildings.find(([,ring])=>ring[0].join()==='1407.8,-5137.9');
+const [,trim]=dashunRearWing(oldWing);
+assert.deepEqual(trim[0],trim.at(-1));
+assert.deepEqual(trim.slice(2,-1),oldWing[1].slice(4,-1));
+assert.equal(oldWing[1][0][1],-5137.9);
 const signs=new THREE.Group();
 const site={panel:noop,beam:noop,slab:noop,tree:noop,P:noop,group:()=>signs,
   eastExit:survey.features.r13East.line,westExit:survey.features.r13West.line};
 boaiStreet(site);
-stationSquare(site);
+const masts=[];
+stationSquare({...site,P:(p,y)=>[...p,y],beam:(a,b)=>{
+  if(a[2]<.2&&b[2]===7.06)masts.push(a.slice(0,2));
+}});
+assert(masts.some(([x,z])=>onApron([x,z])&&x>1384&&x<1387));
+assert(signs.children.some(c=>c.name==='欣樂牙醫診所'));
+assert(signs.children.some(c=>c.name==='永義房屋'));
 for(const [name,x0,x1] of [['西側順行',1287,1342],['東側逆行',1382,1433]]){
   const panes=signs.children.filter(c=>c.name==='C24 '+name+'月台');
   assert(panes.length>20);
