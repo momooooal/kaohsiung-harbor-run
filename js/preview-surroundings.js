@@ -1,3 +1,4 @@
+import {isEastSpan} from './east-lake.js';
 import {whaleHalls,marinaWater,quayEdge,guoyanTowers} from '../data/exhibition-quay.js';
 import {minshengTowerKey} from './minsheng-park-corner.js';
 import {serviceWallKey} from './wave-towers.js';
@@ -25,7 +26,7 @@ import {chenggongSouthFootprints} from './chenggong-south.js';
 import {surfaceTexture} from './daylight.js';
 import {streetFrontages} from './street-frontages.js?v=transfer21';
 import streets from '../data/route-streets.js';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=lakerun21';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=eastarch21';
 import {theatreKey} from './r9-park-features.js';
 import {addRouteArchitecture} from './route-architecture.js?v=whales20';
 import {courtShells} from './heart-run-court.js';
@@ -143,7 +144,7 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false,ha
  const roads=streetGround(scene,points);
  const frontages=streetFrontages(group,points,zhongshanInfill);
  for(const [kind,ring] of streets.areas)sites.push({height:0,ring,style:kind==='water'?3:kind==='green'?5:6});
- for(const [width,source] of [...(city?[]:blocks.roads),...context.roads,...survey.roads])for(const line of uncoveredRoadRuns(source)){
+ for(const [width,source] of [...(city?[]:blocks.roads),...context.roads,...survey.roads])for(const line of isEastSpan(source)?[]:uncoveredRoadRuns(source)){
   const left=[],right=[];for(let i=0;i<line.length;i++){const prev=line[Math.max(0,i-1)],next=line[Math.min(line.length-1,i+1)],dx=next[0]-prev[0],dz=next[1]-prev[1],k=width/(2*(Math.hypot(dx,dz)||1)),[x,z]=line[i];left.push([x-dz*k,z+dx*k]);right.push([x+dz*k,z-dx*k]);}
   sites.push({height:0,style:4,ring:left.concat(right.reverse())});
  }

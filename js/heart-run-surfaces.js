@@ -1,9 +1,21 @@
+import {eastSurface,eastReturn} from './east-lake.js';
+
 // R13 north court, Dashun, and the two DIFFERENT sides of the lake.
 // Same world frame and texel scale as street-ground. Keep zebra paint
 // above the roadway. None of these apron limits imply an accessible grade.
-export function recordedPaving(quad,strip,finish) {
+export function recordedPaving(quad,strip,finish,materials) {
   finish('r13Granite','concrete_pavement_02.jpg',0xd5d4c9);
-  finish('lakeEdge','concrete_pavement_02.jpg',0xc4bdab);
+  finish('lakeEdge','concrete_pavement_02.jpg',0xdddcd8);
+  finish('lakeBand',null,0xc07966);
+  materials.get('lakeEdge').onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      vec2 grid=vUv*13.;
+      vec2 joint=abs(fract(grid)-.5);
+      float detail=1.-smoothstep(.10,.55,max(fwidth(grid.x),fwidth(grid.y)));
+      float grey=dot(diffuseColor.rgb,vec3(.33,.52,.15));
+      diffuseColor.rgb=vec3(.99,.98,.92)*(.124+grey*.73);
+      diffuseColor.rgb*=1.-.31*detail*smoothstep(.448,.495,max(joint.x,joint.y));`);
+  };
   const field=(a,b,c,d,h=.08,k='r13Granite')=>quad(a,b,c,d,h,k);
   // Tree-lined court between the park shelter and the kerb. The upper
   // east-west bars and the southern crossing are separate alignments.
@@ -46,25 +58,76 @@ export function recordedPaving(quad,strip,finish) {
   field([1353.8,-5336],[1374,-5336],[1354,-5316],[1373,-5316]);
   field([1354,-5316],[1373,-5316],[1356,-5267],[1370,-5267]);
   field([1356,-5267],[1370,-5267],[1358,-5216],[1372,-5216]);
+  // The side road is still asphalt where the zebra passes the dealership.
+  field([1385,-4833],[1425,-4833],[1385,-4807],[1428,-4807],.062,'road');
+  field([1425,-4827.5],[1439,-4827.5],[1428,-4814.2],[1439,-4814.2],.064,'road');
+  field([1382,-4906],[1415,-4909],[1382,-4899],[1415,-4901],.057,'road');
+  // The planted divider breaks at the two pairs of crossings.
+  strip([[1402.2,-4898],[1404.5,-4835]],2.17,'path',.066);
+  strip([[1406.6,-4758],[1401.3,-4667]],1.74,'path',.064);
+  const curb=(a,b,r)=>[a+r,b];
+  for(const [x,z,u,v,w] of [[1414.7,-4904,1422.6,-4830.1,1.9],[1424.5,-4758,1420.1,-4662.1,2.14],
+    [1385.9,-4754,1382,-4666,-2.3]]){
+    const dir=Math.sign(w);
+    strip([curb(x,z,-w),curb(u,v,-w)],.16,'slabs',.084);
+    strip([curb(x,z,-w+.66*dir),curb(u,v,-w+.66*dir)],.046,'path',.085);
+    for(let j=0;j<Math.floor((v-z)/3);j++){
+      const f=(j+.38)*3/(v-z),p=x+(u-x)*f,q=z+(v-z)*f;
+      strip([[p-w,q],[p+w,q-.15]],.033,'path',.085);
+    }
+  }
+  // Open apron and tiled setback, separate from the public walk.
+  for(let j=0;j<12;j++){
+    const z=-4879+2.62*j,x=1417.9+(z+4883.3)*.088;
+    field([x+1.42,z],[x+5.03,z-.33],[x+1.64,z+2.6],[x+5.25,z+2.27],.082,'r13Granite');
+    strip([[x+1.42,z],[x+5.03,z-.33]],.059,'line',.084);
+  }
   // East lake entrance mosaic and the path leaving the arch. The walk
   // underneath it remains at grade, not raised onto the bridge.
-  field([1455.1,-4713],[1468.3,-4723.6],[1464,-4702],[1477,-4712.5],.083,'lakeEdge');
+  field([1455.1,-4713],[1468.3,-4723.6],[1464,-4702],[1476,-4712.5],p=>eastSurface(p)+.001,'lakeEdge');
+  strip([eastReturn[0],eastReturn[1],[1463.94,-4701.75]],5.45,'lakeEdge',eastSurface);
+  strip([eastReturn[0],[1471.5,-4711.2]],4.1,'lakeEdge',eastSurface);
+  // Curved red inlay around the square grey landing (seen southbound).
   for(let j=0;j<6;j++){
-    const x=1466+j*1.35,z=-4720.1+j*1.71;
-    strip([[x-8.2,z+6.35],[x-2,z+1.55],[x+4.4,z-3.4]],.46,'brick',.086);
+    const arc=Array.from({length:15},(_,i)=>{
+      const theta=.13+i*.086,r=5.83+j*.47;
+      return [1459.14+r*Math.cos(theta),-4715.8+r*Math.sin(theta)];
+    });
+    strip(arc,j%5===0?.32:.082,'lakeBand',p=>eastSurface(p)+.004);
+  }
+  for(let j=0;j<13;j++){
+    const x=1463.1+j*.65;
+    strip([[x,-4710.18],[x+4,-4713.66]],.037,'path',p=>eastSurface(p)+.003);
   }
   strip([[1424.5,-4758],[1422.4,-4711.9],[1420.1,-4662.1]],4.5,'lakeEdge',.081);
-  strip([[1422.4,-4711.9],[1432.1,-4718.3],[1441.5,-4720.4],[1449.8,-4718.8],[1465.3,-4706.6]],
-    [5,4.3,4.3,4.3,5.1],'lakeEdge',.082);
-  strip([[1423.7,-4806.8],[1426.1,-4814.2],[1425.9,-4827.4],[1422.6,-4830.1],
+  strip(eastReturn.slice(1),[5.1,4.3,4.3,4.3,4.3,4.3,5],'lakeEdge',eastSurface);
+  strip([[1423.7,-4806.8],[1426.1,-4814.2]],3.7,'slabs',.081);
+  strip([[1425.9,-4827.4],[1422.6,-4830.1],
     [1417.9,-4883.3],[1414.7,-4905],[1414.3,-4911.2],[1414.8,-4913.3],[1416.6,-4916.5]],
-    [3.4,4.7,4.7,5,5.7,5.4,4.9,4.9,4],'slabs',.081);
+    [4.7,5,5.7,5.4,4.9,4.9,4],'slabs',.081);
+}
+
+// Keep the existing four road centrelines. The source's nominal widths
+// otherwise leave two long grass strips between the bridge and the kerbs.
+export function boaiLanes(p,strip){
+  const key=p[0].join();
+  if(key==='1400.8,-4758.4'||key==='1406.6,-4648.6'&&p.at(-1)[1]===-4758.1){
+    strip(p,11.1,'road',.05,3);
+    return true;
+  }
+  if(key==='1410.8,-4818.6'&&p[1][1]===-4830.3||key==='1388.1,-4924.6'){
+    strip(p,11.22,'road',.05,3);
+    return true;
+  }
+  return false;
 }
 
 // Replace only the corresponding part of each old strip. Keep the long
 // connecting ways intact and share the existing bank network.
 export function parkSideWalk(p,w,strip){
   const key=p[0].join();
+  if(key==='1471.5,-4711.2'&&p.at(-1)[0]===1465.7)return true;
+  if(key==='1465.3,-4706.6'&&p[1]?.[0]===1449.8)return true;
   if(key==='1387.7,-4758.8'&&p[1]?.[1]===-4663.3){
     strip([p[0],[1385.9,-4754],[1384.2,-4725],[1383,-4691],[1381.75,-4663.3]],
       [4.3,5,5.1,5.1,5.2],'lakeEdge',.081);

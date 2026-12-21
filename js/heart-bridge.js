@@ -1,3 +1,4 @@
+import {eastRise} from './east-lake.js';
 import survey from '../data/preview-landmarks.js';
 import {terraceHeight} from './west-lake-terrace.js';
 
@@ -13,7 +14,7 @@ const rise=d=>{
   const t=d/lengths.at(-1),arch=Math.sin(Math.PI*t);
   // The November 2025 lower-road view shows an open bay beneath the
   // concrete girder. Preserve both landing levels and the west approach.
-  return terraceHeight*t+2.8*arch+1.8*arch*arch;
+  return terraceHeight*t+2.8*arch+1.8*arch*arch+eastRise*Math.max(0,1-d/42)**2;
 };
 export const heartBridgeLevel=(i,t)=>rise(lengths[i-1]+t*(lengths[i]-lengths[i-1]));
 

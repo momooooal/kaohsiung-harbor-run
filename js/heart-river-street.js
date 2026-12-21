@@ -17,6 +17,7 @@ const span=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
 // Mapped median planting, not the river-side path. The three Tongmeng 3rd
 // Road rows are OSM 751873650–652. The park frontage is 751873655.
 const palms=new Map([
+  ['1426.6,-4647.3',[-Infinity,Infinity]],['1509,-4653.1',[-Infinity,1582]],
   ['-177.3,-4417.3',[-Infinity,Infinity]],['15.1,-4376',[-Infinity,Infinity]],
   ['100.5,-4349.1',[-Infinity,Infinity]],['727.3,-4537.6',[835,Infinity]]
 ]);
@@ -68,6 +69,12 @@ export function heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree}){
       const f=side===0?width/44:1-width/44;
       const a=point(0,side),b=point(1,side);
       slab([a,b,point(1,f),point(0,f),a],.146,side===0?0x656360:0xa59f91);
+      if(side===1){
+        // Northbound slab bands, thin red kerb and white rails, Jan 2026.
+        panel(point(0,f+.004),point(1,f+.004),.165,.038,.086,0xa54237);
+        for(let i=1;i<17;i++)panel(point(i/17,1),point(i/17,f),.151,.008,.028,0x77766f);
+        for(const q of [.952,.976])panel(point(0,q),point(1,q),.151,.008,.026,0x797770);
+      }
       if(side===0){
         // The dark aggregate strip is level with the other bridge footway.
         panel(point(0,f-.004),point(1,f-.004),.165,.038,.086,0xba5845);

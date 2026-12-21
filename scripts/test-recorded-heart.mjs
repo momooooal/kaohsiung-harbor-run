@@ -57,7 +57,17 @@ for(let i=1;i<anchors.length;i++){
 }
 const high=decks.filter(Boolean);
 assert(high.length>19);
-assert(high.every(d=>d.span.id==='71001369'));
+const landing=high.filter(d=>d.span.id==='east-landing');
+assert(landing.length>=8);
+assert(high.every(d=>d.span.id==='71001369'||landing.includes(d)));
+const toe=high.filter(d=>d.span.id==='71001369').at(-1);
+assert(Math.abs(.132+toe.height(0)-(.14+landing[0].height(0)))<1e-6);
+assert(Math.abs(.14+landing.at(-1).height(1)-.082)<1e-6);
+for(const d of landing){
+  assert(d.height(0)>=d.height(1));
+  assert(Math.abs(d.height(1)-d.height(0))<.06*d.len);
+  assert(Math.abs(d.height(.5)+.14-run.eastSurface([(d.a[0]+d.b[0])/2]))<1e-6);
+}
 assert(Math.max(...high.map(d=>d.height(.5)))>4);
 assert.equal(zones.filter(s=>s==='願景橋延伸').length,joinIndex-forkIndex);
 assert.equal(recordedAdvice('東西湖跨路拱橋').modes.bike.status,'dismount');

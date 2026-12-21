@@ -1,5 +1,5 @@
 import {c24Pavement} from './c24-platforms.js?v=transfer21';
-import {recordedPaving,parkSideWalk} from './heart-run-surfaces.js';
+import {recordedPaving,parkSideWalk,boaiLanes} from './heart-run-surfaces.js?v=eastarch21';
 import {boaiPavement} from './boai-walk.js?v=dashun22';
 import {centralFootways} from './central-street-edges.js?v=minsheng21';
 import {boulevardGround} from './zhongshan-boulevard.js?v=lingya16';
@@ -424,7 +424,7 @@ export function streetGround(parent,points){
   if(near.has(key(1294,-278)))libraryTurnGround(quad);
   if(near.has(key(1360,-5100))){
     boaiPavement(quad,finish);
-    recordedPaving(quad,strip,finish);
+    recordedPaving(quad,strip,finish,materials);
     c24Pavement(quad,finish);
   }
   if(near.has(key(985,126))||near.has(key(1112,-54)))exhibitionGround(quad,finish,materials);
@@ -441,6 +441,7 @@ export function streetGround(parent,points){
   if(near.has(key(2010,696))||near.has(key(2372,1190)))shihjiaStreetGround(quad,strip);
   if(near.has(key(1976,644)))zhengqinParkingGround(quad,strip);
   for(const [kind,w,n,s,p] of groundRoads){
+    if(kind==='road'&&boaiLanes(p,strip))continue;
     if(kind==='road'&&starRoad(p,strip))continue;
     if(kind==='path'){
       if(greenwayWalk(p,w,quad,strip))continue;

@@ -38,7 +38,8 @@ import {libraryPlaza} from './library-plaza.js';
 import {surfaceTexture} from './daylight.js';
 import streets from '../data/route-streets.js';
 import survey from '../data/preview-landmarks.js';
-import {heartBridgeLevel} from './heart-bridge.js';
+import {archFrame} from './heart-arch-frame.js';
+import {heartBridgeLevel} from './heart-bridge.js?v=eastarch21';
 import {terraceHeight,westLakeTerrace} from './west-lake-terrace.js';
 import {buildRouteDecks} from './route-decks.js?v=lakeview16';
 import {whaleWalkEdge} from './whale-trackside.js';
@@ -48,7 +49,7 @@ import {lakeBankWalk} from './lake-bank-walk.js?v=rivergrove16';
 import {lakeRelief} from './lake-relief.js';
 import {boaiStreet,northDashunSignal} from './boai-walk.js?v=dashun22';
 import {stationSquare} from './aozihdi-street.js?v=lakerun21';
-import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js?v=r13space16';
+import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js?v=eastarch21';
 import {restroomShellKeys} from './panhua-restroom.js';
 import {westLakeShore} from './west-lake-shore.js?v=lakeview16';
 import {panhuaBridges} from './panhua-bridges.js?v=lakeview16';
@@ -272,9 +273,10 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     drawVisionBridge({nearby,key,group,panel,beam,P});
     // Trees flanking the paved landing are off the surveyed walking lines.
     for(const [x,z,scale,h] of [[1337.7,-4729.3,.95,terraceHeight],[1351,-4724.4,.88,0]])tree(x,z,scale,1.12,h);
+    if(nearby.has(key(...f.heartWalk[5])))archFrame(f.heartWalk,{group,beam,P,panel,tree,slab});
     for(let i=1;i<f.heartWalk.length;i++){
       const a=f.heartWalk[i-1],b=f.heartWalk[i],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
-      // Only the western approach has a recent close-up of its wearing surface.
+      // Retain the detailed linework on the western approach.
       const westApproach=i>=f.heartWalk.length-4;
       const lateral=(p,s)=>[p[0]+s*dz/len,p[1]-s*dx/len];
       const edge=(p,end,s)=>{
@@ -285,7 +287,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
       const left=edge(a,i-1,-2.25),right=edge(a,i-1,2.25);
       const ring=[left,right,edge(b,i,2.25),edge(b,i,-2.25),left];
       const level=t=>heartBridgeLevel(i,t);
-      slab(ring,.132,westApproach?0x555755:0x927b68,p=>(p===left||p===right)?level(0):level(1));
+      slab(ring,.132,westApproach?0x555755:0x555655,p=>(p===left||p===right)?level(0):level(1));
       const deckPoint=(t,s,h)=>P(lateral(mix(a,b,t),s),h+level(t));
       if(westApproach){
         for(const sign of [-1,1])for(let j=0;j<6;j++){

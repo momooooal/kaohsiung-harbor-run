@@ -2,7 +2,8 @@ import {recordingFor} from './gpx.js?v=lakerun21';
 import {readTrack} from './recording-track.js';
 import {stationsAlong} from './preview-course.js';
 import survey from '../data/preview-landmarks.js';
-import {heartBridgeLevel} from './heart-bridge.js';
+import {heartBridgeLevel} from './heart-bridge.js?v=eastarch21';
+import {eastReturn,eastSurface} from './east-lake.js';
 
 // Dec 20. The download is the only source of recorded positions & distances.
 // Corridor controls are in the same east/south metres as route-streets.
@@ -23,8 +24,6 @@ const northZebra=[[1372.9,-5137],[1368.4,-5136.1],[1352,-5132.6],[1340.6,-5130.3
 const arch=survey.features.heartWalk.line;
 const westBank=[[1381.75,-4663.3],[1380.2,-4662.5],[1367.4,-4655.1],[1336.7,-4644.1],
   [1300.7,-4637.2],[1281.9,-4636.7],[1264.6,-4644],[1250.3,-4652.9],[1245.6,-4655.7]];
-const eastReturn=[[1469.2,-4713.8],[1465.3,-4706.6],[1449.8,-4718.8],[1441.5,-4720.4],
-  [1432.1,-4718.3],[1422.4,-4711.9]];
 const eastPavement=[[1424.5,-4758],[1426.6,-4761],[1424.9,-4805.6],[1426.1,-4814.2],
   [1425.9,-4827.4],[1422.6,-4830.1],[1417.9,-4883.3],[1414.7,-4905],
   [1414.3,-4911.2],[1414.8,-4913.3],[1416.6,-4916.5],[1415.3,-4935.6],[1413.5,-4936.6]];
@@ -131,7 +130,12 @@ export function recordedHeart(saved,track,project) {
   leg(383,'西湖長橋南端',range(193,200));
   leg(395,'西湖景觀橋',range(201,217));
   leg(413,'東西湖跨路拱橋',arch.slice(0,-1).reverse().map((q,j)=>({p:v(q),deck:bridgeEdge(arch.length-1-j)})));
-  leg(421,'東湖橋頭',[...eastReturn,[1423,-4725.2]]);
+  const landing=eastReturn.map((b,i)=>{
+    const a=eastReturn[i-1]??arch[0],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+    return {p:v(b),deck:{span:{id:'east-landing',width:3.6},a,b,len,dx:dx/len,dz:dz/len,
+      height:t=>eastSurface([a[0]+t*dx])-.14}};
+  });
+  leg(421,'東湖橋頭',[...landing,[1423,-4725.2]]);
   leg(428,'博愛橋東側',eastPavement.slice(0,3));
   leg(440,'博愛一路東側',[...eastPavement.slice(3),{p:old[253]},254]);
   leg(455,'馬拉松世界門市附近',[255]);
@@ -164,7 +168,7 @@ export function recordedHeart(saved,track,project) {
   };
   return {origin:0,main:path,mainLengths,full,fullLengths,source,forkIndex,joinIndex,
     north:forkIndex+5,decks:splice(decks,insert.map(()=>undefined)),zones:splice(zones,insert.map(()=>'願景橋延伸')),
-    progress,anchors,distanceM:track.distanceM};
+    eastSurface,progress,anchors,distanceM:track.distanceM};
 }
 
 // Only previously walked, matching edges inherit an audit. In particular,

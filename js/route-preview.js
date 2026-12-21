@@ -157,14 +157,14 @@ export function mountPreview(data,route,sectionId){
     if(home==='central-52')stationModule=await import('./r9-visit.js?v=r9-9');
     if(nearbyScene)course=previewCourse({...route,geometry:audit.route.geometry});
     if(route.variantId==='heart-5'){
-      heartModule=await import('./recorded-heart.js?v=lakerun21');
+      heartModule=await import('./recorded-heart.js?v=eastarch21');
       recording=await heartModule.heartTrack();
     }
     const entry=(await import('../data/preview-clearance.js')).default[nearbyScene?'central-scenery':route.variantId];
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=lakerun21'));({mappedSurroundings}=await import('./preview-surroundings.js?v=lakerun21'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=lingya16'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=eastarch21'));({mappedSurroundings}=await import('./preview-surroundings.js?v=eastarch21'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=lingya16'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -516,6 +516,9 @@ export function mountPreview(data,route,sectionId){
   }
   const startSurface=harbor?harborStartSurface(scene,full,fullLengths,origin,fullLengths.at(-1)):null;
   function groundContact(i,p,direction){
+    if(heartRun&&!visit&&deckEdges[toFull(i)]?.span.id==='east-landing'){
+      return {weight:1,level:heartRun.eastSurface([p.x])};
+    }
     if(heart&&!visit&&p.z< -5135){
       return {weight:clamp((-p.z-5135)/5,0,1),level:.097};
     }
@@ -523,8 +526,7 @@ export function mountPreview(data,route,sectionId){
     // the generic 140 mm deck height. Leave the ramps and decks alone.
     if(heart&&!visit&&!deckEdges[toFull(i)]&&!terraceEdges[toFull(i)]&&p.x>1180){
       const westLake=p.z> -4758.7&&p.z< -4626;
-      const eastWalk=p.x>1410&&p.z< -4807;
-      if(westLake||eastWalk||p.z< -4807)return {weight:1,level:.084};
+      if(westLake||p.z< -4807)return {weight:1,level:.084};
       if(p.z>=-4807&&p.z<=-4758.7&&p.x>1382)return {weight:1,level:.146};
     }
     if(heart&&!visit&&p.x> -157&&p.x<1146&&p.z< -4280&&
