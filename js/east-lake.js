@@ -23,11 +23,11 @@ export function eastLake({P,tree,panel,beam,slab}){
   const chalk=0xe9e8dd,stone=0xafa99b,top=eastSurface([1460]);
   // A solid stem is visible from both directions and can shorten the
   // chase camera's boom. Avoid facing the broad tree sprite into the lens.
-  function treeWell(x,z,k,ground){
+  function treeWell(x,z,k,ground,width=.99){
     const top=[x+.14,z-.12];
     beam(P([x,z],ground),P(top,ground+3.29),.122,0x6e5d4d);
     for(const d of [-1,1])beam(P(top,ground+1.86),P([x+.69*d,z+.45*d],ground+3.21),.081,0x735e4e);
-    tree(x,z,k,.99,ground+2.32,.5,true);
+    tree(x,z,k,width,ground+2.32,.5,true);
   }
   const edge=river.outer[0],from=edge.findIndex(([x,z])=>x===1426&&z===-4761);
   if(from<0)return;
@@ -140,8 +140,11 @@ export function eastLake({P,tree,panel,beam,slab}){
   // Far approach, keeping the towpath below the span unobstructed.
   panel([1514.6,-4692.7],[1524.3,-4706],top/2,top,5.58,0x9d9787);
   panel([1514.6,-4692.7],[1510.7,-4685.9],top/2,top,5.58,0x9d9787);
+  // Narrow crown at the inside bend. Keep the stem at the edge of
+  // the landing, clear of the reverse view up the deck.
+  treeWell(1456,-4725,1.16,.047+eastLevel(1456),.67);
   for(const [x,z,k] of [[1471.3,-4722.5,1.15],[1451,-4707,1.26],[1469.49,-4706.4,.84],
-    [1440,-4729,1.14],[1456,-4725,1.16],[1433,-4710,1.12]]){
+    [1440,-4729,1.14],[1433,-4710,1.12]]){
     treeWell(x,z,k,.047+eastLevel(x));
   }
   for(const [x,z,k] of [[1476,-4671,1.22],[1489,-4673,1.36],[1499,-4688,1.07],

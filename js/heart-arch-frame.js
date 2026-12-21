@@ -1,5 +1,5 @@
 import {heartBridgeLevel} from './heart-bridge.js?v=eastarch21';
-import {eastLake} from './east-lake.js';
+import {eastLake} from './east-lake.js?v=bridgeview21';
 
 // Bo'ai Road, not the long crossing over the lake. The white portal is
 // on the eastern curve. Look underneath from the two lower walks: there
@@ -106,11 +106,19 @@ export function archFrame(line,{P,group,beam,panel,tree,slab}){
     for(let j=0;j<8;j++)beam(P(p,.18+j*.21),P(p,.27+j*.21),.084,0xe5b852);
   }
   for(const [x,z,k,w] of [
-    [1374.5,-4761.1,1.36,1.38],[1364,-4753.1,1.08,.73],[1377.9,-4746,1.04,1.13],
+    [1374.5,-4761.1,1.36,1.15],[1364,-4754.3,1.32,.73],[1377.9,-4746,1.04,1.13],
     [1365,-4736,1.32,1.31],[1355,-4759.1,.98,1.22],[1380,-4735.8,1.17,1.23],
-    [1428,-4752,1.29,1.09],[1428.64,-4741.3,1.21,1.12],[1420.09,-4733,1.2,1.13],
-    [1437,-4736.4,1.33,1.32],[1441.8,-4748.5,1.11,1.31],[1457,-4740,1.14,1.53]
+    [1428.64,-4741.3,1.21,1.12],[1420.09,-4733,1.2,1.13],
+    [1437,-4736.4,1.33,1.01],[1442,-4749.3,1.11,.94],[1457,-4740,1.14,1.38]
   ])tree(x,z,k,w);
+  // The cabinet-side tree grows north of the deck. A full-height rotating
+  // trunk here used to intersect the east curve in the reverse chase view.
+  const fork=P([1427.85,-4755.38],2.54);
+  beam(P([1427.91,-4755.22],.04),fork,.152,0x665f4e);
+  for(const [dx,dz,h] of [[-.72,-.37,4.04],[.61,-.42,4.23],[.38,.48,3.86]]){
+    beam(fork,P([1427.85+dx,-4755.38+dz],h),.086,0x655c4c);
+  }
+  tree(1427.85,-4755.85,1.15,.68,3.14,.5,true);
   // Barrier-free width is not inferred here. Curb planting and the
   // bike docks along the inner edge stop before the park junction.
   const edge=z=>[1419.38-(z+4712)*.049,z];

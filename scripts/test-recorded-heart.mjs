@@ -7,6 +7,10 @@ import {recordingFor} from '../js/gpx.js';
 import {measureTrack} from '../js/recording-track.js';
 import {recordedHeart,recordedAdvice} from '../js/recorded-heart.js';
 import clearance from '../data/preview-clearance.js';
+import landmarks from '../data/preview-landmarks.js';
+import {archFrame} from '../js/heart-arch-frame.js';
+import {lakeRelief} from '../js/lake-relief.js';
+import {westLakeShore} from '../js/west-lake-shore.js';
 
 const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const id='heart-5';
@@ -73,4 +77,29 @@ assert.equal(zones.filter(s=>s==='願景橋延伸').length,joinIndex-forkIndex);
 assert.equal(recordedAdvice('東西湖跨路拱橋').modes.bike.status,'dismount');
 assert.equal(recordedAdvice('博愛橋東側').modes.wheelchair.status,'unverified');
 assert.throws(()=>recordedHeart(survey,measureTrack([track.points.slice().reverse()]),project));
-console.log('Heart: 501 ordered fixes, independent landings, progress, arch and optional span OK');
+// Look both ways on the elevated walk. Camera-facing tree quads can
+// intersect the head or camera even if their roots clear the centreline.
+globalThis.THREE=ctx.THREE;
+globalThis.document={createElement:()=>({getContext:()=>({fillRect(){}})})};
+THREE.TextureLoader.prototype.load=()=>new THREE.Texture();
+const nothing=()=>{},crowns=[];
+const fixtures={P:([x,z],y)=>new THREE.Vector3(x,y,z),beam:nothing,panel:nothing,slab:nothing,
+  group:()=>({add:nothing}),key:nothing,nearby:{has:()=>true},
+  tree(x,z,s=1,w=1,y=0,anchor=.5,crown=false){
+    const h=(6.6+Math.abs(Math.round(x+z))%3)*s;
+    crowns.push({x,z,y,top:y+h*(crown ? .56 : 1),radius:h*.87*w*Math.max(anchor,1-anchor)});
+  }};
+archFrame(landmarks.features.heartWalk.line,fixtures);
+westLakeShore(fixtures);
+lakeRelief(fixtures);
+assert(crowns.length>40);
+for(const seg of high.filter(d=>d.span.id==='71001369')){
+  for(const tree of crowns){
+    const distance=Math.max(0,Math.min(seg.len,(tree.x-seg.a[0])*seg.dx+(tree.z-seg.a[1])*seg.dz));
+    const level=.132+seg.height(distance/seg.len);
+    if(tree.y>level+2.05||tree.top<level)continue;
+    const gap=Math.hypot(seg.a[0]+distance*seg.dx-tree.x,seg.a[1]+distance*seg.dz-tree.z);
+    assert(gap-tree.radius>1,'tree crosses bridge view at '+[tree.x,tree.z]);
+  }
+}
+console.log('Heart: 501 ordered fixes, independent landings, progress, arch tree clearance and optional span OK');

@@ -102,7 +102,16 @@ export function westLakeShore({nearby,key,group,beam,panel,P,tree}){
   const sign=at(73,-2.0);
   panel(sign,[sign[0]+.1,sign[1]],.48,.85,.12,0x737c75);
   panel([sign[0]-.04,sign[1]-.35],[sign[0]+.05,sign[1]+.35],1.50,1.30,.11,0xb6b9ad);
-  for(const [m,side,scale] of [[46,4.1,.84],[69.6,2.3,1.04],[73,-3.20,.55]])tree(...at(m,side),scale);
+  for(const [m,side,scale] of [[46,4.1,.84],[73,-3.20,.55]])tree(...at(m,side),scale);
+  // South-facing view from the low path, Nov 2025. The mature tree
+  // rises between the path and fascia, with its branches above the deck.
+  const foot=at(65.4,2.02),fork=at(65.3,1.97);
+  beam(P(foot,0),P(fork,7.78),.29,0x877f72);
+  for(const d of [-1,1]){
+    beam(P(fork,6.89),P(at(65.3+d*1.26,1.35),8.58),.14,0x766c5d);
+    beam(P(foot,.58),P(at(65.4+d*.54,2.16),.09),.154,0x796b5a);
+  }
+  tree(...at(65.3,1.2),1.21,1.14,7.83,.5,true);
 
   // Rectangular concrete girders directly under the *existing* curved
   // skywalk (OSM 71001369), with bearings and piers on its grassy west
