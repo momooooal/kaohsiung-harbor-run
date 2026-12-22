@@ -5,6 +5,8 @@ import {panhuaApproach} from '../data/panhua-approach.js';
 import {stationExitById} from '../data/station-exits.js';
 import {gymBay} from './gym-shopfront.js?v=ask2';
 
+import {parkDoors} from './wang-park-doors.js';
+
 const vector=([x,z])=>new THREE.Vector3(x,0,z);
 const approach=(id,label,join,points,level,caution)=>({
   id,label,join,points,stop:label,serviceOnly:true,
@@ -47,7 +49,10 @@ export function heartApproaches(saved,project){
 // The shop's local frame is shared with gym-shopfront. Approach on red
 // brick, stop between the middle and south piers before the glass.
 export function harborApproaches(run,saved){
-  const walks=[];
+  const walks=parkDoors.map(({id,label,line,note,modes})=>{
+    const [join,...points]=line.map(vector);
+    return {...approach(id,label,join,points,.092,note),directions:note,modes};
+  });
   // From the NE landing, take the marked transverse crossing (see
   // binhaiEastGround), then follow the original public apron north.
   // Stop in front of the inbound sign, before the queue dividers.
@@ -118,7 +123,7 @@ export function serviceGates(points,lengths,walks){
       if(join.distanceTo(foot)>.85)continue;
       const add=d=>{
         if(!gates.some(g=>g.id===walk.id&&Math.abs(g.at-d)<1)){
-          gates.push({id:walk.id,walk,at:d,foot,entrance:walk.points.at(-1),
+          gates.push({id:walk.id,walk,modes:walk.modes,at:d,foot,entrance:walk.points.at(-1),
             via:join===walk.secondJoin?[walk.join]:[]});
         }
       };

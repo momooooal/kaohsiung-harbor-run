@@ -1,4 +1,4 @@
-import {reminderState} from './service-paths.js?v=ask2';
+import {reminderState} from './service-paths.js?v=doors6a';
 import {stationExitById} from '../data/station-exits.js';
 import {mapsUrl,openingHours} from './recommendations.js';
 
@@ -39,6 +39,9 @@ export function essentials(place,mode,gate){
     case 'shihjia':case 'kaixuan':case 'hamasen':
       return '開站期間。'+resource.display.fee.replace('；','，')+(gate?.note||'')+
         (mode==='bike'?'請先停車。':mode==='wheelchair'&&gate?.station==='R6'?'僅到站外。':'');
+    case 'park-office-toilet':case 'park-g-toilet':
+      return resource.display.fee+'時段未公布，單車請牽行。'+
+        (p.poiId==='park-g-toilet'?'G 棟側門有高差。':'由宿舍巷到辦公室旁，門檻待確認。');
     case 'decathlon':note=resource.display.fee+resource.display.condition;break;
     case 'exhibition':note='廁所不另收費，管制區依展會規定。';break;
     case 'ferry':return resource.display.fee+'開放時段看現場公告。過街後到候船室入口外，入內請循廁所指標。';

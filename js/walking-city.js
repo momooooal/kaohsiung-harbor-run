@@ -10,7 +10,8 @@ import {binhaiStreetShell} from './binhai-east-frontage.js';
 import {formerPlantFootprints} from '../data/shihjia-zhongshan-aprons.js';
 import {walkingScenery} from './walking-scenery.js?v=cseven16';
 import {northBase} from './xinguang-north.js';
-import {addRouteArchitecture} from './route-architecture.js?v=pier20';
+import {addRouteArchitecture} from './route-architecture.js?v=doors6a';
+import {dormitory,parkDoors} from './wang-park-doors.js';
 import {walkingCorridors,streetShells} from './walking-corridors.js?v=run-arcade';
 import infill from '../data/walking-infill.js';
 import environment from '../data/walking-environment.js';
@@ -67,6 +68,7 @@ export function walkingCity(start=0, contextOnly=false, replaced=shihjiaSchoolFo
     return [5.9+Math.abs(x*13+z*7)%4*2.85,points];
   })).filter(([,points])=>!replaced.has(points[0].join())&&points[0].map(Math.round).join()!==shihjiaTowerKey&&!stationFootprints.has(points[0].join())&&!undergroundBuildings.has(points[0].join())).map(record=>contextOnly?binhaiStreetShell(record):record);
   const detailLegs=routePoints?[{path:routePoints.map(p=>[p.x,p.z])}]:legs;
+  if(contextOnly&&routePoints?.some(p=>Math.hypot(p.x-2010,p.z-696)<60))detailLegs.push({path:parkDoors[0].line.slice(5,11)});
   const centerArchitecture=addRouteArchitecture(scene,contextOnly?buildings.filter(([,ring])=>!northBase(ring)):buildings,detailLegs,profiles,contextOnly);
   let coffee=null;
   if(contextOnly){
@@ -78,7 +80,7 @@ export function walkingCity(start=0, contextOnly=false, replaced=shihjiaSchoolFo
   }
   buildings.forEach(([h,points,kind],i)=>{
     if(['hall','shelter','station-entry','rail-museum'].includes(kind)||detailedFerryBuildings.has(points[0].join()))return;
-    const [x,z]=points[0],parkHouse=h===8&&Math.hypot(x-1980,z-716)<76;
+    const [x,z]=points[0],parkHouse=h===8&&(Math.hypot(x-1980,z-716)<76||dormitory(x,z));
     const arcade=contextOnly&&northBase(points);
     const record=mappedBuilding(points[0]);
     if(!kind&&!profiles.has(points[0].join()))h=mappedHeight(record,h);

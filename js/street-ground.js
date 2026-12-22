@@ -76,6 +76,8 @@ export {uncoveredRoadRuns} from './road-ownership.js';
 
 // Road edges meet at their bisectors. Vertices carry world-metre UVs so pavement
 // does not stretch at long segments. Existing detailed street surfaces sit above.
+import {parkDoorGround} from './wang-park-doors.js';
+
 export function streetGround(parent,points){
   const batches=new Map(),textures=new Map(),materials=new Map(),near=new Set();
   const key=(x,z)=>Math.floor(x/125)+','+Math.floor(z/125);
@@ -439,6 +441,7 @@ export function streetGround(parent,points){
   if(near.has(key(2445,1300))||near.has(key(1936,1481)))kaixuanLinkGround(quad,strip);
   if(near.has(key(1710,1534)))dreamTimesGround(quad,strip);
   if(near.has(key(2010,696))||near.has(key(2372,1190)))shihjiaStreetGround(quad,strip);
+  if(near.has(key(2010,696)))parkDoorGround(strip);
   if(near.has(key(1976,644)))zhengqinParkingGround(quad,strip);
   for(const [kind,w,n,s,p] of groundRoads){
     if(kind==='road'&&boaiLanes(p,strip))continue;

@@ -1,4 +1,4 @@
-import {serviceOverlay} from './service-overlay.js?v=ask3';
+import {serviceOverlay} from './service-overlay.js?v=doors6a';
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
@@ -91,7 +91,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     const gate=overlay?.gate(p.poiId);
     dialog.querySelector('.visit-entrance').textContent = gate?.station?
       gate.note+(gate.station==='R6'?' B1 置物櫃在 1、2 號出口附近。':''):lobby ?
-      entrance.replace(/[。.]$/,'')+'。一樓門廳外，按 ↓ 可原路走回 C9。' : directions;
+      entrance.replace(/[。.]$/,'')+'。一樓門廳外，按 ↓ 可原路走回 C9。' : gate?.walk?.directions || directions;
     dialog.querySelector('.visit-hours').textContent = openingHours(p,resource,'開放時段請先詢問。');
     dialog.querySelector('details')?.remove();
     menu.replaceChildren(); reply.textContent = '';

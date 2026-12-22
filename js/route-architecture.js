@@ -1,5 +1,6 @@
 // Building outlines and terrain data are documented in DATA-SOURCES.md.
 // All facade and roof sections are visual interpretations in local east/south metres.
+import {dormitory} from './wang-park-doors.js';
 import relief from '../data/walking-relief.js';
 import {streetShells} from './walking-corridors.js';
 import {isChenggongShopFace} from './chenggong-frontage.js';
@@ -136,7 +137,7 @@ export function addRouteArchitecture(scene, buildings, legs, profiles, coffeeInt
     }
     if(kind==='terminal'||(x>-2085&&x<-1935&&z>-1115&&z<-1040)||
        (x===2017&&z===1360)||Math.hypot(x+1505,z+1288)<5)continue;
-    const lodge=height===8&&Math.hypot(x-1980,z-716)<76;
+    const lodge=height===8&&(Math.hypot(x-1980,z-716)<76||dormitory(x,z));
     const warehouse=kind==='warehouse', seed=Math.abs(Math.round(x*37+z*19));
     const edges=p.map((a,i)=>frame(a,p[(i+1)%p.length],p)).filter(e=>e?.faces&&e.path.dist<46);
     for(const {len,box,path,siteA,siteB} of edges){

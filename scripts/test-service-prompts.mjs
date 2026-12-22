@@ -72,11 +72,15 @@ const portals=stationPortals(previewCourse(route).coordinates,i=>fullLengths[lan
 const join=p=>nearestDistance(main,mainLengths,new THREE.Vector3(p.x,0,p.z));
 addStationGates(sets,harbor,portals,join(sidewalk),join(zebraStart),entranceApron);
 for(const list of sets.values()){
-  for(const id of ['terminal','exhibition','gym','ice','ferry','ruh5','decathlon','hamasen'])
+  for(const id of ['park-office-toilet','park-g-toilet','terminal','exhibition','gym','ice','ferry','ruh5','decathlon','hamasen'])
     assert.ok(list.some(g=>g.id===id),id);
   assert.ok(list.every(g=>g.at>=0&&g.foot&&g.entrance));
 }
 const choose=(at,mode='walk',dir=1,path=main)=>gatesInReach(sets.get(path),at,dir,mode,()=>true)[0]?.gate;
+assert.equal(choose(420).id,'park-office-toilet');
+assert.equal(choose(460).id,'park-g-toilet');
+assert.equal(choose(483,'walk',-1).id,'park-g-toilet');
+assert.notEqual(choose(460,'wheelchair').id,'park-g-toilet');
 assert.equal(choose(215).exitId,'R7-1');
 assert(choose(215).foot.distanceTo(choose(215).entrance)>4);
 assert.equal(choose(215,'wheelchair').exitId,'R7-3');
