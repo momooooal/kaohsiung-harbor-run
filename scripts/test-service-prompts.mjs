@@ -72,7 +72,7 @@ const portals=stationPortals(previewCourse(route).coordinates,i=>fullLengths[lan
 const join=p=>nearestDistance(main,mainLengths,new THREE.Vector3(p.x,0,p.z));
 addStationGates(sets,harbor,portals,join(sidewalk),join(zebraStart),entranceApron);
 for(const list of sets.values()){
-  for(const id of ['park-office-toilet','park-g-toilet','terminal','exhibition','gym','ice','ferry','ruh5','decathlon','hamasen'])
+  for(const id of ['park-office-toilet','park-g-toilet','dreammall','coral','terminal','exhibition','gym','ice','ferry','ruh5','decathlon','hamasen'])
     assert.ok(list.some(g=>g.id===id),id);
   assert.ok(list.every(g=>g.at>=0&&g.foot&&g.entrance));
 }
@@ -89,6 +89,10 @@ assert.equal(choose(1290,'walk',-1).exitId,'R6-3');
 assert.notEqual(choose(1270).at,choose(1290,'walk',-1).at);
 assert.equal(choose(1280,'wheelchair').detour,choose(1500,'wheelchair',1,full).at);
 assert.equal(choose(1280,'wheelchair').exitId,'R6-1');
+assert.equal(choose(2098).id,'dreammall');
+assert.equal(choose(2156,'walk',-1).id,'dreammall');
+assert.equal(choose(7275).id,'coral');
+assert.equal(choose(7320,'walk',-1).id,'coral');
 assert.equal(choose(10368).id,'ice');
 assert.equal(choose(10393,'walk',-1).id,'ferry');
 assert.equal(choose(11650,'wheelchair'),undefined);

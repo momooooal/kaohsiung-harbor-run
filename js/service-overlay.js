@@ -1,4 +1,4 @@
-import {reminderState} from './service-paths.js?v=doors6a';
+import {reminderState} from './service-paths.js?v=doors6b';
 import {stationExitById} from '../data/station-exits.js';
 import {mapsUrl,openingHours} from './recommendations.js';
 
@@ -39,6 +39,8 @@ export function essentials(place,mode,gate){
     case 'shihjia':case 'kaixuan':case 'hamasen':
       return '開站期間。'+resource.display.fee.replace('；','，')+(gate?.note||'')+
         (mode==='bike'?'請先停車。':mode==='wheelchair'&&gate?.station==='R6'?'僅到站外。':'');
+    case 'dreammall':return '導引到時代大道側大門。營業時間內，1 樓停車通道旁有免費廁所。'+(mode==='bike'?'單車請先停放。':'');
+    case 'coral':return '一樓棚下白色牆面。公廁免費，開放時段依現場公告。';
     case 'park-office-toilet':case 'park-g-toilet':
       return resource.display.fee+'時段未公布，單車請牽行。'+
         (p.poiId==='park-g-toilet'?'G 棟側門有高差。':'由宿舍巷到辦公室旁，門檻待確認。');
@@ -122,7 +124,7 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     selection=stamp;reading=id;
     const types=serviceTypes(place);
     const kind=['changing','shower','storage','snack','water','toilet'].find(t=>types.includes(t))||'door';
-    get('.note-body b').textContent=atDoor?'已到入口':question[kind];
+    get('.note-body b').textContent=atDoor?(id==='dreammall'?'已到商場入口':'已到入口'):question[kind];
     get('.note-body strong').textContent=place.name;
     get('.service-tags').innerHTML=badges(types);
     get('.note-body p').textContent=essentials(place,mode,gate);
@@ -216,7 +218,7 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     const exit=stationExitById.get(options.get(id)?.gate.exitId);
     const gate=options.get(id)?.gate;
     const entrance=gate?.entrance;
-    const destination=id==='ferry'&&entrance?{coordinates:[22.61-entrance.z/110750,120.29+entrance.x/102820]}:pin||place.p;
+    const destination=(id==='ferry'||gate?.walk?.directions)&&entrance?{coordinates:[22.61-entrance.z/110750,120.29+entrance.x/102820]}:pin||place.p;
     const url=mapsUrl(exit?{coordinates:[exit.lat,exit.lon]}:destination,true);
     nav.hidden=!url;if(url)nav.href=url;
     extra.hidden=launch.hidden&&nav.hidden;

@@ -1,4 +1,4 @@
-import {serviceOverlay} from './service-overlay.js?v=doors6a';
+import {serviceOverlay} from './service-overlay.js?v=doors6b';
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';

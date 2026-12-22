@@ -26,7 +26,7 @@ import {chenggongSouthFootprints} from './chenggong-south.js';
 import {surfaceTexture} from './daylight.js';
 import {streetFrontages} from './street-frontages.js?v=transfer21';
 import streets from '../data/route-streets.js';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=doors6a';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=doors6b';
 import {theatreKey} from './r9-park-features.js';
 import {addRouteArchitecture} from './route-architecture.js?v=doors6a';
 import {courtShells} from './heart-run-court.js?v=shennong21';
