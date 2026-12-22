@@ -116,6 +116,29 @@ assert.equal(choose(420).id,'park-office-toilet');
 assert.equal(choose(460).id,'park-g-toilet');
 assert.equal(choose(483,'walk',-1).id,'park-g-toilet');
 assert.notEqual(choose(460,'wheelchair').id,'park-g-toilet');
+// Check both GPX options in the actual wall frames. The apron ends
+// outside the wood deck (d=3.02) and the path goes around the last
+// handrail post (s=5.53,d=1.72) before reaching the foot of the steps.
+for(const path of [main,full]){
+  const a=choose(420,'wheelchair',1,path);
+  assert.equal(a.id,'park-office-toilet');
+  assert.equal(a.walk.pin,'木平台前');
+  assert.ok(((a.entrance.z-773)*3-(a.entrance.x-1851)*7)/Math.hypot(3,7)>4);
+  const g=choose(483,'walk',-1,path);
+  assert.equal(g.id,'park-g-toilet');
+  assert.ok(g.walk.wheelLimit);
+  assert.equal(g.walk.pin,'階梯前');
+  for(const p of g.walk.points.slice(-4)){
+    const x=p.x-2006.49,z=p.z-737.76,len=Math.hypot(4.34,12.05);
+    const s=(4.34*x+12.05*z)/len,d=(4.34*z-12.05*x)/len;
+    assert.ok(d>2.3||s>6.2);
+  }
+  const foot=sets.get(path).find(g=>g.id==='coral').at;
+  const coral=choose(foot+29,'wheelchair',-1,path);
+  assert.equal(coral.id,'coral');
+  assert.equal(coral.walk.pin,'入口外');
+  assert.ok((201.9-coral.entrance.x)*.89443+(-976.74-coral.entrance.z)*.44721>1.3);
+}
 assert.equal(choose(215).exitId,'R7-1');
 assert(choose(215).foot.distanceTo(choose(215).entrance)>4);
 assert.equal(choose(215,'wheelchair').exitId,'R7-3');

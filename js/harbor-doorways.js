@@ -17,9 +17,9 @@ export const harborDoors=[
    wheelStop:{end:threshold,label:'時代大道側大門外',pin:'大門外',modes:['wheelchair','bike'],
      note:'導引到時代大道側玻璃門外。門檻及館內無階動線未確認。多功能廁所在 1 樓綠區靠紅區交界、停車場通道旁。'},
    note:'從時代大道側進入藍鯨館 1 樓，往右到 STUDIO A 旁的廁所通道口。請依館內指標入內。'},
-  {id:'coral',label:'珊瑚礁群一樓公廁',level:.112,
+  {id:'coral',label:'珊瑚礁群一樓公廁入口外',level:.112,pin:'入口外',
    line:[[192,-973],[195.52,-975],coral(0,4),coral(0,1.35)],
-   note:'走一樓棚下六角磚廣場，在白色牆面公廁入口前停下。請留意開放時段。'}
+   note:'從一樓棚下六角磚廣場，走到白牆上有男女及輪椅圖示的入口外。金屬收邊高差及內側轉彎淨寬未確認。'}
 ];
 
 export function harborDoorModels({nearby,key,panel,P,beam,group}){
@@ -163,23 +163,47 @@ export function harborDoorModels({nearby,key,panel,P,beam,group}){
     face(s,-.09,1.39,w,.18,2.62,tile);
   for(const s of [-4.32,6.32])face(s,-4,3.35,.16,8,6.5,tile);
   face(1,-7.92,3.35,10.8,.16,6.5,tile);
+  // Use the main recess bearing the three pictograms. The purpose of
+  // the smaller adjacent door is unknown.
   for(const [s,w] of [[0,2.98],[4.56,1.3]]){
-    face(s,-1.32,1.39,w,.18,2.6,0x777470);
-    for(const sign of [-1,1])face(s+sign*w/2,-.65,1.39,.12,1.34,2.6,0xa4a2a0);
+    face(s,-1.32,1.39,w,.18,2.6,0x898781);
     face(s,-.6,2.67,w,1.39,.1,0x82807b);
-    face(s,-.65,.094,w,1.4,.048,0x474644);
+    face(s,-.65,.089,w,1.4,.048,0x474644);
+    if(s){
+      for(const sign of [-1,1])face(s+sign*w/2,-.65,1.39,.12,1.34,2.6,0xa4a2a0);
+    }
   }
   for(const s of [-4.33,-1.53,1.52,3.9,5.23,6.32])face(s,.01,3.35,.021,.015,6.45,joint);
   for(const y of [2.71,4.62,6.59])face(1,.01,y,10.8,.018,.027,joint);
-  for(const s of [-1.19,1.19])face(s,-1.203,1.26,.50,.059,2.28,0x3b3939);
-  for(const y of [.49,.85,1.21,1.57,1.93,2.29])face(0,-1.207,y,1.84,.054,.012,0x93918c);
-  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=128;
-  const ctx=canvas.getContext('2d');ctx.fillStyle='#282f33';ctx.font='bold 69px sans-serif';
-  ctx.textAlign='center';ctx.fillText('男女廁',128,93);
+  // Metal strip between the hexagonal paving and darker interior tiles.
+  // Stop both modes on the apron. No inferred sill height or cubicles.
+  face(0,.024,.115,2.96,.055,.009,0xb9b8b2);
+  for(const y of [.52,.94,1.36,1.78,2.2])face(0,-1.216,y,2.93,.016,.012,0xafaca6);
+  for(let i=-2;i<=2;i++)face(i*.61,-1.216,1.36,.014,.016,2.48,0xafaca6);
+  for(const k of [-1,1]){
+    face(k*1.48,-.65,1.34,.1,1.31,2.44,k<0?0x604e39:0x423737);
+    for(const d of [-1.18,-.11])face(k*1.4,d,1.36,.18,.093,2.49,0xe9e6dc);
+    face(k*1.4,-.65,2.49,.18,1.16,.18,0xe9e6dc);
+    face(k*.98,-1.185,1.67,.27,.04,.19,0x32383b);
+    face(k*.98,-1.157,1.67,.12,.02,.022,0xd7dcda);
+  }
+  face(3.28,.065,2.05,.14,.12,.14,0xb95134);
+  const canvas=document.createElement('canvas');canvas.width=384;canvas.height=196;
+  const ctx=canvas.getContext('2d');ctx.fillStyle=ctx.strokeStyle='#20252a';
+  function circle(x,y,r,stroke=false){
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(stroke)ctx.stroke();else ctx.fill();
+  }
+  for(const x of [60,165])circle(x,32,18);
+  ctx.fillRect(24,58,72,48);ctx.fillRect(32,102,23,77);ctx.fillRect(65,102,23,77);
+  ctx.beginPath();ctx.moveTo(146,58);ctx.lineTo(184,58);ctx.lineTo(208,142);ctx.lineTo(122,142);ctx.fill();
+  ctx.fillRect(149,141,12,38);ctx.fillRect(169,141,12,38);
+  circle(267,30,18);ctx.lineWidth=15;circle(265,132,43,true);
+  ctx.beginPath();ctx.moveTo(268,56);ctx.lineTo(277,109);ctx.lineTo(329,109);ctx.lineTo(352,159);
+  ctx.lineTo(373,154);ctx.moveTo(269,75);ctx.lineTo(323,75);ctx.stroke();
   const map=new THREE.CanvasTexture(canvas);
   const mat=new THREE.MeshBasicMaterial({map,transparent:true});
   mat.addEventListener('dispose',()=>map.dispose());
-  const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.24,.62),mat);
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(.93,.475),mat);
   const [x,z]=coral(2.52,.036);sign.rotation.y=Math.atan2(-.89443,-.44721);
-  sign.position.set(x,1.76,z);group(x,z).add(sign);
+  sign.position.set(x,1.68,z);group(x,z).add(sign);
 }

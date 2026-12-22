@@ -1,4 +1,4 @@
-import {reminderState} from './service-paths.js?v=lobby7b';
+import {reminderState} from './service-paths.js?v=sills7c';
 import {stationExitById} from '../data/station-exits.js';
 import {mapsUrl,openingHours} from './recommendations.js';
 
@@ -45,10 +45,10 @@ export function essentials(place,mode,gate){
       if(mode==='wheelchair')return '只到大門外，門檻未確認。多功能廁所在 1 樓綠區停車通道旁。請於營業時間洽服務台。';
       if(mode==='bike')return '導引到大門外。請先停車，營業時間內步行入館。';
       return '營業時間內可使用免費廁所。從時代大道側進門右轉，到藍鯨館 1 樓 STUDIO A 旁通道口。';
-    case 'coral':return '一樓棚下白色牆面。公廁免費，開放時段依現場公告。';
+    case 'coral':return '一樓棚下，白牆有輪椅圖示。免費，時段依公告。只到門外，門檻高差待確認。';
     case 'park-office-toilet':case 'park-g-toilet':
       return resource.display.fee+'時段未公布，單車請牽行。'+
-        (p.poiId==='park-g-toilet'?'G 棟側門有高差。':'由宿舍巷到辦公室旁，門檻待確認。');
+        (p.poiId==='park-g-toilet'?'G 棟西側有階梯。':'只到木平台前。平台邊緣有高差，無階入口待確認。');
     case 'decathlon':note=resource.display.fee+resource.display.condition;break;
     case 'exhibition':note='廁所不另收費，管制區依展會規定。';break;
     case 'ferry':return resource.display.fee+'開放時段看現場公告。過街後到候船室入口外，入內請循廁所指標。';
@@ -129,7 +129,8 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     selection=stamp;reading=id;
     const types=serviceTypes(place);
     const kind=['changing','shower','storage','snack','water','toilet'].find(t=>types.includes(t))||'door';
-    const arrival={dreammall:['bike','wheelchair'].includes(mode)?'已到商場大門外':'已到一樓廁所通道口',hakka:'已到館前階梯','antai-wc':mode==='wheelchair'?'已到公廁前庭':'已到公廁入口外'};
+    const arrival={coral:'已到公廁入口外','park-office-toilet':'已到木平台前','park-g-toilet':'已到入口階梯前',
+      dreammall:['bike','wheelchair'].includes(mode)?'已到商場大門外':'已到一樓廁所通道口',hakka:'已到館前階梯','antai-wc':mode==='wheelchair'?'已到公廁前庭':'已到公廁入口外'};
     get('.note-body b').textContent=atDoor?(arrival[id]||'已到入口'):id==='hakka'?'想找文物館入口嗎？':question[kind];
     get('.note-body strong').textContent=place.name;
     get('.service-tags').innerHTML=badges(types);

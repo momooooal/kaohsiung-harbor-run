@@ -6,8 +6,8 @@ import {stationExitById} from '../data/station-exits.js';
 import {gymBay} from './gym-shopfront.js?v=ask2';
 
 import {heartDoors} from './heart-doorways.js?v=apron7a';
-import {harborDoors} from './harbor-doorways.js?v=lobby7b';
-import {parkDoors} from './wang-park-doors.js';
+import {harborDoors} from './harbor-doorways.js?v=sills7c';
+import {parkDoors} from './wang-park-doors.js?v=sills7c';
 
 const vector=([x,z])=>new THREE.Vector3(x,0,z);
 const approach=(id,label,join,points,level,caution)=>({

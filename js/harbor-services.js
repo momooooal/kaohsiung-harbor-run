@@ -1,4 +1,4 @@
-import {serviceOverlay} from './service-overlay.js?v=lobby7b';
+import {serviceOverlay} from './service-overlay.js?v=sills7c';
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
@@ -123,11 +123,21 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
           const note=/[。！？]$/.test(s.publicNote)?s.publicNote:s.publicNote+'。';
           reply.textContent=[note,resource.display?.condition||s.restrictions].filter(Boolean).join(' ');
         }else reply.textContent=[condition,s.type==='water' ? '是否需消費、是否收費，請以現場答覆為準。' : resource.display?.fee].filter(Boolean).join(' ');
-        if(overlay&&p.poiId==='dreammall'&&s.type==='toilet'){
-          reply.textContent='藍鯨館為一般廁所。多功能廁所在另一側的 1 樓綠區，靠紅區交界、停車場通道旁。';
+        const park=overlay&&['park-office-toilet','park-g-toilet'].includes(p.poiId);
+        const coral=overlay&&p.poiId==='coral';
+        if(overlay&&s.type==='toilet'&&(park||coral||p.poiId==='dreammall')){
           const plan=document.createElement('a');
-          plan.href=currentMode==='wheelchair'?'https://www.dreammall.com.tw/static/web/styles/img/service.webp':'https://www.dreammall.com.tw/files/FLOORGUIDE/202307_1F.png';
-          plan.textContent=currentMode==='wheelchair'?'館方無障礙設施圖 ↗':'館方一樓平面圖 ↗';
+          if(coral){
+            plan.href='https://kpmc.com.tw/newslist/accessible_facilities/';
+            plan.textContent='高流無障礙設施 ↗';
+          }else if(park){
+            plan.href='https://static.wixstatic.com/media/b85db7_51423059d42d49bc92c2d2d8269bdb3b~mv2.jpg';
+            plan.textContent='園方設施位置圖 ↗';
+          }else{
+            reply.textContent='藍鯨館為一般廁所。多功能廁所在另一側的 1 樓綠區，靠紅區交界、停車場通道旁。';
+            plan.href=currentMode==='wheelchair'?'https://www.dreammall.com.tw/static/web/styles/img/service.webp':'https://www.dreammall.com.tw/files/FLOORGUIDE/202307_1F.png';
+            plan.textContent=currentMode==='wheelchair'?'館方無障礙設施圖 ↗':'館方一樓平面圖 ↗';
+          }
           plan.target='_blank';plan.rel='noopener noreferrer';
           reply.append(document.createElement('br'),plan);
         }

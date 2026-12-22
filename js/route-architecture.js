@@ -1,6 +1,6 @@
 // Building outlines and terrain data are documented in DATA-SOURCES.md.
 // All facade and roof sections are visual interpretations in local east/south metres.
-import {dormitory} from './wang-park-doors.js';
+import {dormitory} from './wang-park-doors.js?v=sills7c';
 import relief from '../data/walking-relief.js';
 import {streetShells} from './walking-corridors.js';
 import {isChenggongShopFace} from './chenggong-frontage.js';
