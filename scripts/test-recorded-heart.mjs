@@ -25,6 +25,7 @@ assert(!/<(?:[^:>]+:)?(?:extensions|time|hr|cad|atemp|speed)>/i.test(xml));
 const line=[...xml.matchAll(/<trkpt lat="([\d.]+)" lon="([\d.]+)"><ele>([-\d.]+)<\/ele><\/trkpt>/g)];
 assert.equal(line.length,501);
 const track=measureTrack([line.map(([,a,b])=>[+a,+b])]);
+assert.equal(recordingFor(id).recordedDistanceM,5170);
 assert(Math.abs(track.distanceM-5175.05983)<.001);
 assert(Math.abs(measureTrack([[track.points[0],track.points[500]]]).distanceM-61.035)<.01);
 const ctx=vm.createContext({});

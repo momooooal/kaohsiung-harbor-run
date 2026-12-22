@@ -11,6 +11,7 @@ export const recordings = [
   {
     id: 'heart-5', path: '/gpx/heart-5', title: '愛河之心願景橋線',
     file: 'kaohsiung-heart-vision-bridge-20261220.gpx', background: 'heart-map.json',
+    recordedDistanceM: 5170,
     date: '2026.12.20', type: '往返', start: '凹子底站北側', end: '凹子底站附近',
     journey: '凹子底 → 願景橋周邊 → 凹子底',
     note: '起點和終點都在凹子底站一帶，兩點相距約 61 公尺。周邊地點不一定在實跑軌跡上。',
@@ -102,7 +103,11 @@ export function mountGpx(catalog, track = recordings[0]) {
     ]);
     if (signal.aborted) return;
     const { points, segments, distanceM } = readTrack(xml);
-    byId('distance-km').textContent = (distanceM / 1000).toFixed(2);
+    // Show the confirmed run distance while keeping map positions on the full GPX.
+    const displayM = track.recordedDistanceM ?? distanceM;
+    const displayScale = distanceM ? displayM / distanceM : 1;
+    const totalKm = (displayM / 1000).toFixed(2);
+    byId('distance-km').textContent = totalKm;
     byId('gpx-size').textContent = Math.ceil(new Blob([xml]).size / 1024) + ' KB';
     const bounds = L.latLngBounds(points.map(([lat, lng]) => [lat, lng]));
     map = L.map('gpx-map', {
@@ -192,10 +197,11 @@ export function mountGpx(catalog, track = recordings[0]) {
       const t = b[2] === a[2] ? 1 : (m - a[2]) / (b[2] - a[2]);
       const p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
       position.setLatLng([p[0], p[1]]);
-      byId('route-progress').value = m;
-      byId('route-progress').setAttribute('aria-valuetext', (m / 1000).toFixed(2) + ' 公里');
-      byId('progress-value').textContent =
-        (m / 1000).toFixed(2) + ' / ' + (distanceM / 1000).toFixed(2) + ' 公里';
+      const shownM = m * displayScale;
+      const currentKm = (shownM / 1000).toFixed(2);
+      byId('route-progress').value = shownM;
+      byId('route-progress').setAttribute('aria-valuetext', currentKm + ' 公里');
+      byId('progress-value').textContent = currentKm + ' / ' + totalKm + ' 公里';
       if (pan && !map.getBounds().pad(-0.12).contains([p[0], p[1]]))
         map.panTo([p[0], p[1]], { animate: false });
     };
@@ -331,8 +337,8 @@ export function mountGpx(catalog, track = recordings[0]) {
       map.closePopup();
       fit();
     };
-    byId('route-progress').max = distanceM;
-    byId('route-progress').oninput = (e) => progress(e.target.value, true);
+    byId('route-progress').max = displayM;
+    byId('route-progress').oninput = (e) => progress(e.target.valueAsNumber / displayScale, true);
     byId('go-start').onclick = () => {
       map.closePopup();
       progress(0, false);
