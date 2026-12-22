@@ -126,6 +126,20 @@ assert.equal(choose(1280,'wheelchair').detour,choose(1500,'wheelchair',1,full).a
 assert.equal(choose(1280,'wheelchair').exitId,'R6-1');
 assert.equal(choose(2098).id,'dreammall');
 assert.equal(choose(2156,'walk',-1).id,'dreammall');
+// Same GPX access, distinct first-floor corridor and outdoor stopping point.
+for(const path of [main,full]){
+  const join=sets.get(path).find(g=>g.id==='dreammall').at;
+  const walk=choose(join-33,'walk',1,path),outside=choose(join+25,'wheelchair',-1,path);
+  assert.equal(walk.id,'dreammall');
+  assert.equal(outside.at,walk.at);
+  assert.equal(outside.id,walk.id);
+  assert.ok(walk.walk.portal.distanceTo(outside.entrance)<.001);
+  assert.ok(walk.entrance.distanceTo(outside.entrance)>8);
+  assert.deepEqual(walk.walk.points.slice(0,outside.walk.points.length),outside.walk.points);
+  assert.equal(choose(join-33,'bike',1,path).entrance,outside.entrance);
+  assert.equal(choose(join-33,'cane',1,path).entrance,walk.entrance);
+  assert.equal(choose(join-33,'run',1,path).entrance,walk.entrance);
+}
 assert.equal(choose(7275).id,'coral');
 assert.equal(choose(7320,'walk',-1).id,'coral');
 assert.equal(choose(10368).id,'ice');

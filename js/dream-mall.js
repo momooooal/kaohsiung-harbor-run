@@ -54,7 +54,13 @@ function buildMall(){
   function plainWalls(ring,bottom,top,wall,cap){
     for(let i=0;i<ring.length;i++){
       const a=ring[i],b=ring[(i+1)%ring.length];
-      quad(at(a,bottom),at(a,top),at(b,top),at(b,bottom),wall);
+      if(ring===northGlass&&i===5){
+        // Gate 1 only. The recessed frame and interior are in harbor-doorways.
+        const length=Math.hypot(b[0]-a[0],b[1]-a[1]),centre=(1752-a[0])/(b[0]-a[0]);
+        wallPanel(a,b,0,centre-1.52/length,bottom,top,wall);
+        wallPanel(a,b,centre+1.52/length,1,bottom,top,wall);
+        wallPanel(a,b,centre-1.52/length,centre+1.52/length,3.04,top,wall);
+      }else quad(at(a,bottom),at(a,top),at(b,top),at(b,bottom),wall);
     }
     roof(ring,top,cap);
   }

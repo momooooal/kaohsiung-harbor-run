@@ -6,7 +6,7 @@ import {stationExitById} from '../data/station-exits.js';
 import {gymBay} from './gym-shopfront.js?v=ask2';
 
 import {heartDoors} from './heart-doorways.js?v=apron7a';
-import {harborDoors} from './harbor-doorways.js';
+import {harborDoors} from './harbor-doorways.js?v=lobby7b';
 import {parkDoors} from './wang-park-doors.js';
 
 const vector=([x,z])=>new THREE.Vector3(x,0,z);
@@ -15,19 +15,19 @@ const approach=(id,label,join,points,level,caution)=>({
   floor:()=>level,advice:mode=>(mode==='bike'?'請下車牽行。':'')+caution
 });
 
-function doorWalk({id,label,line,note,modes,nearby,wheelStop,wheelLimit,level=.092}){
+function doorWalk({id,label,line,note,modes,nearby,wheelStop,wheelLimit,portal,pin,level=.092}){
   const [join,...points]=line.map(vector);
-  const walk={...approach(id,label,join,points,level,note),directions:note,modes,nearby,wheelLimit};
+  const walk={...approach(id,label,join,points,level,note),directions:note,modes,nearby,wheelLimit,pin,portal:portal&&points[line.indexOf(portal)-1]};
   if(wheelStop){
     const end=line.indexOf(wheelStop.end);
     if(end<1||end>=line.length-1)throw Error('Invalid service stop '+id);
     walk.wheel={...approach(id,wheelStop.label,join,points.slice(0,end),level,wheelStop.note),
-      modes:['wheelchair'],directions:wheelStop.note,pin:wheelStop.pin,nearby};
+      modes:wheelStop.modes||['wheelchair'],directions:wheelStop.note,pin:wheelStop.pin,nearby};
   }
   return walk;
 }
 
-// Use the scene's local pavement frames. Stop outside the doors, never at
+// Use the scene's local pavement frames. Stop at the verified approach, never at
 // a business centroid. The raw tracks and public map are not changed.
 export function heartApproaches(saved,project){
   const centre=project(marathonShopFront.entrance);
@@ -153,7 +153,7 @@ export function serviceGates(points,lengths,walks){
 export function gatesInReach(gates,at,dir,mode,open){
   const result=new Map();
   for(const entry of gates){
-    const wheel=mode==='wheelchair'&&entry.walk?.wheel;
+    const wheel=entry.walk?.wheel?.modes.includes(mode)&&entry.walk.wheel;
     const gate=wheel?{...entry,walk:wheel,modes:wheel.modes,entrance:wheel.points.at(-1)}:entry;
     const gap=Math.abs(gate.at-at),ahead=(gate.at-at)*dir;
     if(gap>72||gate.modes&&!gate.modes.includes(mode)||!open(gate.at))continue;

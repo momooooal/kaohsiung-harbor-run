@@ -5,10 +5,18 @@ function facade(x,z,tx,tz){
 }
 const mall=facade(1752,1565.41,.9643,-.2649);
 const coral=facade(201.9,-976.74,.44721,-.89443);
+// Approach on the public walk between planters. Gate 1, then turn right
+// beside the blue column into the passage next to STUDIO A. The green-zone
+// multipurpose toilet is in a different building, beyond this survey.
+const threshold=mall(0,1.35);
 export const harborDoors=[
-  {id:'dreammall',label:'夢時代時代大道側大門',level:.067,
-   line:[[1748.39,1558.31],mall(-.6,5.7),mall(0,3.48),mall(0,1.22)],
-   note:'沿落客灣後方鋪面到時代大道側大門。入館後依指標前往 1 樓停車通道旁的廁所。'},
+  {id:'dreammall',label:'夢時代藍鯨館 1 樓廁所通道口',level:.075,
+   line:[[1748.39,1558.31],mall(-.6,5.7),mall(0,3.48),threshold,mall(0,-1.8),
+     mall(0,-4.65),mall(-.3,-5.55),mall(-1.15,-6.08),mall(-2.2,-6.18),mall(-5.56,-6.18)],
+   portal:threshold,pin:'通道口',modes:['walk','run','cane'],
+   wheelStop:{end:threshold,label:'時代大道側大門外',pin:'大門外',modes:['wheelchair','bike'],
+     note:'導引到時代大道側玻璃門外。門檻及館內無階動線未確認。多功能廁所在 1 樓綠區靠紅區交界、停車場通道旁。'},
+   note:'從時代大道側進入藍鯨館 1 樓，往右到 STUDIO A 旁的廁所通道口。請依館內指標入內。'},
   {id:'coral',label:'珊瑚礁群一樓公廁',level:.112,
    line:[[192,-973],[195.52,-975],coral(0,4),coral(0,1.35)],
    note:'走一樓棚下六角磚廣場，在白色牆面公廁入口前停下。請留意開放時段。'}
@@ -23,15 +31,27 @@ export function harborDoorModels({nearby,key,panel,P,beam,group}){
   if(nearby.has(key(...mall(0,0)))){
     // Keep both original rows of palms and the separate taxi island.
     const {face,post}=frame(mall),silver=0xb1ae9f;
-    face(0,.10,3,16,.20,5.96,0x2b3b44);
+    for(const k of [-1,1])face(k*4.76,.11,1.55,6.46,.20,2.99,0x2b3b44);
+    face(0,.11,4.56,16,.2,3.05,0x2b3b44);
     for(let i=-4;i<=4;i++){
       const u=i*1.56;
+      face(u,.31,4.85,1.5,.12,1.83,0x688089);
+      if(Math.abs(i)<2)continue;
       face(u,.25,1.76,1.46,.12,3.36,i%2?0x354d56:0x455b62);
       face(u,.29,1.84,1.52,.10,.09,silver);
       face(u-.75,.31,1.81,.08,.12,3.44,silver);
-      face(u,.31,4.85,1.5,.12,1.83,0x688089);
     }
     for(const u of [-4.68,0,4.68]){
+      if(!u){
+        for(const k of [-1,1]){
+          face(2.21*k,.41,1.55,1.37,.07,2.99,0x344951);
+          face(2.21*k,.46,1.13,1.37,.06,.084,0x5496bb);
+          face(1.52*k,.12,1.55,.092,.74,3.02,silver);
+        }
+        face(0,.28,3.1,3.21,.48,.2,silver);
+        face(0,.16,.073,2.98,.29,.008,0x817c71);
+        continue;
+      }
       face(u,.35,1.55,2.98,.14,2.96,0x1b2b33);
       for(const d of [-.71,.71]){
         face(u+d,.43,1.53,1.34,.06,2.78,0x425b62);
@@ -49,6 +69,87 @@ export function harborDoorModels({nearby,key,panel,P,beam,group}){
       face(s,3.14,.246,w,2.56,.36,0x938a76);
       face(s,3.14,.49,w-.25,2.31,.31,0x707839);
     }
+    // Public concourse. Floor guides locate the WC mouth, not the cubicles
+    // beyond. The defunct 1F tax counter lettering is deliberately omitted.
+    const side=(s,a,b,y,h,t,c)=>panel(mall(s,a),mall(s,b),y,h,t,c);
+    const tile=0xede4cf,dark=0x635244,wall=0xe4dacf;
+    face(0,-6.5,.041,20,13.4,.064,tile);
+    face(0,-6.5,4.76,20,13.4,.22,0xf3ecd9);
+    for(let i=-9;i<=9;i++)side(i,-13,-.58,.074,.002,.013,0xb1a594);
+    for(let i=1;i<=12;i++)face(0,-i,.074,20,.014,.002,0xb1a594);
+    face(0,-.46,.077,6,1.36,.008,0x454147);
+    for(const d of [-4.79,-7.7])face(0,d,.078,19.8,.34,.007,dark);
+    side(1.9,-12,-1.2,.078,.007,.30,dark);
+    for(const d of [-1.3,-3.7,-6.1,-8.5,-11.6])for(const s of [-5,-1.5,2.8,6.3]){
+      face(s,d,4.635,.39,.28,.027,0x948c79);face(s,d,4.612,.29,.19,.025,0xfffae5);
+    }
+    post(3.45,-5.24,.07,4.67,.69,0x76afbb);
+    post(3.45,-5.24,.07,.26,.706,silver);
+    // Inner face of the door bank, seen from the return walk.
+    for(const sign of [-1,1]){
+      for(let i=0;i<3;i++){
+        const s=sign*(2.28+1.53*i);
+        face(s,-.09,1.59,1.43,.066,3.04,0x677f85);
+        face(s,-.144,1.12,1.43,.06,.086,0x64a7c4);
+        face(s+sign*.74,-.16,1.59,.086,.13,3.05,silver);
+        face(s+sign*.57,-.202,1.04,.04,.09,.54,0x393b39);
+      }
+      post(sign*6.34,-.45,.076,4.66,.46,tile);
+    }
+    face(0,-.084,3.78,12.4,.13,1.44,0x567581);
+    face(0,-.156,3.13,12.46,.14,.16,silver);
+    // Recessed passage on the right of the incoming pedestrian.
+    const x=-6.7;
+    side(x,-4.88,0,2.36,4.62,.26,wall);
+    side(x,-8.82,-7.52,2.36,4.62,.26,wall);
+    side(x,-7.52,-4.88,3.65,2.08,.26,wall);
+    side(x+.165,-7.52,-4.88,2.64,.11,.085,silver);
+    for(const d of [-4.91,-7.49]){
+      face(-8.3,d,1.38,3.15,.12,2.65,0xb5ad9b);
+      face(-8.3,d,.19,3.15,.15,.23,dark);
+    }
+    side(-9.84,-7.51,-4.89,1.36,2.7,.15,0x6c655d);
+    face(-8.32,-6.19,2.76,3.25,2.58,.16,wall);
+    for(let i=0;i<6;i++)side(-7.24-i*.45,-7.4,-5,.083,.014,.02,0x716754);
+    // A dispatch ledge and fluted base, with a clear path to the sign.
+    side(-4.49,-4.32,-1.1,.58,.99,.71,0xb59b78);
+    side(-4.49,-4.32,-1.1,1.103,.09,.91,tile);
+    side(-4.51,-4.38,-.88,2.65,.2,1.21,silver);
+    for(let i=0;i<20;i++)side(-4.116,-1.14-i*.16,-1.19-i*.16,.55,.85,.025,0xd2bfa0);
+    for(const [s,d] of [[-2.7,-2.02],[-2.7,-3.45]]){
+      for(let i=-2;i<=2;i++)side(s+i*.115,d-.51,d+.51,.51,.1,.083,0xc58f5e);
+      for(const k of [-1,1])face(s,d+k*.38,.28,.54,.10,.39,0x926949);
+    }
+    side(-6.38,-8.7,-7.96,1.19,2.18,.47,0xcebcaa);
+    for(const d of [-8.47,-8.19])side(-6.12,d-.065,d+.065,1.46,.14,.04,0xbb412e);
+    // Shop line across the transverse concourse. The glass corner is
+    // offset from the toilet corridor and wraps around the display cases.
+    face(0,-12.86,2.36,19.9,.25,4.64,0x928572);
+    side(9.83,-13,0,2.36,4.65,.22,wall);
+    for(let i=-3;i<=3;i++){
+      const s=i*2.78;
+      face(s,-10.97,1.79,2.73,.13,3.43,i<0?0x45575a:0x657472);
+      face(s,-10.8,3.99,2.8,.44,1.32,i<0?0x242323:0xe2d1b5);
+      face(s-1.37,-10.87,1.78,.055,.13,3.4,silver);
+      face(s,-10.43,.566,2.13,.66,.95,i<0?0xe5dbcd:0xae9271);
+      for(const delta of [-.62,0,.62]){
+        face(s+delta,-10.36,1.23,.38,.08,.29,0x141f29);
+        face(s+delta,-10.3,1.235,.34,.035,.25,0x7195aa);
+      }
+    }
+    function nameplate(a,b,y,width,height,text){
+      const c=document.createElement('canvas');c.width=512;c.height=160;
+      const ctx=c.getContext('2d');ctx.fillStyle='#24252a';ctx.fillRect(0,0,512,160);
+      ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='bold 85px sans-serif';ctx.fillText(text,256,110,465);
+      const texture=new THREE.CanvasTexture(c),material=new THREE.MeshBasicMaterial({map:texture});
+      material.addEventListener('dispose',()=>texture.dispose());
+      const label=new THREE.Mesh(new THREE.PlaneGeometry(width,height),material);
+      label.rotation.y=Math.atan2(a[1]-b[1],b[0]-a[0]);
+      label.position.set((a[0]+b[0])/2,y,(a[1]+b[1])/2);
+      group(label.position.x,label.position.z).add(label);
+    }
+    nameplate(mall(x+.172,-7.23),mall(x+.172,-5.13),3.14,2.07,.7,'男女廁');
+    nameplate(mall(-3,-10.53),mall(-6,-10.53),3.9,2.8,.76,'STUDIO A');
     // Dark paving joints, not a pedestrian crossing over the taxi lane.
     for(let i=0;i<7;i++)face(-1,1.05+i*1.07,.071,9,.14,.005,0x766f65);
   }

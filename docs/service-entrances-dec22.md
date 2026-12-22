@@ -32,3 +32,11 @@
 - 愛河之心原點位於湖區，非三民一號公園。2025-11 由[西側](https://www.google.com/maps/@?api=1&map_action=pano&pano=nkjAACADWkI8LIz7lNJF7A)經 N20mQsAdO4BUY-PJRluGGQ、tiMI4tOojTG7g9ifdL_Bng、J4ujCTFjkS83-uBUuKtahA、QdV-1BrUIfW9XyY05msojg [往東北](https://www.google.com/maps/@?api=1&map_action=pano&pano=tWCS88CrOqRzOYaEUgtIHA&heading=62)至 dcOiN1QMyayEZVvlUk2cFA。與 2020-10 湖心全景、[市府工程資料](https://pwbgis.kcg.gov.tw/construction/construction.aspx?id=7173)比對，只見湖畔綠地、步道、橋及擋牆。保留原服務資訊，停用指向定位點的導航，可查附近安泰里公廁。
 - 安泰里由龍心橋 2024-07 與同盟路 2026-01 [重慶街側](https://www.google.com/maps/@?api=1&map_action=pano&pano=XX2pPYDUJFjgJWfU57timA&heading=349)往西，經 S9fUNp8y-heoW3_3VFdAAg、ixrSBqhZn2ZSa_tazT_VYw、vx7NfJMwfeF2lsy47_0kQg、tTiNJrYKzMcEujE-nyyvyg 追至[引道口兩端降緣](https://www.google.com/maps/@?api=1&map_action=pano&pano=4Y710j_GBWVno_Kd0JuoFg&heading=303&pitch=14&fov=39)和前庭。修白色行穿線、過街兩端、矮牆及公廁外觀。[B 區公廁登錄](https://toiletmeow.com.tw/venue/vfdd71cf5949b/)不能證明每段通行條件。輪椅僅模擬至廣場，距步行停點尚約 4.7 公尺，缺入口轉折、門檻及降緣高差。
 - 客家文物館再由上列 2026-06 東側分別朝 193°、137° 看兩側高台，增設台基與欄杆。未看到完整坡道。[館方廁所資料](https://chakcg.kcg.gov.tw/cp.aspx?n=7666EF25EA3E92BD)未提供廣場到門口的無階證明。步行只到階梯前，輪椅不引導。
+
+
+正式站 d5731cd，步行及輪椅經引道至各自停點並回原接點。文物館步行折返，輪椅不導入階梯。園內原定位無入口導引。
+
+## 夢時代一樓
+
+- [時代大道對面 2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=Oy0M4beCJ5JXCFpdzkrULw&heading=171&fov=16)及同側 mOhwQNngfXNUObUX09cp3w（2024-04）辨認玻璃門、門側藍帶與前庭。1F 藍線選單見 2016-12、2018-12。[2018-12 門內回望](https://www.google.com/maps/@?api=1&map_action=pano&pano=q1V0IZoTCBMjpD3dWd7brw&heading=10)、轉向 194° 及[鄰點反看](https://www.google.com/maps/@?api=1&map_action=pano&pano=ECySMeTGHmRY7-jqO25Rxw&heading=308)確認右轉的廁所指示、柱列與通道。舊[退稅櫃台](https://www.dreammall.com.tw/service/tax)已遷，未當作現況。
+- [官方一樓圖](https://www.dreammall.com.tw/files/FLOORGUIDE/202307_1F.png)、[專櫃](https://www.dreammall.com.tw/brand/p/EGLvejdkgfaTmcZk)和[置物櫃說明](https://www.dreammall.com.tw/service/locker)比對藍鯨館 STUDIO A 旁廁所通道。步行從 2131.48 m 入門右轉，止於一般廁所通道口。開口、進深、柱距是場景估值。輪椅與單車只到玻璃門外。尚缺門檻量測與進門後到[綠區多功能廁所](https://www.dreammall.com.tw/static/web/styles/img/service.webp)的連續影像。兩處不可混用。

@@ -7,9 +7,9 @@ import {clipHarborStationTerrain} from './station-entrance.js?v=r7-2';
 import {harborStartSurface} from './harbor-start-surface.js?v=run-music';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
 import {nearbyWalks} from './nearby-walks.js';
-import {heartApproaches,harborApproaches,addStationGates,serviceGates,gatesInReach} from './service-paths.js?v=apron7a';
-import {serviceArrows} from './service-overlay.js?v=apron7a';
-import {harborServices, endpointActions} from './harbor-services.js?v=apron7a';
+import {heartApproaches,harborApproaches,addStationGates,serviceGates,gatesInReach} from './service-paths.js?v=lobby7b';
+import {serviceArrows} from './service-overlay.js?v=lobby7b';
+import {harborServices, endpointActions} from './harbor-services.js?v=lobby7b';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=r13dec16';
@@ -166,7 +166,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=apron7a'));({mappedSurroundings}=await import('./preview-surroundings.js?v=apron7a'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=doors6a'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=lobby7b'));({mappedSurroundings}=await import('./preview-surroundings.js?v=lobby7b'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=doors6a'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -431,8 +431,10 @@ export function mountPreview(data,route,sectionId){
     const label=returning?'沿原路返回跑步路線':visit?.pin?'按 ↑ 沿箭頭到'+visit.pin:visit||trip.onMain?'按 ↑ 沿箭頭到入口':'按 ↑ 沿跑線到轉入處';
     services.overlay.journey(id,step,label,mode);
     if(door){arrows.hide();return;}
-    if((visit||trip.onMain&&!trip.turn||trip.from!=null)&&!returning)
-      services.overlay.destination(trip,Math.abs(end-distance),camera);
+    if((visit||trip.onMain&&!trip.turn||trip.from!=null)&&!returning){
+      const gap=visit?.portal?lengths[visit.points.indexOf(visit.portal)+1]-distance:Math.abs(end-distance);
+      services.overlay.destination(trip,gap,camera);
+    }
     arrows.draw(distance,end,d=>{
       const {index,p,tangent}=poseAt(d,0);
       const contact=groundContact(index,p,tangent);
@@ -963,7 +965,9 @@ export function mountPreview(data,route,sectionId){
       const forecourt=heart&&!visit?clamp((-p.z-5119)/16,0,1):0;
       const longde=heart&&!visit?clamp((p.z+4929)/16,0,1)*clamp((-4847-p.z)/16,0,1):0;
       const grove=heart&&!visit?clamp((p.x-210)/35,0,1)*clamp((650-p.x)/45,0,1):0;
-      const shoulder=1.65-1.48*Math.max(market,arcade,westWalk,corridor,forecourt,longde,grove);
+      // Stay within the opening when crossing the double doors in either direction.
+      const lobby=visit?.portal?clamp((14-p.distanceTo(visit.portal))/6,0,1):0;
+      const shoulder=1.65-1.48*Math.max(market,arcade,westWalk,corridor,forecourt,longde,grove,lobby);
       camera.position.copy(target).addScaledVector(forward,-3.85).addScaledVector(right,shoulder);
       camera.position.y=target.y+1.18+pitch*2;
       let hit=obstruction(target,camera.position);

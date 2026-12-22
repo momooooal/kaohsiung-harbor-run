@@ -1,4 +1,4 @@
-import {serviceOverlay} from './service-overlay.js?v=apron7a';
+import {serviceOverlay} from './service-overlay.js?v=lobby7b';
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
@@ -100,9 +100,11 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       antai||museum ? p.address.replace(/。?$/,'。')+place.walk.directions : gate?.walk?.directions || directions;
     const entry=dialog.querySelector('.visit-entrance');
     if(overlay&&p.poiId==='heart')entry.textContent='龍德路 2 號是園區位置。園內公廁入口尚未確認。';
-    if(overlay&&currentMode==='wheelchair'&&place.walk){
-      const {wheelLimit,wheel}=place.walk;
-      if(wheelLimit||wheel)entry.textContent=wheelLimit||wheel.directions;
+    if(overlay&&place.walk){
+      const {wheelLimit,wheel,directions}=place.walk;
+      if(wheel?.modes.includes(currentMode))entry.textContent=wheel.directions;
+      else if(currentMode==='wheelchair'&&wheelLimit)entry.textContent=wheelLimit;
+      else if(directions&&!antai&&!museum)entry.textContent=directions;
     }
     dialog.querySelector('.visit-hours').textContent = antai?'公廁開放時段與收費請看現場公告。':
       museum?'館舍平常開放時間為'+resource.display.hours:openingHours(p,resource,'開放時段請先詢問。');
@@ -121,6 +123,14 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
           const note=/[。！？]$/.test(s.publicNote)?s.publicNote:s.publicNote+'。';
           reply.textContent=[note,resource.display?.condition||s.restrictions].filter(Boolean).join(' ');
         }else reply.textContent=[condition,s.type==='water' ? '是否需消費、是否收費，請以現場答覆為準。' : resource.display?.fee].filter(Boolean).join(' ');
+        if(overlay&&p.poiId==='dreammall'&&s.type==='toilet'){
+          reply.textContent='藍鯨館為一般廁所。多功能廁所在另一側的 1 樓綠區，靠紅區交界、停車場通道旁。';
+          const plan=document.createElement('a');
+          plan.href=currentMode==='wheelchair'?'https://www.dreammall.com.tw/static/web/styles/img/service.webp':'https://www.dreammall.com.tw/files/FLOORGUIDE/202307_1F.png';
+          plan.textContent=currentMode==='wheelchair'?'館方無障礙設施圖 ↗':'館方一樓平面圖 ↗';
+          plan.target='_blank';plan.rel='noopener noreferrer';
+          reply.append(document.createElement('br'),plan);
+        }
         if(guide&&s.type==='storage'&&s.fee&&!s.visitorAdvice&&!s.publicNote)
           reply.textContent=[s.restrictions,s.fee].filter(Boolean).join(' · ');
         if(p.poiId==='kaixuan'&&s.type==='toilet'&&enterStation){

@@ -3,7 +3,7 @@ import {steelTowerKey,chenggongApartmentHeight} from './chenggong-frontage.js';
 import buildings from '../data/distant-buildings.js';
 import {siweiProfile} from './siwei-junction.js';
 import {tongmengProfile} from './tongmeng-frontage.js';
-import {dreamMall,isDreamMallFootprint} from './dream-mall.js';
+import {dreamMall,isDreamMallFootprint} from './dream-mall.js?v=lobby7b';
 import {sanduoStationFootprint} from './sanduo-station-shell.js';
 
 // World coordinates are shared with street geometry. The mapped upper parts

@@ -1,4 +1,4 @@
-import {reminderState} from './service-paths.js?v=apron7a';
+import {reminderState} from './service-paths.js?v=lobby7b';
 import {stationExitById} from '../data/station-exits.js';
 import {mapsUrl,openingHours} from './recommendations.js';
 
@@ -41,7 +41,10 @@ export function essentials(place,mode,gate){
     case 'shihjia':case 'kaixuan':case 'hamasen':
       return '開站期間。'+resource.display.fee.replace('；','，')+(gate?.note||'')+
         (mode==='bike'?'請先停車。':mode==='wheelchair'&&gate?.station==='R6'?'僅到站外。':'');
-    case 'dreammall':return '導引到時代大道側大門。營業時間內，1 樓停車通道旁有免費廁所。'+(mode==='bike'?'單車請先停放。':'');
+    case 'dreammall':
+      if(mode==='wheelchair')return '只到大門外，門檻未確認。多功能廁所在 1 樓綠區停車通道旁。請於營業時間洽服務台。';
+      if(mode==='bike')return '導引到大門外。請先停車，營業時間內步行入館。';
+      return '營業時間內可使用免費廁所。從時代大道側進門右轉，到藍鯨館 1 樓 STUDIO A 旁通道口。';
     case 'coral':return '一樓棚下白色牆面。公廁免費，開放時段依現場公告。';
     case 'park-office-toilet':case 'park-g-toilet':
       return resource.display.fee+'時段未公布，單車請牽行。'+
@@ -126,7 +129,7 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     selection=stamp;reading=id;
     const types=serviceTypes(place);
     const kind=['changing','shower','storage','snack','water','toilet'].find(t=>types.includes(t))||'door';
-    const arrival={dreammall:'已到商場入口',hakka:'已到館前階梯','antai-wc':mode==='wheelchair'?'已到公廁前庭':'已到公廁入口外'};
+    const arrival={dreammall:['bike','wheelchair'].includes(mode)?'已到商場大門外':'已到一樓廁所通道口',hakka:'已到館前階梯','antai-wc':mode==='wheelchair'?'已到公廁前庭':'已到公廁入口外'};
     get('.note-body b').textContent=atDoor?(arrival[id]||'已到入口'):id==='hakka'?'想找文物館入口嗎？':question[kind];
     get('.note-body strong').textContent=place.name;
     get('.service-tags').innerHTML=badges(types);
@@ -159,7 +162,8 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
       const {foot,entrance}=item.gate;
       const junction=!item.final&&(item.gate.turn||foot.distanceTo(entrance)>28||
         place.p.poiId==='panhua-restroom'&&item.gap>16);
-      const point=junction?foot:entrance;
+      const portal=item.gate.walk?.portal;
+      const point=junction?foot:portal||entrance;
       projected.copy(point);projected.y+=2.25;projected.project(camera);
       if(Math.abs(projected.z)>1||Math.abs(projected.x)>.96||Math.abs(projected.y)>.98)continue;
       const x=(projected.x+1)*w/2,y=(1-projected.y)*h/2;
@@ -172,7 +176,7 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
       // nearby pins. Dismissing it restores the manual target.
       if(floating&&left-half<right+3&&y-(wide?62:45)<bottom+3)continue;
       const b=pinFor(place);
-      const caption=junction?'轉入':item.gate.walk?.pin||item.gate.exit||'入口';
+      const caption=junction?'轉入':portal?'大門':item.gate.walk?.pin||item.gate.exit||'入口';
       if(b.lastChild.textContent!==caption)b.lastChild.textContent=caption;
       b.classList.toggle('compact',!wide);
       // Keep the pointer on the door, even when the label hugs an edge.
@@ -228,8 +232,8 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     const pin=place.p.poiId==='aozihdi'?place.p.exits?.find(e=>String(e.number)==='1'):null;
     const exit=stationExitById.get(options.get(id)?.gate.exitId);
     const gate=options.get(id)?.gate;
-    const approach=mode==='wheelchair'&&place.walk?.wheel||place.walk;
-    const entrance=gate?.entrance??approach?.points.at(-1);
+    const approach=place.walk?.wheel?.modes.includes(mode)?place.walk.wheel:place.walk;
+    const entrance=approach?.portal??gate?.entrance??approach?.points.at(-1);
     const destination=(id==='ferry'||place.walk?.directions)&&entrance?{coordinates:[22.61-entrance.z/110750,120.29+entrance.x/102820]}:pin||place.p;
     const url=mapsUrl(exit?{coordinates:[exit.lat,exit.lon]}:destination,true);
     const lake=id==='heart'&&byId.has('antai-wc');
