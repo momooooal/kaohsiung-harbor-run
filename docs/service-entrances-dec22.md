@@ -49,3 +49,10 @@
 - [台塑園區位置圖](https://static.wixstatic.com/media/b85db7_51423059d42d49bc92c2d2d8269bdb3b~mv2.jpg)分列辦公室及 G 棟，無障礙圖示不能單獨推論哪個門可通。2025-11 [辦公室前](https://www.google.com/maps/@?api=1&map_action=pano&pano=hwnGzaynkAG1EnQLYEe2WQ&heading=61&pitch=-10&fov=55)、ERhVZDC_ypxMZS_OHskaeA 和 VSdB1aKnQ0B8xDWJ0u1g4w，改木平台、外側紅條、矮隔牆、花器，步行和輪椅到紅條前，尚缺抬高邊緣實測與無階過渡位置。
 - 2025-11 [G 棟西面](https://www.google.com/maps/@?api=1&map_action=pano&pano=pJkxv7x7Ze5ImUcX-mLBYw&heading=111&pitch=-11&fov=54)、JRCzqjmY7ajlirFAPz0R5w，沿木屏風外側繞過雙層扶手到階梯前。西側窗與磚台沿用原牆基準。[南側坡道](https://www.google.com/maps/@?api=1&map_action=pano&pano=hjtGE1BjsCrr8R6P4miPiQ&heading=72&pitch=-10&fov=75)及 4LYDy1mfRDtLd5ZkYMdWKQ 拍到另一扇門，缺門後至廁所的連續視角。無輪椅導入。
 - 珊瑚礁群 1F，[2025-11 棚外](https://www.google.com/maps/@?api=1&map_action=pano&pano=9PW8tPMASsu0j8M7-RVUoA&heading=231)比對 [2026-03 入口近照、04 棚下扶手](https://www.google.com/maps/place/公廁%2F廁所/@22.6188489,120.2916174,20z/data=!4m6!3m5!1s0x346e0500072b6699:0x9471988a09669c98!8m2!3d22.618849!4d120.291891!16s%2Fg%2F11yzw0n2xn)，近照 CIABIhAWxWxQM5lwXV4-fmJC5Cnw。左側三個圖示、金屬交界、深色地磚與兩側門框，止於門外，缺高差及內轉淨寬。不同層的 CIABIhBJAvfHXakmUVG1LOiknNAh（2026-01）及日期選單的 CIABIhAaGdaem5AkZZeIcpm6oye7（拍攝 2026-03，頁首顯示 04）均不採為門前證據。
+
+
+正式站 4264973，辦公室步行及輪椅返回 441.79 m、G 棟步行返回 473.78 m，輪椅只查看資訊與園方圖。高流步行、輪椅分別由正向、逆向走到入口外，返回 7291.04 m 繼續行進。
+
+### 玻璃屋門牌與園區定位
+
+[市議會第 98 案](https://cissearch.kcc.gov.tw/Upload/Attachment/ProposalReplyManager/1187/a22af23c-8829-4e06-be4e-e8b98aa3b182.pdf#page=118)提案寫 60 號，[第 217 案](https://cissearch.kcc.gov.tw/Upload/Attachment/ProposalReplyManager/1187/a22af23c-8829-4e06-be4e-e8b98aa3b182.pdf#page=249)寫 62 號。2024-06-18 公園處兩次回覆均指同盟二路與天津街口的三民一號公園安泰里玻璃屋。3D 服務資訊改用這組定位與已核對的接點。公開資料提到愛河之心休憩站公廁與安泰里，仍不足以另定位龍德路 2 號的湖畔入口。保留原始圖卡與資源。

@@ -73,7 +73,7 @@ import {shidaiSouthTwoControl} from './shidai-west-frontage.js';
 import {dreamTimesStructures} from './dream-times-walk.js?v=run-mall';
 import {shihjiaStreetDetails} from './shihjia-zhongshan-scene.js';
 import {harborDoorModels} from './harbor-doorways.js?v=sills7c';
-import {heartDoorModels,antaiFootprint} from './heart-doorways.js?v=apron7a';
+import {heartDoorModels,antaiFootprint} from './heart-doorways.js?v=glass7d';
 import {parkDoorModels} from './wang-park-doors.js?v=sills7c';
 import {wangParkGallery,parkGalleryKey} from './wang-park-frontage.js';
 import {oppositeFrontage} from './shihjia-opposite-frontage.js';

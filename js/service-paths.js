@@ -5,7 +5,7 @@ import {panhuaApproach} from '../data/panhua-approach.js';
 import {stationExitById} from '../data/station-exits.js';
 import {gymBay} from './gym-shopfront.js?v=ask2';
 
-import {heartDoors} from './heart-doorways.js?v=apron7a';
+import {heartDoors} from './heart-doorways.js?v=glass7d';
 import {harborDoors} from './harbor-doorways.js?v=sills7c';
 import {parkDoors} from './wang-park-doors.js?v=sills7c';
 

@@ -1,4 +1,4 @@
-import {serviceOverlay} from './service-overlay.js?v=sills7c';
+import {serviceOverlay} from './service-overlay.js?v=glass7d';
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
@@ -102,7 +102,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     if(overlay&&p.poiId==='heart')entry.textContent='龍德路 2 號是園區位置。園內公廁入口尚未確認。';
     if(overlay&&place.walk){
       const {wheelLimit,wheel,directions}=place.walk;
-      if(wheel?.modes.includes(currentMode))entry.textContent=wheel.directions;
+      if(wheel?.modes.includes(currentMode))entry.textContent=(antai?p.address:'')+wheel.directions;
       else if(currentMode==='wheelchair'&&wheelLimit)entry.textContent=wheelLimit;
       else if(directions&&!antai&&!museum)entry.textContent=directions;
     }
@@ -117,7 +117,10 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
         const condition=resource.display?.condition || '使用前請先詢問。';
         if(antai)reply.textContent='三民一號公園 B 區有無障礙廁所登錄。藍白牆內的無障礙廁間位置及門檻請現場確認。';
         else if(museum)reply.textContent='館內 1 樓與地下 1 樓有免費廁所。展示廳因修繕暫停開放至 2027/3/31，廁所是否開放請先詢問館方。導引只到階梯前。';
-        else if(overlay&&p.poiId==='heart')reply.textContent='附近的安泰里公廁在同盟二路 60 號，從西湖南岸步道轉入。這是另一處設施。';
+        else if(overlay&&p.poiId==='heart'){
+          const nearbyWC=places.find(item=>item.p.poiId==='antai-wc');
+          reply.textContent=nearbyWC?'可從西湖南岸步道轉往安泰里公廁，在'+nearbyWC.p.address:'請依園區現場指標找廁所。';
+        }
         else if(s.inquiryNote||s.visitorAdvice)reply.textContent=s.inquiryNote||s.visitorAdvice;
         else if(s.runnerAccessConfirmed&&s.publicNote){
           const note=/[。！？]$/.test(s.publicNote)?s.publicNote:s.publicNote+'。';

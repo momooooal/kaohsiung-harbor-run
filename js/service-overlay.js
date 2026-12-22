@@ -1,4 +1,4 @@
-import {reminderState} from './service-paths.js?v=sills7c';
+import {reminderState} from './service-paths.js?v=glass7d';
 import {stationExitById} from '../data/station-exits.js';
 import {mapsUrl,openingHours} from './recommendations.js';
 

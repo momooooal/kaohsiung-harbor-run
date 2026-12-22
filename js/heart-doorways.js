@@ -20,8 +20,9 @@ export const heartDoors=[
      note:'從西湖南岸沿自行車柱後方，過龍心橋引道的行穿線，到藍白牆前的廣場。兩端有降緣，高差未量測。最後一段與門檻未確認。'},
    line:[...lakeside,[1248,-4611.5],[1231,-4606.4],...bridgeMouth,...antaiCourt],
    note:'從西湖南岸走同盟二路公園側，沿行穿線過龍心橋引道，再右轉到玻璃屋旁的公廁。',
-   // This is a different facility from the lake's unverified POI.
-   nearby:{name:'愛河之心附近・安泰里公廁',address:'三民一號公園，同盟二路 60 號。'}},
+   // Use the junction shared by both public works replies. The two
+   // proposals disagree on a house number. Keep the lake pin separate.
+   nearby:{name:'愛河之心附近・安泰里公廁',address:'同盟二路與天津街口，三民一號公園玻璃屋旁。'}},
   {id:'hakka',label:'客家文物館館前階梯',level:.074,modes,
    line:[[494.3,-4553.9],[497,-4548.5],[496.4,-4545.6],[496.6,-4542.7],[497.4,-4540.2],
      [498.5,-4538],[501.6,-4534.8],[506.1,-4532.8],[509.6,-4532.5],[514.9,-4534],
