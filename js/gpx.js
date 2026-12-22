@@ -21,6 +21,14 @@ export const recordings = [
 
 export const recordingFor = id => recordings.find(item => item.id === id);
 
+// GPX and 3D show the same recorded mileage. Positions stay in track metres.
+export function recordingMileage(track, distanceM) {
+  const displayM = track.recordedDistanceM ?? distanceM;
+  const displayScale = distanceM ? displayM / distanceM : 1;
+  const kmAt = (m) => (m * displayScale / 1000).toFixed(2);
+  return { displayM, displayScale, kmAt };
+}
+
 export function gpxPage(track = recordings[0]) {
   const route = '#/run/' + track.id;
   return `<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
@@ -103,10 +111,8 @@ export function mountGpx(catalog, track = recordings[0]) {
     ]);
     if (signal.aborted) return;
     const { points, segments, distanceM } = readTrack(xml);
-    // Show the confirmed run distance while keeping map positions on the full GPX.
-    const displayM = track.recordedDistanceM ?? distanceM;
-    const displayScale = distanceM ? displayM / distanceM : 1;
-    const totalKm = (displayM / 1000).toFixed(2);
+    const { displayM, displayScale, kmAt } = recordingMileage(track, distanceM);
+    const totalKm = kmAt(distanceM);
     byId('distance-km').textContent = totalKm;
     byId('gpx-size').textContent = Math.ceil(new Blob([xml]).size / 1024) + ' KB';
     const bounds = L.latLngBounds(points.map(([lat, lng]) => [lat, lng]));
@@ -197,9 +203,8 @@ export function mountGpx(catalog, track = recordings[0]) {
       const t = b[2] === a[2] ? 1 : (m - a[2]) / (b[2] - a[2]);
       const p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
       position.setLatLng([p[0], p[1]]);
-      const shownM = m * displayScale;
-      const currentKm = (shownM / 1000).toFixed(2);
-      byId('route-progress').value = shownM;
+      const currentKm = kmAt(m);
+      byId('route-progress').value = m * displayScale;
       byId('route-progress').setAttribute('aria-valuetext', currentKm + ' 公里');
       byId('progress-value').textContent = currentKm + ' / ' + totalKm + ' 公里';
       if (pan && !map.getBounds().pad(-0.12).contains([p[0], p[1]]))

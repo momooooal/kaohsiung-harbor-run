@@ -61,6 +61,9 @@ for(const [x,z] of cap){
 assert.equal(anchors.length,501);
 assert.equal(anchors[500],m.at(-1));
 assert.equal(progress(m.at(-1)),track.distanceM);
+assert.equal(run.kmAt(progress(0)),'0.00');
+assert.equal(run.kmAt(progress(m[forkIndex])),'2.52');
+assert.equal(run.kmAt(progress(m.at(-1))),'5.17');
 assert(main[0].distanceTo(project(track.points[0]))<.01);
 assert(main.at(-1).distanceTo(project(track.points[500]))<8);
 assert(main[0].distanceTo(main.at(-1))>60);

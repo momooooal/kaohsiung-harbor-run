@@ -157,7 +157,7 @@ export function mountPreview(data,route,sectionId){
     if(home==='central-52')stationModule=await import('./r9-visit.js?v=r9-9');
     if(nearbyScene)course=previewCourse({...route,geometry:audit.route.geometry});
     if(route.variantId==='heart-5'){
-      heartModule=await import('./recorded-heart.js?v=eastarch21');
+      heartModule=await import('./recorded-heart.js?v=eastarch21-517');
       recording=await heartModule.heartTrack();
     }
     const entry=(await import('../data/preview-clearance.js')).default[nearbyScene?'central-scenery':route.variantId];
@@ -892,7 +892,7 @@ export function mountPreview(data,route,sectionId){
     const detour=run&&spurEnabled&&distance>forkDistance&&distance<fullLengths[joinIndex];
     const locationName=portal&&Math.abs(portal.at-stationAt)<24?'凱旋站 '+portal.exit+' 號出口附近':
       detour?'凱旋站・前鎮之星延伸':localWalk?localWalk.joinLabel+'附近':heartRun?.zones[toFull(index)]??run?.street(along)??streetAt?.(distance)??(closest.name+'附近');
-    el('preview-position').textContent=(nearby?selected.label:spur?.disabled?'願景橋東側・過橋延伸':locationName)+' · '+pct+'%'+(heartRun?' · '+(along/1000).toFixed(2)+' 公里':'');
+    el('preview-position').textContent=(nearby?selected.label:spur?.disabled?'願景橋東側・過橋延伸':locationName)+' · '+pct+'%'+(heartRun?' · '+heartRun.kmAt(along)+' 公里':'');
     renderer.render(scene,camera);
   }
   cleanup=()=>{if(!active)return;active=false;cancelAnimationFrame(frame);observer.disconnect();controller.abort();keys.clear();station?.stop();(kaixuan??station)?.dispose();shihjia?.dispose();access.remove();services?.dispose();for(const mesh of chunks.values())mesh.dispose?.();chunks.clear();sun.shadow.map?.dispose();avatar.dispose();city?.dispose();skyDome.geometry.dispose();skyDome.material.dispose();mapped.dispose();structures.dispose();grass.dispose();box.dispose();guide.dispose();land.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};

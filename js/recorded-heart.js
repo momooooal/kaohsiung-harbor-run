@@ -1,11 +1,11 @@
-import {recordingFor} from './gpx.js?v=lakerun21';
+import {recordingFor,recordingMileage} from './gpx.js?v=heart517-sync';
 import {readTrack} from './recording-track.js';
 import {stationsAlong} from './preview-course.js';
 import survey from '../data/preview-landmarks.js';
 import {heartBridgeLevel} from './heart-bridge.js?v=eastarch21';
 import {eastReturn,eastSurface} from './east-lake.js';
 
-// Dec 20. The download is the only source of recorded positions & distances.
+// Dec 20. Use GPX coordinates for positioning, and the recorded total for display.
 // Corridor controls are in the same east/south metres as route-streets.
 // No timestamps, elevation, or geographic-map indices drive the avatar.
 export async function heartTrack() {
@@ -166,9 +166,10 @@ export function recordedHeart(saved,track,project) {
     const t=Math.max(0,Math.min(1,(d-anchors[lo])/(anchors[hi]-anchors[lo])));
     return samples[lo].metres+t*(samples[hi].metres-samples[lo].metres);
   };
+  const {kmAt}=recordingMileage(recordingFor('heart-5'),track.distanceM);
   return {origin:0,main:path,mainLengths,full,fullLengths,source,forkIndex,joinIndex,
     north:forkIndex+5,decks:splice(decks,insert.map(()=>undefined)),zones:splice(zones,insert.map(()=>'願景橋延伸')),
-    eastSurface,progress,anchors,distanceM:track.distanceM};
+    eastSurface,progress,anchors,kmAt,distanceM:track.distanceM};
 }
 
 // Only previously walked, matching edges inherit an audit. In particular,
