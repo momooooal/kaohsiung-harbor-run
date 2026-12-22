@@ -261,6 +261,6 @@ export function serviceArrows(scene){
       }
       attribute.needsUpdate=true;geo.setDrawRange(0,i/3);mesh.visible=i>0;
     },
-    hide(){mesh.visible=false;},dispose(){mesh.removeFromParent();mat.dispose();geo.dispose();}
+    hide(){mesh.visible=false;},dispose(){mesh.parent?.remove(mesh);mat.dispose();geo.dispose();}
   };
 }

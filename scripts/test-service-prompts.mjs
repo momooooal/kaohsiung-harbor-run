@@ -14,12 +14,24 @@ import {entranceApron,zebraStart,sidewalk} from '../js/r7-visit.js';
 import {nearbyWalks} from '../js/nearby-walks.js';
 import {nearestDistance} from '../js/preview-course.js';
 import {addStationGates,harborApproaches} from '../js/service-paths.js';
-import {serviceTypes,essentials} from '../js/service-overlay.js';
+import {serviceTypes,essentials,serviceArrows} from '../js/service-overlay.js';
 import {groupResources,detailServices} from '../js/recommendations.js';
 
 const ctx=vm.createContext({});
 vm.runInContext(fs.readFileSync('assets/three.min.js','utf8'),ctx);
 globalThis.THREE=ctx.THREE;
+// Exercise the actual bundled renderer API including switching to the
+// underground concourse and disposing from that scene on a route change.
+const outside=new THREE.Scene(),inside=new THREE.Scene();
+const arrows=serviceArrows(outside);
+const ground=d=>new THREE.Vector3(d,0,0);
+arrows.draw(0,30,ground);
+assert(outside.children[0].visible);
+arrows.draw(30,0,ground,inside);
+assert.equal(outside.children.length,0);
+assert(inside.children[0].visible);
+arrows.dispose();
+assert.equal(inside.children.length,0);
 const project=([lat,lon])=>new THREE.Vector3((lon-120.29)*102820,0,(22.61-lat)*110750);
 const data=JSON.parse(fs.readFileSync('data/recommendations.json'));
 const lane=id=>assemblePreviewLane(previewCourse(data.routes.find(r=>r.variantId===id)),id,project,clear[id].edges);
