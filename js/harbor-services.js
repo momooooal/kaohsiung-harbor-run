@@ -1,3 +1,4 @@
+import {serviceOverlay} from './service-overlay.js?v=ask1';
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
@@ -37,7 +38,7 @@ export function mobilityTip(mode, place, metres) {
   return mode === 'run' ? '經過路口或輕軌平交道時放慢腳步，依號誌穿越。' : '沿步道健走，經過街口請沿行穿線通過。';
 }
 
-export function harborServices(data, route, project, scene, stage, focusStage, enterStation, walks=[], beginWalk, portals=[], viewConcourse) {
+export function harborServices(data, route, project, scene, stage, focusStage, enterStation, walks=[], beginWalk, portals=[], viewConcourse, guide=null) {
   const host = document.getElementById('nearby-services'), dialog = document.getElementById('service-visit');
   const menu = dialog.querySelector('.visit-actions'), reply = dialog.querySelector('.visit-reply');
   const tips = document.getElementById('mobility-tip');
@@ -62,15 +63,16 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     const coords = p?.coordinates || p?.mapPlaces?.find(x => x.infoUrl)?.coordinates;
     const services = detailServices(resource).filter(s => actions[s.type] && (s.type!=='transit' || s.visitorAdvice));
     const walk=walks.find(w=>w.id===p?.poiId);
-    if (!coords || (!walk&&!services.length)) continue;
+    if ((!coords&&!guide) || (!walk&&!services.length)) continue;
     const shop = p.poiId === 'marathons-world-kaohsiung' ? marathonShopFront : null;
-    const point = project(shop?.entrance ?? (p.poiId==='panhua-restroom' ? panhuaApproach : coords));
-    const marker = new THREE.Sprite(markerMaterial(shop ? '水' : 'i'));
+    const point = coords&&project(shop?.entrance ?? (p.poiId==='panhua-restroom' ? panhuaApproach : coords));
+    const marker = guide?null:new THREE.Sprite(markerMaterial(shop ? '水' : 'i'));
     const interactionRadius = shop?.radius ?? resource.interactionRadius;
-    marker.position.copy(point); marker.position.y = 2.7; marker.scale.set(1.7,1.7,1); scene.add(marker);
+    if(marker){marker.position.copy(point); marker.position.y = 2.7; marker.scale.set(1.7,1.7,1); scene.add(marker);}
     const doors=walk?[walk.join,walk.points.at(-1)]:p.poiId==='kaixuan'?portals:[];
     places.push({p,point,marker,resource,services,walk,doors,interactionRadius,name:p.poiId==='kaixuan'?'捷運凱旋站':names[p.poiId]||p.name});
   }
+  const overlay=guide?serviceOverlay({places,stage,dialog,visit,focusStage,guide}):null;
   const escBoard = () => {dialog.close();};
   const closeButton=dialog.querySelector('.visit-close'),closeLabel=closeButton.textContent;
   closeButton.onclick = escBoard;
@@ -79,13 +81,13 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
   dialog.onclose = () => { if(document.activeElement!==stage)focusStage(); };
   let nearby = [], signature = '', priorTip = '',currentMode,arrived=null;
   function visit(place) {
-    if (!nearby.includes(place)&&!(viewConcourse&&place.p.poiId==='r9')) return;
+    if (!overlay&&!nearby.includes(place)&&!(viewConcourse&&place.p.poiId==='r9')) return;
     const {p,resource,services,name} = place;
     dialog.querySelector('h3').textContent = name;
     const entrance=resource.display?.entrance || p.address || '';
     const lobby=arrived==='terminal'&&p.poiId===arrived;
     closeButton.textContent=lobby?'關閉資訊':closeLabel;
-    const directions=place.interactionRadius ? entrance : entrance.replace(/[。.]$/,'')+'。附近設施可能需繞行至入口。';
+    const directions=place.interactionRadius||overlay?.has(p.poiId)||arrived===p.poiId ? entrance : entrance.replace(/[。.]$/,'')+'。附近設施可能需繞行至入口。';
     dialog.querySelector('.visit-entrance').textContent = lobby ?
       entrance.replace(/[。.]$/,'')+'。一樓門廳外，按 ↓ 可原路走回 C9。' : directions;
     dialog.querySelector('.visit-hours').textContent = openingHours(p,resource,'開放時段請先詢問。');
@@ -101,6 +103,8 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
           const note=/[。！？]$/.test(s.publicNote)?s.publicNote:s.publicNote+'。';
           reply.textContent=[note,resource.display?.condition||s.restrictions].filter(Boolean).join(' ');
         }else reply.textContent=[condition,s.type==='water' ? '是否需消費、是否收費，請以現場答覆為準。' : resource.display?.fee].filter(Boolean).join(' ');
+        if(guide&&s.type==='storage'&&s.fee&&!s.visitorAdvice&&!s.publicNote)
+          reply.textContent=[s.restrictions,s.fee].filter(Boolean).join(' · ');
         if(p.poiId==='kaixuan'&&s.type==='toilet'&&enterStation){
           if(currentMode==='wheelchair'){
             reply.append(' 無階進站請使用 1 號出口的地面電梯。');
@@ -118,7 +122,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       b.onclick = respond; menu.append(b);
     }
     const target = p.mapPlaces?.find(v=>v.name.includes(name)) || p.mapPlaces?.find(v=>v.infoUrl && v.infoUrl===p.venueSource) || (p.mapPlaces?.length===1?p.mapPlaces[0]:null);
-    const link=dialog.querySelector('a'),url=target?.infoUrl||p.publicGuide?.url;
+    const link=closeButton.parentElement.querySelector('a'),url=target?.infoUrl||p.publicGuide?.url;
     link.hidden=!url;
     if(url){link.href=url;link.textContent=(target?.infoUrl?'查看地點資訊':p.publicGuide.label)+' ↗';}
     menu.firstChild?.click();
@@ -166,7 +170,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       }
       panel.append(intro,button);reply.after(panel);
     }
-    if(place.walk&&arrived!==p.poiId){
+    if(place.walk&&!place.walk.serviceOnly&&arrived!==p.poiId&&!overlay){
       const details=document.createElement('details'),heading=document.createElement('summary');
       const explanation=document.createElement('p'),go=document.createElement('button');
       heading.textContent='入口導引';go.type='button';go.className='btn dark';
@@ -175,12 +179,21 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       go.onclick=()=>{if(beginWalk(place.walk.id))dialog.close();else explanation.textContent='請先沿跑線靠近入口旁的人行道。';};
       details.append(heading,explanation,go);menu.after(details);
     }
+    overlay?.decorate(place);
     if (!dialog.open) dialog.showModal();
   }
-  function update(position,mode,closest,camera) {
+  function update(position,mode,closest,camera,items=[]) {
     currentMode=mode;
     const available=[];
+    overlay?.update(items,position,camera,mode);
     for (const place of places) {
+      if(overlay){
+        const item=items.find(x=>x.gate.id===place.p.poiId);
+        if(item)available.push({place,distance:item.gap});
+        else if(!guide.connected(place.p.poiId)&&place.point&&place.point.distanceTo(position)<52)
+          available.push({place,distance:place.point.distanceTo(position)});
+        continue;
+      }
       const anchor=place.doors.reduce((best,door)=>door.distanceToSquared(position)<best.distanceToSquared(position)?door:best,place.point);
       const distance=anchor.distanceTo(position);
       // Show the station card at Wufu, keeping the marker at the station.
@@ -214,6 +227,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
   }
   const ray=new THREE.Raycaster();
   function pick(event,camera) {
+    if(overlay)return;
     const r=stage.getBoundingClientRect();
     ray.setFromCamera({x:(event.clientX-r.left)/r.width*2-1,y:1-(event.clientY-r.top)/r.height*2},camera);
     const hit=ray.intersectObjects(nearby.map(p=>p.marker))[0];
@@ -222,7 +236,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
   function setVisiting(inside){
     arrived=null;
     host.hidden=inside;tips.hidden=inside;
-    if(inside)for(const place of places)place.marker.visible=false;
+    if(inside&&!overlay)for(const place of places)place.marker.visible=false;
   }
   // At an optional door, keep the actual service and its use conditions
   // available, but don't offer a second trip while still on this walk.
@@ -243,10 +257,11 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     const place=places.find(item=>item.p.poiId==='r9');
     if(place)visit(place);
   }
-  return {update,pick,setVisiting,atEntrance,openStationCard,dispose(){
+  return {update,pick,setVisiting,atEntrance,openStationCard,overlay,dispose(){
+    overlay?.dispose();
     host.hidden=false;tips.hidden=false;
     dialog.onclose=null;if(dialog.open)dialog.close();host.replaceChildren();
-    for(const p of places)scene.remove(p.marker);
+    for(const p of places)if(p.marker)scene.remove(p.marker);
     for(const material of materials.values()){material.map.dispose();material.dispose();}
   }};
 }
