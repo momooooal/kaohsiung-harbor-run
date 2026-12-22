@@ -1,4 +1,5 @@
-import {reminderState} from './service-paths.js';
+import {reminderState} from './service-paths.js?v=ask2';
+import {stationExitById} from '../data/station-exits.js';
 import {mapsUrl,openingHours} from './recommendations.js';
 
 const symbols={
@@ -36,11 +37,13 @@ export function essentials(place,mode,gate){
     case 'aozihdi':note='1 號出口附近。廁所免費，寄物依櫃型計費。'+station;break;
     case 'panhua-restroom':return '收費、開放時段請看現場公告。門檻高差和淨寬尚未量測。';
     case 'shihjia':case 'kaixuan':case 'hamasen':
-      return '車站開放時使用。'+resource.display.fee+(gate?.note||station);
-    case 'decathlon':note=resource.display.condition;break;
+      return '開站期間。'+resource.display.fee.replace('；','，')+(gate?.note||'')+
+        (mode==='bike'?'請先停車。':mode==='wheelchair'&&gate?.station==='R6'?'僅到站外。':'');
+    case 'decathlon':note=resource.display.fee+resource.display.condition;break;
     case 'exhibition':note='廁所不另收費，管制區依展會規定。';break;
+    case 'ferry':return resource.display.fee+'開放時段看現場公告。過街後到候船室入口外，入內請循廁所指標。';
     case 'ice':note='補給與廁所的費用、消費條件請先詢問。';break;
-    case 'gym':note='請先到一樓登記。補水、廁所及運動期間寄物免費，淋浴'+fee('shower')+'。';break;
+    case 'gym':note='先到一樓登記。補水、廁所及運動期間寄物免費，淋浴 '+fee('shower')+'。'+(mode==='wheelchair'?'門前高差待確認。':'');break;
     default:note=resource.display?.condition||'請先詢問使用條件。';
   }
   return hours.replace('週一至週日','每日').replaceAll('；',' · ')+'　'+note;
@@ -89,9 +92,10 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     state.dismiss(reading);hideCard();focusStage();
   },'note-skip');
   const back=makeButton('返回跑步路線',()=>guide.cancel(),'note-go');
+  const enter=makeButton('進站找服務',()=>guide.enter(reading),'note-enter');
   const cancel=makeButton('取消導引',()=>guide.cancel());
   const details=makeButton('服務資訊',()=>open(activeId));
-  get('.note-buttons').append(go,skip,info,back);
+  get('.note-buttons').append(go,skip,info,enter,back);
   trip.append(details,cancel);
   const find=document.createElement('select');
   find.setAttribute('aria-label','沿途服務資訊');find.add(new Option('沿途服務資訊',''));
@@ -120,6 +124,8 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     get('.service-tags').innerHTML=badges(types);
     get('.note-body p').textContent=essentials(place,mode,gate);
     back.hidden=!atDoor;skip.hidden=go.hidden=atDoor;
+    enter.hidden=!atDoor||!['R6','R7'].includes(gate?.station)||['bike','wheelchair'].includes(mode);
+    enter.textContent=gate?.station==='R6'?'進站找廁所':'進站找服務';
     card.hidden=false;
   }
   function clearPins(){for(const pin of signMap.values())pin.hidden=true;}
@@ -133,14 +139,15 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     pins.append(button);signMap.set(place,button);return button;
   }
   const projected=new THREE.Vector3();
-  function drawPins(items,position,camera){
+  function drawPins(items,camera){
     camera.updateMatrixWorld();
     const used=new Set(),w=stage.clientWidth,h=stage.clientHeight;
     const taken=[];
     for(const item of items){
       const place=byId.get(item.gate.id);if(!place)continue;
       const {foot,entrance}=item.gate;
-      const junction=foot.distanceTo(entrance)>28||place.p.poiId==='panhua-restroom'&&item.gap>16;
+      const junction=!item.final&&(item.gate.turn||foot.distanceTo(entrance)>28||
+        place.p.poiId==='panhua-restroom'&&item.gap>16);
       const point=junction?foot:entrance;
       projected.copy(point);projected.y+=2.25;projected.project(camera);
       if(Math.abs(projected.z)>1||Math.abs(projected.x)>.96||Math.abs(projected.y)>.98)continue;
@@ -175,7 +182,7 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     mode=value;
     options=new Map(items.map(x=>[x.gate.id,x]));
     if(dialog.open||activeId)return;
-    drawPins(items,position,camera);
+    drawPins(items,camera);
     if(!card.hidden&&card.contains(document.activeElement)&&options.has(reading))return;
     const id=enabled.checked&&state.choose(items.filter(i=>byId.get(i.gate.id)?.services.length),mode);
     if(id)show(id);else hideCard();
@@ -183,8 +190,8 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
   function journey(id,step,text,value){
     activeId=id;mode=value;
     find.disabled=!!id;
-    if(id)clearPins();
     const stamp=[id,step,text,mode].join('|');if(phase===stamp)return;
+    if(id)clearPins();
     phase=stamp;trip.hidden=!id||step==='door'||step==='inside';
     if(step==='door'){show(id,true);return;}
     hideCard();
@@ -192,13 +199,22 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     get('.service-trip b').textContent=byId.get(id)?.name||'入口導引';
     get('.service-trip span').textContent=text;
     cancel.hidden=step==='back';details.hidden=step==='back';
+    cancel.textContent=step==='r6'?'返回跑步路線':'取消導引';
+  }
+  function destination(gate,gap,camera){
+    if(gap>3&&gap<31)drawPins([{gate,gap,final:true}],camera);
+    else clearPins();
   }
   function decorate(place){
     const id=place.p.poiId;
     launch.dataset.id=id;launch.textContent='帶我過去';
     launch.hidden=!!activeId||!options.has(id);
     const pin=place.p.poiId==='aozihdi'?place.p.exits?.find(e=>String(e.number)==='1'):null;
-    const url=mapsUrl(pin||place.p,true);
+    const exit=stationExitById.get(options.get(id)?.gate.exitId);
+    const gate=options.get(id)?.gate;
+    const entrance=gate?.entrance;
+    const destination=id==='ferry'&&entrance?{coordinates:[22.61-entrance.z/110750,120.29+entrance.x/102820]}:pin||place.p;
+    const url=mapsUrl(exit?{coordinates:[exit.lat,exit.lon]}:destination,true);
     nav.hidden=!url;if(url)nav.href=url;
     extra.hidden=launch.hidden&&nav.hidden;
   }
@@ -206,7 +222,7 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     state.reset();options.clear();hideCard();clearPins();
     activeId=null;phase='';find.disabled=false;trip.hidden=true;
   }
-  return {update,journey,decorate,reset,has:id=>options.has(id),
+  return {update,journey,destination,decorate,reset,gate:id=>options.get(id)?.gate,has:id=>options.has(id),
     dispose(){
       signals.abort();root.remove();setting.remove();expand.remove();shrink.remove();find.remove();
       extra.remove();dialog.classList.remove('service-sheet');
@@ -229,7 +245,9 @@ export function serviceArrows(scene){
   const mat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,toneMapped:false});
   const mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);
   return {
-    draw(from,to,getPoint){
+    draw(from,to,getPoint,world=scene,layer=0){
+      if(mesh.parent!==world)world.add(mesh);
+      mesh.layers.set(layer);
       const dir=Math.sign(to-from);let i=0;
       const delta=Math.abs(to-from);
       for(let d=delta%2.5+.34;d<=delta+.01&&i<verts.length;d+=2.5){
@@ -243,6 +261,6 @@ export function serviceArrows(scene){
       }
       attribute.needsUpdate=true;geo.setDrawRange(0,i/3);mesh.visible=i>0;
     },
-    hide(){mesh.visible=false;},dispose(){scene.remove(mesh);mat.dispose();geo.dispose();}
+    hide(){mesh.visible=false;},dispose(){mesh.removeFromParent();mat.dispose();geo.dispose();}
   };
 }

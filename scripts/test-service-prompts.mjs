@@ -8,6 +8,15 @@ import {measureTrack} from '../js/recording-track.js';
 import {recordedHeart} from '../js/recorded-heart.js';
 import {heartApproaches,serviceGates,gatesInReach,reminderState} from '../js/service-paths.js';
 
+import {recordedLane,readRun} from '../js/recorded-harbor.js';
+import {stationPortals} from '../js/r6-station-visit.js';
+import {entranceApron,zebraStart,sidewalk} from '../js/r7-visit.js';
+import {nearbyWalks} from '../js/nearby-walks.js';
+import {nearestDistance} from '../js/preview-course.js';
+import {addStationGates,harborApproaches} from '../js/service-paths.js';
+import {serviceTypes,essentials} from '../js/service-overlay.js';
+import {groupResources,detailServices} from '../js/recommendations.js';
+
 const ctx=vm.createContext({});
 vm.runInContext(fs.readFileSync('assets/three.min.js','utf8'),ctx);
 globalThis.THREE=ctx.THREE;
@@ -40,4 +49,46 @@ assert.equal(state.choose(next(17),'wheelchair'),'a');
 assert.equal(state.choose(next(32),'wheelchair'),'a','no displacement');
 state.dismiss();
 assert.equal(state.choose(next(32),'wheelchair'),'b');
+const id='harbor-108';
+const source=readRun(fs.readFileSync('assets/gpx/kaohsiung-harbor-run-20261212.gpx','utf8'));
+const harbor=recordedLane(lane(id),source,project);
+const {main,mainLengths,full,fullLengths,rawIndices,laneIndices}=harbor;
+const approaches=[...nearbyWalks(id,project),...harbor.accesses,...harborApproaches(harbor,lane(id))];
+const sets=new Map([[main,serviceGates(main,mainLengths,approaches)],[full,serviceGates(full,fullLengths,approaches)]]);
+const route=data.routes.find(r=>r.variantId===id);
+const portals=stationPortals(previewCourse(route).coordinates,i=>fullLengths[laneIndices[rawIndices[i]]]);
+const join=p=>nearestDistance(main,mainLengths,new THREE.Vector3(p.x,0,p.z));
+addStationGates(sets,harbor,portals,join(sidewalk),join(zebraStart),entranceApron);
+for(const list of sets.values()){
+  for(const id of ['terminal','exhibition','gym','ice','ferry','ruh5','decathlon','hamasen'])
+    assert.ok(list.some(g=>g.id===id),id);
+  assert.ok(list.every(g=>g.at>=0&&g.foot&&g.entrance));
+}
+const choose=(at,mode='walk',dir=1,path=main)=>gatesInReach(sets.get(path),at,dir,mode,()=>true)[0]?.gate;
+assert.equal(choose(215).exitId,'R7-1');
+assert(choose(215).foot.distanceTo(choose(215).entrance)>4);
+assert.equal(choose(215,'wheelchair').exitId,'R7-3');
+assert.equal(choose(1270).exitId,'R6-3');
+assert.equal(choose(1290,'walk',-1).exitId,'R6-3');
+assert.notEqual(choose(1270).at,choose(1290,'walk',-1).at);
+assert.equal(choose(1280,'wheelchair').detour,choose(1500,'wheelchair',1,full).at);
+assert.equal(choose(1280,'wheelchair').exitId,'R6-1');
+assert.equal(choose(10368).id,'ice');
+assert.equal(choose(10393,'walk',-1).id,'ferry');
+assert.equal(choose(11650,'wheelchair'),undefined);
+assert.equal(choose(11650).exitId,'O1-2');
+for(const route of data.routes.filter(r=>[id,'heart-5'].includes(r.variantId))){
+  for(const resource of groupResources(data,route,{includeOnRequest:true})){
+    const p=data.pois.find(p=>p.poiId===resource.poiId);
+    const place={p,resource,services:detailServices(resource)};
+    if(p.poiId==='ice'){
+      assert(!serviceTypes(place).includes('water'));
+      assert(serviceTypes(place).includes('snack'));
+    }
+    if(p.poiId==='marathons-world-kaohsiung'){
+      assert.match(essentials(place,'walk'),/飲水機在店內.*更衣.*詢問.*同意/);
+    }
+    if(p.poiId==='gym')assert.match(essentials(place,'walk'),/登記.*淋浴.*50/);
+  }
+}
 console.log('3D service approach and reminder checks passed');

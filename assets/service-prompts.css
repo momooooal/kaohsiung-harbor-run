@@ -19,7 +19,11 @@
 .note-buttons{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .note-buttons button,.service-trip button{padding:0 10px;background:#e1eeed;color:#07554e;font-size:14px}
 .note-buttons .note-go{background:var(--teal-deep);color:#fff;flex:1}
-.note-buttons .note-skip{flex:1}
+.note-buttons .note-skip,.note-buttons .note-enter{flex:1}
+.note-buttons .note-enter,.note-buttons .note-go{white-space:nowrap}
+@container (max-width: 390px){
+  .note-buttons .note-enter,.note-buttons .note-go,.note-buttons .note-skip{padding-inline:5px;font-size:13px}
+}
 .note-buttons .note-link{position:absolute;right:12px;top:30px;font-size:12px;min-height:26px;background:none;text-decoration:underline;text-underline-offset:3px;padding:0 2px}
 .note-body strong{margin-right:85px;font-size:13px}
 .note-buttons button:hover,.service-trip button:hover{background:#103e52;color:white}

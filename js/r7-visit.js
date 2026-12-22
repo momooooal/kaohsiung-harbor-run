@@ -7,13 +7,25 @@ import {entrance} from './r7-entrance.js';
 import {shihjiaHall} from './r7-hall.js?v=r7-2';
 
 export {sidewalk,zebraStart};
+
+// Share the forecourt vertices and the exact hand-off with the indoor
+// stair walk. The pedestrian line turns south of the first riser.
+const apronIndex=4;
+export function entranceApron(street){
+  const ends=walkways(street).fixed.points.slice(1,apronIndex+1);
+  return {
+    id:'shihjia',label:'獅甲站 1 號出口',stop:'1 號出口樓梯前',join:street,
+    points:ends.map(({x,s})=>{const q=world(x,s);return new THREE.Vector3(q.x,0,q.z);}),
+    floor:()=>.118,advice:mode=>mode==='bike'?'請先在站外停車。':'沿人行道到樓梯前。'
+  };
+}
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const service={
   locker:['查看寄物資訊','深灰色電子置物櫃','穿堂層，1、4 號出口之間。每 2 小時中型 20 元、大型 40 元，未滿 2 小時以 2 小時計。使用前請看櫃上公告。'],
   wc:['查看廁所','4 號出口方向的廁所','穿堂層，驗票口外。由飲水機旁進入，沿走廊可找到親子、無障礙與男女廁所。需要協助請洽站務人員。']
 };
 
-export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish,signal,updateStreet}){
+export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish,signal,updateStreet,arrows}){
   const ui=document.createElement('div'),popup=document.createElement('dialog');
   ui.className='r9-controls';ui.hidden=true;
   ui.innerHTML='<div><span></span><button type="button">往回走</button></div><button type="button" class="r9-action r7-action" hidden></button>';
@@ -50,7 +62,7 @@ export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish
       if(placeholder)placeholder.visible=true;
     }
   }
-  function begin(street,y,useLift=false){
+  function begin(street,y,useLift=false,fromApron=false){
     updateStreetModel(street);
     active=true;
     path=walkways(street);streetY=y;wheel=useLift;rideTime=null;
@@ -71,12 +83,16 @@ export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish
     shell?.traverse(o=>o.layers.enable(1));
     camera.layers.set(1);
     section=wheel?'road':'fixed';d=side=stride=belt=0;heading=path[section].at(0).theta;
+    if(fromApron&&!wheel){
+      d=path.fixed.points[apronIndex].d;heading=path.fixed.at(d).theta;
+    }
     sign=going=1;decision=false;
     ui.hidden=false;
     mini.canvas.setAttribute('aria-label',wheel?'民權路口、獅甲站 3 號出口電梯、寄物與廁所':'獅甲站 1 號出口、寄物櫃與廁所位置');
   }
   function stop(){
     if(!active)return;
+    arrows?.hide();
     active=false;
     hall.dispose();hall=null;
     cabin?.dispose();cabin=null;
@@ -213,7 +229,7 @@ export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish
       key==='locker'?'寄物櫃':key==='wc'?'廁所走廊':p.x>20?'3 號出口通道':'驗票口外';
     label.textContent='獅甲站 · '+area;
     action.dataset.key=key;action.hidden=!button;action.textContent=button||'';
-    flip.hidden=moving;flip.textContent=sign===1?'轉身回主線':'轉身往站內';
+    flip.hidden=moving;flip.textContent=sign===1?'返回跑步路線':'轉身往站內';
     status.textContent=label.textContent+(moving?'':sign>0?' · 往站內':' · 回主線');
     Object.assign(status.dataset,{r7:section,r7S:p.s.toFixed(2),r7X:p.x.toFixed(2),r7Height:p.h.toFixed(3),
       stationDistance:d.toFixed(2),level:moving?'lift':outside?'street':'B1'});
@@ -249,13 +265,13 @@ export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish
     }
     label.textContent='獅甲站 · '+area;
     flip.hidden=section==='ramp';
-    flip.textContent=decision?'走樓梯出站':sign===1?'轉身回主線':'轉身往廁所';
+    flip.textContent=decision?'走樓梯出站':sign===1?'返回跑步路線':'轉身往廁所';
     status.textContent='獅甲站 · '+area+(decision?'':sign>0?' · 往廁所':' · 往 1 號出口');
     Object.assign(status.dataset,{r7:section,r7S:p.s.toFixed(2),r7X:p.x.toFixed(2),r7Height:p.h.toFixed(3),
       stationDistance:d.toFixed(2),level:decision?'choose':p.h<floor+.01?'B1':p.h>=0?'street':'stairs'});
     const cue=decision?'請選擇搭上行電扶梯或走樓梯出站。':
       atTop?'已抵達上端平台，按 ↑ 沿人行道走回主線。':section==='ramp'?'手扶梯上行，出站後沿人行道接回跑線。':
-      hallSide&&d===choice.length?'已到廁所入口。按 ↓ 原路返回，或點「轉身回主線」再按 ↑。':
+      hallSide&&d===choice.length?'已到廁所入口。按 ↓ 原路返回，或點「返回跑步路線」再按 ↑。':
       '↑ 前進、↓ 回走、← → 左右移動。拖曳環視。'+(button?'按 E 查看服務。':'');
     if(access.textContent!==cue)access.textContent=cue;
     mini.fillStyle='#113143';mini.fillRect(0,0,150,110);
@@ -289,6 +305,13 @@ export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish
     heading+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*10));
     const v=world(p.x,p.s,p.h);
     const street=wheel&&section==='road'&&rideTime===null;
+    if(rideTime===null&&['road','lobby','hall','toilets'].includes(section)){
+      const line=path[section];
+      arrows?.draw(d,sign>0?line.length:0,at=>{
+        const q=contact(line.at(at),at);
+        return world(q.x,q.s,q.h);
+      },scene,street?0:1);
+    }else arrows?.hide();
     const incline=street&&p.s>113&&p.s<125&&p.x<60?Math.atan2(exit3.h-.118,12)*Math.cos(heading):0;
     player.position.set(v.x,v.y-restingContactY(mode)*player.scale.y+.2*Math.sin(incline),v.z);
     player.rotation.set(incline,angle-heading,0,'YXZ');

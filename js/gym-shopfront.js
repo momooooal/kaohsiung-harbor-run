@@ -4,7 +4,8 @@ import {gymMedianHedge} from './gym-approach-ground.js';
 // panoramas in docs/gym-spur-surface-review.md. Local east/south metres.
 // The frontage position is approximate; routes still end at the sidewalk.
 const tx=.37,tz=.929;
-const at=(along,inside)=>[1294+along*tx+inside*tz,-278.8+along*tz-inside*tx];
+export const gymBay=(along,inside)=>[1294+along*tx+inside*tz,-278.8+along*tz-inside*tx];
+const at=gymBay;
 export function gymFrontEdge(a,b){
   return a[0]===1293&&a[1]===-278&&b[0]===1298&&b[1]===-281||
     a[0]===1298&&a[1]===-271&&b[0]===1293&&b[1]===-278;

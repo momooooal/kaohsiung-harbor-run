@@ -2,6 +2,9 @@ import {nearestDistance} from './preview-course.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 
+import {stationExitById} from '../data/station-exits.js';
+import {gymBay} from './gym-shopfront.js?v=ask2';
+
 const vector=([x,z])=>new THREE.Vector3(x,0,z);
 const approach=(id,label,join,points,level,caution)=>({
   id,label,join,points,stop:label,serviceOnly:true,
@@ -38,6 +41,69 @@ export function heartApproaches(saved,project){
     '僅到站外。要避開階梯，請沿電梯指標進站。');
   r13.secondJoin=vector([1330.54,-5204.8]);
   return matches?[shop,wc,r13]:[shop,r13];
+}
+
+
+// The shop's local frame is shared with gym-shopfront. Approach on red
+// brick, stop between the middle and south piers before the glass.
+export function harborApproaches(run,saved){
+  const walks=[];
+  // From the NE landing, take the marked transverse crossing (see
+  // binhaiEastGround), then follow the original public apron north.
+  // Stop in front of the inbound sign, before the queue dividers.
+  const crossing=run.main.find(v=>v.distanceToSquared(vector([-2034.86,-1085.89]))<.01);
+  const corner=saved.full[548];
+  if(crossing&&corner?.distanceTo(vector([-2047.87,-1075.83]))<.25){
+    const ferry=approach('ferry','鼓山輪渡站入口外',crossing,[
+      vector([-2035.35,-1085.68]),vector([-2047.15,-1081.5]),corner,vector([-2050.22,-1075.86])
+    ],.107,'沿行穿線到站前，再右轉至入口。請留意進出車輛。');
+    ferry.floor=(x,z)=>z<-1081.5?.10:.107;
+    walks.push(ferry);
+  }
+  const join=run.main[run.mainLengths.indexOf(run.atOld(310))];
+  if(!join||join.distanceTo(vector([1290.78,-273.2]))>1)return walks;
+  walks.push(approach('gym','泓荒之力入口外',join,
+    [vector(gymBay(2,-3.3)),vector(gymBay(1.52,-.74)),vector(gymBay(1.52,1.02))],
+    .069,'先在一樓櫃檯登記。入口高差請現場確認。'));
+  return walks;
+}
+
+// The wheelchair access to R7 starts at a *crosswalk*, not at the stair.
+// At R6 the two passes of both portals are separate even on shared paving.
+// Use the existing extended course to reach R6-1 from the short GPX.
+export function addStationGates(gates,run,portals,stairs,lift,apron){
+  const {main,full,mainLengths,fullLengths,forkIndex,joinIndex}=run;
+  const fork=mainLengths[forkIndex],extra=fullLengths[joinIndex]-fork;
+  const walking=['run','walk','cane','bike'];
+  const first=portals.find(p=>p.exit===1&&p.pass===0);
+  for(const [points,list] of gates){
+    const extended=points===full;
+    const lengths=extended?fullLengths:mainLengths;
+    const add=(id,at,code,number,note,modes,extra={})=>{
+      const i=Math.max(1,lengths.findIndex(d=>d>=at));
+      const foot=points[i-1].clone().lerp(points[i],(at-lengths[i-1])/(lengths[i]-lengths[i-1]));
+      list.push({id,at,foot,entrance:foot,exit:number+' 號口',note,modes,
+        station:code,exitId:code+'-'+number,onMain:true,
+        face:vector(stationExitById.get(code+'-'+number).center),...extra});
+    };
+    add('shihjia',stairs,'R7',1,'1 號出口走樓梯，寄物櫃在穿堂層，廁所往 4 號出口。',walking);
+    const shihjia=list.at(-1);
+    shihjia.walk=apron(shihjia.foot);
+    shihjia.entrance=shihjia.walk.points.at(-1);
+    shihjia.onMain=false;
+    add('shihjia',lift,'R7',3,'由民權路口過街，到 3 號出口搭電梯。緣石高差待確認。',['wheelchair'],{turn:true});
+    for(const p of portals){
+      if(p.exit===1&&!extended)continue;
+      const at=extended||p.at<=fork?p.at:p.at-extra;
+      add('kaixuan',at,'R6',p.exit,p.exit===3?'3 號出口走樓梯到 B1，廁所與寄物櫃在 1 號出口方向。':'1 號出口，廁所和寄物櫃在 B1。',
+        p.exit===3?walking:undefined);
+    }
+    if(!extended&&first){
+      add('kaixuan',fork,'R6',1,'沿延伸段到 1 號出口前。電梯門前高差待確認。',['wheelchair'],
+        {turn:true,detour:first.at});
+    }
+    add('hamasen',lengths.at(-1),'O1',2,'導引至 2 號出口外。需搭電梯請走 1 號出口。',walking);
+  }
 }
 
 // Only map previously identified pavement junctions to a route. Repeated

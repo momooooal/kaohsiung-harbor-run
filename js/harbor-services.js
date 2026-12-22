@@ -1,9 +1,9 @@
-import {serviceOverlay} from './service-overlay.js?v=ask1';
+import {serviceOverlay} from './service-overlay.js?v=ask2';
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 
-const names = {shihjia:'捷運獅甲站', decathlon:'迪卡儂亞灣店', ruh5:'路人咖啡五號店', ice:'福泉冰店'};
+const names = {ferry:'鼓山輪渡站',shihjia:'捷運獅甲站', decathlon:'迪卡儂亞灣店', ruh5:'路人咖啡五號店', ice:'福泉冰店'};
 const actions = {water:'詢問補水',toilet:'找廁所',storage:'查寄物',shower:'詢問淋浴',changing:'詢問更衣',transit:'查看轉乘'};
 const entranceAdvice = {
   kaixuan: {
@@ -70,7 +70,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     const interactionRadius = shop?.radius ?? resource.interactionRadius;
     if(marker){marker.position.copy(point); marker.position.y = 2.7; marker.scale.set(1.7,1.7,1); scene.add(marker);}
     const doors=walk?[walk.join,walk.points.at(-1)]:p.poiId==='kaixuan'?portals:[];
-    places.push({p,point,marker,resource,services,walk,doors,interactionRadius,name:p.poiId==='kaixuan'?'捷運凱旋站':names[p.poiId]||p.name});
+    places.push({p,point,marker,resource,services,walk,doors,interactionRadius,name:p.poiId==='kaixuan'?'捷運凱旋站':guide&&p.poiId==='hamasen'?'捷運哈瑪星站 O1':names[p.poiId]||p.name});
   }
   const overlay=guide?serviceOverlay({places,stage,dialog,visit,focusStage,guide}):null;
   const escBoard = () => {dialog.close();};
@@ -88,7 +88,9 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     const lobby=arrived==='terminal'&&p.poiId===arrived;
     closeButton.textContent=lobby?'關閉資訊':closeLabel;
     const directions=place.interactionRadius||overlay?.has(p.poiId)||arrived===p.poiId ? entrance : entrance.replace(/[。.]$/,'')+'。附近設施可能需繞行至入口。';
-    dialog.querySelector('.visit-entrance').textContent = lobby ?
+    const gate=overlay?.gate(p.poiId);
+    dialog.querySelector('.visit-entrance').textContent = gate?.station?
+      gate.note+(gate.station==='R6'?' B1 置物櫃在 1、2 號出口附近。':''):lobby ?
       entrance.replace(/[。.]$/,'')+'。一樓門廳外，按 ↓ 可原路走回 C9。' : directions;
     dialog.querySelector('.visit-hours').textContent = openingHours(p,resource,'開放時段請先詢問。');
     dialog.querySelector('details')?.remove();
@@ -106,9 +108,11 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
         if(guide&&s.type==='storage'&&s.fee&&!s.visitorAdvice&&!s.publicNote)
           reply.textContent=[s.restrictions,s.fee].filter(Boolean).join(' · ');
         if(p.poiId==='kaixuan'&&s.type==='toilet'&&enterStation){
-          if(currentMode==='wheelchair'){
+          if(currentMode==='bike'){
+            reply.append(' 請先在站外停車。');
+          }else if(currentMode==='wheelchair'){
             reply.append(' 無階進站請使用 1 號出口的地面電梯。');
-          }else{
+          }else if(!overlay||arrived===p.poiId){
             const walk=document.createElement('button');
             walk.type='button';walk.className='btn dark';walk.textContent='帶我到廁所';
             walk.onclick=()=>{
@@ -144,7 +148,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
           if(enterStation('shihjia')){dialog.close();stage.scrollIntoView({block:'center'});}
           else intro.textContent=viaLift?'請靠近獅甲站與民權二路口間的人行道。':'請靠近獅甲站 1 號出口前的人行道。';
         };
-        panel.append(enter);
+        if(!overlay||arrived===p.poiId)panel.append(enter);
       }
       reply.after(panel);
     }
@@ -234,7 +238,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     if(hit)visit(nearby.find(p=>p.marker===hit.object));
   }
   function setVisiting(inside){
-    arrived=null;
+    arrived=null;signature=null;
     host.hidden=inside;tips.hidden=inside;
     if(inside&&!overlay)for(const place of places)place.marker.visible=false;
   }

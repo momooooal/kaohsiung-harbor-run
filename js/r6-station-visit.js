@@ -17,7 +17,7 @@ export function stationPortals(coordinates,chainage) {
   return portals;
 }
 
-export function stationVisit({scene,portals,streetPose,updateStreet,finish,mini,status,access}) {
+export function stationVisit({scene,portals,streetPose,updateStreet,finish,mini,status,access,arrows}) {
   const room=new THREE.Scene();
   room.background=new THREE.Color(0x504d48);
   room.add(new THREE.HemisphereLight(0xfff7e5,0xc1b7ae,1.35));
@@ -26,7 +26,7 @@ export function stationVisit({scene,portals,streetPose,updateStreet,finish,mini,
   room.add(fill);
   const ray=new THREE.Raycaster(), point=new THREE.Vector3(), forward=new THREE.Vector3();
   let geometry,entry,streetStart,sideAtStart,lead,travel,side,direction,heading,gait;
-  let player,eyeLevel;
+  let player,eyeLevel,instruction='';
   const plan=[];
   for(let m=0;m<r6WalkLength;m+=1)plan.push(sampleR6Walk(m));
   plan.push(sampleR6Walk(r6WalkLength));
@@ -51,6 +51,7 @@ export function stationVisit({scene,portals,streetPose,updateStreet,finish,mini,
   }
   function stop() {
     if(!entry)return;
+    arrows?.hide();instruction='';
     if(player)scene.add(player);
     scene.add(geometry.group);
     entry=null;player=null;
@@ -128,6 +129,12 @@ export function stationVisit({scene,portals,streetPose,updateStreet,finish,mini,
     const toOne=direction*sign>0;
     const passed=toOne?stationD>=r6RestroomAt:stationD<=r6RestroomAt;
     const tip=Math.abs(stationD-r6RestroomAt)<3?'已到 B1 廁所入口。':passed?'沿指標出站。':'往 B1 廁所入口。';
+    instruction=tip;
+    // Only paint the level concourse, not the vertical faces of stairs.
+    const end=toOne?r6WalkLength:0;
+    if(pose.y< -8.9&&sampleR6Walk(stationD+(toOne?2:-2)).y< -8.9)
+      arrows?.draw(stationD,passed?end:r6RestroomAt,sampleR6Walk,world);
+    else arrows?.hide();
     access.textContent=tip+' 前進往 '+(toOne?'1':'3')+' 號出口，後退可原路返回。';
     renderer.render(world,camera);
   }
@@ -141,5 +148,5 @@ export function stationVisit({scene,portals,streetPose,updateStreet,finish,mini,
     if(!geometry&&gap<105)geometry=createR6StationScene(scene);
     else if(geometry&&gap>150&&!entry)dispose();
   }
-  return {portals,nearest,begin,render,stop,dispose,updateStreetModel,get active(){return Boolean(entry);}};
+  return {portals,nearest,begin,render,stop,dispose,updateStreetModel,get instruction(){return instruction;},get active(){return Boolean(entry);}};
 }
