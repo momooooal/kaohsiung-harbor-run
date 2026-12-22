@@ -6,8 +6,7 @@ const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
 export function lakeRelief({panel,beam,P,slab,tree}){
   const elevations=new Map([
     ['1341.5,-4558.6',[60,0xd9d7cc,0x496775,0x9b5548,4]],
-    ['1255.2,-4589.8',[47,0xb7b4a7,0x4e5355,0x8a5749,3.25]],
-    ['1165.8,-4618.4',[31,0xb28a76,0x555f62,0x985c49,3.45]]
+    ['1255.2,-4589.8',[47,0xb7b4a7,0x4e5355,0x8a5749,3.25]]
   ]);
   for(const [h,ring] of streets.buildings){
     const cfg=elevations.get(ring[0].join());

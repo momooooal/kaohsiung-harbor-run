@@ -45,7 +45,33 @@ assert.deepEqual(at('aozihdi'),[189,5034]);
 assert.deepEqual(at('panhua-restroom'),[1551,3477]);
 const reach=(d,dir=1)=>gatesInReach(gates,d,dir,'walk',()=>true);
 assert.equal(reach(333).length,0,'opposite pavement');
+assert.deepEqual(at('heart'),[],'the lake reference is not a toilet door');
+assert.deepEqual(at('antai-wc'),[841]);
+assert.deepEqual(at('hakka'),[1738,3290]);
+assert.equal(reach(818)[0].gate.id,'antai-wc');
+assert.equal(reach(868,-1)[0].gate.id,'antai-wc');
+assert.equal(reach(1711)[0].gate.id,'hakka');
+assert.equal(reach(3310,-1)[0].gate.id,'hakka');
+assert.equal(reach(700).length,0,'no shortcut from the lake POI');
+for(const g of gates.filter(g=>g.id==='hakka'||g.id==='antai-wc')){
+  assert.ok(!gatesInReach(gates,g.at,1,'wheelchair',()=>true).some(x=>x.gate.id===g.id));
+  const near=(x,z)=>g.walk.points.findIndex(p=>Math.hypot(p.x-x,p.z-z)<.1);
+  if(g.id==='hakka'){
+    assert.ok(near(565.8,-4519.4)>0&&near(574.3,-4500.7)>near(565.8,-4519.4));
+    assert.equal(near(586.85,-4494.15),g.walk.points.length-1);
+  }else{
+    assert.ok(near(1214,-4601.3)>0&&near(1205.4,-4598.9)>near(1214,-4601.3));
+    assert.equal(near(1170.6,-4610.78),g.walk.points.length-1);
+  }
+}
 assert.equal(gatesInReach(gates,1551,1,'walk',()=>false).length,0);
+const switchMode=reminderState();
+assert.equal(switchMode.choose(reach(818),'run'),'antai-wc');
+assert.equal(switchMode.choose([],'wheelchair'),null);
+assert.equal(switchMode.choose(reach(818),'cane'),'antai-wc');
+switchMode.dismiss();
+assert.equal(switchMode.choose([],'wheelchair'),null);
+assert.equal(switchMode.choose(reach(818),'walk'),null);
 const state=reminderState();
 assert.equal(state.choose(reach(1580),'walk'),null);
 assert.equal(state.choose(reach(1580,-1),'walk'),'panhua-restroom');
@@ -108,6 +134,7 @@ for(const route of data.routes.filter(r=>[id,'heart-5'].includes(r.variantId))){
     if(p.poiId==='marathons-world-kaohsiung'){
       assert.match(essentials(place,'walk'),/飲水機在店內.*更衣.*詢問.*同意/);
     }
+    if(p.poiId==='hakka')assert.match(essentials(place,'walk'),/階梯.*修繕.*先問/);
     if(p.poiId==='gym')assert.match(essentials(place,'walk'),/登記.*淋浴.*50/);
   }
 }

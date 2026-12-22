@@ -1,4 +1,4 @@
-import {reminderState} from './service-paths.js?v=doors6b';
+import {reminderState} from './service-paths.js?v=doors6c';
 import {stationExitById} from '../data/station-exits.js';
 import {mapsUrl,openingHours} from './recommendations.js';
 
@@ -35,6 +35,8 @@ export function essentials(place,mode,gate){
     note='飲水機在店內。補水、更衣都請先詢問店員，取得同意後再使用。';
   }else switch(p.poiId){
     case 'aozihdi':note='1 號出口附近。廁所免費，寄物依櫃型計費。'+station;break;
+    case 'antai-wc':return '三民一號公園玻璃屋旁。時段與收費依現場公告，請走引道行穿線。'+(mode==='bike'?'單車請牽行。':'');
+    case 'hakka':return '僅到館前階梯。展示廳公告修繕至 2027/3/31，廁所開放請先問館方。'+(mode==='bike'?'單車請牽行。':'');
     case 'panhua-restroom':return '收費、開放時段請看現場公告。門檻高差和淨寬尚未量測。';
     case 'shihjia':case 'kaixuan':case 'hamasen':
       return '開站期間。'+resource.display.fee.replace('；','，')+(gate?.note||'')+
@@ -124,7 +126,8 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     selection=stamp;reading=id;
     const types=serviceTypes(place);
     const kind=['changing','shower','storage','snack','water','toilet'].find(t=>types.includes(t))||'door';
-    get('.note-body b').textContent=atDoor?(id==='dreammall'?'已到商場入口':'已到入口'):question[kind];
+    const arrival={dreammall:'已到商場入口',hakka:'已到館前階梯','antai-wc':'已到公廁入口外'};
+    get('.note-body b').textContent=atDoor?(arrival[id]||'已到入口'):id==='hakka'?'想找文物館入口嗎？':question[kind];
     get('.note-body strong').textContent=place.name;
     get('.service-tags').innerHTML=badges(types);
     get('.note-body p').textContent=essentials(place,mode,gate);
@@ -139,7 +142,7 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     const button=makeButton('',()=>open(place.p.poiId),'service-pin');
     const types=serviceTypes(place);
     button.innerHTML='<i>'+badges(types,true)+'</i><span></span><small></small>';
-    button.children[1].textContent=place.name;
+    button.children[1].textContent=place.p.poiId==='antai-wc'?'安泰里公廁':place.name;
     button.setAttribute('aria-label',place.name+' · '+types.map(t=>symbols[t][0]).join('、'));
     pins.append(button);signMap.set(place,button);return button;
   }
@@ -148,6 +151,9 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     camera.updateMatrixWorld();
     const used=new Set(),w=stage.clientWidth,h=stage.clientHeight;
     const taken=[];
+    const floating=!card.hidden?card:!trip.hidden?trip:null;
+    const right=floating?floating.offsetLeft+floating.offsetWidth:0;
+    const bottom=floating?floating.offsetTop+floating.offsetHeight:0;
     for(const item of items){
       const place=byId.get(item.gate.id);if(!place)continue;
       const {foot,entrance}=item.gate;
@@ -159,12 +165,16 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
       const x=(projected.x+1)*w/2,y=(1-projected.y)*h/2;
       if(y<69||x>w-114&&y<132)continue;
       if(taken.some(([a,b])=>Math.abs(a-x)<152&&Math.abs(b-y)<60))continue;
-      const b=pinFor(place),wide=item.gap<44&&x>80&&x<w-80;
+      const wide=item.gap<44&&x>80&&x<w-80;
+      const half=wide?78:48;
+      const left=Math.max(half,Math.min(w-half,x));
+      // Suppress only the labels covered by the prompt, not the other
+      // nearby pins. Dismissing it restores the manual target.
+      if(floating&&left-half<right+3&&y-(wide?62:45)<bottom+3)continue;
+      const b=pinFor(place);
       const caption=junction?'轉入':item.gate.exit||'入口';
       if(b.lastChild.textContent!==caption)b.lastChild.textContent=caption;
       b.classList.toggle('compact',!wide);
-      const half=wide?78:48;
-      const left=Math.max(half,Math.min(w-half,x));
       // Keep the pointer on the door, even when the label hugs an edge.
       b.style.left=left+'px';b.style.bottom=(h-y)+'px';b.style.setProperty('--tip',(x-left)+'px');
       b.hidden=false;used.add(b);taken.push([x,y]);
@@ -217,8 +227,8 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     const pin=place.p.poiId==='aozihdi'?place.p.exits?.find(e=>String(e.number)==='1'):null;
     const exit=stationExitById.get(options.get(id)?.gate.exitId);
     const gate=options.get(id)?.gate;
-    const entrance=gate?.entrance;
-    const destination=(id==='ferry'||gate?.walk?.directions)&&entrance?{coordinates:[22.61-entrance.z/110750,120.29+entrance.x/102820]}:pin||place.p;
+    const entrance=gate?.entrance??place.walk?.points.at(-1);
+    const destination=(id==='ferry'||place.walk?.directions)&&entrance?{coordinates:[22.61-entrance.z/110750,120.29+entrance.x/102820]}:pin||place.p;
     const url=mapsUrl(exit?{coordinates:[exit.lat,exit.lon]}:destination,true);
     nav.hidden=!url;if(url)nav.href=url;
     extra.hidden=launch.hidden&&nav.hidden;

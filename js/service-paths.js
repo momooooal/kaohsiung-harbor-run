@@ -5,6 +5,7 @@ import {panhuaApproach} from '../data/panhua-approach.js';
 import {stationExitById} from '../data/station-exits.js';
 import {gymBay} from './gym-shopfront.js?v=ask2';
 
+import {heartDoors} from './heart-doorways.js';
 import {harborDoors} from './harbor-doorways.js';
 import {parkDoors} from './wang-park-doors.js';
 
@@ -13,6 +14,11 @@ const approach=(id,label,join,points,level,caution)=>({
   id,label,join,points,stop:label,serviceOnly:true,
   floor:()=>level,advice:mode=>(mode==='bike'?'請下車牽行。':'')+caution
 });
+
+function doorWalk({id,label,line,note,modes,nearby,level=.092}){
+  const [join,...points]=line.map(vector);
+  return {...approach(id,label,join,points,level,note),directions:note,modes,nearby};
+}
 
 // Use the scene's local pavement frames. Stop outside the doors, never at
 // a business centroid. The raw tracks and public map are not changed.
@@ -43,17 +49,15 @@ export function heartApproaches(saved,project){
     vector([1326.2,-5204.8]),[vector([1324.6,-5204.25]),vector([1322.5,-5203.9]),vector([1322.35,-5205.02])],.097,
     '僅到站外。要避開階梯，請沿電梯指標進站。');
   r13.secondJoin=vector([1330.54,-5204.8]);
-  return matches?[shop,wc,r13]:[shop,r13];
+  const walks=matches?[shop,wc,r13]:[shop,r13];
+  return walks.concat(heartDoors.map(doorWalk));
 }
 
 
 // The shop's local frame is shared with gym-shopfront. Approach on red
 // brick, stop between the middle and south piers before the glass.
 export function harborApproaches(run,saved){
-  const walks=[...parkDoors,...harborDoors].map(({id,label,line,note,modes,level=.092})=>{
-    const [join,...points]=line.map(vector);
-    return {...approach(id,label,join,points,level,note),directions:note,modes};
-  });
+  const walks=[...parkDoors,...harborDoors].map(doorWalk);
   // From the NE landing, take the marked transverse crossing (see
   // binhaiEastGround), then follow the original public apron north.
   // Stop in front of the inbound sign, before the queue dividers.
@@ -152,12 +156,16 @@ export function gatesInReach(gates,at,dir,mode,open){
 
 export function reminderState(){
   const seen=new Set();
-  let visible=null;
+  let visible=null,previousMode;
   return {
     get visible(){return visible;},
     dismiss(id=visible){if(id)seen.add(id);visible=null;},
     reset(){visible=null;},
     choose(items,mode){
+      // Switching to an incompatible mode temporarily hides the card.
+      // It is not an explicit dismissal and should not suppress a later walk.
+      if(visible&&previousMode!==mode&&!items.some(x=>x.gate.id===visible))visible=null;
+      previousMode=mode;
       if(visible){
         if(items.some(x=>x.gate.id===visible&&x.gap<62))return visible;
         seen.add(visible);visible=null;

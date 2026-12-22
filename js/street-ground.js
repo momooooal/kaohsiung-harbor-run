@@ -76,6 +76,7 @@ export {uncoveredRoadRuns} from './road-ownership.js';
 
 // Road edges meet at their bisectors. Vertices carry world-metre UVs so pavement
 // does not stretch at long segments. Existing detailed street surfaces sit above.
+import {heartDoorGround} from './heart-doorways.js';
 import {parkDoorGround} from './wang-park-doors.js';
 
 export function streetGround(parent,points){
@@ -427,6 +428,7 @@ export function streetGround(parent,points){
   if(near.has(key(1360,-5100))){
     boaiPavement(quad,finish);
     recordedPaving(quad,strip,finish,materials);
+    heartDoorGround(quad,strip,finish);
     c24Pavement(quad,finish);
   }
   if(near.has(key(985,126))||near.has(key(1112,-54)))exhibitionGround(quad,finish,materials);
@@ -447,6 +449,7 @@ export function streetGround(parent,points){
     if(kind==='road'&&boaiLanes(p,strip))continue;
     if(kind==='road'&&starRoad(p,strip))continue;
     if(kind==='path'){
+      if(p[0][0]===521.3&&p[0][1]===-4544&&p.at(-1)[0]===562.8)continue;
       if(greenwayWalk(p,w,quad,strip))continue;
       if(p[0][0]===315.5&&p[0][1]===-198.9){
         strip(p,w,i=>i===p.length-2?'haibianBrick':'road',.0685);continue;
@@ -635,6 +638,7 @@ export function streetGround(parent,points){
   if(near.has(key(-2049,-1315)))shorePaving(quad,strip);
   if(near.has(key(-1821,-1423)))hamasenWalk(quad,strip);
   for(const source of streets.crossings){
+    if((source[0][0]===565.8&&source[0][1]===-4519.4)||(source[0][0]===585.9&&source[0][1]===-4526.5))continue;
     // The west arm has its own curb-to-curb
     // length and stripes in hamasenWalk. Keep the other arms.
     if(source[0][0]===-2068.7&&source[0][1]===-1553.8&&source[1][0]===-2061.4)continue;

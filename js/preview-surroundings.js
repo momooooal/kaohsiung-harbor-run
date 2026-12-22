@@ -26,7 +26,8 @@ import {chenggongSouthFootprints} from './chenggong-south.js';
 import {surfaceTexture} from './daylight.js';
 import {streetFrontages} from './street-frontages.js?v=transfer21';
 import streets from '../data/route-streets.js';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=doors6b';
+import {antaiFootprint} from './heart-doorways.js';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=doors6c';
 import {theatreKey} from './r9-park-features.js';
 import {addRouteArchitecture} from './route-architecture.js?v=doors6a';
 import {courtShells} from './heart-run-court.js?v=shennong21';
@@ -118,6 +119,7 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false,ha
  for(const key of restroomShellKeys)covered.add(key);
  if(points.some(p=>p.z < -4300&&p.x<170))for(const k of bankEnclosures)covered.add(k);
  const northBoai=points.some(p=>p.z < -4800 && p.x>1300);
+ if(northBoai)covered.add(antaiFootprint);
  if(northBoai)for(const k of [...boaiShells,...courtShells])covered.add(k);
  covered.add(binhaiStopFootprint);
  for(const id of [...linhaiFootprints,'-1715,-1334'])covered.add(id);

@@ -1,0 +1,201 @@
+// Scene metres east / south. Reuse the same points for the public paving,
+// approach, and threshold. Neither of these walks is a segment of the GPX.
+const hall=(s,d)=>[588+.94*s-.342*d,-4491-.342*s-.94*d];
+const wc=(s,d)=>[1168.8-.44*s+.898*d,-4609.9-.898*s-.44*d];
+const modes=['run','walk','bike','cane'];
+const lakeside=[[1282.57,-4636.72],[1277,-4634.4],[1274,-4629.5],[1271.6,-4618.6]];
+const bridgeMouth=[[1214,-4601.3],[1209.6,-4600],[1205.4,-4598.9]];
+const antaiCourt=[[1198,-4596.85],[1196,-4599],[1194,-4602],[1188,-4605],[1181,-4607],[1176,-4608.2],wc(-2,5.7),wc(-.6,4.9),wc(0,3.85),wc(0,2)];
+const garden=[[521.3,-4544],[524,-4539],[528,-4535],[532,-4532],[536,-4531],
+  [541,-4531],[546,-4532.3],[551,-4535],[554,-4538.6],[558,-4544],[561,-4545],[564.3,-4542.9]];
+const westLanding=[[566.8,-4530.4],[566.9,-4525.6],[565.8,-4521.2],[565.8,-4519.4]];
+const crossing=[[565.8,-4519.4],[568.6,-4515],[571,-4508.5],[574.3,-4500.7]];
+export const heartDoors=[
+  // Use the south-bank sidewalk and the zebra at the mouth of the
+  // bridge. There is no route through the low wall from the river bend.
+  {id:'antai-wc',label:'安泰里玻璃屋旁公廁',level:.075,modes,
+   line:[...lakeside,[1248,-4611.5],[1231,-4606.4],...bridgeMouth,...antaiCourt],
+   note:'從西湖南岸走同盟二路公園側，沿行穿線過龍心橋引道，再右轉到玻璃屋旁的公廁。',
+   // This is a different facility from the lake's unverified POI.
+   nearby:{name:'愛河之心附近・安泰里公廁',address:'三民一號公園，同盟二路 60 號。'}},
+  {id:'hakka',label:'客家文物館館前階梯',level:.074,modes,
+   line:[[494.3,-4553.9],[497,-4548.5],[496.4,-4545.6],[496.6,-4542.7],[497.4,-4540.2],
+     [498.5,-4538],[501.6,-4534.8],[506.1,-4532.8],[509.6,-4532.5],[514.9,-4534],
+     [517.7,-4536.1],[519.6,-4538.5],[520.8,-4541.2],...garden,[563.2,-4540.4],
+     [562.8,-4537.6],[563.3,-4534.8],[564.7,-4532.3],...westLanding,...crossing.slice(1),
+     hall(-10.3,10),hall(-9.4,7),hall(-2,7),hall(0,5.8),hall(0,3.35)],
+   note:'繞過盤花公園花台，走西側行穿線過同盟二路。從花盆西側的空地繞到館前階梯。'}
+];
+export const antaiFootprint='1166,-4618';
+
+export function heartDoorGround(quad,strip,finish){
+  finish('parkZebra',null,0x77aa98);
+  function zebra(points,width){
+    strip(points,width,'parkZebra',.077);
+    let carry=.22;
+    for(let i=1;i<points.length;i++){
+      const [x,z]=points[i-1],dx=points[i][0]-x,dz=points[i][1]-z;
+      const length=Math.hypot(dx,dz);
+      const at=t=>[x+t*dx/length,z+t*dz/length];
+      for(;carry<length;carry+=1.05)strip([at(carry),at(carry+.47)],width-.12,'line',.079);
+      carry-=length;
+    }
+  }
+  strip(lakeside,2.5,'westShoreTiles',.073);
+  // The docking strip belongs to the sidewalk, separated from traffic.
+  quad([1220,-4601.98],[1239,-4607.67],[1220,-4599.70],[1239,-4605.39],.071,'slabs');
+  strip([[1220,-4599.51],[1239,-4605.2]],.11,'line',.072);
+  strip([[1215,-4599.98],[1220,-4601.48],[1220.5,-4599.79],[1239,-4605.39],
+    [1238.5,-4607.16],[1279,-4619.26]],.16,'showcasePavers',.075);
+  zebra(bridgeMouth,2.85);
+  strip(antaiCourt,[3,3.4,4.5,6,7,7,6],'slabs',.074);
+  quad(wc(-6,-1.89),wc(8,-1.89),wc(-6,5),wc(8,5),.075,'slabs');
+  // The two existing circular park walks remain. The former straight
+  // chord between them now cuts through planting.
+  strip([[562,-4517.82],[578.7,-4524.7],[593,-4528.4]],3.3,'slabs',.071);
+  // Edge of the street paving between the two crossings.
+  quad([550,-4511.25],[581.1,-4524.6],[556.2,-4495.79],[587.6,-4509.64],.056,'road');
+  quad([581.1,-4524.6],[616,-4532.14],[587.6,-4509.64],[619.6,-4517.12],.056,'road');
+  // Median follows the existing mapped tree row and ends before the zebra.
+  strip([[538.2,-4497.5],[563.1,-4508.5]],1.48,'slabs',.059);
+  strip([[538.2,-4497.5],[563.1,-4508.5]],1.22,'grass',.061);
+  strip(garden,2.65,'showcasePavers',.074);
+  strip(westLanding,3,'showcasePavers',.074);
+  zebra(crossing,3.7);
+  zebra([[585.9,-4526.5],[587.5,-4522.4],[589.4,-4515.7],[593.3,-4506.3]],3.7);
+  quad(hall(-17,0),hall(17,0),hall(-17,14.8),hall(17,14.8),.074,'slabs');
+  for(const d of [3,6.5,10])strip([hall(-17,d),hall(17,d)],.28,'lakeBand',.076);
+  for(const s of [-12,-6,6,12])strip([hall(s,0),hall(s,14.8)],.24,'lakeBand',.076);
+}
+
+export function heartDoorModels({nearby,key,panel,beam,P,tree,slab,group}){
+  const steel=0x9da4a1,ivory=0xe6dfcf,blue=0x4a839c;
+  function frame(at){
+    const box=(s,d,y,w,depth,h,c)=>panel(at(s-w/2,d),at(s+w/2,d),y,h,depth,c);
+    const post=(s,d,b,t,r,c)=>beam(P(at(s,d),b),P(at(s,d),t),r,c);
+    return {box,post};
+  }
+  if(nearby.has(key(...wc(0,0)))){
+    const {box,post}=frame(wc);
+    // A single-storey blue screen at the NE end of the glass pavilion,
+    // separated from its roof and glazing. No opening into the rear park.
+    box(1,-5.7,1.52,12.2,7.5,2.94,ivory);
+    box(1,-4.5,3.11,12.85,10.3,.29,0xe1e1d6);
+    box(1,-4.5,3.32,13,10.44,.135,0x456c80);
+    box(4,0,1.51,6.1,.23,2.88,blue);
+    box(1,-.01,2.94,12.4,.27,.26,ivory);
+    for(const s of [-5,7])box(s,-.95,1.48,.18,2.1,2.86,ivory);
+    box(-3.06,-.87,1.48,4.05,.19,2.86,blue);
+    for(let i=0;i<7;i++)box(-4.96+.61*i,-.26,1.49,.32,.78,2.86,ivory);
+    box(.1,-1.86,1.36,2.23,.13,2.56,0x646767);
+    for(const u of [-.89,.88])box(u,-.19,1.41,.13,.59,2.71,0xe0e0d9);
+    for(let j=1;j<=8;j++)box(.1,-1.786,.12+j*.28,1.92,.025,.016,0x57565b);
+    box(0,-.8,.079,2,2.6,.025,0x99988e);
+    for(const s of [1.35,3.58,5.88])box(s,.126,1.51,.032,.04,2.74,0x6c9aab);
+    box(5.24,1.1,.29,4.2,1.16,.46,0xaca695);
+    box(5.24,1.1,.58,4.04,1.01,.27,0x697e42);
+    // Low glazed hall and separate fabric shade at the road-facing end.
+    const hut=(s,d)=>[1152+.8*s+.6*d,-4602-.6*s+.8*d];
+    const h=frame(hut);
+    h.box(0,-4,1.47,13,8,2.84,0x466772);
+    h.box(0,-3.8,3.02,14.1,9.6,.31,ivory);
+    h.box(0,-3.7,.39,13.15,8.7,.66,0xc7cac2);
+    for(let i=-4;i<=4;i++)h.box(i*1.59,.06,1.65,.088,.18,2.53,ivory);
+    for(const y of [.87,2.55])h.box(0,.08,y,13,.14,.11,ivory);
+    for(const s of [-6.64,6.64]){
+      h.post(s,.6,.07,2.92,.087,ivory);
+      for(let j=0;j<=4;j++)h.box(s*.986,-j*1.96,1.65,.16,.12,2.49,ivory);
+    }
+    const shade=[[1134,-4602],[1142,-4599],[1138,-4590]];
+    slab([...shade,shade[0]],3.4,0xf5f2e4,([x])=>(x-1138)*.15);
+    for(const p of shade)beam(P(p,.07),P(p,3.51+(p[0]-1138)*.15),.069,steel);
+    // Leave the scooter/bike rack ends off the walking strip and the
+    // opening at the end of the low roadside wall.
+    panel([1177,-4612.2],[1193,-4606.7],.35,.56,.32,0xa8a59a);
+    for(const [x,z] of [[1183,-4616],[1194,-4614],[1163,-4629],[1149,-4625],[1222,-4611],[1242,-4617]])tree(x,z,1.03,1.2);
+    for(let k=0;k<10;k++){
+      const x=1223+k*1.38,z=-4601.68-k*.413;
+      beam(P([x,z],.08),P([x,z],.82),.086,0xe6e1d3);
+      panel([x-.135,z],[x+.135,z],.81,.12,.26,0x585e62);
+      panel([x-.088,z+.11],[x+.088,z+.08],.55,.42,.14,0xc5c3b5);
+    }
+  }
+  if(!nearby.has(key(...hall(0,0))))return;
+  const {box,post}=frame(hall);
+  const brick=0x994939,tile=0x9f4333;
+  // Gate forecourt. Keep the steps, pot row and steel guards in view.
+  // The service detour ends below the first riser, outside the doors.
+  for(let n=0;n<5;n++)box(0,2.05-n*.41,.15+n*.151,10.2,.42,.157,0xad705c);
+  box(0,-4,.45,15,8.06,.79,0x975e50);
+  box(0,-6.1,2.7,14.6,3.8,3.9,0xd9c9ad);
+  box(0,-4.11,2.49,6,.18,3.23,0x443b36);
+  for(let i=-3;i<=3;i++)box(i*.91,-3.97,2.5,.081,.14,3.18,0x965343);
+  for(const s of [-6.2,-3.45,3.45,6.2]){
+    post(s,-.56,.85,4.71,.235,ivory);
+    post(s,-.56,.85,1.19,.295,0x8b6e60);
+    post(s,-.56,4.14,4.6,.29,brick);
+  }
+  for(const s of [-4.8,-2.1,2.1,4.8]){
+    post(s,.24,3.91,4.7,.025,0x62392b);
+    post(s,.24,3.5,4.06,.277,0xca3124);
+    post(s,.24,3.31,3.51,.05,0xe3a347);
+  }
+  box(0,-3.2,4.62,16,8,.28,brick);
+  box(0,.74,4.41,15.8,.31,.18,0x854335);
+  for(const sign of [-1,1]){
+    box(sign*15,-6.8,2.1,15.2,11,4.08,0xd9cfb7);
+    box(sign*15,-1.33,.48,15.2,.18,.84,brick);
+    box(sign*15,-6.5,4.25,15.5,12.12,.32,tile);
+    for(let j=0;j<5;j++){
+      const u=sign*(9+j*2.8);
+      box(u,-1.24,2.29,1.6,.19,1.88,0x604b3f);
+      for(const p of [-.43,0,.43])box(u+p,-1.12,2.29,.067,.1,1.88,0xc28e70);
+      box(u,-1.03,3.29,2.03,.86,.105,brick);
+    }
+  }
+  // Raised tips on the tiled gate roof, visible from either crossing.
+  const eave=(s,d)=>4.83+1.84*(1-Math.abs(d)/4.5)**1.45+.68*(s/8.7)**6;
+  const tiles=[];
+  for(let i=-12;i<12;i++)for(const side of [-1,1]){
+    const a=i*.725,b=a+.725;
+    for(let j=0;j<3;j++){
+      const d=side*j*1.5,t=d+side*1.5;
+      for(const [s,q] of [[a,d],[a,t],[b,t],[b,t],[b,d],[a,d]]){
+        const [x,z]=hall(s,q-3.18);tiles.push(x,eave(s,q),z);
+      }
+      beam(P(hall(a,d-3.18),eave(a,d)),P(hall(a,t-3.18),eave(a,t)),.049,0xbd6954);
+    }
+  }
+  const roof=new THREE.BufferGeometry();
+  roof.setAttribute('position',new THREE.Float32BufferAttribute(tiles,3));
+  roof.computeVertexNormals();
+  group(...hall(0,0)).add(new THREE.Mesh(roof,new THREE.MeshLambertMaterial({color:tile,side:THREE.DoubleSide})));
+  for(let i=-3;i<=3;i++){
+    const s=i*2.06;
+    post(s,11.6,.07,.58,.405,ivory);
+    post(s,11.6,.52,.65,.46,0xd7d1c4);
+    box(s,11.6,.92,1.19,.78,.72,0x698044);
+    for(const v of [-.92,.92])post(s+v,11.7,.07,.86,.038,steel);
+    beam(P(hall(s-.92,11.7),.86),P(hall(s+.92,11.7),.86),.039,steel);
+  }
+  post(-8,11.7,.08,.82,.093,0xeec530);
+  post(-8,11.7,.59,.72,.096,0x34302c);
+  for(const [s,d] of [[-14,9.5],[14,10.5],[-18,5],[19,6]])tree(...hall(s,d),1.12,1.06);
+  const planter=(t,r)=>[572+r*Math.cos(t),-4538+r*Math.sin(t)];
+  for(let i=0;i<20;i++){
+    const a=planter(i*Math.PI/10,5.91),b=planter((i+1)*Math.PI/10,5.91);
+    panel(a,b,.31,.49,.35,0xafa192);
+    panel(a,b,.62,.37,.65,0x6c843f);
+  }
+  for(let j=0;j<8;j++){
+    const t=j*Math.PI/4;
+    beam(P(planter(t,.1),.44),P(planter(t,2.32),2.45+j%2*.57),.39,0xdf8392);
+  }
+  // Planting between the two circles, on the former straight chord.
+  const bed=[[525,-4545],[531,-4548],[542,-4550],[552,-4548],[554,-4544],[550,-4539],
+    [545,-4536],[538,-4534.3],[531,-4536.4],[526,-4541],[525,-4545]];
+  slab(bed,.067,0x677f43);
+  for(let j=1;j<bed.length;j++)panel(bed[j-1],bed[j],.12,.114,.136,0xb4aa96);
+  for(const [x,z] of [[547,-4544],[536,-4541],[529,-4550],[541,-4524],[552,-4529],[580,-4549]])
+    tree(x,z,.9+Math.abs(x%7)*.05,1.24);
+}

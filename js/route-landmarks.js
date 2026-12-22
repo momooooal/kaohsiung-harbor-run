@@ -46,7 +46,7 @@ import {whaleWalkEdge} from './whale-trackside.js';
 import {penglaiMargins,penglaiShelters} from './penglai-walk.js?v=c13';
 import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js?v=quay21';
 import {lakeBankWalk} from './lake-bank-walk.js?v=rivergrove16';
-import {lakeRelief} from './lake-relief.js?v=shennong21';
+import {lakeRelief} from './lake-relief.js?v=doors6c';
 import {boaiStreet,northDashunSignal} from './boai-walk.js?v=xinde21';
 import {stationSquare} from './aozihdi-street.js?v=shennong21';
 import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js?v=lakewalls21';
@@ -73,6 +73,7 @@ import {shidaiSouthTwoControl} from './shidai-west-frontage.js';
 import {dreamTimesStructures} from './dream-times-walk.js?v=run-mall';
 import {shihjiaStreetDetails} from './shihjia-zhongshan-scene.js';
 import {harborDoorModels} from './harbor-doorways.js';
+import {heartDoorModels,antaiFootprint} from './heart-doorways.js';
 import {parkDoorModels} from './wang-park-doors.js';
 import {wangParkGallery,parkGalleryKey} from './wang-park-frontage.js';
 import {oppositeFrontage} from './shihjia-opposite-frontage.js';
@@ -116,6 +117,7 @@ for(const ring of lovePierPlatforms)restoredFootprints.add(ring[0].map(Math.roun
 restoredFootprints.add('-951,-1109');
 restoredFootprints.add('-92,-992'); // Suspended gallery above the pier, not ground-floor retail.
 for(const ring of penglaiShelters)restoredFootprints.add(ring[0].map(Math.round).join());
+restoredFootprints.add(antaiFootprint);
 restoredFootprints.add(parkShowcase[0].map(Math.round).join());
 for(const key of restroomShellKeys)restoredFootprints.add(key);
 for(const key of bankEnclosures)restoredFootprints.add(key);
@@ -258,6 +260,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     if(nearby.has(key(660,-4660)))panhuaQuay({key,group,panel,beam,P,tree,slab});
     if(nearby.has(key(84,-4366)))tongmengQuay({key,group,panel,beam,P,tree,slab});
     heartRiverStreet({nearby,key,group,panel,beam,P,slab,tree});
+    heartDoorModels({nearby,key,group,panel,beam,P,slab,tree});
     westLakeShore({nearby,key,group,panel,beam,P,tree});
     if(nearby.has(key(1317,-4737)))lakeRelief({panel,beam,P,slab,tree});
     panhuaBridges({nearby,key,group,beam,panel,P,slab,tree,points});
@@ -436,7 +439,10 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     }
     if(!hasR9Model)slab(f.fountain,.10,0x638e90); // Dry plaza in the R9 film, same perimeter.
     for(const [kind,line] of survey.edges)if(kind==='railing')for(let i=1;i<line.length;i++)if(nearby.has(key(...line[i])))rail(line[i-1],line[i]);
-    for(const [kind,p] of streets.fixtures){
+    for(const [kind,anchor] of streets.fixtures){
+      // Traffic control node in the Longxin junction, not a pole in the zebra.
+      // Keep the signal facing the approach from the west curb.
+      const p=kind==='signal'&&anchor[0]===1209.6&&anchor[1]===-4600.5?[1205.2,-4601.4]:anchor;
       const [x,z]=p;if(!nearby.has(key(x,z)))continue;
       if(kind==='signal'&&(northDashunSignal(p)||yongtaiSignal(p)||westSignal(p)||linhaiSignal(p)||isShizhongJunctionSignal(p)||bridgeSignalApproach(p)||xinguangSignalControl(p)||shidaiSouthTwoControl(p)))continue; // Curbside mast assemblies.
       if(kind==='tree'){tree(x,z);continue;}

@@ -1,4 +1,4 @@
-import {serviceOverlay} from './service-overlay.js?v=doors6b';
+import {serviceOverlay} from './service-overlay.js?v=doors6c';
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
@@ -59,10 +59,14 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
   for(const walk of walks)if(!resources.some(r=>r.poiId===walk.id))
     resources.push({poiId:walk.id,records:[],services:[]});
   for (const resource of resources) {
-    const p = data.pois.find(p => p.poiId === resource.poiId);
+    const walk=walks.find(w=>w.id===resource.poiId);
+    // Keep the scenic lake reference and its original resource separate.
+    // Only the confirmed nearby toilet has a physical 3D walk.
+    const p = walk?.nearby ? {poiId:walk.id,...walk.nearby} : data.pois.find(p => p.poiId === resource.poiId);
+    if(!p)continue;
     const coords = p?.coordinates || p?.mapPlaces?.find(x => x.infoUrl)?.coordinates;
     const services = detailServices(resource).filter(s => actions[s.type] && (s.type!=='transit' || s.visitorAdvice));
-    const walk=walks.find(w=>w.id===p?.poiId);
+    if(walk?.nearby)services.push({type:'toilet'});
     if ((!coords&&!guide) || (!walk&&!services.length)) continue;
     const shop = p.poiId === 'marathons-world-kaohsiung' ? marathonShopFront : null;
     const point = coords&&project(shop?.entrance ?? (p.poiId==='panhua-restroom' ? panhuaApproach : coords));
@@ -85,14 +89,17 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     const {p,resource,services,name} = place;
     dialog.querySelector('h3').textContent = name;
     const entrance=resource.display?.entrance || p.address || '';
+    const antai=place.walk?.id==='antai-wc',museum=place.walk?.id==='hakka';
     const lobby=arrived==='terminal'&&p.poiId===arrived;
     closeButton.textContent=lobby?'關閉資訊':closeLabel;
     const directions=place.interactionRadius||overlay?.has(p.poiId)||arrived===p.poiId ? entrance : entrance.replace(/[。.]$/,'')+'。附近設施可能需繞行至入口。';
     const gate=overlay?.gate(p.poiId);
     dialog.querySelector('.visit-entrance').textContent = gate?.station?
       gate.note+(gate.station==='R6'?' B1 置物櫃在 1、2 號出口附近。':''):lobby ?
-      entrance.replace(/[。.]$/,'')+'。一樓門廳外，按 ↓ 可原路走回 C9。' : gate?.walk?.directions || directions;
-    dialog.querySelector('.visit-hours').textContent = openingHours(p,resource,'開放時段請先詢問。');
+      entrance.replace(/[。.]$/,'')+'。一樓門廳外，按 ↓ 可原路走回 C9。' :
+      antai||museum ? p.address.replace(/。?$/,'。')+place.walk.directions : gate?.walk?.directions || directions;
+    dialog.querySelector('.visit-hours').textContent = antai?'公廁開放時段與收費請看現場公告。':
+      museum?'館舍平常開放時間為'+resource.display.hours:openingHours(p,resource,'開放時段請先詢問。');
     dialog.querySelector('details')?.remove();
     menu.replaceChildren(); reply.textContent = '';
     for (const s of services) {
@@ -100,7 +107,10 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       const respond = () => {
         for (const other of menu.children) other.setAttribute('aria-pressed',String(other===b));
         const condition=resource.display?.condition || '使用前請先詢問。';
-        if(s.inquiryNote||s.visitorAdvice)reply.textContent=s.inquiryNote||s.visitorAdvice;
+        if(antai)reply.textContent='公廁在安泰里玻璃屋旁，與愛河之心園區分開。門檻及引道路緣高差尚未確認。';
+        else if(museum)reply.textContent='館內 1 樓與地下 1 樓有免費廁所。展示廳因修繕暫停開放至 2027/3/31，廁所是否開放請先詢問館方。導引只到階梯前。';
+        else if(overlay&&p.poiId==='heart')reply.textContent='此處是園區定位，洗手間入口尚未確認。附近可另查「安泰里公廁」，從西湖南岸步道轉入。';
+        else if(s.inquiryNote||s.visitorAdvice)reply.textContent=s.inquiryNote||s.visitorAdvice;
         else if(s.runnerAccessConfirmed&&s.publicNote){
           const note=/[。！？]$/.test(s.publicNote)?s.publicNote:s.publicNote+'。';
           reply.textContent=[note,resource.display?.condition||s.restrictions].filter(Boolean).join(' ');
