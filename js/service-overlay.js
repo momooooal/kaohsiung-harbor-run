@@ -1,4 +1,4 @@
-import {reminderState} from './service-paths.js?v=doors6c';
+import {reminderState} from './service-paths.js?v=apron7a';
 import {stationExitById} from '../data/station-exits.js';
 import {mapsUrl,openingHours} from './recommendations.js';
 
@@ -35,7 +35,7 @@ export function essentials(place,mode,gate){
     note='飲水機在店內。補水、更衣都請先詢問店員，取得同意後再使用。';
   }else switch(p.poiId){
     case 'aozihdi':note='1 號出口附近。廁所免費，寄物依櫃型計費。'+station;break;
-    case 'antai-wc':return '三民一號公園玻璃屋旁。時段與收費依現場公告，請走引道行穿線。'+(mode==='bike'?'單車請牽行。':'');
+    case 'antai-wc':return mode==='wheelchair'?'只到藍白牆前廣場。降緣高差未量測，門檻待確認。時段與收費依現場公告。':'三民一號公園玻璃屋旁。時段與收費依現場公告，請走引道行穿線。'+(mode==='bike'?'單車請牽行。':'');
     case 'hakka':return '僅到館前階梯。展示廳公告修繕至 2027/3/31，廁所開放請先問館方。'+(mode==='bike'?'單車請牽行。':'');
     case 'panhua-restroom':return '收費、開放時段請看現場公告。門檻高差和淨寬尚未量測。';
     case 'shihjia':case 'kaixuan':case 'hamasen':
@@ -126,7 +126,7 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     selection=stamp;reading=id;
     const types=serviceTypes(place);
     const kind=['changing','shower','storage','snack','water','toilet'].find(t=>types.includes(t))||'door';
-    const arrival={dreammall:'已到商場入口',hakka:'已到館前階梯','antai-wc':'已到公廁入口外'};
+    const arrival={dreammall:'已到商場入口',hakka:'已到館前階梯','antai-wc':mode==='wheelchair'?'已到公廁前庭':'已到公廁入口外'};
     get('.note-body b').textContent=atDoor?(arrival[id]||'已到入口'):id==='hakka'?'想找文物館入口嗎？':question[kind];
     get('.note-body strong').textContent=place.name;
     get('.service-tags').innerHTML=badges(types);
@@ -172,7 +172,7 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
       // nearby pins. Dismissing it restores the manual target.
       if(floating&&left-half<right+3&&y-(wide?62:45)<bottom+3)continue;
       const b=pinFor(place);
-      const caption=junction?'轉入':item.gate.exit||'入口';
+      const caption=junction?'轉入':item.gate.walk?.pin||item.gate.exit||'入口';
       if(b.lastChild.textContent!==caption)b.lastChild.textContent=caption;
       b.classList.toggle('compact',!wide);
       // Keep the pointer on the door, even when the label hugs an edge.
@@ -190,7 +190,8 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     else launch.textContent='請先靠近跑線接點';
   },'btn dark');
   const extra=document.createElement('div');extra.className='service-options';
-  extra.append(launch,nav);
+  const alternative=makeButton('查看附近的安泰里公廁',()=>open('antai-wc'),'btn outline');
+  extra.append(launch,alternative,nav);
   dialog.querySelector('.visit-close').parentElement.before(extra);
   dialog.classList.add('service-sheet');
   function update(items,position,camera,value){
@@ -227,11 +228,15 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     const pin=place.p.poiId==='aozihdi'?place.p.exits?.find(e=>String(e.number)==='1'):null;
     const exit=stationExitById.get(options.get(id)?.gate.exitId);
     const gate=options.get(id)?.gate;
-    const entrance=gate?.entrance??place.walk?.points.at(-1);
+    const approach=mode==='wheelchair'&&place.walk?.wheel||place.walk;
+    const entrance=gate?.entrance??approach?.points.at(-1);
     const destination=(id==='ferry'||place.walk?.directions)&&entrance?{coordinates:[22.61-entrance.z/110750,120.29+entrance.x/102820]}:pin||place.p;
     const url=mapsUrl(exit?{coordinates:[exit.lat,exit.lon]}:destination,true);
-    nav.hidden=!url;if(url)nav.href=url;
-    extra.hidden=launch.hidden&&nav.hidden;
+    const lake=id==='heart'&&byId.has('antai-wc');
+    alternative.hidden=!lake;
+    nav.hidden=lake||!url||mode==='wheelchair'&&!!place.walk?.wheelLimit;
+    if(nav.hidden)nav.removeAttribute('href');else nav.href=url;
+    extra.hidden=launch.hidden&&nav.hidden&&alternative.hidden;
   }
   function reset(){
     state.reset();options.clear();hideCard();clearPins();

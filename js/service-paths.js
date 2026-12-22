@@ -5,7 +5,7 @@ import {panhuaApproach} from '../data/panhua-approach.js';
 import {stationExitById} from '../data/station-exits.js';
 import {gymBay} from './gym-shopfront.js?v=ask2';
 
-import {heartDoors} from './heart-doorways.js';
+import {heartDoors} from './heart-doorways.js?v=apron7a';
 import {harborDoors} from './harbor-doorways.js';
 import {parkDoors} from './wang-park-doors.js';
 
@@ -15,9 +15,16 @@ const approach=(id,label,join,points,level,caution)=>({
   floor:()=>level,advice:mode=>(mode==='bike'?'請下車牽行。':'')+caution
 });
 
-function doorWalk({id,label,line,note,modes,nearby,level=.092}){
+function doorWalk({id,label,line,note,modes,nearby,wheelStop,wheelLimit,level=.092}){
   const [join,...points]=line.map(vector);
-  return {...approach(id,label,join,points,level,note),directions:note,modes,nearby};
+  const walk={...approach(id,label,join,points,level,note),directions:note,modes,nearby,wheelLimit};
+  if(wheelStop){
+    const end=line.indexOf(wheelStop.end);
+    if(end<1||end>=line.length-1)throw Error('Invalid service stop '+id);
+    walk.wheel={...approach(id,wheelStop.label,join,points.slice(0,end),level,wheelStop.note),
+      modes:['wheelchair'],directions:wheelStop.note,pin:wheelStop.pin,nearby};
+  }
+  return walk;
 }
 
 // Use the scene's local pavement frames. Stop outside the doors, never at
@@ -145,7 +152,9 @@ export function serviceGates(points,lengths,walks){
 // a platform or two different levels of a bridge.
 export function gatesInReach(gates,at,dir,mode,open){
   const result=new Map();
-  for(const gate of gates){
+  for(const entry of gates){
+    const wheel=mode==='wheelchair'&&entry.walk?.wheel;
+    const gate=wheel?{...entry,walk:wheel,modes:wheel.modes,entrance:wheel.points.at(-1)}:entry;
     const gap=Math.abs(gate.at-at),ahead=(gate.at-at)*dir;
     if(gap>72||gate.modes&&!gate.modes.includes(mode)||!open(gate.at))continue;
     const rank=gap+(ahead< -2?80:0);

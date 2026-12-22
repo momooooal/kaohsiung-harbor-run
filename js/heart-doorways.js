@@ -14,6 +14,10 @@ export const heartDoors=[
   // Use the south-bank sidewalk and the zebra at the mouth of the
   // bridge. There is no route through the low wall from the river bend.
   {id:'antai-wc',label:'安泰里玻璃屋旁公廁',level:.075,modes,
+   // Both lowered curbs are visible from Tongmeng Rd. The final sill
+   // behind the white fins is not. Use a prefix of the same paved walk.
+   wheelStop:{end:antaiCourt.at(-4),label:'安泰里公廁前庭',pin:'前庭',
+     note:'從西湖南岸沿自行車柱後方，過龍心橋引道的行穿線，到藍白牆前的廣場。兩端有降緣，高差未量測。最後一段與門檻未確認。'},
    line:[...lakeside,[1248,-4611.5],[1231,-4606.4],...bridgeMouth,...antaiCourt],
    note:'從西湖南岸走同盟二路公園側，沿行穿線過龍心橋引道，再右轉到玻璃屋旁的公廁。',
    // This is a different facility from the lake's unverified POI.
@@ -24,14 +28,15 @@ export const heartDoors=[
      [517.7,-4536.1],[519.6,-4538.5],[520.8,-4541.2],...garden,[563.2,-4540.4],
      [562.8,-4537.6],[563.3,-4534.8],[564.7,-4532.3],...westLanding,...crossing.slice(1),
      hall(-10.3,10),hall(-9.4,7),hall(-2,7),hall(0,5.8),hall(0,3.35)],
+   wheelLimit:'館前有五級階梯。兩側扶手連著高台，尚未確認從廣場到館內的無階入口。',
    note:'繞過盤花公園花台，走西側行穿線過同盟二路。從花盆西側的空地繞到館前階梯。'}
 ];
 export const antaiFootprint='1166,-4618';
 
 export function heartDoorGround(quad,strip,finish){
   finish('parkZebra',null,0x77aa98);
-  function zebra(points,width){
-    strip(points,width,'parkZebra',.077);
+  function zebra(points,width,base='parkZebra'){
+    strip(points,width,base,.077);
     let carry=.22;
     for(let i=1;i<points.length;i++){
       const [x,z]=points[i-1],dx=points[i][0]-x,dz=points[i][1]-z;
@@ -47,8 +52,15 @@ export function heartDoorGround(quad,strip,finish){
   strip([[1220,-4599.51],[1239,-4605.2]],.11,'line',.072);
   strip([[1215,-4599.98],[1220,-4601.48],[1220.5,-4599.79],[1239,-4605.39],
     [1238.5,-4607.16],[1279,-4619.26]],.16,'showcasePavers',.075);
-  zebra(bridgeMouth,2.85);
-  strip(antaiCourt,[3,3.4,4.5,6,7,7,6],'slabs',.074);
+  // Across the bridge approach, not across Tongmeng Road. Both kerb
+  // returns end at the drop, leaving the crossing open. No green backing.
+  zebra(bridgeMouth,2.85,'road');
+  for(const [x,z,dir] of [[1214,-4601.3,1],[1205.4,-4598.9,-1]]){
+    const v=(s,d)=>[x+dir*.95*s+.3*d,z-dir*.3*s+.95*d];
+    quad(v(0,-1.28),v(1.85,-1.47),v(0,1.28),v(1.85,1.47),.079,'slabs');
+    for(const s of [0,.24])strip([v(s,-1.3),v(s,1.3)],.044,'lakeBand',.081);
+  }
+  strip(antaiCourt,[3,3.4,4.5,6,7,7,6,5,4,3],'slabs',.074);
   quad(wc(-6,-1.89),wc(8,-1.89),wc(-6,5),wc(8,5),.075,'slabs');
   // The two existing circular park walks remain. The former straight
   // chord between them now cuts through planting.
@@ -81,15 +93,25 @@ export function heartDoorModels({nearby,key,panel,beam,P,tree,slab,group}){
     // separated from its roof and glazing. No opening into the rear park.
     box(1,-5.7,1.52,12.2,7.5,2.94,ivory);
     box(1,-4.5,3.11,12.85,10.3,.29,0xe1e1d6);
-    box(1,-4.5,3.32,13,10.44,.135,0x456c80);
-    box(4,0,1.51,6.1,.23,2.88,blue);
+    box(1,-4.5,3.32,13,10.44,.135,0x285391);
+    box(-2.4,-4.9,3.62,6.1,4.1,.63,ivory);
+    box(-2.4,-4.9,3.99,6.22,4.18,.13,0x26549d);
+    box(4,0,1.51,6.1,.23,2.88,0x264e98);
+    box(.02,.01,2.64,1.74,.14,.34,0x2f5891);
+    for(const s of [-.52,-.14,.24,.62])box(s,.09,2.65,.108,.036,.154,ivory);
+    box(1.99,.15,1.52,.68,.08,1.05,steel);
+    box(1.99,.204,1.65,.48,.032,.15,0x3a4552);
+    box(5.53,.14,1.55,3.02,.08,2.69,ivory);
     box(1,-.01,2.94,12.4,.27,.26,ivory);
     for(const s of [-5,7])box(s,-.95,1.48,.18,2.1,2.86,ivory);
-    box(-3.06,-.87,1.48,4.05,.19,2.86,blue);
+    box(-3.06,-.87,1.48,4.05,.19,2.86,0x275295);
     for(let i=0;i<7;i++)box(-4.96+.61*i,-.26,1.49,.32,.78,2.86,ivory);
-    box(.1,-1.86,1.36,2.23,.13,2.56,0x646767);
+    box(.1,-1.86,1.36,2.23,.13,2.56,0x939387);
     for(const u of [-.89,.88])box(u,-.19,1.41,.13,.59,2.71,0xe0e0d9);
-    for(let j=1;j<=8;j++)box(.1,-1.786,.12+j*.28,1.92,.025,.016,0x57565b);
+    // Recessed lobby, not a roller shutter. No inferred cubicles.
+    for(const s of [-.55,.6])post(s,-1.29,.09,.8,.026,steel);
+    box(0,-1.29,.79,1.27,.06,.055,steel);
+    box(.13,-1.78,2.04,.55,.06,.18,0x4f5559);
     box(0,-.8,.079,2,2.6,.025,0x99988e);
     for(const s of [1.35,3.58,5.88])box(s,.126,1.51,.032,.04,2.74,0x6c9aab);
     box(5.24,1.1,.29,4.2,1.16,.46,0xaca695);
@@ -109,6 +131,21 @@ export function heartDoorModels({nearby,key,panel,beam,P,tree,slab,group}){
     const shade=[[1134,-4602],[1142,-4599],[1138,-4590]];
     slab([...shade,shade[0]],3.4,0xf5f2e4,([x])=>(x-1138)*.15);
     for(const p of shade)beam(P(p,.07),P(p,3.51+(p[0]-1138)*.15),.069,steel);
+    // Retaining walls beside (not across) the two dropped crossings.
+    for(const [x,z,dx] of [[1214,-4601.3,1],[1205.4,-4598.9,-1]]){
+      const edge=(u,v)=>[x+u*dx-.52*v,z-.3*u*dx-.85*v];
+      panel(edge(.65,1.8),edge(.65,11),.27,.4,.34,0xb3ada1);
+      panel(edge(.4,1.68),edge(5,1.68),.182,.203,.23,0xbdb5a5);
+      panel(edge(.3,-1.63),edge(.3,-3.2),.146,.142,.19,0xa8a197);
+      for(let k=0;k<6;k++)panel(edge(.06,1.71+k*.072),edge(.42,1.71+k*.072),.082,.014,.037,0x474a48);
+    }
+    panel([1202,-4595.95],[1202.73,-4596.16],.86,1.57,.49,0x2a6050);
+    panel([1202,-4595.95],[1202.73,-4596.16],.215,.28,.51,0xb39456);
+    for(const [x,z] of [[1181,-4602],[1196,-4594],[1243,-4608]]){
+      beam(P([x,z],.08),P([x,z],3.41),.047,steel);
+      for(const d of [-1,1])beam(P([x,z],3.13),P([x+d*.38,z],3.84),.039,steel);
+      panel([x-.37,z],[x+.37,z],3.86,.095,.64,0xe8e1c8);
+    }
     // Leave the scooter/bike rack ends off the walking strip and the
     // opening at the end of the low roadside wall.
     panel([1177,-4612.2],[1193,-4606.7],.35,.56,.32,0xa8a59a);
@@ -143,6 +180,12 @@ export function heartDoorModels({nearby,key,panel,beam,P,tree,slab,group}){
   box(0,-3.2,4.62,16,8,.28,brick);
   box(0,.74,4.41,15.8,.31,.18,0x854335);
   for(const sign of [-1,1]){
+    // Raised galleries at both sides of the central stair. A visible
+    // guard rail does not establish a ramp from the front square.
+    box(sign*10.85,-.44,.45,7.1,1.79,.78,0xb1aba1);
+    box(sign*5.29,1.1,.49,.29,2.34,.84,0xb3aa9a);
+    for(const z of [1.24,1.74])box(sign*10,.38,z,9.4,.075,.06,steel);
+    for(let i=0;i<=6;i++)post(sign*(5.33+1.55*i),.38,.82,1.76,.041,steel);
     box(sign*15,-6.8,2.1,15.2,11,4.08,0xd9cfb7);
     box(sign*15,-1.33,.48,15.2,.18,.84,brick);
     box(sign*15,-6.5,4.25,15.5,12.12,.32,tile);

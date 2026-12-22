@@ -7,9 +7,9 @@ import {clipHarborStationTerrain} from './station-entrance.js?v=r7-2';
 import {harborStartSurface} from './harbor-start-surface.js?v=run-music';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
 import {nearbyWalks} from './nearby-walks.js';
-import {heartApproaches,harborApproaches,addStationGates,serviceGates,gatesInReach} from './service-paths.js?v=doors6c';
-import {serviceArrows} from './service-overlay.js?v=doors6c';
-import {harborServices, endpointActions} from './harbor-services.js?v=doors6c';
+import {heartApproaches,harborApproaches,addStationGates,serviceGates,gatesInReach} from './service-paths.js?v=apron7a';
+import {serviceArrows} from './service-overlay.js?v=apron7a';
+import {harborServices, endpointActions} from './harbor-services.js?v=apron7a';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=r13dec16';
@@ -166,7 +166,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=doors6c'));({mappedSurroundings}=await import('./preview-surroundings.js?v=doors6c'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=doors6a'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=apron7a'));({mappedSurroundings}=await import('./preview-surroundings.js?v=apron7a'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=doors6a'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -428,7 +428,7 @@ export function mountPreview(data,route,sectionId){
     const door=trip.docked||visit&&distance>=total-.02&&!returning;
     const end=visit?(returning?0:total):trip.at;
     const step=door?'door':returning?'back':'go';
-    const label=returning?'沿原路返回跑步路線':visit||trip.onMain?'按 ↑ 沿箭頭到入口':'按 ↑ 沿跑線到轉入處';
+    const label=returning?'沿原路返回跑步路線':visit?.pin?'按 ↑ 沿箭頭到'+visit.pin:visit||trip.onMain?'按 ↑ 沿箭頭到入口':'按 ↑ 沿跑線到轉入處';
     services.overlay.journey(id,step,label,mode);
     if(door){arrows.hide();return;}
     if((visit||trip.onMain&&!trip.turn||trip.from!=null)&&!returning)
@@ -729,6 +729,11 @@ export function mountPreview(data,route,sectionId){
   guides.disabled=false;el('preview-travel').selectedIndex=0;
   el('preview-camera').textContent='切換至第三人稱';pause(false);
   function setMode(value){
+    if(visit&&(visit.wheel||visit.pin)&&visit.modes&&!visit.modes.includes(value)){
+      el('preview-mode').value=mode;
+      el('preview-access').textContent='兩種方式的引導終點不同，請先返回跑步路線再切換。';
+      return;
+    }
     if(visit?.canStand&&!visit.canStand(poseAt(distance,offset).p,value)){
       el('preview-mode').value=mode;
       el('preview-access').textContent='請先走到階梯前或上層前庭，再切換自行車或輪椅。';

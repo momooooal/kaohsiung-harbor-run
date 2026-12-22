@@ -1,4 +1,4 @@
-import {serviceOverlay} from './service-overlay.js?v=doors6c';
+import {serviceOverlay} from './service-overlay.js?v=apron7a';
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
@@ -98,6 +98,12 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       gate.note+(gate.station==='R6'?' B1 置物櫃在 1、2 號出口附近。':''):lobby ?
       entrance.replace(/[。.]$/,'')+'。一樓門廳外，按 ↓ 可原路走回 C9。' :
       antai||museum ? p.address.replace(/。?$/,'。')+place.walk.directions : gate?.walk?.directions || directions;
+    const entry=dialog.querySelector('.visit-entrance');
+    if(overlay&&p.poiId==='heart')entry.textContent='龍德路 2 號是園區位置。園內公廁入口尚未確認。';
+    if(overlay&&currentMode==='wheelchair'&&place.walk){
+      const {wheelLimit,wheel}=place.walk;
+      if(wheelLimit||wheel)entry.textContent=wheelLimit||wheel.directions;
+    }
     dialog.querySelector('.visit-hours').textContent = antai?'公廁開放時段與收費請看現場公告。':
       museum?'館舍平常開放時間為'+resource.display.hours:openingHours(p,resource,'開放時段請先詢問。');
     dialog.querySelector('details')?.remove();
@@ -107,9 +113,9 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       const respond = () => {
         for (const other of menu.children) other.setAttribute('aria-pressed',String(other===b));
         const condition=resource.display?.condition || '使用前請先詢問。';
-        if(antai)reply.textContent='公廁在安泰里玻璃屋旁，與愛河之心園區分開。門檻及引道路緣高差尚未確認。';
+        if(antai)reply.textContent='三民一號公園 B 區有無障礙廁所登錄。藍白牆內的無障礙廁間位置及門檻請現場確認。';
         else if(museum)reply.textContent='館內 1 樓與地下 1 樓有免費廁所。展示廳因修繕暫停開放至 2027/3/31，廁所是否開放請先詢問館方。導引只到階梯前。';
-        else if(overlay&&p.poiId==='heart')reply.textContent='此處是園區定位，洗手間入口尚未確認。附近可另查「安泰里公廁」，從西湖南岸步道轉入。';
+        else if(overlay&&p.poiId==='heart')reply.textContent='附近的安泰里公廁在同盟二路 60 號，從西湖南岸步道轉入。這是另一處設施。';
         else if(s.inquiryNote||s.visitorAdvice)reply.textContent=s.inquiryNote||s.visitorAdvice;
         else if(s.runnerAccessConfirmed&&s.publicNote){
           const note=/[。！？]$/.test(s.publicNote)?s.publicNote:s.publicNote+'。';

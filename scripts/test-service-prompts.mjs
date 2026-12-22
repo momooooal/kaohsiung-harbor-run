@@ -54,7 +54,16 @@ assert.equal(reach(1711)[0].gate.id,'hakka');
 assert.equal(reach(3310,-1)[0].gate.id,'hakka');
 assert.equal(reach(700).length,0,'no shortcut from the lake POI');
 for(const g of gates.filter(g=>g.id==='hakka'||g.id==='antai-wc')){
-  assert.ok(!gatesInReach(gates,g.at,1,'wheelchair',()=>true).some(x=>x.gate.id===g.id));
+  const wheel=gatesInReach(gates,g.at,1,'wheelchair',()=>true).find(x=>x.gate.id===g.id)?.gate;
+  if(g.id==='hakka')assert.equal(wheel,undefined);
+  else{
+    assert.equal(wheel.walk.pin,'前庭');
+    assert.equal(wheel.at,g.at);
+    assert.deepEqual(wheel.walk.points,g.walk.points.slice(0,-3));
+    assert.equal(wheel.entrance,wheel.walk.points.at(-1));
+    assert.ok(wheel.entrance.distanceTo(g.entrance)>3.5);
+    assert.equal(reach(g.at)[0].gate,g,'wheelchair lookup cannot mutate walking gate');
+  }
   const near=(x,z)=>g.walk.points.findIndex(p=>Math.hypot(p.x-x,p.z-z)<.1);
   if(g.id==='hakka'){
     assert.ok(near(565.8,-4519.4)>0&&near(574.3,-4500.7)>near(565.8,-4519.4));
