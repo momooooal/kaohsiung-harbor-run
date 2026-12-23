@@ -79,7 +79,19 @@ for(const g of gates.filter(g=>g.id==='hakka'||g.id==='antai-wc')){
   }
   const near=(x,z)=>g.walk.points.findIndex(p=>Math.hypot(p.x-x,p.z-z)<.1);
   if(g.id==='hakka'){
-    assert.ok(near(565.8,-4519.4)>0&&near(574.3,-4500.7)>near(565.8,-4519.4));
+    const kerb=near(567.76,-4520.15);
+    assert.ok(kerb>0&&near(574.3,-4500.7)>kerb);
+    assert.match(g.walk.wheelLimit,/五級階梯.*淨寬/);
+    // Both the outbound and return approach must clear the cabinet,
+    // signal posts and bollards, including intermediate points.
+    for(let i=kerb-1;i<g.walk.points.length;i++){
+      for(let k=0;k<=20;k++){
+        const {x,z}=g.walk.points[i].clone().lerp(g.walk.points[i-1],k/20);
+        const s=(x-588)*.94-(z+4491)*.342,d=-(x-588)*.342-(z+4491)*.94;
+        if(d>=33.8&&d<=35.45)assert.ok(s>-9.63&&s<-8.45);
+        if(d>=11&&d<=14)assert.ok(s>-10.65&&s<-8.75);
+      }
+    }
     assert.equal(near(586.85,-4494.15),g.walk.points.length-1);
   }else{
     assert.ok(near(1214,-4601.3)>0&&near(1205.4,-4598.9)>near(1214,-4601.3));

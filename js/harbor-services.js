@@ -1,4 +1,4 @@
-import {serviceOverlay} from './service-overlay.js?v=apron8c';
+import {serviceOverlay} from './service-overlay.js?v=land8d';
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
@@ -118,7 +118,8 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
         for (const other of menu.children) other.setAttribute('aria-pressed',String(other===b));
         const condition=resource.display?.condition || '使用前請先詢問。';
         if(antai)reply.textContent='三民一號公園 B 區有無障礙廁所登錄。藍白牆內的無障礙廁間位置及門檻請現場確認。';
-        else if(museum)reply.textContent='館內 1 樓與地下 1 樓有免費廁所。展示廳因修繕暫停開放至 2027/3/31，廁所是否開放請先詢問館方。導引只到階梯前。';
+        else if(museum)reply.textContent='館內 1 樓與地下 1 樓有免費廁所。展示廳因修繕暫停開放至 2027/3/31，廁所是否開放請先詢問館方。'+
+          (currentMode==='wheelchair'?'暫不提供輪椅導引。':'步行導引只到階梯前。');
         else if(overlay&&p.poiId==='heart'){
           const nearbyWC=places.find(item=>item.p.poiId==='antai-wc');
           reply.textContent=nearbyWC?'可從西湖南岸步道轉往安泰里公廁，在'+nearbyWC.p.address:'請依園區現場指標找廁所。';

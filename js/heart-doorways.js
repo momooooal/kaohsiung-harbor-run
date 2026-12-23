@@ -12,8 +12,12 @@ const planterTurn=wc(.48,3.85);
 const antaiCourt=[[1198,-4596.85],[1196,-4599],[1194,-4602],[1188,-4605],[1181,-4607],[1176,-4608.2],wc(-2,5.7),wc(-.56,5.12),wc(.18,4.56),planterTurn,wc(.39,3.1),wc(0,2)];
 const garden=[[521.3,-4544],[524,-4539],[528,-4535],[532,-4532],[536,-4531],
   [541,-4531],[546,-4532.3],[551,-4535],[554,-4538.6],[558,-4544],[561,-4545],[564.3,-4542.9]];
-const westLanding=[[566.8,-4530.4],[566.9,-4525.6],[565.8,-4521.2],[565.8,-4519.4]];
-const crossing=[[565.8,-4519.4],[568.6,-4515],[571,-4508.5],[574.3,-4500.7]];
+// The west zebra ends beside the signal island. Leaving the park, the
+// kerb opening is on the left. Keep the paint independent of the turn.
+const kerbGap=hall(-9.05,34.3);
+const westLanding=[[566.8,-4530.4],[566.9,-4525.6],hall(-9.08,36.1),kerbGap];
+const crossing=[hall(-10.32,33.92),[568.6,-4515],[571,-4508.5],[574.3,-4500.7]];
+const potGap=hall(-9.93,11.7);
 export const heartDoors=[
   // Use the south-bank sidewalk and the zebra at the mouth of the
   // bridge. There is no route through the low wall from the river bend.
@@ -27,14 +31,14 @@ export const heartDoors=[
    // Use the junction shared by both public works replies. The two
    // proposals disagree on a house number. Keep the lake pin separate.
    nearby:{name:'愛河之心附近・安泰里公廁',address:'同盟二路與天津街口，三民一號公園玻璃屋旁。'}},
-  {id:'hakka',label:'客家文物館館前階梯',level:.074,modes,
+  {id:'hakka',label:'客家文物館館前階梯',level:.074,modes,pin:'階梯前',
    line:[[494.3,-4553.9],[497,-4548.5],[496.4,-4545.6],[496.6,-4542.7],[497.4,-4540.2],
      [498.5,-4538],[501.6,-4534.8],[506.1,-4532.8],[509.6,-4532.5],[514.9,-4534],
      [517.7,-4536.1],[519.6,-4538.5],[520.8,-4541.2],...garden,[563.2,-4540.4],
-     [562.8,-4537.6],[563.3,-4534.8],[564.7,-4532.3],...westLanding,...crossing.slice(1),
-     hall(-10.3,10),hall(-9.4,7),hall(-2,7),hall(0,5.8),hall(0,3.35)],
-   wheelLimit:'館前有五級階梯。兩側扶手連著高台，尚未確認從廣場到館內的無階入口。',
-   note:'繞過盤花公園花台，走西側行穿線過同盟二路。從花盆西側的空地繞到館前階梯。'}
+     [562.8,-4537.6],[563.3,-4534.8],[564.7,-4532.3],...westLanding,hall(-9.31,33.32),...crossing.slice(1),
+     potGap,hall(-10.3,10),hall(-9.4,7),hall(-2,7),hall(0,5.8),hall(0,3.35)],
+   wheelLimit:'館前有五級階梯。公園側降緣與行穿線錯開，館側黃柱間淨寬及通往高台的無階入口未確認。請先洽館方。',
+   note:'繞過盤花公園花台，從綠色電箱旁的降緣接西側行穿線。過同盟二路後，從黃柱間繞過花盆至館前階梯。'}
 ];
 export const antaiFootprint='1166,-4618';
 
@@ -76,14 +80,19 @@ export function heartDoorGround(quad,strip,finish){
   // The two existing circular park walks remain. The former straight
   // chord between them now cuts through planting.
   strip([[562,-4517.82],[578.7,-4524.7],[593,-4528.4]],3.3,'slabs',.071);
-  // Edge of the street paving between the two crossings.
-  quad([550,-4511.25],[581.1,-4524.6],[556.2,-4495.79],[587.6,-4509.64],.056,'road');
-  quad([581.1,-4524.6],[616,-4532.14],[587.6,-4509.64],[619.6,-4517.12],.056,'road');
+  // Run the carriageway up to the hard forecourt between both zebras.
+  // The earlier street polygon stopped short, exposing lawn at the kerb.
+  const kerbWest=hall(-17,14.8),kerbEast=hall(17,14.8);
+  quad([550,-4511.25],hall(-17,33.87),[556.2,-4495.79],kerbWest,.056,'road');
+  quad(hall(-17,33.87),hall(17,33.87),kerbWest,kerbEast,.056,'road');
+  quad(hall(17,33.87),[616,-4532.14],kerbEast,[619.6,-4517.12],.056,'road');
   // Median follows the existing mapped tree row and ends before the zebra.
   strip([[538.2,-4497.5],[563.1,-4508.5]],1.48,'slabs',.059);
   strip([[538.2,-4497.5],[563.1,-4508.5]],1.22,'grass',.061);
   strip(garden,2.65,'showcasePavers',.074);
-  strip(westLanding,3,'showcasePavers',.074);
+  strip(westLanding,[3,3,2.64,1.84],'showcasePavers',.074);
+  quad(hall(-10.01,34.42),hall(-8.14,34.42),hall(-10.18,33.22),hall(-8.47,33.22),.076,'slabs');
+  quad(hall(-12.32,35.57),hall(-10.03,35.57),hall(-12.32,33.64),hall(-10.03,33.64),.075,'slabs');
   zebra(crossing,3.7);
   zebra([[585.9,-4526.5],[587.5,-4522.4],[589.4,-4515.7],[593.3,-4506.3]],3.7);
   quad(hall(-17,0),hall(17,0),hall(-17,14.8),hall(17,14.8),.074,'slabs');
@@ -248,8 +257,26 @@ export function heartDoorModels({nearby,key,panel,beam,P,tree,slab,group}){
     for(const v of [-.92,.92])post(s+v,11.7,.07,.86,.038,steel);
     beam(P(hall(s-.92,11.7),.86),P(hall(s+.92,11.7),.86),.039,steel);
   }
-  post(-8,11.7,.08,.82,.093,0xeec530);
-  post(-8,11.7,.59,.72,.096,0x34302c);
+  // The green signal cabinet sits on a raised pad beside the park cut.
+  // Keep the two approaches open, with the street furniture off the walk.
+  box(-11.21,34.57,.16,2.13,1.81,.18,0xb3afa4);
+  box(-11.73,34.92,.49,.87,.64,.57,ivory);
+  box(-11.73,34.92,1.21,.83,.6,1.12,0x21624a);
+  for(const [a,b] of [[-15.4,-10.08],[-8.03,-3.2]])
+    box((a+b)/2,33.87,.147,b-a,.22,.15,0xb5ae9e);
+  for(const [s,d,f] of [[-10.7,34.7,-1],[-11.39,13.4,1]]){
+    post(s,d,.08,3.3,.074,steel);
+    for(let j=0;j<4;j++)post(s,d,.28+j*.26,.4+j*.26,.079,0xdaa734);
+    box(s,d+f*.11,2.71,.35,.33,.73,0x2d3838);
+    box(s,d+f*.29,2.71,.27,.05,.63,0x152b28);
+  }
+  for(const s of [-11.52,-8]){
+    post(s,11.7,.08,.82,.093,0xeec530);
+    for(const y of [.44,.63])post(s,11.7,y,y+.091,.096,ivory);
+  }
+  box(-13.15,13.03,.38,2.42,1.92,.62,brick);
+  box(-13.15,13.03,.78,2.48,1.95,.38,0x5d7738);
+  tree(...hall(-13.15,13.03),.92,1.04);
   for(const [s,d] of [[-14,9.5],[14,10.5],[-18,5],[19,6]])tree(...hall(s,d),1.12,1.06);
   const planter=(t,r)=>[572+r*Math.cos(t),-4538+r*Math.sin(t)];
   for(let i=0;i<20;i++){

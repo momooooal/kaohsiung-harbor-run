@@ -72,3 +72,14 @@
 
 - [天津街](https://www.google.com/maps/@?api=1&map_action=pano&pano=gP-cP9PrBxHv55Xy_kgbAw) 2024-07。由同盟二路[對街](https://www.google.com/maps/@?api=1&map_action=pano&pano=crr1NSec41A2Z088fnRoMg&heading=358&pitch=-4&fov=22)、[東側](https://www.google.com/maps/@?api=1&map_action=pano&pano=oDKFSq_r5hnO4PmgazAUyg&heading=292&pitch=-5&fov=15)與[鄰點](https://www.google.com/maps/@?api=1&map_action=pano&pano=XyS9NHA6JnBaVhjvRJD0gw&heading=312&pitch=-8&fov=16)交叉看草緣、景石、花台與外側洗手台，三處拍攝均為 2026-01。[安泰小屋](https://www.google.com/maps/place/安泰小屋/@22.6515238,120.3007133,19z/data=!4m6!3m5!1s0x346e0500718dd733:0x772a7a30fcaa3496!8m2!3d22.6515353!4d120.3011878!16s%2Fg%2F11yr_tp2ml)短片 CIABIhClaAXoXy_4v_Z0iJiyuEbk 約 5 秒見藍白牆，頁面顯示 2026-02，拍攝日不明。[市議會回覆](https://cissearch.kcc.gov.tw/Upload/Attachment/ProposalReplyManager/1200/48f61e5f-c6c4-4e3a-b17f-d77f7ac5c63e.pdf#page=272)提及整修規劃，不能認定已完工。
 - 原缺口約 4.7 m，改沿同一條前庭鋪面繞景石至花台，輪椅在左彎處折返，距步行停點約 1.9 m，僅為模型沿線差距。白色格柵擋住內側門檻，待核入口淨寬、高差與引道降緣。
+
+### 同盟二路西側行穿線與珊瑚礁群
+
+- 盤花公園[綠色電箱側](https://www.google.com/maps/@?api=1&map_action=pano&pano=NiuH7Ba44lPHNwX0xZ6ixQ&heading=341&pitch=-19&fov=85)與[回看館前](https://www.google.com/maps/@?api=1&map_action=pano&pano=NiuH7Ba44lPHNwX0xZ6ixQ&heading=163&pitch=-9&fov=78)為同一位置，2026-01，歷史選單另見 2022-02、2020-12。南側[黃柱及花盆](https://www.google.com/maps/@?api=1&map_action=pano&pano=cDWyYgTAh7Ytx5wKQ_CMmQ&heading=196&pitch=-6&fov=55)採 2026-06。對照[場館資料](https://chakcg.kcg.gov.tw/cp.aspx?n=678E32B577C0BBCE)，不由高台扶手推論入口。步行改由降緣斜接行穿線、穿黃柱間空地，避開控制箱基座、樹池及號誌，修正斑馬線側邊道路與廣場之間的草帶。位置僅按可見地物估繪，柱距、降緣高差與無階上台方式皆待核。保留五級階梯，輪椅僅顯示資訊。
+- [高流無障礙設施表](https://kpmc.com.tw/newslist/accessible_facilities/)確認珊瑚礁群有無障礙廁所、電梯與坡道，無法由設施清單核定門檻。沿用上列地面層、白牆入口與金屬收邊，沒有將二樓扶手或其他館舍照片當成此處門內的證據。
+
+### 本輪正式站操作
+
+- 8a36423 夢時代步行到一般廁所通道口，輪椅停藍 1 外，返回接點 2131.48 m。
+- 593c428 台塑 G 棟步行到階梯前、輪椅到指標前，返回 473.78 m。辦公室輪椅在此版、步行在 7d2be8b 到木平台前，均返回 441.79 m。
+- 7d2be8b 安泰里步行到入口外、輪椅到花台旁，均沿原路回 848.53 m。高流步行順向、輪椅逆向接近，門外折返 7291.04 m，再沿原方向前進。以上都是 WebGL 角色操作。
