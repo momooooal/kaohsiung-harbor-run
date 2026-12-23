@@ -56,3 +56,8 @@
 ### 玻璃屋門牌與園區定位
 
 [市議會第 98 案](https://cissearch.kcc.gov.tw/Upload/Attachment/ProposalReplyManager/1187/a22af23c-8829-4e06-be4e-e8b98aa3b182.pdf#page=118)提案寫 60 號，[第 217 案](https://cissearch.kcc.gov.tw/Upload/Attachment/ProposalReplyManager/1187/a22af23c-8829-4e06-be4e-e8b98aa3b182.pdf#page=249)寫 62 號。2024-06-18 公園處兩次回覆均指同盟二路與天津街口的三民一號公園安泰里玻璃屋。3D 服務資訊改用這組定位與已核對的接點。公開資料提到愛河之心休憩站公廁與安泰里，仍不足以另定位龍德路 2 號的湖畔入口。保留原始圖卡與資源。
+
+### 藍 1 門到綠區的辨路分界
+
+- 重走 Google 室內 1F。拍攝 2018-12，部分另有 2016-12，未見較新的全段影像。[藍 1](https://www.google.com/maps/@?api=1&map_action=pano&pano=q1V0IZoTCBMjpD3dWd7brw&heading=10) 反看門墊與把手，經 ECySMeTGHmRY7-jqO25Rxw、Zqw0b6OgEyIkSsi6gQge8w、SLRTJU2k2Hk9ce8BtcthEg 至[廣場前](https://www.google.com/maps/@?api=1&map_action=pano&pano=VjZ1PIqjbGAzkaXK6ZzIgg&heading=127)，經 u-XXQhh_-hJoomTLfKIG2w、[綠 1](https://www.google.com/maps/@?api=1&map_action=pano&pano=Teiw-JZp-2xWmniw696SEw&heading=126)、_IM_bR_AwUxFJPQBn0_Ccg 看側門。經 wdZA5zExTRsEuWLfisPf4w、gCz_dqpijeTjr-dvDrd0Zg、c4XD9214yvg7oe0mNqzkJw、M7OwtszLMlrgx5rOHyloqQ 至 [電梯前](https://www.google.com/maps/@?api=1&map_action=pano&pano=Y1fvG2rMUQrdVhIThXRxfw&heading=150) 右轉，經 5jRaz0i88r41yTf8ADJoxw、HGv-5yXR_H84IHUacJXztA、dbNSOcm6Y7K5cWJjLSr9PQ、JHXBO6EDCYCcZrtorgEUQA、3ZpQ4uVcC9bBZYxX7ox0PQ、UOVgM7DF9O3tnoqbxkLKRw 至[左側通道輪椅標誌](https://www.google.com/maps/@?api=1&map_action=pano&pano=tqoQh4nWtAW4KWK-WdyOhw&heading=141)。正前方為設備門，不能穿越。
+- [館方說明](https://www.dreammall.com.tw/service/service)與兩張館方圖可用來辨路，無法確認藍 1、跨館出口、綠 1 地墊交界高差、側門可用淨寬與廁間轉折。補門號、門墊、把手，輪椅及單車停點退至墊前。跨館只給地標提示，不宣稱連續無階。

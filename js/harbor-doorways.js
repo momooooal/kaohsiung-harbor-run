@@ -7,15 +7,15 @@ const mall=facade(1752,1565.41,.9643,-.2649);
 const coral=facade(201.9,-976.74,.44721,-.89443);
 // Approach on the public walk between planters. Gate 1, then turn right
 // beside the blue column into the passage next to STUDIO A. The green-zone
-// multipurpose toilet is in a different building, beyond this survey.
-const threshold=mall(0,1.35);
+// multipurpose toilet is across the plaza, beyond three unmeasured sills.
+const threshold=mall(0,1.95);
 export const harborDoors=[
   {id:'dreammall',label:'夢時代藍鯨館 1 樓廁所通道口',level:.075,
    line:[[1748.39,1558.31],mall(-.6,5.7),mall(0,3.48),threshold,mall(0,-1.8),
      mall(0,-4.65),mall(-.3,-5.55),mall(-1.15,-6.08),mall(-2.2,-6.18),mall(-5.56,-6.18)],
    portal:threshold,pin:'通道口',modes:['walk','run','cane'],
-   wheelStop:{end:threshold,label:'時代大道側大門外',pin:'大門外',modes:['wheelchair','bike'],
-     note:'導引到時代大道側玻璃門外。門檻及館內無階動線未確認。多功能廁所在 1 樓綠區靠紅區交界、停車場通道旁。'},
+   wheelStop:{end:threshold,label:'時代大道側藍 1 門外',pin:'大門外',modes:['wheelchair','bike'],
+     note:'沿時代大道側前庭到藍 1 門外。前往綠區仍須跨館，門檻及通行淨寬未確認。'},
    note:'從時代大道側進入藍鯨館 1 樓，往右到 STUDIO A 旁的廁所通道口。請依館內指標入內。'},
   {id:'coral',label:'珊瑚礁群一樓公廁入口外',level:.112,pin:'入口外',
    line:[[192,-973],[195.52,-975],coral(0,4),coral(0,1.35)],
@@ -137,9 +137,9 @@ export function harborDoorModels({nearby,key,panel,P,beam,group}){
         face(s+delta,-10.3,1.235,.34,.035,.25,0x7195aa);
       }
     }
-    function nameplate(a,b,y,width,height,text){
+    function nameplate(a,b,y,width,height,text,bg='#24252a'){
       const c=document.createElement('canvas');c.width=512;c.height=160;
-      const ctx=c.getContext('2d');ctx.fillStyle='#24252a';ctx.fillRect(0,0,512,160);
+      const ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,512,160);
       ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='bold 85px sans-serif';ctx.fillText(text,256,110,465);
       const texture=new THREE.CanvasTexture(c),material=new THREE.MeshBasicMaterial({map:texture});
       material.addEventListener('dispose',()=>texture.dispose());
@@ -150,6 +150,18 @@ export function harborDoorModels({nearby,key,panel,P,beam,group}){
     }
     nameplate(mall(x+.172,-7.23),mall(x+.172,-5.13),3.14,2.07,.7,'男女廁');
     nameplate(mall(-3,-10.53),mall(-6,-10.53),3.9,2.8,.76,'STUDIO A');
+    // Blue Gate 1. Mats on either side are separate from the metal joint.
+    // A visible line on the paving is not a measured rise. Keep the
+    // outside stop ahead of the mat, and leave the central swing clear.
+    face(0,.77,.076,3.02,.84,.005,0x413e40);
+    for(let i=0;i<9;i++)face(0,.4+i*.091,.079,3,.016,.002,0x615d5a);
+    for(const k of [-1,1]){
+      const s=k*2.19;
+      nameplate(mall(s+.38,.51),mall(s-.38,.51),1.72,.76,.31,'藍 1','#165884');
+      nameplate(mall(s-.38,-.236),mall(s+.38,-.236),1.72,.76,.31,'藍 1','#165884');
+      post(1.67*k,.55,.87,1.4,.026,silver);
+      for(const y of [.87,1.4])face(1.67*k,.502,y,.052,.108,.045,silver);
+    }
     // Dark paving joints, not a pedestrian crossing over the taxi lane.
     for(let i=0;i<7;i++)face(-1,1.05+i*1.07,.071,9,.14,.005,0x766f65);
   }

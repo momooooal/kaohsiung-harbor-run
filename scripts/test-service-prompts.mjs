@@ -156,6 +156,9 @@ for(const path of [main,full]){
   assert.equal(walk.id,'dreammall');
   assert.equal(outside.at,walk.at);
   assert.equal(outside.id,walk.id);
+  // Front castors must stop before the exterior mat at d=1.19.
+  const {x,z}=outside.entrance;
+  assert.ok((1752-x)*.2649+(1565.41-z)*.9643>1.19+.65);
   assert.ok(walk.walk.portal.distanceTo(outside.entrance)<.001);
   assert.ok(walk.entrance.distanceTo(outside.entrance)>8);
   assert.deepEqual(walk.walk.points.slice(0,outside.walk.points.length),outside.walk.points);

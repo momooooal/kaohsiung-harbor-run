@@ -1,4 +1,4 @@
-import {serviceOverlay} from './service-overlay.js?v=glass7d';
+import {serviceOverlay} from './service-overlay.js?v=blue8a';
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
@@ -84,6 +84,8 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
   // already pressed after the player returned focus to the scene.
   dialog.onclose = () => { if(document.activeElement!==stage)focusStage(); };
   let nearby = [], signature = '', priorTip = '',currentMode,arrived=null;
+  const mallPlan='https://www.dreammall.com.tw/files/FLOORGUIDE/202307_1F.png';
+  const mallAccess='https://www.dreammall.com.tw/static/web/styles/img/service.webp';
   function visit(place) {
     if (!overlay&&!nearby.includes(place)&&!(viewConcourse&&place.p.poiId==='r9')) return;
     const {p,resource,services,name} = place;
@@ -138,7 +140,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
             plan.textContent='園方設施位置圖 ↗';
           }else{
             reply.textContent='藍鯨館為一般廁所。多功能廁所在另一側的 1 樓綠區，靠紅區交界、停車場通道旁。';
-            plan.href=currentMode==='wheelchair'?'https://www.dreammall.com.tw/static/web/styles/img/service.webp':'https://www.dreammall.com.tw/files/FLOORGUIDE/202307_1F.png';
+            plan.href=currentMode==='wheelchair'?mallAccess:mallPlan;
             plan.textContent=currentMode==='wheelchair'?'館方無障礙設施圖 ↗':'館方一樓平面圖 ↗';
           }
           plan.target='_blank';plan.rel='noopener noreferrer';
@@ -169,6 +171,30 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     link.hidden=!url;
     if(url){link.href=url;link.textContent=(target?.infoUrl?'查看地點資訊':p.publicGuide.label)+' ↗';}
     menu.firstChild?.click();
+    if(overlay&&p.poiId==='dreammall'){
+      // Wayfinding only. The plaza doors are not a continuous verified
+      // wheelchair path, so these landmarks cannot start a service trip.
+      const panel=document.createElement('details'),heading=document.createElement('summary');
+      panel.className='station-preview';
+      heading.textContent='從藍 1 門辨認綠區多功能廁所';
+      panel.append(heading);
+      const route=document.createElement('ol');
+      for(const landmark of [
+        '進藍 1 門往左，沿電扶梯旁的平面走道往廣場。右側是藍鯨館一般廁所。',
+        '穿過廣場往綠 1 門。兩端旋轉門旁另有玻璃門。',
+        '進綠區經服務台，到電梯前右轉。往紅區方向，在左側找輪椅圖示。'
+      ]){
+        const li=document.createElement('li');li.textContent=landmark;route.append(li);
+      }
+      const note=document.createElement('p');
+      note.textContent='三處門檻、側門淨寬與廁間轉角尚未確認。輪椅導引停在藍 1 門外，入館前請洽館方。';
+      const other=document.createElement('a'),wheel=currentMode==='wheelchair';
+      other.href=wheel?mallPlan:mallAccess;
+      other.textContent=wheel?'館方一樓平面圖 ↗':'館方無障礙設施圖 ↗';
+      other.target='_blank';other.rel='noopener noreferrer';
+      note.append(document.createElement('br'),other);
+      panel.append(route,note);reply.after(panel);
+    }
     if(p.poiId==='shihjia'&&enterStation){
       const panel=document.createElement('details'),summary=document.createElement('summary');
       const intro=document.createElement('p');

@@ -1,4 +1,4 @@
-import {reminderState} from './service-paths.js?v=glass7d';
+import {reminderState} from './service-paths.js?v=blue8a';
 import {stationExitById} from '../data/station-exits.js';
 import {mapsUrl,openingHours} from './recommendations.js';
 
@@ -42,7 +42,7 @@ export function essentials(place,mode,gate){
       return '開站期間。'+resource.display.fee.replace('；','，')+(gate?.note||'')+
         (mode==='bike'?'請先停車。':mode==='wheelchair'&&gate?.station==='R6'?'僅到站外。':'');
     case 'dreammall':
-      if(mode==='wheelchair')return '只到大門外，門檻未確認。多功能廁所在 1 樓綠區停車通道旁。請於營業時間洽服務台。';
+      if(mode==='wheelchair')return '只到藍 1 門外。綠區多功能廁所須跨館，門檻未確認。營業時間內請洽服務台。';
       if(mode==='bike')return '導引到大門外。請先停車，營業時間內步行入館。';
       return '營業時間內可使用免費廁所。從時代大道側進門右轉，到藍鯨館 1 樓 STUDIO A 旁通道口。';
     case 'coral':return '一樓棚下，白牆有輪椅圖示。免費，時段依公告。只到門外，門檻高差待確認。';
