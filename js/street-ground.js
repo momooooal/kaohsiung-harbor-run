@@ -30,9 +30,9 @@ import {westBlockGround,xingzhongRoad,xingzhongPaint} from './zhongshan-west-blo
 import {minshengSidewalk,minshengCrosswalkPaint} from './minsheng-arcades.js';
 import {xintianCornerPaving} from './xintian-corner.js';
 import {binhaiBrickApron} from './binhai-harbor-stop.js';
-import {exhibitionGround} from './exhibition-edge.js?v=arcades23';
-import {westTramGround} from './west-tram.js?v=arcades23';
-import {greenwayGround,greenwayWalk} from './chenggong-greenway.js?v=wharf24';
+import {exhibitionGround} from './exhibition-edge.js?v=curb25';
+import {westTramGround} from './west-tram.js?v=curb25';
+import {greenwayGround,greenwayWalk} from './chenggong-greenway.js?v=curb25';
 import {hamasenWalk} from './hamasen-apron.js';
 import {shorePaving} from './binhai-shore.js';
 import {binhaiEastGround} from './binhai-east-frontage.js';

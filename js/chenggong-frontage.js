@@ -36,7 +36,18 @@ export function chenggongFrontage({nearby,key,group,slab,panel,beam,P,tree}){
   for(const [x,z,crown] of exhibitionApproachTrees){
     if(!nearby.has(key(x,z)))continue;
     // The sprite's trunk meets the ground at 45% of its image width.
-    tree(x,z,crown,1.22,0,.45);
+    const banyan=z>425&&z<489;
+    tree(x,z,banyan?crown*1.31:crown,banyan?1.55:1.22,0,.45);
+    if(banyan){
+      // C7 east curb, 2024-10: spreading trunks and prop roots, not
+      // more evenly spaced saplings or a billboard across the driveway.
+      for(const dir of [-1,1]){
+        const root=[x+.39*dir,z+.86*dir],fork=[x+.16*dir,z+.26*dir];
+        beam(P(root,.09),P(fork,1.48),.203,0x655541);
+        beam(P(fork,1.48),P([x+.79*dir,z+2.16*dir],3.44),.185,0x655541);
+        beam(P([x+.72*dir,z+1.73*dir],.08),P([x+.7*dir,z+1.73*dir],3.07),.046,0x796249);
+      }
+    }
     beam(P([x,z],.08),P([x,z],1.7*crown),.115*crown,0x614e3b);
   }
   if(nearby.has(key(...field[1]))){

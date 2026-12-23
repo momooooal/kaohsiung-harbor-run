@@ -132,6 +132,14 @@ export function exhibitionGround(quad,finish,materials){
     quad(hatch(a,u),hatch(a,u+.12),hatch(b,u),hatch(b,u+.12),.079,'yellow');
   for(let s=1639;s<1684;s+=1.43)
     quad(hatch(s,-1),hatch(s+.22,-1),hatch(s+1.32,1),hatch(s+1.54,1),.079,'yellow');
+  // Street-side granite posts and tactile approach at the head of the
+  // planted strip. The through tread is on the landward side.
+  length(149,157,-2.38,4.6,.086,'xinguangGranite');
+  length(152.56,153.02,-2.3,4.6,.098,'tactileSand');
+  for(const d of [150.92,154.19]){
+    length(d,d+.57,-1.55,-.93,.102,'road');
+    for(let k=0;k<6;k++)length(d+k*.095,d+k*.095+.039,-1.54,-.94,.106,'slabs');
+  }
   // Xinguang forecourt strip. Break the curb at drives and the zebra.
   for(const [a,b] of [[5,27],[40,75],[91,139],[147,149],[164,171],[183,211]]){
     length(a,b,-1.37,-1.19,.081,'slabs');
@@ -398,6 +406,22 @@ export function exhibitionEdge({nearby,key,tree,beam,P,panel}){
     post(lib(d,4.07),1.09,.048,0x708183);
     for(const h of [.39,.74,1.02])
       panel(lib(d,4.07),lib(Math.min(126,d+3.9),4.07),h,.05,.05,0x879a97);
+  }
+  // U6yNdw6zRmelF-Vr-t6_sw (June 2026). Four permanent posts on
+  // the curb side and a hydrant. No gate through the private parcel.
+  for(const d of [149.97,151.38,154.32,155.71]){
+    const p=lib(d,-1.68);
+    post(p,.77,.142,0x817e6d);
+    post(p,.73,.148,0xbcb18d,.645);
+  }
+  const tap=lib(156.72,-1.26);
+  post(tap,.84,.11,0xb0422e);
+  post(tap,.79,.14,0xc6553b,.73);
+  beam(P(lib(156.54,-1.26),.53),P(lib(156.90,-1.26),.53),.077,0xb14631);
+  for(const [a,b] of [[144,149.1],[156.94,161.3]]){
+    panel(lib(a,-1.78),lib(b,-1.78),.39,.60,1.11,0x648239);
+    for(const y of [.29,.49,.71])panel(lib(a,-1.19),lib(b,-1.19),y,.035,.047,0x437055);
+    for(const d of [a,b])post(lib(d,-1.19),.76,.037,0x436859);
   }
   // Unobstructed sightlines in both directions across the suspended library.
   // Small grilles and edges at the back of the forecourt, not a new door.

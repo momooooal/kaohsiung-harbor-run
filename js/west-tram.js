@@ -51,6 +51,28 @@ export function westTramGround(quad){
     band(at,a,b,-14.6,-12.7,.084,'chenggongTurf');
     for(let s=a;s<b-1;s+=2.66)band(at,s,s+.085,-20.6,-15,.079,'line');
   }
+  // The stop faces the east kerb across both rails. Its tiled apron and
+  // bus box end before the junction. No worksite fencing on the parcel.
+  band(at,1181,1263,35.67,42.89,.076,'slabs');
+  band(at,1181,1263,35.52,35.69,.084,'parkCurbRed');
+  for(const s of [1192,1207])band(at,s,s+.14,32.8,35.5,.082,'line');
+  band(at,1192,1207,32.8,32.94,.082,'line');
+  for(const s of [1184,1194,1206,1216,1229,1240,1250,1260]){
+    band(at,s-1,s+1,35.84,37.26,.084,'chenggongTurf');
+  }
+  // Across the C7 platforms the station-side grove separates the plaza
+  // from the public path. Leave the cross paths and north drive clear.
+  band(at,1173,1222,-46,-19,.078,'xinguangGranite');
+  for(let s=1174;s<1222;s+=3.1)band(at,s,s+.11,-45.9,-19,.082,'slabs');
+  for(const r of [-35,-25])band(at,1173,1222,r,r+.17,.082,'slabs');
+  const ring=(angle,r)=>at(1182+r*Math.cos(angle),-39+r*Math.sin(angle));
+  for(let i=0;i<24;i++){
+    const a=i*Math.PI/12,b=(i+1)*Math.PI/12;
+    quad(ring(a,0),ring(a,4.2),ring(b,0),ring(b,4.2),.086,'slabs');
+  }
+  band(at,1224,1267,-87,-22,.079,'chenggongTurf');
+  for(const [a,b] of [[1180,1241],[1249,1267]])
+    band(at,a,b,-18,-9,.081,'chenggongTurf');
   // C7 and exhibition junctions. Keep the four turnouts clear of rail lawn.
   for(const [a,b] of [[1139,1167],[1274,1301]]){
     band(curb,a,b,-17,-3.2,.081,'road');
@@ -87,7 +109,7 @@ export function westTramGround(quad){
     band(curb,a,b,l,r,.077,'chenggongTurf');
   for(const [a,b,l,r] of [[854,991,-51,-6],[1002,1135,-12,-6],[1170,1271,-40,-6],[1305,1447,-45,-6.5]])
     band(curb,a,b,l,r,.066,'quayApron');
-  for(const [a,b] of [[858,985],[1054,1134],[1218,1265],[1320,1411]]){
+  for(const [a,b] of [[858,985],[1054,1134],[1320,1411]]){
     for(let d=a;d<b;d+=2.62)band(curb,d,d+.08,-11.2,-6.8,.073,'line');
   }
   for(const [a,b] of [[734,738],[763,768],[989,992],[1002,1005],[1135,1139],
@@ -249,7 +271,7 @@ export function westTramObjects({nearby,key,panel,beam,P,tree,group}){
   for(let i=1;i<corner.length;i++){
     const [a,b]=corner.slice(i-1,i+1).map(([s,r])=>at(s,r));
     panel(a,b,2.2,4.16,.28,glass);
-    panel(a,b,4.27,.46,.56,0xac3d31);
+    panel(a,b,4.27,.46,.56,0x929b9f);
     panel(a,b,10.42,12.24,.33,0x425865);
     for(const y of [4.72,8.69,12.6,16.6])panel(a,b,y,.5,.77,0xbfc5c2);
     const bays=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2.31);
@@ -257,18 +279,42 @@ export function westTramObjects({nearby,key,panel,beam,P,tree,group}){
     post(a,4.23,.115,silver);
   }
 
+  // Recessed ground glazing, pale piers and broken vertical window ribbons.
+  // Use the existing corner and mapped tower as the envelope.
+  for(const s of [1186,1192,1198,1204,1210])post(at(s,-44.91),4.4,.43,trim);
+  face(1185.9,1210.5,-45.1,4.42,.24,2.3,trim);
+  for(let i=0;i<8;i++){
+    const s=1186+i*3;
+    face(s+.16,s+2.84,-45.72,23.43,37.26,.18,i%3?0x647780:0x475963);
+    post(at(s,-45.52),42.08,.24,i===4?0xc2ab62:0xb9bfc1,4.63);
+    post(at(s+1.5,-45.57),42,.082,iron,4.63);
+  }
+  for(let i=0;i<11;i++)
+    face(1185.82,1210.18,-45.47,6.42+i*3.52,.65,i%3?.42:.94,i%3?0x899699:0xb1babb);
+  for(const [s,r] of [[1184,-13],[1190,-16],[1196,-12],[1205,-13],[1211,-16],
+    [1221,-13],[1230,-13],[1237,-16],[1255,-12],[1262,-16],
+    [1239,-53],[1244,-62],[1252,-72],[1253,-61],[1244,-76],[1259,-68]])
+    tree(...at(s,r),1.04+.16*Math.cos(s),r<-30?1.46:1.18);
+
   // C7 equipment at the north ends and the opposite bus waiting bay.
   for(const r of [3.67,14.28]){
     face(1217.1,1221.9,r,1.55,2.26,2.2,0xc8ceca);
     face(1217,1222,r,2.72,.18,2.32,trim);
     for(const side of [-1,1])for(let k=0;k<6;k++)face(1217.58,1221.4,r+side*1.12,1.52+.13*k,.065,.06,0x84918e);
   }
-  face(1197,1202,41.4,2.7,.24,2.03,0xc5bc96);
-  face(1197,1202,42.28,1.46,2.4,.11,0x8d9d98);
-  face(1197,1202,42.19,1.47,1.35,.08,0xdcdccc);
-  for(const s of [1197.1,1201.9])post(at(s,40.47),2.68,.066,silver);
-  face(1197.3,1201.63,41.65,.56,.18,.48,0xbdb4a6);
-  for(const s of [1198,1201])post(at(s,41.65),.56,.097,iron);
+  // The shelter sits between the existing banyans, close to the curb.
+  // Keep the open rear sidewalk and both ends of the bench unobstructed.
+  face(1197,1202,37.82,2.7,.19,2.03,0xc5bc96);
+  face(1197,1202,38.72,1.46,2.4,.11,0x8d9d98);
+  face(1197,1202,38.63,1.47,1.35,.08,0xdcdccc);
+  face(1197,1202,36.79,2.65,.17,.095,0xeac249);
+  for(const s of [1197.1,1201.9]){
+    post(at(s,36.89),2.68,.066,iron);
+    post(at(s,38.65),2.68,.066,iron);
+  }
+  panel(at(1201.96,36.84),at(1201.96,38.75),1.43,2.47,.12,0x9fa9a6);
+  face(1197.3,1201.63,38.07,.56,.18,.48,0xbdb4a6);
+  for(const s of [1198,1201])post(at(s,38.07),.56,.097,iron);
   // C7 exterior screen behind each existing seat. The two foot crossings
   // are at s=1176 and 1245, well outside the screen and railing returns.
   for(const r of [2.36,15.49]){

@@ -57,6 +57,11 @@ export function greenwayGround(quad,strip,finish,materials){
   const band=(line,a,b,r,t,h,type)=>quad(line(a,r),line(a,t),line(b,r),line(b,t),h,type);
   // June road photographs show the block pavement reaching almost to the
   // lawn. Match the same course grid across both shoulders of the path.
+  // C5 west landing. Independently digitised walk ends stop just shy
+  // of the track panels. Close the two seams *under* the existing zebra,
+  // keeping the rails, stripes and waiting pavement separate.
+  band(first,-15.46,-11.65,.98,2.31,.067,'slabs');
+  band(first,-15.68,-11.68,8.21,14.9,.066,'slabs');
   // Parallel coloured crossing beside the zebra, short of the rails.
   band(first,-18,-16.2,13.6,34,.077,'paintedWalk');
   for(const r of [34.82,35.23])band(first,-11.4,19,r,r+.12,.072,'line');
