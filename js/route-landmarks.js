@@ -74,7 +74,7 @@ import {dreamTimesStructures} from './dream-times-walk.js?v=run-mall';
 import {shihjiaStreetDetails} from './shihjia-zhongshan-scene.js';
 import {harborDoorModels} from './harbor-doorways.js?v=blue8a';
 import {heartDoorModels,antaiFootprint} from './heart-doorways.js?v=court9a';
-import {parkDoorModels} from './wang-park-doors.js?v=porch8b';
+import {parkDoorModels} from './wang-park-doors.js?v=jamb9b';
 import {wangParkGallery,parkGalleryKey} from './wang-park-frontage.js';
 import {oppositeFrontage} from './shihjia-opposite-frontage.js';
 import {zhengqinParkingEdge} from './zhengqin-school-corner.js';

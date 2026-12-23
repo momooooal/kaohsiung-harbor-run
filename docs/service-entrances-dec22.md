@@ -87,3 +87,9 @@
 ### 安泰里花台到洗手台
 
 [同盟二路對街](https://www.google.com/maps/@?api=1&map_action=pano&pano=crr1NSec41A2Z088fnRoMg&heading=358)由 2024-07 切換至 2026-01。向東經 [DsNjNyeCIzFP3Qy7Q7nOtQ](https://www.google.com/maps/@?api=1&map_action=pano&pano=DsNjNyeCIzFP3Qy7Q7nOtQ&heading=333)、WxTdd7Dw_hZ7n30UqbdBKA、XyS9NHA6JnBaVhjvRJD0gw 到[東側回看](https://www.google.com/maps/@?api=1&map_action=pano&pano=oDKFSq_r5hnO4PmgazAUyg&heading=291&pitch=-3&fov=15)，各點 2026-01。另查 2024-07 的 a0QXM67GcjJTQs0LYcpojA 及橋頭 IQqDN7pSl7xg0mrOJv_b8Q。修正交錯格柵、白牆轉角、弧形花台及燈具。街景能看見洗手台，但格柵與灌木遮住地面。約 1.9 m 是兩種角色終點的路程差，並非門檻位置或實測。輪椅仍止於花台。
+
+### 南側木門與西側公廁分開建模
+
+- 7c80080 正式站，安泰里輪椅與步行均由 848.53 m 進出，分別停在花台、洗手台入口外。客家文物館資訊仍提示階梯，不顯示輪椅導引。
+- 2025-11 [坡頂木門](https://www.google.com/maps/@?api=1&map_action=pano&pano=fsaaOY_HxxWhTEpJ8uUsjQ&heading=287&pitch=-10&fov=56)、[反看坡道及梯段](https://www.google.com/maps/@?api=1&map_action=pano&pano=4LYDy1mfRDtLd5ZkYMdWKQ&heading=53&pitch=-12)、[西側階梯](https://www.google.com/maps/@?api=1&map_action=pano&pano=pJkxv7x7Ze5ImUcX-mLBYw&heading=111&pitch=-12&fov=42)。比對上列 G 棟 Google 地點相片和 4 秒影片（畫面標示 2024-06）及 2026-01 的木牆指標。西側是淺框開口與深色磚，補入口收邊和扶手末端，南側是木門與高窗。園區圖與西側內景均未顯示坡頂門內至公廁的通道，不從室外坡道推斷。兩處卡片附[園區聯絡方式](https://www.formosawangbrotherspark.com/聯絡我們)。
+- [辦公室前正面](https://www.google.com/maps/@?api=1&map_action=pano&pano=VSdB1aKnQ0B8xDWJ0u1g4w&heading=65)及[南側](https://www.google.com/maps/@?api=1&map_action=pano&pano=hwnGzaynkAG1EnQLYEe2WQ&heading=24&pitch=-5) 2025-11，另比對 CIABIhD1pchue6AdAlZsHXEKodXz 2025-05。兩側為平台接近處，出入口在矮牆後，修窗、柱、花器、紅色鋪面及其前方停點。不跨木緣。

@@ -1,4 +1,4 @@
-import {serviceOverlay} from './service-overlay.js?v=court9a';
+import {serviceOverlay} from './service-overlay.js?v=jamb9b';
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
@@ -147,6 +147,12 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
           }
           plan.target='_blank';plan.rel='noopener noreferrer';
           reply.append(document.createElement('br'),plan);
+          if(park&&currentMode==='wheelchair'){
+            const call=document.createElement('a');
+            call.href='tel:+88673331101';
+            call.textContent='洽園方 07-333-1101';
+            reply.append(document.createElement('br'),call,' 轉 154');
+          }
         }
         if(guide&&s.type==='storage'&&s.fee&&!s.visitorAdvice&&!s.publicNote)
           reply.textContent=[s.restrictions,s.fee].filter(Boolean).join(' · ');

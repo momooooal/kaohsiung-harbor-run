@@ -20,10 +20,10 @@ export const parkDoors=[
     line:[[2014.6,693.3],[2011,698.4],[2007.9,703.4],[1992,709.4],[1970,717.65],
       [1955.3,723.2],[1952.2,715],[1947.8,716.5],[1943.6,717.9],[1919.1,726.6],
       [1896.2,734.3],[1895.7,742.1],[1885.7,746.6],[1840.3,763.1],
-      [1843.4,767.6],[1847.15,780.36],office.pos(5.38,4.15)],
+      [1843.4,767.6],[1847.15,780.36],office.pos(5.98,4.15)],
     widths:[3.3,3.5,4,4,4,3.1,2.5,2.3,2.3,2.65,2.5,3,3.5,3.5,3.2,3,2],
     pin:'木平台前',
-    note:'由園區入口經宿舍巷，繞過矮牆，至辦公室旁的木平台前。平台邊緣有高差，無階入口待確認。'
+    note:'由園區入口經宿舍巷，繞過矮牆，至辦公室旁的木平台前。兩組紅色鋪面都在木緣下方，平台有高差，請先向園方確認無階入口。'
   },
   {
     id:'park-g-toilet',label:'日月私饗旁洗手間',
@@ -33,7 +33,7 @@ export const parkDoors=[
     widths:[2.4,2.8,2.8,2.4,2.5,2.6,2.5,2.4,2.4,1.9,1.65,1.65],pin:'階梯前',
     note:'經玻璃梯間旁步道，繞到 G 棟西側扶手旁的階梯前。',
     wheelStop:{end:signStop,label:'G 棟西側洗手間指標前',pin:'指標前',
-      note:'沿玻璃梯間外側平路到西側洗手間指標前，停在白扶手外。入口有階梯。北側玻璃門及南側木門的坡道能否通往廁所，請先洽園方。'},
+      note:'沿玻璃梯間外側平路到西側洗手間指標前，停在白扶手外。入口有階梯。南側坡道接木門，北側坡道接玻璃門。門後能否通往廁所，請先洽園方。'},
     modes:['walk','run','bike','cane']
   }
 ];
@@ -83,25 +83,35 @@ export function parkDoorModels({nearby,key,panel,group,beam,tree,P,slab}){
   a.box(3.8,1.53,.123,8,2.97,.11,0x654734);
   for(let i=0;i<20;i++)a.box(3.8,.12+i*.15,.185,8,.138,.018,[0x855e42,0x896646,0x966f53][i%3]);
   a.box(3.8,1.52,2.92,8.15,3.28,.17,0x483c37);
-  for(const s of [.04,3.6,7.54])a.box(s,2.78,1.47,.16,.16,2.82,wood);
+  for(const s of [.04,2.21,4.72,7.54])a.box(s,2.78,1.47,.16,.16,2.82,wood);
   for(let i=0;i<15;i++)a.box(i*.55,1.46,2.79,.074,3.24,.14,wood);
-  for(const s of [1.15,5.38]){
-    a.box(s,.19,1.24,1.65,.05,2.34,wood);
-    a.box(s,.23,1.19,1.43,.045,2.24,0x433f37);
+  // Two entries around a common screen. The dark openings in the
+  // facade sit behind the pots. The red tiles lead up to the flanks.
+  const jade=0x355952;
+  for(const s of [3.11,3.97]){
+    a.box(s,.19,1.28,.84,.05,2.21,jade);
+    a.box(s,.23,1.19,.73,.045,1.98,0x343a36);
+    a.box(s,.27,2.22,.74,.02,.11,0x51665d);
+  }
+  for(const s of [1.48,5.54]){
+    a.box(s,.22,1.81,1.16,.12,.88,jade);
+    for(const t of [-.37,0,.37])a.box(s+t,.291,1.81,.316,.04,.735,0x334343);
+  }
+  for(const s of [1.15,5.98]){
     // Two side-by-side red panels end before the exposed timber lip.
     for(const k of [-1,1])a.box(s+.46*k,3.32,.101,.82,.48,.009,0xb84a42);
     a.box(s,2.92,.197,.33,.087,.006,0xe8bd4a);
   }
   a.box(3.8,3.012,.145,8,.023,.089,0x503426);
-  a.sign(6.82,.22,1.85,1.13);
-  a.box(3.24,1.46,.84,2.08,.18,1.33,0xcec9b8);
-  a.box(3.24,1.56,1.14,2.09,.025,.12,0x699d95);
-  for(const s of [2.45,3.24,4.03]){
-    a.box(s,1.93,.265,.36,.36,.14,0x739685);
-    a.box(s,1.93,.54,.46,.46,.415,0xf7f2e9);
-    a.box(s,1.93,.726,.49,.49,.09,0x769985);
-    a.box(s,1.93,.823,.53,.53,.11,0xf7f1e4);
-    a.box(s,1.93,.981,.5,.5,.26,0x55743a);
+  for(const s of [2.28,4.77])a.box(s,.22,1.73,.16,.05,.24,0xf6f0de);
+  a.box(3.46,2.72,.81,2.42,.18,1.23,0xcec9b8);
+  a.box(3.46,2.82,1.05,2.39,.025,.071,0x699d95);
+  for(const s of [2.47,3.46,4.45]){
+    a.box(s,3.339,.265,.36,.36,.14,0x739685);
+    a.box(s,3.339,.54,.46,.46,.415,0xf7f2e9);
+    a.box(s,3.339,.726,.49,.49,.09,0x769985);
+    a.box(s,3.339,.823,.53,.53,.11,0xf7f1e4);
+    a.box(s,3.339,.981,.5,.5,.26,0x55743a);
   }
   // Two different sloped approaches, neither used by the service walk.
   // Orient from the shell, not the street-view camera (offset on the lane).
@@ -147,9 +157,28 @@ export function parkDoorModels({nearby,key,panel,group,beam,tree,P,slab}){
   landing(n,north,4.86,1.35,.54);
   const south=wall(2011,750,29,-10),southDoor=frontage(south);
   landing(southDoor,south,8.2,1.56,.51);
-  southDoor.box(9.21,.21,1.81,1.91,.29,2.61,wood);
-  for(let j=0;j<6;j++)for(let k=0;k<4;k++)
-    southDoor.box(8.51+k*.47,.364,1.51+j*.267,.423,.023,.218,0x344244);
+  // South double door with a separate transom, between concrete returns.
+  // Retain the steps at the east end of the shared landing.
+  const f=southDoor;
+  f.box(9.21,.125,1.91,1.84,.18,2.82,wood);
+  f.box(9.21,.249,2.92,1.73,.06,.61,0x758181);
+  for(let i=-1.5;i<=1.5;i++)f.box(9.21+i*.35,.294,2.92,.032,.04,.64,wood);
+  for(const s of [8.77,9.65]){
+    f.box(s,.23,1.02,.81,.06,.93,0x704736);
+    for(let j=0;j<3;j++)for(let k=0;k<2;k++)
+      f.box(s-.195+k*.39,.263,1.715+j*.316,.334,.036,.258,0x344244);
+  }
+  f.box(9.21,.255,1.55,.036,.048,2.04,0x392e28);
+  f.box(9.29,.318,1.4,.059,.08,.175,steel);
+  f.box(9.19,.365,3.56,4.35,.9,.46,0xb1ab9e);
+  for(const s of [7.12,11.22])f.box(s,.303,1.72,.32,.64,3.3,0xa8a399);
+  f.box(7.88,.169,2.18,.32,.115,.19,wood);
+  f.box(10.5,.169,1.95,.112,.115,.216,0x883e32);
+  for(const d of [.22,1.78]){
+    f.rail(10.27,d,1.43,11.07,d,1.012);
+    f.rail(11.07,d,1.012,11.07,d,.092);
+  }
+  f.rail(10.27,.22,.51,10.27,.22,1.43);
   for(const s of [2,4,6]){
     southDoor.box(s,.39,2.65,1.39,.61,.63,0xbbbcb7);
     for(let i=0;i<8;i++)southDoor.box(s,.71,2.41+.066*i,1.17,.03,.029,0x5e6664);
@@ -165,8 +194,21 @@ export function parkDoorModels({nearby,key,panel,group,beam,tree,P,slab}){
   }
   const g=frontage(gallery);
   g.box(5.96,.14,1.62,11.7,.11,3.23,plaster);
-  g.box(3.77,.207,1.46,1.76,.04,2.47,wood);
-  g.box(3.77,.24,1.41,1.54,.04,2.36,0x423c34);
+  // The west WC is open at the head of the stairs. Model only the
+  // visible recess, not a doorway through to the south ramp.
+  g.box(3.69,.213,1.56,1.52,.03,2.32,0x655f56);
+  g.box(3.96,.24,1.49,.69,.05,2.09,0x373731);
+  for(const s of [3.57,4.34])g.box(s,.263,1.52,.062,.05,2.24,plaster);
+  for(const s of [2.78,4.62]){
+    g.box(s,.439,1.55,.44,.6,2.43,0xb6afa2);
+    g.box(s+(s<3?.255:-.255),.45,1.54,.076,.59,2.26,plaster);
+  }
+  g.box(3.7,.439,2.93,2.28,.6,.54,0xb6afa2);
+  g.box(3.7,.45,2.68,1.48,.62,.09,plaster);
+  g.box(3.7,.495,.417,1.35,.57,.015,0x524f49);
+  for(const s of [3.41,3.92])g.box(s,.5,.427,.009,.53,.004,0x8f8c80);
+  g.box(3.7,.765,.426,1.35,.041,.015,steel);
+  g.box(4.6,.774,2.58,.062,.08,.084,0xb53c31);
   for(let i=0;i<26;i++)g.box(4.92+i*.15,.25,1.39,.103,.084,2.64,i%2?wood:0x764e38);
   g.sign(6.07,.36,1.81,1.34,true);
   // White pipes over the timber screen stop short of the stair opening.
@@ -192,7 +234,11 @@ export function parkDoorModels({nearby,key,panel,group,beam,tree,P,slab}){
   g.box(3.57,1,.242,2.13,1.56,.34,0xb2aba2);
   for(let i=0;i<2;i++)g.box(4.8+i*.36,1,.186-i*.053,.36,1.56,.235-i*.106,0xbdb9b1);
   for(const [s,y] of [[2.57,.41],[4.59,.41],[5.53,.092]])g.rail(s,1.72,y,s,1.72,y+.88);
-  for(const h of [.59,.88]){
+  // Folded handhold returns towards the post, parallel to the stair.
+  g.rail(5.53,1.72,.755,5.665,1.72,.711);
+  g.rail(5.665,1.72,.711,5.665,1.72,.54);
+  g.rail(5.665,1.72,.54,5.53,1.72,.492);
+  for(const h of [.4,.655,.88]){
     g.rail(2.55,1.72,.41+h,4.59,1.72,.41+h);
     g.rail(4.59,1.72,.41+h,5.53,1.72,.092+h);
   }

@@ -149,6 +149,9 @@ for(const path of [main,full]){
   assert.equal(a.id,'park-office-toilet');
   assert.equal(a.walk.pin,'木平台前');
   assert.ok(((a.entrance.z-773)*3-(a.entrance.x-1851)*7)/Math.hypot(3,7)>4);
+  // Approach the right-hand pair of red patches clear of the central planters.
+  const officeS=((a.entrance.x-1851)*3+(a.entrance.z-773)*7)/Math.hypot(3,7);
+  assert.ok(officeS>5.8&&officeS<6.15);
   const g=choose(483,'walk',-1,path);
   assert.equal(g.id,'park-g-toilet');
   const sign=choose(483,'wheelchair',-1,path);
