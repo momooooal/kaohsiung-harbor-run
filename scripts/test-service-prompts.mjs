@@ -221,6 +221,8 @@ for(const route of data.routes.filter(r=>[id,'heart-5'].includes(r.variantId))){
       assert.match(essentials(place,'walk'),/飲水機在店內.*更衣.*詢問.*同意/);
     }
     if(p.poiId==='hakka')assert.match(essentials(place,'walk'),/階梯.*修繕.*先問/);
+    if(p.poiId==='dreammall')assert.match(essentials(place,'wheelchair'),/只到藍 1 門外.*三處門檻/);
+    if(p.poiId==='coral')assert.match(essentials(place,'wheelchair'),/只到門外.*無障礙廁間方向待確認/);
     if(p.poiId==='gym')assert.match(essentials(place,'walk'),/登記.*淋浴.*50/);
   }
 }

@@ -6,7 +6,7 @@ import {stationExitById} from '../data/station-exits.js';
 import {gymBay} from './gym-shopfront.js?v=ask2';
 
 import {heartDoors} from './heart-doorways.js?v=court9a';
-import {harborDoors} from './harbor-doorways.js?v=blue8a';
+import {harborDoors} from './harbor-doorways.js?v=sill9c';
 import {parkDoors} from './wang-park-doors.js?v=jamb9b';
 
 const vector=([x,z])=>new THREE.Vector3(x,0,z);

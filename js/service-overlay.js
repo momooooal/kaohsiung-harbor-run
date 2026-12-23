@@ -1,4 +1,4 @@
-import {reminderState} from './service-paths.js?v=jamb9b';
+import {reminderState} from './service-paths.js?v=sill9c';
 import {stationExitById} from '../data/station-exits.js';
 import {mapsUrl,openingHours} from './recommendations.js';
 
@@ -42,10 +42,10 @@ export function essentials(place,mode,gate){
       return '開站期間。'+resource.display.fee.replace('；','，')+(gate?.note||'')+
         (mode==='bike'?'請先停車。':mode==='wheelchair'&&gate?.station==='R6'?'僅到站外。':'');
     case 'dreammall':
-      if(mode==='wheelchair')return '只到藍 1 門外。綠區多功能廁所須跨館，門檻未確認。營業時間內請洽服務台。';
+      if(mode==='wheelchair')return '只到藍 1 門外。綠區多功能廁所須跨館，三處門檻待確認。營業時間內請洽服務台。';
       if(mode==='bike')return '導引到大門外。請先停車，營業時間內步行入館。';
       return '營業時間內可使用免費廁所。從時代大道側進門右轉，到藍鯨館 1 樓 STUDIO A 旁通道口。';
-    case 'coral':return '一樓棚下，白牆有輪椅圖示。免費，時段依公告。只到門外，門檻高差待確認。';
+    case 'coral':return '一樓棚下白牆，免費，時段依公告。只到門外，'+(mode==='wheelchair'?'金屬收邊高差及無障礙廁間方向待確認。':'門檻高差待確認。');
     case 'park-g-toilet':return resource.display.fee+'開放依現場公告。'+(mode==='wheelchair'?
       '只到西側指標前。入口有階梯，南北兩座坡道通往不同門，尚未確認可到廁所。':
       'G 棟西側有階梯。'+(mode==='bike'?'單車請牽行。':''));

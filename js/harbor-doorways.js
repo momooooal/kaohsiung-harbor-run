@@ -49,7 +49,7 @@ export function harborDoorModels({nearby,key,panel,P,beam,group}){
           face(1.52*k,.12,1.55,.092,.74,3.02,silver);
         }
         face(0,.28,3.1,3.21,.48,.2,silver);
-        face(0,.16,.073,2.98,.29,.008,0x817c71);
+        face(0,.16,.078,2.98,.29,.009,0x918c7f);
         continue;
       }
       face(u,.35,1.55,2.98,.14,2.96,0x1b2b33);
@@ -77,7 +77,27 @@ export function harborDoorModels({nearby,key,panel,P,beam,group}){
     face(0,-6.5,4.76,20,13.4,.22,0xf3ecd9);
     for(let i=-9;i<=9;i++)side(i,-13,-.58,.074,.002,.013,0xb1a594);
     for(let i=1;i<=12;i++)face(0,-i,.074,20,.014,.002,0xb1a594);
-    face(0,-.46,.077,6,1.36,.008,0x454147);
+    // The entrance has distinct outer, curved and ribbed inner mats.
+    // They are finishes. Do not derive a wheel crossing from the rendering.
+    face(0,-.51,.077,2.94,.98,.008,0x454147);
+    for(let i=0;i<9;i++){
+      const t=(i+.5)/9;
+      face(0,-1.01-t*.54,.077,2.94*Math.sqrt(1-t*t),.064,.008,0x454147);
+    }
+    face(0,-2.29,.077,3.73,1.25,.008,0x3e3b42);
+    for(let i=0;i<11;i++)face(0,-1.73-i*.111,.082,3.65,.031,.003,0x58585a);
+    for(const k of [-1,1]){
+      // Keep the open passage clear. Metal stiles and pivot plates
+      // sit beside, not across, the existing pedestrian walk.
+      for(const d of [-1.03,-.2]){
+        post(k*1.45,d,.081,3.05,.056,silver);
+        post(k*1.33,d,.83,1.41,.022,0x4b5053);
+        face(k*1.37,d,.083,.23,.29,.009,silver);
+      }
+      side(k*1.45,-1.04,.05,3,.12,.12,silver);
+      side(k*1.45,-1.04,.05,.16,.115,.09,silver);
+    }
+    face(0,-.47,3.06,2.99,1.29,.15,0x7d817e);
     for(const d of [-4.79,-7.7])face(0,d,.078,19.8,.34,.007,dark);
     side(1.9,-12,-1.2,.078,.007,.30,dark);
     for(const d of [-1.3,-3.7,-6.1,-8.5,-11.6])for(const s of [-5,-1.5,2.8,6.3]){
@@ -137,11 +157,15 @@ export function harborDoorModels({nearby,key,panel,P,beam,group}){
         face(s+delta,-10.3,1.235,.34,.035,.25,0x7195aa);
       }
     }
-    function nameplate(a,b,y,width,height,text,bg='#24252a'){
+    function nameplate(a,b,y,width,height,text,bg='#24252a',disc=false){
       const c=document.createElement('canvas');c.width=512;c.height=160;
-      const ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,512,160);
-      ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='bold 85px sans-serif';ctx.fillText(text,256,110,465);
-      const texture=new THREE.CanvasTexture(c),material=new THREE.MeshBasicMaterial({map:texture});
+      if(disc)c.width=160;
+      const ctx=c.getContext('2d');ctx.fillStyle=bg;
+      if(disc){ctx.beginPath();ctx.arc(80,80,78,0,2*Math.PI);ctx.fill();}
+      else ctx.fillRect(0,0,512,160);
+      ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='bold 85px sans-serif';
+      ctx.fillText(text,c.width/2,110,disc?134:465);
+      const texture=new THREE.CanvasTexture(c),material=new THREE.MeshBasicMaterial({map:texture,transparent:disc});
       material.addEventListener('dispose',()=>texture.dispose());
       const label=new THREE.Mesh(new THREE.PlaneGeometry(width,height),material);
       label.rotation.y=Math.atan2(a[1]-b[1],b[0]-a[0]);
@@ -157,8 +181,8 @@ export function harborDoorModels({nearby,key,panel,P,beam,group}){
     for(let i=0;i<9;i++)face(0,.4+i*.091,.079,3,.016,.002,0x615d5a);
     for(const k of [-1,1]){
       const s=k*2.19;
-      nameplate(mall(s+.38,.51),mall(s-.38,.51),1.72,.76,.31,'藍 1','#165884');
-      nameplate(mall(s-.38,-.236),mall(s+.38,-.236),1.72,.76,.31,'藍 1','#165884');
+      nameplate(mall(s+.38,.51),mall(s-.38,.51),1.72,.54,.54,'藍 1','#15486d',true);
+      nameplate(mall(s-.38,-.236),mall(s+.38,-.236),1.72,.54,.54,'藍 1','#15486d',true);
       post(1.67*k,.55,.87,1.4,.026,silver);
       for(const y of [.87,1.4])face(1.67*k,.502,y,.052,.108,.045,silver);
     }
@@ -190,14 +214,28 @@ export function harborDoorModels({nearby,key,panel,P,beam,group}){
   // Metal strip between the hexagonal paving and darker interior tiles.
   // Stop both modes on the apron. No inferred sill height or cubicles.
   face(0,.024,.115,2.96,.055,.009,0xb9b8b2);
+  // Left and right turn markers inside the recess. The outside
+  // wheelchair pictogram does not identify either turn as step-free.
+  for(const d of [-.34,-.74,-1.14])face(0,d,.115,2.89,.011,.004,0x646361);
+  for(let n=-2;n<=2;n++)face(n*.51,-.618,.115,.009,1.19,.004,0x646361);
   for(const y of [.52,.94,1.36,1.78,2.2])face(0,-1.216,y,2.93,.016,.012,0xafaca6);
   for(let i=-2;i<=2;i++)face(i*.61,-1.216,1.36,.014,.016,2.48,0xafaca6);
   for(const k of [-1,1]){
     face(k*1.48,-.65,1.34,.1,1.31,2.44,k<0?0x604e39:0x423737);
     for(const d of [-1.18,-.11])face(k*1.4,d,1.36,.18,.093,2.49,0xe9e6dc);
     face(k*1.4,-.65,2.49,.18,1.16,.18,0xe9e6dc);
-    face(k*.98,-1.185,1.67,.27,.04,.19,0x32383b);
-    face(k*.98,-1.157,1.67,.12,.02,.022,0xd7dcda);
+    const plaque=document.createElement('canvas');plaque.width=256;plaque.height=192;
+    const ink=plaque.getContext('2d');ink.fillStyle='#181b22';ink.fillRect(0,0,256,192);
+    ink.fillStyle='white';ink.textAlign='center';ink.font='bold 98px sans-serif';
+    ink.fillText(k>0?'女':'男',128,132);
+    const map=new THREE.CanvasTexture(plaque),mat=new THREE.MeshBasicMaterial({map});
+    mat.addEventListener('dispose',()=>map.dispose());
+    const board=new THREE.Mesh(new THREE.PlaneGeometry(.226,.174),mat);
+    const [x,z]=coral(k*.934,-1.179);
+    board.position.set(x,1.67,z);board.rotation.y=Math.atan2(-.89443,-.44721);
+    group(x,z).add(board);
+    face(k*1.108,-1.177,1.675,.05,.027,.131,0x24252a);
+    face(k*1.108,-1.177,1.781,.039,.027,.039,0x24252a);
   }
   face(3.28,.065,2.05,.14,.12,.14,0xb95134);
   const canvas=document.createElement('canvas');canvas.width=384;canvas.height=196;

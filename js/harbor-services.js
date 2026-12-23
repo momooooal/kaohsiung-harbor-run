@@ -1,4 +1,4 @@
-import {serviceOverlay} from './service-overlay.js?v=jamb9b';
+import {serviceOverlay} from './service-overlay.js?v=sill9c';
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
@@ -134,6 +134,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
         if(overlay&&s.type==='toilet'&&(park||coral||p.poiId==='dreammall')){
           const plan=document.createElement('a');
           if(coral){
+            if(currentMode==='wheelchair')reply.textContent='請在白牆入口外確認無障礙廁間方向。內牆左為女廁、右為男廁，尚未確認輪椅由哪一側進入。';
             plan.href='https://kpmc.com.tw/newslist/accessible_facilities/';
             plan.textContent='高流無障礙設施 ↗';
           }else if(park){
@@ -147,11 +148,16 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
           }
           plan.target='_blank';plan.rel='noopener noreferrer';
           reply.append(document.createElement('br'),plan);
-          if(park&&currentMode==='wheelchair'){
-            const call=document.createElement('a');
-            call.href='tel:+88673331101';
-            call.textContent='洽園方 07-333-1101';
-            reply.append(document.createElement('br'),call,' 轉 154');
+        }
+        if(overlay&&currentMode==='wheelchair'&&s.type==='toilet'){
+          // Public switchboards, not the booking or venue rental extensions.
+          const contact=park?['園方','07-333-1101']:coral?['高流','07-521-8012']:
+            museum?['客委會','07-316-5666']:p.poiId==='dreammall'?['夢時代','07-813-5678']:null;
+          if(contact){
+            const [venue,number]=contact,call=document.createElement('a');
+            call.href='tel:+886'+number.slice(1).replaceAll('-','');
+            call.textContent='洽'+venue+' '+number;
+            reply.append(document.createElement('br'),call);
           }
         }
         if(guide&&s.type==='storage'&&s.fee&&!s.visitorAdvice&&!s.publicNote)
@@ -188,14 +194,15 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       panel.append(heading);
       const route=document.createElement('ol');
       for(const landmark of [
-        '進藍 1 門往左，沿電扶梯旁的平面走道往廣場。右側是藍鯨館一般廁所。',
-        '穿過廣場往綠 1 門。兩端旋轉門旁另有玻璃門。',
-        '進綠區經服務台，到電梯前右轉。往紅區方向，在左側找輪椅圖示。'
+        '藍 1 門內外都有地墊。入館後左轉，沿電扶梯旁平面走道往廣場。右方是一般廁所。',
+        '藍館出口通往跨館廣場。請先確認旋轉門旁的玻璃側門能否開啟，留意金屬收邊及外側地墊。',
+        '廣場另一端是綠 1 門。請洽館方確認可用的側門與地墊高差，不要推輪椅走旋轉門。',
+        '綠區服務台往前，到電梯前右轉。往紅區方向，在左側找輪椅圖示。'
       ]){
         const li=document.createElement('li');li.textContent=landmark;route.append(li);
       }
       const note=document.createElement('p');
-      note.textContent='三處門檻、側門淨寬與廁間轉角尚未確認。輪椅導引停在藍 1 門外，入館前請洽館方。';
+      note.textContent='輪椅導引只到藍 1 門外。三處門檻、側門淨寬與廁間轉角仍需現場確認。';
       const other=document.createElement('a'),wheel=currentMode==='wheelchair';
       other.href=wheel?mallPlan:mallAccess;
       other.textContent=wheel?'館方一樓平面圖 ↗':'館方無障礙設施圖 ↗';
