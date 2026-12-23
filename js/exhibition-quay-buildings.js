@@ -26,7 +26,7 @@ function envelope(group,anchor){
           float haze=smoothstep(-.09,.41,reflection.y);
           float skyline=.025+.085*floor(2.+2.*cos(atan(reflection.z,reflection.x)*19.))/4.;
           float horizon=smoothstep(skyline-.018,skyline+.018,reflection.y);
-          vec3 glass=mix(vec3(.08,.16,.17),vec3(.29,.45,.53),haze*.55+.45*horizon);
+          vec3 glass=mix(vec3(.039,.093,.135),vec3(.15,.29,.41),haze*.55+.45*horizon);
           diffuseColor.rgb=mix(diffuseColor.rgb,glass,.72);
         }else diffuseColor.rgb*=mix(.69,1.,smoothstep(.002,.014,edge));`);
     };
@@ -93,6 +93,32 @@ export function exhibitionHall({panel,beam,P,group,tree,mix}){
         beam(P(e,hl-.78),P(f,hr-.78),.091,0x9aa5a2);
         beam(P(e,hl-.78),P(q,hr-.13),.094,0xb6bdb4);
         beam(P(e,hl-.1),P(p,hl-.78),.075,0xa8b1a9);
+        // Open-web canopy above the east frontage. In the oblique approach
+        // the chords return under the roof, clear of the glazed entrance.
+        if(normal[0]>.55){
+          const n0=point(lo,-2.63),n1=point(hi,-2.63);
+          const depth=h=>Math.min(2.5,h*.124);
+          const y0=hl-depth(hl),y1=hr-depth(hr);
+          for(const [a,b,ra,rb] of [[e,f,hl,hr],[p,q,hl-.72,hr-.72]]){
+            beam(P(a,ra-.21),P(n0,y0),.084,0xbcc2bf);
+            beam(P(b,rb-.21),P(n0,y0),.071,0xadb8b9);
+          }
+          beam(P(n0,y0),P(n1,y1),.14,0xc3cac6);
+          // Glass returns at the bottom of each leaf, with a continuous
+          // dark base and a second, narrow horizontal mullion rhythm.
+          panel(p,q,.184,.34,.26,0x4e585a);
+          if(!portal){
+            for(let h=1.38;h<Math.min(hl,hr)-1.58;h+=1.39)
+              panel(p,q,h,.052,.22,0x3b4d55);
+            const half=point((lo+hi)*.5,-5.32);
+            beam(P(half,.23),P(half,(hl+hr)*.5-.81),.046,0x394f5a);
+          }else{
+            const foot=point((lo+hi)*.5,-5.18);
+            beam(P(foot,.14),P(foot,2.51),.059,0xd6d8d6);
+            panel(point(lo,-5.17),point(hi,-5.17),2.89,.69,.24,0x344754);
+          }
+        }
+
         if(portal){
           panel(p,q,1.27,2.42,.16,0x465b60);
           for(const h of [.16,2.46])panel(p,q,h,.095,.24,0xc6ccc5);

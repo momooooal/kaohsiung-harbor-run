@@ -152,7 +152,44 @@ export function chenggongFrontage({nearby,key,group,slab,panel,beam,P,tree}){
   slab([...canopy,canopy[0]],4.65,0x829c9c,p=>p===canopy[0]||p===canopy[3]?0:1.1);
   const apron=[at(-27,-19),at(-14,-19),at(-14,20),at(-27,20)];
   slab([...apron,apron[0]],.82,0xa5a49c);
-  for(let i=0;i<6;i++)panel(at(-29.3+i*.45,-19),at(-29.3+i*.45,20),.07+i*.066,.14+i*.132,.47,0x9e9d91);
+
+  // June 2026. The broad stair begins near the curb and joins the
+  // elevated apron. The two short lattice screens belong to the palm beds.
+  for(let i=0;i<6;i++){
+    const u=-49+i*1.27;
+    panel(at(u,-27),at(u,27),.112+i*.056,.097+i*.112,1.28,0xb2ada4);
+    panel(at(u-.625,-27),at(u-.625,27),.133+i*.112,.051,.072,0x635f56);
+  }
+  for(const v of [-24,24]){
+    panel(at(-42,v),at(-27,v),.43,.74,9.2,0xb4b3ab);
+    panel(at(-40,v),at(-33,v),2.38,3.29,1.27,0x33444a);
+    for(let i=0;i<4;i++){
+      const u=-40+1.75*i;
+      for(const d of [-1,1]){
+        beam(P(at(u,v+.67*d),.81),P(at(u+1.75,v+.67*d),4.06),.052,0xb3bdbc);
+        beam(P(at(u+1.75,v+.67*d),.81),P(at(u,v+.67*d),4.06),.052,0xb3bdbc);
+      }
+    }
+  }
+  panel(at(-42,0),at(-27,0),.44,.74,38.86,0xb4b3ab);
+  for(const v of [-19,-13,-7,-1,5,11,17])panel(at(-42,v),at(-27,v),.82,.02,.065,0x8c8e86);
+  // Keep the projecting canopy legible against the dark, diagonally braced base.
+  for(let v=-24;v<24;v+=4){
+    if(v<10&&v>-13)continue;
+    panel(at(-23,v),at(-23,v+4),2.56,3.8,.28,0x233138);
+    for(const sign of [-1,1])beam(P(at(-23.2,v+2+sign*1.42),.84),P(at(-23.2,v+2-sign*1.42),4.5),.069,0xc3c9c3);
+  }
+  for(const v of [-11,11]){
+    beam(P(at(-34,v-1),.86),P(at(-38,v-4),6.37),.24,0xb3bdc0);
+    beam(P(at(-34,v-1),.86),P(at(-29,v+1),5.67),.27,0x9baeb2);
+  }
+  for(let v=-14;v<14;v+=2.8){
+    const tip=at(-38.5,v);
+    beam(P(tip,6.37),P(at(-25,v),4.68),.11,0xbbc7c7);
+    beam(P(tip,6.37),P(at(-38.5,v+2.8),6.37),.133,0xbec8c8);
+    const bay=[tip,at(-38.5,v+2.8),at(-25,v+2.8),at(-25,v)];
+    slab([...bay,tip],4.68,0x7a9596,p=>p===bay[0]||p===bay[1]?1.69:0);
+  }
   const palms=streetPalms({key,group,beam,P},'中鋼總部前庭棕櫚');
   for(const end of [-1,1]){
     for(const v of [24,28.5,33])palms.add(at(-23,end*v),6.3+(v-24)*.055);

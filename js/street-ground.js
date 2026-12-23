@@ -30,8 +30,8 @@ import {westBlockGround,xingzhongRoad,xingzhongPaint} from './zhongshan-west-blo
 import {minshengSidewalk,minshengCrosswalkPaint} from './minsheng-arcades.js';
 import {xintianCornerPaving} from './xintian-corner.js';
 import {binhaiBrickApron} from './binhai-harbor-stop.js';
-import {exhibitionGround} from './exhibition-edge.js';
-import {westTramGround} from './west-tram.js';
+import {exhibitionGround} from './exhibition-edge.js?v=arcades23';
+import {westTramGround} from './west-tram.js?v=arcades23';
 import {greenwayGround,greenwayWalk} from './chenggong-greenway.js?v=canal22';
 import {hamasenWalk} from './hamasen-apron.js';
 import {shorePaving} from './binhai-shore.js';
@@ -133,7 +133,7 @@ export function streetGround(parent,points){
         diffuseColor.rgb*=vec3(1.23,.99,.99)*(1.0+(.14*(tint-.5)-.24*max(joint.x,joint.y))*strength);`);
     };
   }
-  if(near.has(key(704,-166))||near.has(key(224,-532))||near.has(key(1514,1620))||near.has(key(1299,1008))){
+  if(near.has(key(704,-166))||near.has(key(224,-532))||near.has(key(1514,1620))||near.has(key(1299,1008))||near.has(key(1174,683))||near.has(key(1117,523))){
     for(const [name,color] of [['quayTurf',0x758a4c],['quayTurfRail',0x7a8b54],['chenggongTurf',0x859659],['tramLawn',0x77914b]]){
       const turf=materials.get('grass').clone();
       turf.color.setHex(color).convertSRGBToLinear();

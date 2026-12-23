@@ -1,0 +1,22 @@
+# 成功二路與新光路，harbor-108
+
+正式站 7b654a9 的「前往沿途地點」由 1 起算。里程取 recordedLane 的 mainLengths，座標由角色位置反投影。控制點用 ID，未改 GPX、選單、導引或地理路線。
+
+|選單|ID|主線公尺|緯度、經度|
+|---|---|---:|---|
+|15 成功二路・夢時代輕軌與時代大道|dreammall-track|2380.02|22.5952948,120.3047524|
+|16 成功二路・台糖物流園區對側|chenggong-logistics|2651.51|22.5975985,120.3038497|
+|17 成功二路西側・沿自行車道往跨河橋|chenggong-west-bridge|2779.17|22.5986804,120.3034213|
+|18 經貿園區站・南端道口|c6-south-crossing|3002.35|22.6005731,120.3026763|
+|19 展覽館陸側步道|exhibition|3836.60|22.6076722,120.2999708|
+|20 新光路總館前廣場|xinguang-gym-forecourt|4340.22|22.6105965,120.3013309|
+
+## 影像抽查索引
+
+下列為可回訪的相機。方向是觀看方向，車道、輕軌及人行道各有自己的軸線。尺寸、樹冠及立面分格為近似。
+
+- 15→16 循西側北上。[時代大道](https://www.google.com/maps/@?api=1&map_action=pano&pano=BH0xoAq8sqRppV9i0CIqcQ&heading=340) 2026-07、[步道側看](https://www.google.com/maps/@?api=1&map_action=pano&pano=J2rvPLK7vW4qtAtn_Eu-lA&heading=251)及[對街物流園區](https://www.google.com/maps/@?api=1&map_action=pano&pano=O6gT7e5uIJ7RD11QGWTSOg&heading=70) 2026-06。調整磚面、停車場開口、門廳退縮及柱列。
+- 16→17 [朝東看](https://www.google.com/maps/@?api=1&map_action=pano&pano=JCgEXP3RV0szoXm0SbP6iQ&heading=70) 2026-06。物流園區北端的車行坡道、護欄、南岸轉折。
+- 17→18 [成功橋向東](https://www.google.com/maps/@?api=1&map_action=pano&pano=Y2JgPYZRD6ogJ3vhp3oP4Q&heading=70)與[北岸向西](https://www.google.com/maps/@?api=1&map_action=pano&pano=_B9b9x3HQIwM-EcyCsJOYw&heading=250) 2026-06。區分步行橋、軌道與車橋，補管線、北岸槽體和邊界。15 前到 18 後在 656de0c 正式站 2342–3088 m 雙向跑測。
+- 18→19 沿西側續行。[高捷 C6 位置圖](https://www.krtc.com.tw/KLRT/station_map?id=2f305cb1c2254992894470cc39ebe593)、[正勤路北側向東](https://www.google.com/maps/@?api=1&map_action=pano&pano=3UY1QjLL09rl1eH15mCmgw&heading=70)、[忠勤路向西](https://www.google.com/maps/@?api=1&map_action=pano&pano=6KN4QCQIFHRWTaMpfhU54w&heading=250)、[中鋼向東](https://www.google.com/maps/@?api=1&map_action=pano&pano=e5qgfXnuMgWsBqIr8DZWkA&heading=70) 2026-06。補陽台、退縮車口、寬階和棚架。反向鏡頭落在 2011-06、2022-02 者未作現況。[C7](https://www.google.com/maps/@?api=1&map_action=pano&pano=3lL2NivtPk0DBfyRU9475g&heading=250) 2024-10。補月台後方設備與對街候車區。[前方展望](https://www.youtube.com/watch?v=d2IqUQXCVHE&t=606s) 標示 2025-04-05，取 C5→C6 片段。[輕軌縮時](https://www.youtube.com/watch?v=cfIh5OU5zGs&t=39s) 00:42–01:05 拍攝日期不明，交叉核對月台和街廓順序。
+- 19→20 [陸側朝西](https://www.google.com/maps/@?api=1&map_action=pano&pano=oWk8Vt1b3MaHhidWjTKkxg&heading=250) 2024-10、[道口向西](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhCJy8o-SEqeNVWj9pZU32zq&heading=250) 2026-03、[北端向西](https://www.google.com/maps/@?api=1&map_action=pano&pano=7pEqO0HwRuw8469_VTkMgg&heading=254) 2026-06、[高雄旅遊網](https://khh.travel/zh-tw/attractions/detail/67/) 空拍及入口照片拍攝日期不明。調整桁架、門廳、車道與磚帶，保留 16.59 m 館前服務導引。北端雙桿隨緣石收退，與電箱分列。4039 m 轉角和 4081 m 電箱旁的實際路緣、通行淨寬未量測，沿用原限制。新光路南側向東，[側車道](https://www.google.com/maps/@?api=1&map_action=pano&pano=BT2NBmrPqLH_ptsGrkVchg&heading=70)及[從東回看前庭](https://www.google.com/maps/@?api=1&map_action=pano&pano=Pl-NY0OqWmHj-GypmhJ7Vg&heading=160) 2026-06。修花台與入口支撐，施工圍板後方、C7 東側整地後的立面及林蔭下的門口仍待補拍。

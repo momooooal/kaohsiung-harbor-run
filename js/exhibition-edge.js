@@ -54,8 +54,35 @@ export function exhibitionGround(quad,finish,materials){
   };
   const band=(a,b,l,r,y,mat)=>quad(at(a,l),at(a,r),at(b,l),at(b,r),y,mat);
   const length=(a,b,l,r,y,mat)=>quad(lib(a,l),lib(a,r),lib(b,l),lib(b,r),y,mat);
-  band(1440,1539,-27,2.43,.089,'hallBlocks');
-  band(1440,1536,-6,-4.1,.091,'xinguangPavers');
+  // From south to north: an open paved arrival bay, the drop-off,
+  // then the paved return to the tram. The crossing to the East Lobby
+  // uses the existing service approach. Keep its surface level.
+  for(const [a,b,left,right,material] of [
+    [1440,1539,-27,-16,'xinguangGranite'],[1440,1539,-16,-9,'quayApron'],
+    [1440,1539,-9,-6,'hallBlocks'],[1440,1536,-6,-4.1,'xinguangPavers'],
+    [1440,1539,-4.1,2.43,'hallBlocks'],[1536,1539,-6,-4.1,'hallBlocks']
+  ])band(a,b,left,right,material==='xinguangPavers' ? .091 : .089,material);
+  for(const r of [-16,-9])band(1455,1532,r,r+.22,.093,'slabs');
+  for(let s=1460;s<1532;s+=4.8)band(s,s+.07,-26,-16,.093,'bridgeLanding');
+  for(const s of [1461,1476,1492,1509,1526]){
+    band(s-.8,s+.8,-8.25,-6.64,.096,'grassBlock');
+    for(const off of [-.84,.79])band(s+off,s+off+.065,-8.33,-6.53,.098,'road');
+  }
+  // Two parallel edge marks terminate at the two distinct track openings.
+  for(const [a,b] of [[1457,1535],[1560,1596]]){
+    band(a,b,6.26,6.49,.104,'slabs');
+    for(let d=a+3;d<b-1;d+=13){
+      band(d,d+.83,6.26,6.52,.108,'road');
+      for(let j=0;j<7;j++)band(d+.034+.12*j,d+.062+.12*j,6.26,6.52,.11,'slabs');
+    }
+  }
+  // June views looking west along the slow lane show the zebra,
+  // parking edge and dashed lane divider separated by the planted median.
+  for(const [a,b] of [[12,27],[44,71],[79,101],[109,123]]){
+    length(a,b,-2.15,-2.04,.075,'line');
+    for(let s=a;s<b;s+=5.68)length(s,s+.092,-4,-2.1,.075,'line');
+  }
+
   band(1442,1454,-27,2.43,.104,'hallBlocks');
   band(1447,1456,2.43,6.3,.094,'hallBlocks');
   for(const [a,b] of [[1456,1536],[1544,1550]]){
@@ -98,6 +125,13 @@ export function exhibitionGround(quad,finish,materials){
   band(1697.8,1702.8,12.65,18.05,.08,'bridgeLanding');
   band(1696.6,1701,18.05,45.8,.078,'road');
   band(1695.7,1709,46.2,51.3,.081,'slabs');
+  // The hatched tapered refuge is in the centre of the road. The
+  // red outer edge between the cabinets and traffic remains exposed.
+  const hatch=(s,t)=>at(s,27.22+t*Math.max(.02,Math.min(1,(1687-s)/11,(s-1638)/9)));
+  for(const u of [-1,1])for(const [a,b] of [[1638,1647],[1647,1676],[1676,1687]])
+    quad(hatch(a,u),hatch(a,u+.12),hatch(b,u),hatch(b,u+.12),.079,'yellow');
+  for(let s=1639;s<1684;s+=1.43)
+    quad(hatch(s,-1),hatch(s+.22,-1),hatch(s+1.32,1),hatch(s+1.54,1),.079,'yellow');
   // Xinguang forecourt strip. Break the curb at drives and the zebra.
   for(const [a,b] of [[5,27],[40,75],[91,139],[147,149],[164,171],[183,211]]){
     length(a,b,-1.37,-1.19,.081,'slabs');
@@ -152,7 +186,8 @@ export function exhibitionEdge({nearby,key,tree,beam,P,panel}){
   }
   // Keep all poles clear of the separately walkable East Lobby landing.
   for(const s of [1459,1480,1501,1522,1558])lamps(s,1.95,6.7);
-  for(const s of [1486,1513,1531,1574,1596,1624,1664,1683])lamps(s,18.25-(s-1486)*.011,8.3);
+  for(const s of [1486,1513,1531,1574,1596,1624])lamps(s,18.25-(s-1486)*.011,8.3);
+  lamps(1664,railside(1664)+.15,8.3);
   // Ticket island edging, planter row, equipment enclosure and rain grilles.
   for(const s of [1569,1583,1595]){
     const p=at(s,-.85);
@@ -192,7 +227,18 @@ export function exhibitionEdge({nearby,key,tree,beam,P,panel}){
   }
   panel(at(1641,railside(1641)),at(1685,railside(1685)),.242,.32,.18,0x686966);
   for(const s of [1659,1677])post(at(s,railside(s)+.22),6.1,.083,alloy);
-  for(const s of [1644,1645.45,1646.90,1680,1681.5]){
+  // At the north driveway the paired poles sit against the retaining
+  // curb, behind the face of the striped cabinet plinth. Continuing the
+  // upstream lamp row here put its footing in the middle of the asphalt.
+  for(const [s,h] of [[1683,6.8],[1684.14,5.9]]){
+    const r=railside(s)+.15;
+    const base=at(s,r);
+    post(base,h,.099,alloy);
+    for(let j=0;j<6;j++)post(base,.51+(j+1)*.151,.11,j%2?brass:ink,.51+j*.151);
+    if(s===1683)beam(P(base,h-.18),P(at(s,r-2.1),h-.18),.055,alloy);
+    else face(s-.29,s+.29,r,5.27,1.17,.17,0x697274);
+  }
+  for(const s of [1644,1645.45,1646.90,1678.65,1680,1681.5]){
     const r=railside(s)+.51;
     face(s-.68,s+.68,r,.28,.27,.98,ink);
     face(s-.64,s+.64,r,.84,.93,.84,0x8d9998);
@@ -281,10 +327,12 @@ export function exhibitionEdge({nearby,key,tree,beam,P,panel}){
     post(at(s,r),2.1,.17,0x655846);
   }
   for(const [a,b] of [[6,28],[42,73],[77,103],[108,126]]){
-    panel(lib(a,3.1),lib(b,3.1),.37,.57,1.61,0x7f9d41);
+    panel(lib(a,3.1),lib(b,3.1),.37,.57,1.61,0x66822f);
     panel(lib(a,10.41),lib(b,10.41),.72,1.19,1.05,0x485d35);
     for(let d=a+1;d<b-1;d+=3.64){
-      panel(lib(d,3),lib(Math.min(b,d+3.58),3),.67+.058*Math.sin(d),.13,1.42,0x8ca94f);
+      const edge=Math.min(b,d+3.58);
+      panel(lib(d,3),lib(edge,3),.69+.044*Math.sin(d),.15,1.42,d%4>1.8?0x789440:0x829c36);
+      if(edge-d>2)panel(lib(d+.12,3.42),lib(edge-.08,3.42),.762,.066,.59,0x799939);
       post(lib(d,2.19),.68,.023,0x486553);
     }
     for(const h of [.36,.61])panel(lib(a,2.19),lib(b,2.19),h,.022,.027,0x486553);
@@ -310,6 +358,46 @@ export function exhibitionEdge({nearby,key,tree,beam,P,panel}){
     post(p,.39,.19,ink);
     beam(P(p,6.34),P(lib(d,-5.84),6.85),.055,alloy);
     panel(lib(d,-6.42),lib(d,-5.77),6.87,.115,.27,alloy);
+  }
+  // Approach to the east entrance, March 2026. The trees frame
+  // the paved arrival lane. Do not plant across the service turn.
+  for(const s of [1461,1476,1492,1509,1526]){
+    const p=at(s,-7.45);
+    tree(...p,.86+.08*Math.sin(s),1.14);
+    post(p,2.36,.113,0x665440);
+    for(const d of [-1,1])beam(P(at(s+d*.82,-7.47),.08),P(p,1.8),.037,0x987654);
+  }
+  for(const s of [1469,1503,1518,1532]){
+    post(at(s,-17.1),5.38,.069,0xa8b2b5);
+    post(at(s,-17.1),5.5,.42,white,5.38);
+  }
+  // Cabinet and planter returns on the north edge of the hall.
+  for(const s of [1602.1,1607.6,1612.1,1618.8]){
+    face(s,s+.12,.658,2.57,4.87,.131,0x90908a);
+  }
+  for(const y of [1.35,2.65,4.1])
+    for(const [a,b] of [[1602,1603],[1607,1613],[1617,1619]])face(a,b,.645,y,.039,.064,0x8c8a84);
+  for(const r of [-10.55,-7.92,-5.2,-2.57,.11]){
+    for(const s of [1601.97,1619.03])
+      panel(at(s,r),at(s,r+.08),2.71,5.13,.072,0x868987);
+  }
+  // The opposite sidewalk has slatted tree guards and paired seats
+  // south of the crossing. No construction hoarding or temporary signage.
+  for(const s of [1649,1652]){
+    panel(east(s-.86,.84),east(s+.86,.84),.514,.145,.54,0x9c8f7d);
+    for(const l of [-.6,.6])
+      panel(east(s+l-.09,.84),east(s+l+.09,.84),.29,.38,.44,0x80766d);
+  }
+  for(const s of [1631,1642,1663,1675,1688]){
+    for(const r of [-3.59,-2.01])for(const d of [-.72,.72])
+      post(east(s+d,r),1.17,.048,0x5a4c3d);
+  }
+  // The low guard and red-edge planter behind the library-bound
+  // bus bay end before the paved forecourt.
+  for(const d of [112.8,116.7,120.6,124.5]){
+    post(lib(d,4.07),1.09,.048,0x708183);
+    for(const h of [.39,.74,1.02])
+      panel(lib(d,4.07),lib(Math.min(126,d+3.9),4.07),h,.05,.05,0x879a97);
   }
   // Unobstructed sightlines in both directions across the suspended library.
   // Small grilles and edges at the back of the forecourt, not a new door.

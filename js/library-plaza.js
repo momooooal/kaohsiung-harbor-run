@@ -34,6 +34,17 @@ function entranceGardens(side,{panel,beam,P,tree,slab}){
     panel(side(left+.38,back+.4),side(left+.38,front-.4),.25,.30,.70,0x68813f);
     panel(side(right-.38,back+.4),side(right-.38,front-.4),.25,.30,.70,0x748c43);
     panel(side(left,back+.35),side(right,back+.35),.25,.30,.65,0x6b8440);
+    // A low stone return and contrasting foliage at the street-facing
+    // ends. Each stays within the surveyed bed; the aisles stay flush.
+    for(const u of [left+.12,right-.12])
+      panel(side(u,back+.24),side(u,front),.167,.084,.18,0x716d64);
+    for(let u=left+.34;u<right-.31;u+=.76){
+      const top=Math.min(right-.22,u+.745);
+      panel(side(u,front-.84),side(top,front-.84),.216,.15,1.44,
+        u<left+1.58||u>right-1.87?0x8d474a:0x839638);
+      tree(...side((u+top)*.5,front-.86),.063,1.68,.16);
+    }
+    panel(side(left,front-.13),side(right,front-.13),.179,.134,.27,0x79766f);
     for(const [u,v,scale] of planting){
       disk(u,v,.95,.143,0x716752);
       tree(...side(u,v),scale,1.12,.13);
@@ -88,7 +99,7 @@ export function libraryPlaza(line,{panel,beam,slab,P,mix,group,tree}){
       float square=1.-smoothstep(.09,.14,max(inset.x,inset.y));
       float radius=length(vec2(mod(site.x,24.)-12.,site.y-11.));
       float ring=1.-smoothstep(.0,.10,abs(radius-4.5));
-      diffuseColor.rgb*=.93+.09*fleck*nearTile-.24*line-.14*ring-.08*step(radius,3.2)-.44*square;`);
+      diffuseColor.rgb*=.88+.14*fleck*nearTile-.29*line-.14*ring-.08*step(radius,3.2)-.44*square;`);
   };
   const tile=new THREE.Mesh(court,paving),mid=side((west+east)/2,depthToStreet/2);
   tile.rotation.y=-Math.atan2(dz,dx);tile.position.set(mid[0],.094,mid[1]);group(...mid).add(tile);
@@ -137,6 +148,18 @@ export function libraryPlaza(line,{panel,beam,slab,P,mix,group,tree}){
     const lamp=side(u,v);beam(P(lamp,.10),P(lamp,4.2),.073,0x909a97);
     beam(P(lamp,4.2),P(side(u+.9,v),4.23),.076,0xbac0b8);
   }
+  // Street view from Xinguang: the suspended volume overhangs the
+  // recessed, cross-braced corners. Leave the middle open to the stair.
+  for(const start of [-.35,len-9.55]){
+    panel(side(start,-6.34),side(start+9.8,-6.34),3.76,7.4,.32,0x465658);
+    for(let i=0;i<4;i++)for(const sign of [-1,1]){
+      const u=start+1.225+i*2.45;
+      beam(P(side(u-1.69*sign,-5.89),.15),P(side(u+1.69*sign,-5.89),bottom),.16,0xd3d3c9);
+    }
+  }
+  panel(side(0,0),side(len,0),bottom-.32,.58,.88,0xa8ab9e);
+  for(let u=0;u<len;u+=3.32)
+    panel(side(u,-.1),side(u,-6.2),bottom-.18,.28,.16,0x777e7a);
   const corners=[];
   for(let j=1;j<line.length;j++){
     const a=line[j-1],b=line[j],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);

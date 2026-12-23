@@ -17,12 +17,51 @@ export function westTramGround(quad){
   function band(f,a,b,l,r,y,mat){
     quad(f(a,l),f(a,r),f(b,l),f(b,r),y,mat);
   }
+  // Run the two margins right to their own curb. Where the width changes,
+  // cut the inside edge at the same stations as the GPX sidewalk.
+  for(const [a,b] of [[694,734],[763,854],[858,989],[1005,1135],[1170,1270],[1305,1447]]){
+    band(curb,a,b,-1.86,-1.65,.096,'slabs');
+    band(curb,a,b,1.65,1.82,.096,'slabs');
+  }
+  // Gate forecourt at Zhengqin. The hatched area is on the public road,
+  // with the open rail crossing and running path remaining separate.
+  band(at,738,741,-9,-2,.078,'slabs');
+  band(at,758,763,-9,-3,.078,'slabs');
+  for(const [a,b] of [[770,967],[1012,1130],[1182,1262],[1317,1434]]){
+    const lane=(d,r)=>at(d,r+25.8+(d-770)*.0043);
+    for(const l of [-.13,.13])band(lane,a,b,l,l+.11,.068,'yellow');
+    for(const r of [-6.4,-3.2,3.2,6.4])
+      for(let s=a+3;s<b-2;s+=8.8)band(lane,s,Math.min(b,s+3.8),r,r+.115,.068,'line');
+  }
+  // Mature tree lawn along the east curb, cut at both access drives. The
+  // broad tiled stair apron faces west across the tracks from the run.
+  for(const [a,b] of [[890,963],[1013,1061],[1122,1135]]){
+    band(at,a,b,38,45,.074,'slabs');
+    band(at,a,b,38.4,40.65,.082,'chenggongTurf');
+    band(at,a,b,37.83,38.1,.084,'parkCurbRed');
+    for(let s=a+3;s<b-1;s+=12)band(at,s,s+1.16,37.45,37.78,.078,'road');
+  }
+  band(at,1061,1122,38,64,.087,'xinguangGranite');
+  for(let s=1061;s<=1122;s+=4.2)band(at,s,s+.10,38,62,.091,'slabs');
+  for(const r of [39,42,52,56,60])band(at,1061,1122,r,r+.15,.091,'slabs');
+  // The west-side forecourt between Zhongqin and the C7 road junction
+  // is paved with pedestrian islands at the edges of the parking rows.
+  band(at,1003,1135,-43,-13,.074,'quayApron');
+  for(const [a,b] of [[1008,1051],[1063,1130]]){
+    band(at,a,b,-14.6,-12.7,.084,'chenggongTurf');
+    for(let s=a;s<b-1;s+=2.66)band(at,s,s+.085,-20.6,-15,.079,'line');
+  }
+  // C7 and exhibition junctions. Keep the four turnouts clear of rail lawn.
+  for(const [a,b] of [[1139,1167],[1274,1301]]){
+    band(curb,a,b,-17,-3.2,.081,'road');
+    for(const s of [a-1,b+1])band(curb,s-.09,s+.09,-2.25,1.78,.092,'slabs');
+  }
   // Retain the mapped transverse crossings and the paved track openings.
   // The old ground here used a single tan walking tile across both tracks.
   const reserves=[[694,734,1.6,12],[763,992,1.8,12.9],[1002,1135,2.3,13.7],
     [1179,1196,4.7,13.1],[1196,1226,5.5,12.1],[1226,1242,4.7,13.1],
     [1248,1270,4.2,14],[1305,1447,4.8,16.4]];
-  for(const [a,b,l,r] of reserves)band(at,a,b,l,r,.076,'grass');
+  for(const [a,b,l,r] of reserves)band(at,a,b,l,r,.076,'tramLawn');
   for(const [a,b] of [[736,762],[992,1002],[1135,1179],[1242,1248],[1270,1305]])
     band(at,a,b,2,15,.079,'bridgeLanding');
   band(at,741,758,-28,-3,.074,'road');
@@ -45,7 +84,7 @@ export function westTramGround(quad){
   }
   for(const [a,b,l,r] of [[693,738,-13,-1.65],[763,854,-17,-1.65],[858,992,-6,-1.65],
     [1005,1137,-6,-1.65],[1169,1271,-6,-1.65],[1304,1447,-6.5,-1.65]])
-    band(curb,a,b,l,r,.077,'grass');
+    band(curb,a,b,l,r,.077,'chenggongTurf');
   for(const [a,b,l,r] of [[854,991,-51,-6],[1002,1135,-12,-6],[1170,1271,-40,-6],[1305,1447,-45,-6.5]])
     band(curb,a,b,l,r,.066,'quayApron');
   for(const [a,b] of [[858,985],[1054,1134],[1218,1265],[1320,1411]]){
@@ -120,6 +159,87 @@ export function westTramObjects({nearby,key,panel,beam,P,tree,group}){
       for(let i=a;i<b;i+=6.4)face(i,i+.38,facade+.34,y+1.55,3.1,.44,0xd8d8cb);
     }
   }
+  // Viewed from the run, the continuous low hedge is beyond the rails,
+  // with breaks at the Zhengqin and Zhongqin crossings.
+  for(const [a,b,r] of [[699,730,11.24],[771,986,12.52],[1017,1130,13.18],[1311,1433,16.35]]){
+    verge(a,b,r);
+    face(a,b,r+.73,.176,.19,.17,0xb5b1a3);
+  }
+  // At C6 the red wings turn into the grounds behind an older screen
+  // of trees. Shade the back of the fence without closing its open bays.
+  for(const [s,r,w] of [[690,-12,1.47],[700,-17,1.32],[716,-14,1.46],[728,-13,1.6],
+    [773,-10,1.52],[796,-13,1.18],[810,-12,1.46],[833,-8,1.42],[852,-11,1.17]]){
+    tree(...at(s,r),w,1.19);
+    const fork=P(at(s,r),2.72);
+    beam(P(at(s,r),.09),fork,.24,0x67594b);
+    for(const dx of [-1,1])beam(fork,P(at(s+dx*1.56,r+.85),4.8),.148,0x685b4b);
+  }
+  // June, road view 3UY1QjLL09rl1eH15mCmgw. Retain the two recessed
+  // arcades. Recessed shutters, tile reveals and projecting balconies
+  // continue round the lane returns instead of one flat upper elevation.
+  for(const [a,b] of [[770,793],[800,827]]){
+    const bays=6,span=(b-a)/bays;
+    for(let j=0;j<bays;j++){
+      const s=a+span*j,t=s+span;
+      face(s+.2,t-.15,39.98,3.22,.53,.28,j===1?0x994c3c:0xecdfc9);
+      if(j%3===0)for(let y=.5;y<2.76;y+=.27)face(s+.44,t-.29,42.25,y,.036,.11,0xa9aca4);
+      if(j===0||j===3||j===5){
+        for(let y=4.22;y<34.1;y+=3.11){
+          face(s+.16,t-.12,39.59,y+.45,.90,1.24,0xad7663);
+          face(s+.25,t-.18,39.29,y+1.69,1.58,.37,0x536566);
+          face(s+.16,t-.12,39.32,y+2.65,.24,1.62,0xc9b396);
+          for(const x of [s+.31,s+span*.49,t-.28])face(x,x+.10,39.04,y+1.71,1.65,.21,trim);
+        }
+      }
+    }
+    for(const s of [a+.1,b-.38])face(s,s+.33,39.75,20,32.3,.8,0xb88c7c);
+  }
+  // East side, recessed gate, pale site edge and railings under
+  // the banyans. Openings line up with the existing yellow boxes.
+  for(const [a,b] of [[853,871],[891,957],[1017,1050]]){
+    face(a,b,46,.92,1.58,.38,0xc9c6b8);
+    face(a,b,46,1.77,.15,.51,0xe3dfcf);
+    for(let t=a;t<b;t+=5.4)face(t,t+.38,46,1.04,1.97,.51,0xa8ac9f);
+  }
+  for(const s of [858,866,893,903,919,931,948,958,1017,1029,1045,1054,1128]){
+    const r=s%3?39.44:40.1;
+    tree(...at(s,r),1.19+.15*Math.cos(s),1.28);
+    for(const u of [-1,1])beam(P(at(s,r),1.32),P(at(s+u*1.71,r-.34),4.75),.18,0x716354);
+  }
+  for(const s of [857,865,900,906,917,922,936,947,952]){
+    post(at(s,38.72),.92,.089,0x343938);
+    post(at(s,38.72),.82,.092,trim,.68);
+  }
+  face(881,884.8,47.9,1.27,2.43,3.13,0xf2eddd);
+  face(881.1,884.61,46.27,1.62,1.18,.14,0x4c626c);
+  face(880.76,885.08,47.78,2.66,.36,4,0x36608b);
+  // The broad western office has dark ribbon windows between the
+  // projecting opaque wings. Return them at the open corner.
+  for(const [a,b] of [[863,899],[907,935],[942,972]]){
+    face(a,b,-58.3,6.66,12.36,.68,0xd8d8d0);
+    for(const y of [3.32,8.43]){
+      face(a+1,b-2,-57.91,y,2.79,.22,0x48565c);
+      face(a+.75,b-1.7,-57.73,y-1.42,.17,.65,0xa2a8a9);
+      for(let t=a+1;t<b-2;t+=2.58)face(t,t+.09,-57.76,y,2.82,.15,0xc2c8c8);
+    }
+    face(a,b,-58.19,12.92,.27,1.12,trim);
+    for(const s of [a,b])panel(at(s,-57.8),at(s,-67),6.55,12.91,.41,0xd3d4ce);
+  }
+  // At Zhongqin, more distant upper curtain wall behind the separate
+  // forecourt. The parking aisle and the public path are left open.
+  for(const [a,b] of [[1010,1063],[1063,1114]]){
+    face(a,b,-68,19.8,39.4,26,0x9ba3a4);
+    face(a,b,-54.9,21.9,33.8,.65,0x758b95);
+    for(let y=5;y<39;y+=3.72)face(a,b,-54.48,y,.51,.81,0xc6c9c6);
+    for(let s=a;s<b;s+=3.32)face(s,s+.13,-54.39,22,33.75,.29,0xa8b7ba);
+    face(a,a+4.8,-53.7,20,40,3.1,0xb6b7ae);
+    face(b-4.8,b,-53.7,20,40,3.1,0xb6b7ae);
+    face(a,b,-54.72,39.35,.73,3.77,0x7d8484);
+  }
+  for(const s of [1008,1027,1042,1067,1080,1097,1109,1125]){
+    const p=at(s,-13.8);
+    tree(...p,1.21,1.38);post(p,2.7,.17,0x716556);
+  }
   // North parking, rounded corner on the back side of the tram stop.
   for(const [a,b] of [[860,989],[1006,1135],[1171,1270],[1308,1420]]){
     panel(curb(a,-6),curb(b,-6),.15,.20,.24,0x969891);
@@ -130,10 +250,25 @@ export function westTramObjects({nearby,key,panel,beam,P,tree,group}){
     const [a,b]=corner.slice(i-1,i+1).map(([s,r])=>at(s,r));
     panel(a,b,2.2,4.16,.28,glass);
     panel(a,b,4.27,.46,.56,0xac3d31);
+    panel(a,b,10.42,12.24,.33,0x425865);
     for(const y of [4.72,8.69,12.6,16.6])panel(a,b,y,.5,.77,0xbfc5c2);
+    const bays=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2.31);
+    for(let j=0;j<bays;j++)post(a.map((x,k)=>x+(b[k]-x)*j/bays),16.35,.065,0xa3acad,4.4);
     post(a,4.23,.115,silver);
   }
 
+  // C7 equipment at the north ends and the opposite bus waiting bay.
+  for(const r of [3.67,14.28]){
+    face(1217.1,1221.9,r,1.55,2.26,2.2,0xc8ceca);
+    face(1217,1222,r,2.72,.18,2.32,trim);
+    for(const side of [-1,1])for(let k=0;k<6;k++)face(1217.58,1221.4,r+side*1.12,1.52+.13*k,.065,.06,0x84918e);
+  }
+  face(1197,1202,41.4,2.7,.24,2.03,0xc5bc96);
+  face(1197,1202,42.28,1.46,2.4,.11,0x8d9d98);
+  face(1197,1202,42.19,1.47,1.35,.08,0xdcdccc);
+  for(const s of [1197.1,1201.9])post(at(s,40.47),2.68,.066,silver);
+  face(1197.3,1201.63,41.65,.56,.18,.48,0xbdb4a6);
+  for(const s of [1198,1201])post(at(s,41.65),.56,.097,iron);
   // C7 exterior screen behind each existing seat. The two foot crossings
   // are at s=1176 and 1245, well outside the screen and railing returns.
   for(const r of [2.36,15.49]){
