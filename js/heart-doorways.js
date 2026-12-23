@@ -5,7 +5,11 @@ const wc=(s,d)=>[1168.8-.44*s+.898*d,-4609.9-.898*s-.44*d];
 const modes=['run','walk','bike','cane'];
 const lakeside=[[1282.57,-4636.72],[1277,-4634.4],[1274,-4629.5],[1271.6,-4618.6]];
 const bridgeMouth=[[1214,-4601.3],[1209.6,-4600],[1205.4,-4598.9]];
-const antaiCourt=[[1198,-4596.85],[1196,-4599],[1194,-4602],[1188,-4605],[1181,-4607],[1176,-4608.2],wc(-2,5.7),wc(-.6,4.9),wc(0,3.85),wc(0,2)];
+// From the approach road the pale paving bends between a stone on
+// the grass and the curved planter. Only the apron is visible from both
+// views. End the wheel walk here, before the obscured washbasin opening.
+const planterTurn=wc(.48,3.85);
+const antaiCourt=[[1198,-4596.85],[1196,-4599],[1194,-4602],[1188,-4605],[1181,-4607],[1176,-4608.2],wc(-2,5.7),wc(-.56,5.12),wc(.18,4.56),planterTurn,wc(.39,3.1),wc(0,2)];
 const garden=[[521.3,-4544],[524,-4539],[528,-4535],[532,-4532],[536,-4531],
   [541,-4531],[546,-4532.3],[551,-4535],[554,-4538.6],[558,-4544],[561,-4545],[564.3,-4542.9]];
 const westLanding=[[566.8,-4530.4],[566.9,-4525.6],[565.8,-4521.2],[565.8,-4519.4]];
@@ -16,10 +20,10 @@ export const heartDoors=[
   {id:'antai-wc',label:'安泰里玻璃屋旁公廁',level:.075,modes,
    // Both lowered curbs are visible from Tongmeng Rd. The final sill
    // behind the white fins is not. Use a prefix of the same paved walk.
-   wheelStop:{end:antaiCourt.at(-4),label:'安泰里公廁前庭',pin:'前庭',
-     note:'從西湖南岸沿自行車柱後方，過龍心橋引道的行穿線，到藍白牆前的廣場。兩端有降緣，高差未量測。最後一段與門檻未確認。'},
+   wheelStop:{end:planterTurn,label:'安泰里公廁前庭花台旁',pin:'花台旁',
+     note:'從西湖南岸沿自行車柱後方，過龍心橋引道的行穿線。在景石與花台間向左彎，停在藍白牆前庭。降緣高差、洗手台前的淨寬與門檻待確認。'},
    line:[...lakeside,[1248,-4611.5],[1231,-4606.4],...bridgeMouth,...antaiCourt],
-   note:'從西湖南岸走同盟二路公園側，沿行穿線過龍心橋引道，再右轉到玻璃屋旁的公廁。',
+   note:'從西湖南岸走同盟二路公園側，沿行穿線過龍心橋引道，再右轉進公園，在景石旁順著花台左彎到玻璃屋旁的公廁入口外。',
    // Use the junction shared by both public works replies. The two
    // proposals disagree on a house number. Keep the lake pin separate.
    nearby:{name:'愛河之心附近・安泰里公廁',address:'同盟二路與天津街口，三民一號公園玻璃屋旁。'}},
@@ -61,8 +65,14 @@ export function heartDoorGround(quad,strip,finish){
     quad(v(0,-1.28),v(1.85,-1.47),v(0,1.28),v(1.85,1.47),.079,'slabs');
     for(const s of [0,.24])strip([v(s,-1.3),v(s,1.3)],.044,'lakeBand',.081);
   }
-  strip(antaiCourt,[3,3.4,4.5,6,7,7,6,5,4,3],'slabs',.074);
-  quad(wc(-6,-1.89),wc(8,-1.89),wc(-6,5),wc(8,5),.075,'slabs');
+  // Keep the two unpaved verges. The previous full-width rectangle
+  // read as a straight approach across the lawn beside the screen.
+  strip(antaiCourt,[3,3.4,4.5,5,4.5,3.9,3.55,3.35,3.16,3,2.87,2.8],'restroomConcrete',.074);
+  quad(wc(-5.1,-1.89),wc(7.1,-1.89),wc(-5.1,1.75),wc(7.1,1.75),.075,'slabs');
+  quad(wc(-1.2,1.75),wc(7.1,1.75),wc(-.84,3.31),wc(7.1,3.31),.075,'restroomConcrete');
+  for(const d of [2,2.9])strip([wc(-.86,d),wc(6.94,d)],.024,'gravel',.077);
+  for(const s of [-4.48,-3.2,-2.1])strip([wc(s,4.28),wc(s,7.16)],.023,'gravel',.077);
+  strip([wc(-4.8,3.74),wc(-2.15,3.94),wc(-1.42,3.73),wc(-1.07,3.25),wc(-1.16,1.76)],.096,'restroomConcrete',.078);
   // The two existing circular park walks remain. The former straight
   // chord between them now cuts through planting.
   strip([[562,-4517.82],[578.7,-4524.7],[593,-4528.4]],3.3,'slabs',.071);
@@ -99,6 +109,7 @@ export function heartDoorModels({nearby,key,panel,beam,P,tree,slab,group}){
     box(-2.4,-4.9,3.99,6.22,4.18,.13,0x26549d);
     box(4,0,1.51,6.1,.23,2.88,0x264e98);
     box(.02,.01,2.64,1.74,.14,.34,0x2f5891);
+    // The outer opening reveals basins and pipework, not a barrier.
     for(const s of [-.52,-.14,.24,.62])box(s,.09,2.65,.108,.036,.154,ivory);
     box(1.99,.15,1.52,.68,.08,1.05,steel);
     box(1.99,.204,1.65,.48,.032,.15,0x3a4552);
@@ -110,13 +121,28 @@ export function heartDoorModels({nearby,key,panel,beam,P,tree,slab,group}){
     box(.1,-1.86,1.36,2.23,.13,2.56,0x939387);
     for(const u of [-.89,.88])box(u,-.19,1.41,.13,.59,2.71,0xe0e0d9);
     // Recessed lobby, not a roller shutter. No inferred cubicles.
-    for(const s of [-.55,.6])post(s,-1.29,.09,.8,.026,steel);
-    box(0,-1.29,.79,1.27,.06,.055,steel);
+    for(const s of [-.4,.4]){
+      post(s,-1.46,.15,.72,.039,steel);
+      box(s,-1.43,.749,.61,.43,.17,ivory);
+      box(s,-1.43,.84,.48,.33,.016,0x909ea3);
+      post(s,-1.65,.81,1.017,.023,steel);
+      box(s,-1.57,1.017,.042,.17,.041,steel);
+    }
+    box(0,-1.77,.14,1.8,.06,.085,steel);
     box(.13,-1.78,2.04,.55,.06,.18,0x4f5559);
     box(0,-.8,.079,2,2.6,.025,0x99988e);
     for(const s of [1.35,3.58,5.88])box(s,.126,1.51,.032,.04,2.74,0x6c9aab);
-    box(5.24,1.1,.29,4.2,1.16,.46,0xaca695);
-    box(5.24,1.1,.58,4.04,1.01,.27,0x697e42);
+    for(const [s,d,w] of [[2.85,.84,.54],[3.35,1.06,.54],[3.9,1.19,.61],[5.55,1.23,2.79]]){
+      box(s,d,.29,w,1.16,.46,0xaca695);
+      box(s,d,.58,w,1.01,.27,0x697e42);
+    }
+    // Rocks mark the edge, not a dropped kerb or a passage through it.
+    for(const [s,d,r] of [[-2.3,3.24,.62],[-2.84,3.08,.48],[-3.7,8.42,.71]]){
+      const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(r),new THREE.MeshLambertMaterial({color:0xbeb6a4}));
+      const [x,z]=wc(s,d);
+      rock.scale.set(1,.69,.82);rock.rotation.y=s;rock.position.set(x,.18,z);
+      group(x,z).add(rock);
+    }
     // Low glazed hall and separate fabric shade at the road-facing end.
     const hut=(s,d)=>[1152+.8*s+.6*d,-4602-.6*s+.8*d];
     const h=frame(hut);

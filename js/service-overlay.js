@@ -1,4 +1,4 @@
-import {reminderState} from './service-paths.js?v=porch8b';
+import {reminderState} from './service-paths.js?v=apron8c';
 import {stationExitById} from '../data/station-exits.js';
 import {mapsUrl,openingHours} from './recommendations.js';
 
@@ -35,7 +35,7 @@ export function essentials(place,mode,gate){
     note='飲水機在店內。補水、更衣都請先詢問店員，取得同意後再使用。';
   }else switch(p.poiId){
     case 'aozihdi':note='1 號出口附近。廁所免費，寄物依櫃型計費。'+station;break;
-    case 'antai-wc':return mode==='wheelchair'?'只到藍白牆前廣場。降緣高差未量測，門檻待確認。時段與收費依現場公告。':'三民一號公園玻璃屋旁。時段與收費依現場公告，請走引道行穿線。'+(mode==='bike'?'單車請牽行。':'');
+    case 'antai-wc':return mode==='wheelchair'?'只到藍白牆前的花台旁。降緣及洗手台前高差待確認。時段與收費依公告。':'三民一號公園玻璃屋旁。時段與收費依現場公告，請走引道行穿線。'+(mode==='bike'?'單車請牽行。':'');
     case 'hakka':return '僅到館前階梯。展示廳公告修繕至 2027/3/31，廁所開放請先問館方。'+(mode==='bike'?'單車請牽行。':'');
     case 'panhua-restroom':return '收費、開放時段請看現場公告。門檻高差和淨寬尚未量測。';
     case 'shihjia':case 'kaixuan':case 'hamasen':

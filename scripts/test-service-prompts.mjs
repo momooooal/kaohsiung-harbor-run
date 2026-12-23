@@ -57,11 +57,24 @@ for(const g of gates.filter(g=>g.id==='hakka'||g.id==='antai-wc')){
   const wheel=gatesInReach(gates,g.at,1,'wheelchair',()=>true).find(x=>x.gate.id===g.id)?.gate;
   if(g.id==='hakka')assert.equal(wheel,undefined);
   else{
-    assert.equal(wheel.walk.pin,'前庭');
+    assert.equal(wheel.walk.pin,'花台旁');
     assert.equal(wheel.at,g.at);
-    assert.deepEqual(wheel.walk.points,g.walk.points.slice(0,-3));
+    assert.deepEqual(wheel.walk.points,g.walk.points.slice(0,-2));
     assert.equal(wheel.entrance,wheel.walk.points.at(-1));
-    assert.ok(wheel.entrance.distanceTo(g.entrance)>3.5);
+    const gap=wheel.entrance.distanceTo(g.entrance);
+    assert.ok(gap>1.8&&gap<2.1);
+    assert.equal(gatesInReach(gates,g.at+18,-1,'wheelchair',()=>true).find(v=>v.gate.id===g.id).gate.entrance,wheel.entrance);
+    // Sample the whole bend, including the inside of each turn.
+    for(const [i,p] of g.walk.points.entries()){
+      if(!i)continue;
+      for(let j=0;j<=20;j++){
+        const {x,z}=p.clone().lerp(g.walk.points[i-1],j/20);
+        const s=-(x-1168.8)*.44-(z+4609.9)*.898,d=(x-1168.8)*.898-(z+4609.9)*.44;
+        for(const [a,b,r] of [[-2.3,3.24,.62],[-2.84,3.08,.48],[-3.7,8.42,.71]])
+          assert.ok(Math.hypot(s-a,d-b)>r+.68);
+        assert.ok(s<1.8||d>2.6);
+      }
+    }
     assert.equal(reach(g.at)[0].gate,g,'wheelchair lookup cannot mutate walking gate');
   }
   const near=(x,z)=>g.walk.points.findIndex(p=>Math.hypot(p.x-x,p.z-z)<.1);
