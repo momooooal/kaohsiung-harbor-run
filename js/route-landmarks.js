@@ -74,7 +74,7 @@ import {dreamTimesStructures} from './dream-times-walk.js?v=run-mall';
 import {shihjiaStreetDetails} from './shihjia-zhongshan-scene.js';
 import {harborDoorModels} from './harbor-doorways.js?v=blue8a';
 import {heartDoorModels,antaiFootprint} from './heart-doorways.js?v=glass7d';
-import {parkDoorModels} from './wang-park-doors.js?v=sills7c';
+import {parkDoorModels} from './wang-park-doors.js?v=porch8b';
 import {wangParkGallery,parkGalleryKey} from './wang-park-frontage.js';
 import {oppositeFrontage} from './shihjia-opposite-frontage.js';
 import {zhengqinParkingEdge} from './zhengqin-school-corner.js';
@@ -228,7 +228,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     shihjiaStreetDetails({nearby,key,group,panel,tree});
     wangParkGallery({nearby,key,slab,panel,beam,P});
     harborDoorModels({nearby,key,panel,group,beam,P});
-    parkDoorModels({nearby,key,panel,group,beam,tree,P});
+    parkDoorModels({nearby,key,panel,group,beam,tree,P,slab});
     oppositeFrontage({nearby,key,group,slab,panel,beam,P,tree});
     if(nearby.has(key(1976,644)))zhengqinParkingEdge({panel,beam,P});
     populateRoute();

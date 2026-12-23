@@ -1,4 +1,4 @@
-import {serviceOverlay} from './service-overlay.js?v=blue8a';
+import {serviceOverlay} from './service-overlay.js?v=porch8b';
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
@@ -136,6 +136,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
             plan.href='https://kpmc.com.tw/newslist/accessible_facilities/';
             plan.textContent='高流無障礙設施 ↗';
           }else if(park){
+            if(p.poiId==='park-g-toilet')reply.textContent=resource.display.fee+'園區圖標有無障礙廁所。西側指標指向階梯，請洽園方確認無階走法。';
             plan.href='https://static.wixstatic.com/media/b85db7_51423059d42d49bc92c2d2d8269bdb3b~mv2.jpg';
             plan.textContent='園方設施位置圖 ↗';
           }else{

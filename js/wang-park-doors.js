@@ -11,6 +11,9 @@ function wall(x,z,dx,dz){
   return {tx,tz,pos:(s,d)=>[x+s*tx-d*tz,z+s*tz+d*tx]};
 }
 const office=wall(1851,773,3,7),gallery=wall(2006.49,737.76,4.34,12.05);
+// This apron is outside the railing. The glass door to the north and
+// the timber door to the south are not alternate WC entrances.
+const signStop=gallery.pos(5.3,2.92);
 export const parkDoors=[
   {
     id:'park-office-toilet',label:'王創辦人辦公室旁公廁',
@@ -24,24 +27,31 @@ export const parkDoors=[
   },
   {
     id:'park-g-toilet',label:'日月私饗旁洗手間',
-    line:[[2033.6,719],[2031,722],[2025,724.3],[2016.35,727.5],[2014.9,731.9],
+    line:[[2033.6,719],[2031,722],[2025,723.14],[2016.35,726.45],[2014.9,731.9],
       [2012.5,733.1],[2005,735.9],[2003.3,736.7],
-      gallery.pos(5.3,2.76),gallery.pos(7,2.45),gallery.pos(7.05,1.25),gallery.pos(6.33,1.18)],
+      signStop,gallery.pos(7,2.45),gallery.pos(7.05,1.25),gallery.pos(6.33,1.18)],
     widths:[2.4,2.8,2.8,2.4,2.5,2.6,2.5,2.4,2.4,1.9,1.65,1.65],pin:'階梯前',
     note:'經玻璃梯間旁步道，繞到 G 棟西側扶手旁的階梯前。',
-    wheelLimit:'園區圖標有無障礙廁所。西側入口有階梯，南側坡道通往另一扇門，能否通到廁所請洽園方。',
+    wheelStop:{end:signStop,label:'G 棟西側洗手間指標前',pin:'指標前',
+      note:'沿玻璃梯間外側平路到西側洗手間指標前，停在白扶手外。入口有階梯。北側玻璃門及南側木門的坡道能否通往廁所，請先洽園方。'},
     modes:['walk','run','bike','cane']
   }
 ];
 
 export function parkDoorGround(strip){
-  for(const door of parkDoors)strip(door.line,door.widths,'slabs',.092);
+  for(const door of parkDoors)strip(door.line,door.widths,door.id==='park-g-toilet'?'restroomConcrete':'slabs',.092);
+  // The strip around the corner meets the facade drain, not a grass verge.
+  const glass=wall(2026,726,-8,3).pos;
+  strip([glass(0,1.53),glass(8.71,1.53)],2.9,'restroomConcrete',.090);
+  const p=wall(2020,733,-14,5).pos;
+  strip([p(0,1.55),p(14.85,1.55)],2.7,'restroomConcrete',.091);
+  for(let i=1;i<21;i++)strip([p(i*.7,.42),p(i*.7,2.8)],.018,'gravel',.094);
 }
 
 
 // Local frames on the west walls. Distances are scene estimates. The
 // waypoints end on the existing outdoor pavement before either threshold.
-export function parkDoorModels({nearby,key,panel,group,beam,tree,P}){
+export function parkDoorModels({nearby,key,panel,group,beam,tree,P,slab}){
   if(!nearby.has(key(2010,696)))return;
   const wood=0x604536,plaster=0xe3ded0,steel=0xc9d1cd;
   function frontage({tx,tz,pos}){
@@ -54,7 +64,7 @@ export function parkDoorModels({nearby,key,panel,group,beam,tree,P}){
       ctx.fillText('洗手間',148,69);ctx.fillStyle='#3366a2';ctx.fillText('男',0,69);
       ctx.fillStyle='#b13f47';ctx.fillText('女',70,69);
       if(left){
-        ctx.fillStyle='#273537';ctx.fillRect(76,110,232,6);
+        ctx.fillStyle='#bd3931';ctx.fillRect(76,110,232,6);
         ctx.beginPath();ctx.moveTo(59,113);ctx.lineTo(95,99);ctx.lineTo(95,127);ctx.fill();
       }
       const texture=new THREE.CanvasTexture(c);texture.encoding=THREE.sRGBEncoding;
@@ -78,8 +88,11 @@ export function parkDoorModels({nearby,key,panel,group,beam,tree,P}){
   for(const s of [1.15,5.38]){
     a.box(s,.19,1.24,1.65,.05,2.34,wood);
     a.box(s,.23,1.19,1.43,.045,2.24,0x433f37);
-    for(const d of [3.22,3.42])a.box(s,d,.101,1.65,.107,.009,0x9d382c);
+    // Two side-by-side red panels end before the exposed timber lip.
+    for(const k of [-1,1])a.box(s+.46*k,3.32,.101,.82,.48,.009,0xb84a42);
+    a.box(s,2.92,.197,.33,.087,.006,0xe8bd4a);
   }
+  a.box(3.8,3.012,.145,8,.023,.089,0x503426);
   a.sign(6.82,.22,1.85,1.13);
   a.box(3.24,1.46,.84,2.08,.18,1.33,0xcec9b8);
   a.box(3.24,1.56,1.14,2.09,.025,.12,0x699d95);
@@ -90,19 +103,92 @@ export function parkDoorModels({nearby,key,panel,group,beam,tree,P}){
     a.box(s,1.93,.823,.53,.53,.11,0xf7f1e4);
     a.box(s,1.93,.981,.5,.5,.26,0x55743a);
   }
+  // Two different sloped approaches, neither used by the service walk.
+  // Orient from the shell, not the street-view camera (offset on the lane).
+  // Thickness, rise and rail proportions are visual estimates only.
+  function landing(f,base,run,depth,top){
+    const {pos,tx,tz}=base,edge=.22+depth;
+    const a=pos(.2,.22),b=pos(run,.22),c=pos(run,edge),d=pos(.2,edge);
+    const rise=(top-.092)/(run-.2);
+    slab([a,b,c,d,a],.092,0xb4b2a8,([x,z])=>((x-a[0])*tx+(z-a[1])*tz)*rise);
+    // Close the two wedge faces down to the paving. Never use the sloped
+    // visual surface as a navigation link through either unverified door.
+    for(const [i,j] of [[a,b],[d,c]]){
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute('position',new THREE.Float32BufferAttribute([i[0],.092,i[1],j[0],.092,j[1],j[0],top,j[1]],3));
+      geo.computeVertexNormals();
+      group(...i).add(new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x88877d,side:THREE.DoubleSide})));
+    }
+    f.box(run+1.04,.22+depth/2,(top+.074)/2,2.08,depth,top-.074,0xbfbcb1);
+    for(const t of [.22,edge]){
+      for(let i=0;i<=4;i++){
+        const s=.2+i*(run-.2)/4,y=.092+(s-.2)*rise;
+        f.rail(s,t,y,s,t,y+.92);
+      }
+      for(const y of [.33,.66,.92]){
+        f.rail(.2,t,.092+y,run,t,top+y);
+        if(t===edge)f.rail(run,t,top+y,run+2.07,t,top+y);
+      }
+    }
+    f.rail(run+2.07,edge,.074,run+2.07,edge,top+.92);
+    for(let i=0;i<2;i++){
+      const h=(top-.074)*(2-i)/3;
+      f.box(run+2.28+i*.37,.22+depth/2,.074+h/2,.38,depth,h,0xa9aaa5);
+    }
+  }
+  const north=wall(2026,726,-8,3),n=frontage(north);
+  n.box(4.28,.117,3.65,8.55,.19,7.22,0x405463);
+  for(let k=0;k<=6;k++)n.box(.055+1.41*k,.225,3.65,.048,.05,7.2,steel);
+  for(const h of [3.47,6.64])n.box(4.28,.225,h,8.51,.055,.051,steel);
+  for(const s of [5.47,6.33]){
+    n.box(s,.29,1.79,.84,.121,2.5,plaster);
+    n.box(s,.36,1.79,.72,.041,2.29,0x263d49);
+  }
+  landing(n,north,4.86,1.35,.54);
+  const south=wall(2011,750,29,-10),southDoor=frontage(south);
+  landing(southDoor,south,8.2,1.56,.51);
+  southDoor.box(9.21,.21,1.81,1.91,.29,2.61,wood);
+  for(let j=0;j<6;j++)for(let k=0;k<4;k++)
+    southDoor.box(8.51+k*.47,.364,1.51+j*.267,.423,.023,.218,0x344244);
+  for(const s of [2,4,6]){
+    southDoor.box(s,.39,2.65,1.39,.61,.63,0xbbbcb7);
+    for(let i=0;i<8;i++)southDoor.box(s,.71,2.41+.066*i,1.17,.03,.029,0x5e6664);
+  }
+  // Brick plinth and recessed lights along the lawn-facing return.
+  const flank=frontage(wall(2020,733,-14,5));
+  for(let i=0;i<4;i++){
+    const u=1.86+3.7*i;
+    flank.box(u,.17,.78,3.66,.17,1.24,0x935543);
+    flank.box(u,.18,2.12,3.64,.15,1.44,0x443e39);
+    for(let j=-2;j<=2;j++)flank.box(u+.68*j,.274,2.14,.59,.047,1.16,0x596469);
+    flank.box(u,.38,.113,3.67,.19,.026,0x626968);
+  }
   const g=frontage(gallery);
   g.box(5.96,.14,1.62,11.7,.11,3.23,plaster);
   g.box(3.77,.207,1.46,1.76,.04,2.47,wood);
   g.box(3.77,.24,1.41,1.54,.04,2.36,0x423c34);
-  for(let i=0;i<26;i++)g.box(4.92+i*.15,.21,1.39,.096,.07,2.64,wood);
-  g.sign(5.92,.28,1.92,1.68,true);
+  for(let i=0;i<26;i++)g.box(4.92+i*.15,.25,1.39,.103,.084,2.64,i%2?wood:0x764e38);
+  g.sign(6.07,.36,1.81,1.34,true);
+  // White pipes over the timber screen stop short of the stair opening.
+  for(let i=0;i<3;i++){
+    const s=6.68+i*.15;
+    g.rail(s,.27,2.74,s,.27,3.32+i*.12);
+    g.rail(s,.27,3.32+i*.12,s-.28,.27,3.32+i*.12);
+    g.rail(s-.28,.27,3.32+i*.12,s-.28,.27,4.5);
+  }
   g.box(1.44,.21,.54,2.48,.15,.92,0x97563b);
   g.box(1.44,.23,1.9,2.4,.08,1.8,0x577375);
   for(const s of [.26,.85,1.44,2.03,2.62])g.box(s,.295,1.9,.053,.07,1.84,wood);
   for(const y of [1.03,1.93,2.8])g.box(1.44,.295,y,2.41,.08,.06,wood);
   // Stairs approach parallel to the screen. Don't route through the rail
   // or assume the separate ramp to the south opens into this vestibule.
-  g.box(4.47,1.54,.06,5.9,2.78,.066,0xb5b2a7);
+  g.box(4.47,2.02,.06,5.9,3.74,.066,0xb5b2a7);
+  for(let i=0;i<9;i++)g.box(1.85+i*.65,2.81,.095,.015,2.11,.003,0x8d877a);
+  for(let i=0;i<5;i++)g.box(4.47,1.96+i*.42,.095,5.9,.014,.003,0x8d877a);
+  g.box(4.47,3.97,.082,5.9,.16,.034,0xebe9dc);
+  g.box(7.99,2.85,.24,.89,2,.32,0xa9a698);
+  g.box(7.99,2.85,1,.71,1.89,1.2,0xbfb9ac);
+  for(let i=0;i<9;i++)g.box(7.605,2.85,.55+i*.11,.049,1.76,.07,0x505653);
   g.box(3.57,1,.242,2.13,1.56,.34,0xb2aba2);
   for(let i=0;i<2;i++)g.box(4.8+i*.36,1,.186-i*.053,.36,1.56,.235-i*.106,0xbdb9b1);
   for(const [s,y] of [[2.57,.41],[4.59,.41],[5.53,.092]])g.rail(s,1.72,y,s,1.72,y+.88);

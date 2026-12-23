@@ -7,7 +7,7 @@ import {gymBay} from './gym-shopfront.js?v=ask2';
 
 import {heartDoors} from './heart-doorways.js?v=glass7d';
 import {harborDoors} from './harbor-doorways.js?v=blue8a';
-import {parkDoors} from './wang-park-doors.js?v=sills7c';
+import {parkDoors} from './wang-park-doors.js?v=porch8b';
 
 const vector=([x,z])=>new THREE.Vector3(x,0,z);
 const approach=(id,label,join,points,level,caution)=>({
