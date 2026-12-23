@@ -1,5 +1,5 @@
 import {streetPalms} from './street-palms.js';
-import {chenggongC6} from './chenggong-c6.js';
+import {chenggongC6} from './chenggong-c6.js?v=wharf24';
 
 // Chenggong 2nd Rd looking north: the playing field and the CSC
 // entrance lie east of traffic. The light rail is on the opposite side.

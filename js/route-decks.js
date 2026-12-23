@@ -1,3 +1,4 @@
+import {bridgeLevel} from './chenggong-path.js';
 import {cheekPairs} from './lake-parapets.js';
 import {deckWays} from '../data/route-decks.js';
 import {c6WestPath} from '../data/chenggong-c6-access.js';
@@ -13,7 +14,7 @@ function level(way,d,length){
   switch(way){
     // The C6 water crossing meets the greenway surface at both ends.
     // No measured longitudinal grade is available.
-    case '472258210': return 0;
+    case '472258210': return bridgeLevel-.14;
     case '71001367': return terraceHeight*(1-d/length)+1.05*Math.sin(Math.PI*d/length);
     case '1019915767': return platform*(1-d/length);
     case '1019915766': return westJunction;
@@ -98,12 +99,12 @@ export function buildRouteDecks({nearby,key,group,beam,panel,P}){
   if(nearby.has(key(1300,-4689)))westLakeGallery({edges,group,beam,panel,P});
   const surface=(id,wood)=>{
     if(materials.has(id))return materials.get(id);
-    const color=wood?new THREE.Color(0x885749).convertSRGBToLinear():0xc7c4b9;
+    const color=wood?new THREE.Color(0x885749).convertSRGBToLinear():id==='canal'?new THREE.Color(0x9a9387).convertSRGBToLinear():0xc7c4b9;
     const mat=new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide});
     mat.customProgramCacheKey=()=> 'deck-surface-'+id;
     mat.onBeforeCompile=s=>{
       s.vertexShader='varying vec2 deckUv;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ndeckUv=uv;');
-      const period=wood?'.16':'2.4';
+      const period=wood?'.16':id==='canal'?'.29':'2.4';
       s.fragmentShader='varying vec2 deckUv;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
         float d=deckUv.y/${period};
         float gap=abs(fract(d+.5)-.5);
@@ -147,6 +148,8 @@ export function buildRouteDecks({nearby,key,group,beam,panel,P}){
         for(const [v,top] of [[p,y],[q,h],[p,y-depth],[p,y-depth],[q,h],[q,h-depth]]){
           verts.push(v[0],top,v[1]);uv.push(v===p?0:1,top);
         }
+        // The local handrails continue along the two sloping approaches.
+        if(span.id==='472258210')continue;
         if(jointOpening(e,point(mid,side),height(mid)))continue;
         // The long bridge's southern split opens toward the lower deck.
         if(wood&&sign===-1&&hasLowerGallery(e,point(mid)[0]))continue;
@@ -215,7 +218,7 @@ export function buildRouteDecks({nearby,key,group,beam,panel,P}){
     }
     const geo=new THREE.BufferGeometry();
     geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
-    const mesh=new THREE.Mesh(geo,surface(wood?'wood':'slab',wood));mesh.name='route-deck-'+span.id;mesh.userData.walkingSurface=true;mesh.receiveShadow=true;
+    const mesh=new THREE.Mesh(geo,surface(wood?'wood':span.id==='472258210'?'canal':'slab',wood));mesh.name='route-deck-'+span.id;mesh.userData.walkingSurface=true;mesh.receiveShadow=true;
     group(...point(.5)).add(mesh);
   }
   if(screens.length){

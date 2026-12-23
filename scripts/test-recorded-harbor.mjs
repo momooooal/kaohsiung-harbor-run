@@ -228,3 +228,49 @@ for(const [i,old] of source.entries()){
   assert.ok(full[i].equals(saved.full[old])&&full[i+1].equals(saved.full[old+1]));
 }
 console.log('Harbor recording, open path, surface references and optional walks OK');
+
+import {bindGreenway,first,second,canal,north,bridgeLevel} from '../js/chenggong-path.js';
+import {greenwayWalk} from '../js/chenggong-greenway.js';
+import {chenggongC6} from '../js/chenggong-c6.js';
+
+// West of Chenggong Road, from the C5 crossing through the C6 approach.
+// Compare the actual tessellated triangles with contact, not just nodes.
+{
+  const walk=bindGreenway(full,run.fullLengths);
+  assert.ok(walk);
+  assert.equal(bindGreenway([...full].reverse(),run.fullLengths),null);
+  const triangles=[];
+  const v=([x,z],y=0)=>new THREE.Vector3(x,y,z);
+  const quad=(a,b,c,d,h)=>{
+    const [A,B,C,D]=[a,b,c,d].map(p=>v(p,h(p)));
+    triangles.push(new THREE.Triangle(A,C,B),new THREE.Triangle(B,C,D));
+  };
+  for(const path of [[[1513.9],[1446.5],[1376.6]],[[1346.2],[1304.1]]])
+    assert.ok(greenwayWalk(path,2.6,quad,()=>{}));
+  let last;
+  for(const line of [first,second,canal,north]){
+    const index=full.findIndex(q=>q.distanceTo(v(line(0)))<.02);
+    assert.ok(index>0);
+    for(let i=0;i<=250;i++){
+      const s=line.lengthM*i/250;
+      const limit=walk.limit(run.fullLengths[index]+s);
+      assert.ok(limit<=1.041);
+      for(const r of [-limit,0,limit]){
+        const p=v(line(s,r)),level=walk.surface(index,p);
+        assert.ok(Number.isFinite(level));
+        if(line===canal)assert.equal(level,bridgeLevel);
+        else {
+          p.y=level;
+          assert.ok(triangles.some(t=>t.closestPointToPoint(p,new THREE.Vector3()).distanceTo(p)<.00001));
+        }
+        if(last!=null)assert.ok(Math.abs(last-level)<.03);
+        last=level;
+      }
+    }
+  }
+  const rails=[];
+  chenggongC6({nearby:new Set([1380]),key:x=>x,slab(){},beam(){},P:v,
+    panel(a,b,y,h){if(h===.028)rails.push(v(a).distanceTo(v(b)));}});
+  assert.equal(rails.length,4);
+  assert.ok(rails.every(length=>length>82&&length<85));
+}

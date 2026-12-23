@@ -1,3 +1,4 @@
+import {quayTankKey} from './chenggong-greenway.js?v=wharf24';
 import {isEastSpan} from './east-lake.js';
 import {whaleHalls,marinaWater,quayEdge,guoyanTowers} from '../data/exhibition-quay.js';
 import {minshengTowerKey} from './minsheng-park-corner.js';
@@ -18,16 +19,16 @@ import {shihjiaTowerKey} from './shihjia-alignment.js';
 import {parkGalleryKey} from './wang-park-frontage.js';
 import {shihjiaSchoolFootprints} from './shihjia-school.js';
 import {kaixuanRoofKeys} from './kaixuan-link-scene.js';
-import {steelTowerKey} from './chenggong-frontage.js';
+import {steelTowerKey} from './chenggong-frontage.js?v=wharf24';
 import {officeKey} from './exhibition-edge.js';
 import {c7Canopies} from './west-tram.js';
-import {c6RoofKeys} from './chenggong-c6.js';
+import {c6RoofKeys} from './chenggong-c6.js?v=wharf24';
 import {chenggongSouthFootprints} from './chenggong-south.js';
 import {surfaceTexture} from './daylight.js';
 import {streetFrontages} from './street-frontages.js?v=transfer21';
 import streets from '../data/route-streets.js';
 import {antaiFootprint} from './heart-doorways.js?v=court9a';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=arcades23';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=wharf24';
 import {theatreKey} from './r9-park-features.js';
 import {addRouteArchitecture} from './route-architecture.js?v=jamb9b';
 import {courtShells} from './heart-run-court.js?v=shennong21';
@@ -92,6 +93,7 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false,ha
  // walkingCity builds each mapped subway canopy above its own footprint.
  // The fallback shop walls otherwise seal the staircase behind the nameplate.
  const covered=new Set(city ? stationFootprints : []);
+ if(harbor){covered.add(quayTankKey);covered.add('1308,1104');}
  covered.add(sanduoStationFootprint);
  if(hasR9Model&&theatreKey)covered.add(theatreKey); // tiered outdoor seating in r9-garden
  for(const key of undergroundBuildings)covered.add(key);

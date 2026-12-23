@@ -31,6 +31,9 @@ export function c6Ground(strip,quad){
   for(const [a,b] of [[0,43],[51,111],[119,197]]){
     quad(rail(a,-4.1),rail(a,4.1),rail(b,-4.1),rail(b,4.1),.074,'tramLawn');
   }
+  // The northern pair goes on to the abutment, past the end of the
+  // straight station bed. Do not continue grass across the water.
+  strip([south,[1355.1,1164.05]],8.1,'tramLawn',.074);
   for(const [a,b] of [[43,51],[111,119]]){
     quad(rail(a,-4.3),rail(a,4.3),rail(b,-4.3),rail(b,4.3),.076,'slabs');
   }
@@ -73,7 +76,9 @@ export function c6Ground(strip,quad){
 export function chenggongC6({nearby,key,group,slab,panel,beam,P,tree}){
   // Both pairs of ground tracks stop at the canal bank. Connect only their
   // respective ends across the tram bridge. The cycle deck is farther west.
-  const bridgeEast=[groundRails[2].at(-1),rails[0][0]],bridgeWest=[groundRails[4][0],rails[1][0]];
+  // The west track is digitised in the opposite direction. Its first
+  // point is at the station, 176 m beyond the bridge.
+  const bridgeEast=[groundRails[2].at(-1),rails[0][0]],bridgeWest=[groundRails[4][0],rails[1].at(-1)];
   if([...bridgeEast,...bridgeWest].some(p=>nearby.has(key(...p)))){
     const [s,n]=bridgeEast,[sw,nw]=bridgeWest;
     const edge=(a,b,d)=>offset(a,b,d,-1.25);
@@ -82,7 +87,19 @@ export function chenggongC6({nearby,key,group,slab,panel,beam,P,tree}){
     slab([east[0],east[1],west[1],west[0],east[0]],.083,0x8c8b80);
     for(const side of [east,west]){
       panel(side[0],side[1],-.31,.75,.28,0x9ea499);
-      panel(side[0],side[1],.24,.32,.21,0xb1b3a7);
+      // Pale stiffened girder, visible between the two independent paths.
+      const [a,b]=side,L=length(a,b);
+      panel(a,b,.85,1.64,.17,0x9daeb1);
+      for(const h of [.19,1.63])panel(a,b,h,.105,.33,0x7d939b);
+      for(let i=0;i<=32;i++){
+        const t=i*L/32;
+        panel(offset(a,b,t-.05,0),offset(a,b,t+.05,0),.90,1.43,.28,0xb5bfc1);
+      }
+      for(const h of [1.83,2.09])beam(P(a,h),P(b,h),.041,0xadbbbc);
+      for(let i=0;i<=40;i++){
+        const point=mix(a,b,i/40);
+        beam(P(point,1.68),P(point,2.11),.037,0xc4cbcb);
+      }
     }
     for(const [a,b] of [bridgeEast,bridgeWest]){
       const len=length(a,b);

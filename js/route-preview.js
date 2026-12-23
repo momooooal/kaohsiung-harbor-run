@@ -1,3 +1,4 @@
+import {bindGreenway} from './chenggong-path.js';
 import {loadAudit,edgeKey,advice,transitLinks} from './mobility.js';
 import {visionContactAdjustment} from './vision-bridge.js?v=hexi21';
 import {bindVisionLandings} from './vision-landing-surface.js';
@@ -13,7 +14,7 @@ import {harborServices, endpointActions} from './harbor-services.js?v=sill9c';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=r13dec16';
-import {bindRouteDecks,deckHeight,dolphinDescent} from './route-decks.js?v=lakewalls21';
+import {bindRouteDecks,deckHeight,dolphinDescent} from './route-decks.js?v=wharf24';
 import {terraceEdge} from './west-lake-terrace.js?v=lakewalls21';
 import {centralGroundLegs} from '../data/ground-passages.js';
 import {visionTurn} from './vision-course.js';
@@ -166,7 +167,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=arcades23'));({mappedSurroundings}=await import('./preview-surroundings.js?v=arcades23'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=jamb9b'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=wharf24'));({mappedSurroundings}=await import('./preview-surroundings.js?v=wharf24'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=jamb9b'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -193,6 +194,7 @@ export function mountPreview(data,route,sectionId){
   const {rawIndices,laneIndices}=run??savedLane;
   let visit=null,returnPath=null;
   let points=full,lengths=fullLengths,total=fullLengths.at(-1);
+  const greenway=run&&bindGreenway(full,fullLengths);
   const streetAt=centralPosition(course,rawIndices,laneIndices,fullLengths);
   const inherited=edges=>recorded?recorded.source.map(i=>i==null?undefined:edges[i]):edges;
   const deckEdges=inherited(bindRouteDecks(raw,project,savedLane.rawIndices,savedLane.laneIndices));
@@ -214,6 +216,8 @@ export function mountPreview(data,route,sectionId){
       if(lengths[index]<returnPath.lead-.01)return 0;
       return visit.floor(p.x,p.z)-.14;
     }
+    const westLevel=greenway?.surface(toFull(index),p);
+    if(westLevel!=null)return westLevel-.14;
     const deck=deckEdges[toFull(index)];
     return deck?deckHeight(deck,p.x,p.z):(visionLandings[toFull(index)]?.(p)?.offset??terraceEdges[toFull(index)]?.height(p.x,p.z)??0);
   }
@@ -634,7 +638,8 @@ export function mountPreview(data,route,sectionId){
       const weight=clamp(Math.min(p.x+157,1146-p.x)/9,0,1);
       return {level:.069,weight};
     }
-    if(run&&!visit&&deckEdges[toFull(i)]?.span?.id==='472258210')return {weight:1,level:.14};
+    const westLevel=!visit?greenway?.surface(toFull(i),p):null;
+    if(westLevel!=null)return {weight:1,level:westLevel};
     if(!startSurface||visit||deckEdges[toFull(i)]||terraceEdges[toFull(i)])return null;
     return run?.ferryFloor(toFull(i),p)??startSurface(p,direction);
   }
@@ -884,7 +889,7 @@ export function mountPreview(data,route,sectionId){
       const [first,last]=run.railEdges;
       const d=spurEnabled?next:fullStation(next);
       const gap=Math.max(0,fullLengths[first]-d,d-fullLengths[last]);
-      sideLimit=Math.min(sideLimit,.47+gap*.25);
+      sideLimit=Math.min(sideLimit,.47+gap*.25,greenway?.limit(d)??Infinity);
     }
     const side=leadIn||trip?Math.sign(offset)*Math.max(0,Math.abs(offset)-Math.abs(move)):clamp(offset+(free?move*Math.sin(yaw):turn*dt*2),-sideLimit,sideLimit);
     let pose=poseAt(next,side),walked=next-distance;
@@ -958,7 +963,7 @@ export function mountPreview(data,route,sectionId){
       // On the west walk the usual shoulder offset puts the camera beyond
       // the C6 glazing or the canal railing. Approach and leave gradually.
       const westWalk=run&&!visit&&Math.abs(p.x-1304.14-(p.z-1046.18)*.36)<8
-        ?clamp((1269-p.z)/20,0,1)*clamp((p.z-963)/19,0,1):0;
+        ?clamp((1370-p.z)/28,0,1)*clamp((p.z-963)/19,0,1):0;
       const corridor=run&&!visit&&Math.abs(p.x-930-p.z*.36)<23
         ?clamp((557-p.z)/27,0,1)*clamp((p.z-390)/20,0,1):0;
       // Ease the chase camera away from the trunks in both directions.
