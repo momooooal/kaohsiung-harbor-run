@@ -159,7 +159,8 @@ export function dreamMallBoulevard(line,strip){
 // separate. Public access to either parcel is not implied.
 export function chenggongSouthGround(strip,quad){
   quad([1375.5,1278.5],[1201.8,1340.7],[1490.2,1594.5],[1200.4,1698.1],.031,'chenggongTurf');
-  const park=axis([1521.6,1478.0],[1706.4,1411.8]);
+  // Long axis east from the back of the sidewalk, south of the fuel bays.
+  const park=axis([1522.7,1523.3],[1707.5,1457.1]);
   quad(park(0,0),park(0,55),park(322,0),park(322,55),.046,'road');
   for(const row of [4,16,31,43]){
     for(let s=5;s<=310;s+=3.2)strip([park(s,row),park(s,row+7.4)],.11,'line',.059);
@@ -180,7 +181,11 @@ export function chenggongSouthGround(strip,quad){
   }
   const road=axis([1537.84,1612.16],[1470.44,1424.64]);
   for(const [from,to] of [[24,177],[209,222],[241,261],[285,308]]){
-    for(const r of [-.15,.15])strip([road(from,r),road(to,r)],.11,'yellow',.068);
+    const hatched=from===24||from===209;
+    const edge=hatched?1.12:.15;
+    for(const r of [-edge,edge])strip([road(from,r),road(to,r)],.11,'yellow',.068);
+    if(hatched)for(let s=from+1;s<to-2;s+=3.8)
+      strip([road(s,-edge),road(s+1.7,edge)],.14,'yellow',.068);
     for(const r of [-4.8,4.8])for(let d=from;d<to;d+=8.5)
       strip([road(d,r),road(Math.min(d+3.2,to),r)],.12,'line',.068);
   }
@@ -253,26 +258,60 @@ export function chenggongSouth({key,nearby,group,beam,panel,P,slab,tree}){
     const t=j*Math.PI/20,c=[center[0]+radius*Math.cos(t),center[1]+radius*Math.sin(t)];tower.push(c);
     if(j===0)continue;
     const a=tower[j-1];
-    panel(a,c,15.80,31.6,.20,0x427171);
-    for(const h of [2.0,5.7,9.5,13.4,17.5,21.7,31.15])panel(a,c,h,h>30?.95:.62,.36,0xb5bfbd);
+    // Recessed shaded arcade beneath the projecting cylindrical lobby.
+    panel(a,c,18.06,26.98,.20,0x386967);
+    for(const h of [4.96,5.7,9.5,13.4,17.5,21.7,31.15])panel(a,c,h,h>30?.95:.62,.36,0xb5bfbd);
     const mullion=[c[0]+.15*Math.cos(t),c[1]+.15*Math.sin(t)];
-    beam(P(mullion,1.1),P(mullion,30.7),.060,0x92a5a1);
+    beam(P(mullion,5.9),P(mullion,30.7),.060,0x92a5a1);
+    panel(mix(a,center,.26),mix(c,center,.26),2.39,4.57,.19,0x263c40);
+    if(j%4===0){
+      const pier=mix(c,center,.09);
+      beam(P(pier,.08),P(pier,4.83),.43,0xaab1ad);
+    }
   }
   slab(tower,31.64,0xb7c2be);
+  slab(tower,4.57,0x727873);
   // The smaller, glazed gatehouse is in the apron, *not* on the running
   // alignment. No track or facility entrance is added to the route.
   const gate=axis([1474.2,1344.7],[1470.6,1334.7]);
   const booth=[gate(-6,-5.0),gate(6,-5.0),gate(6,4.8),gate(-6,4.8)];
   slab([...booth,booth[0]],5.26,0xcec9bc);
+  // The gatehouse has a flared fascia and diagonal glazing braces on
+  // the west face. The booth and warning islands sit inside the site.
+  for(const sign of [-1,1]){
+    const r=sign*5.2;
+    panel(gate(-7.7,r),gate(7.7,r),5.11,.98,1.43,0xbcbdb7);
+    panel(gate(-7.7,r),gate(7.7,r),4.61,.11,1.51,0xe7b448);
+    for(let j=-6;j<=6;j+=2){
+      beam(P(gate(j*.78,r),.6),P(gate(j*1.12,r),4.68),.077,0xbec8c6);
+    }
+    panel(gate(-7.6,r),gate(7.6,r),.25,.33,.86,0x444743);
+    for(let s=-7.4;s<=7.4;s+=.84)panel(gate(s,r),gate(s+.34,r),.26,.32,.88,0xebb442);
+  }
   for(let i=0;i<4;i++){
     const a=booth[i],b=booth[(i+1)%4];panel(a,b,2.46,4.90,.21,0x627c7a);
     panel(a,b,4.87,.84,.57,0xc6c6bc);panel(a,b,1.0,.12,.27,0xb6c1b8);
     for(let j=0;j<5;j++){const p=mix(a,b,j/5);beam(P(p,.1),P(p,4.5),.15,0xb2bab2);}
   }
+  // Open spiral at the canal end, not a second opaque warehouse.
+  // The ramp projects beyond the north facade, with a pale blue edge
+  // on three turns. Its interior is scenery, not part of the runner lane.
+  const hub=axis([1519,1264],[1502.7,1290.3]);
+  const ringPoint=(i,r)=>hub(r*Math.cos(i*Math.PI/16),r*Math.sin(i*Math.PI/16));
+  for(let i=0;i<32;i++){
+    const a=ringPoint(i,19.7),b=ringPoint(i+1,19.7);
+    if(i%4===0)beam(P(a,.06),P(a,17.5),.53,0x969d9f);
+    for(const floor of [0,1,2]){
+      const y=1.05+5.27*(floor+(i+.5)/32);
+      panel(a,b,y,1.64,.39,0x82bad5);
+      panel(a,b,y+.86,.11,.45,0xc1d9df);
+      panel(ringPoint(i,16.7),ringPoint(i+1,16.7),y-.58,.36,5.8,0x757b7c);
+    }
+  }
   // White gateway walls lie behind the sidewalk on either side of the
   // security booth. Leave both mapped campus vehicle approaches open.
   const boundary=axis([1442.6,1304.0],[1494.5,1442.8]);
-  for(const [start,end] of [[0,28],[62,82],[108,126]]){
+  for(const [start,end] of [[0,28],[56,69],[92,126]]){
     panel(boundary(start),boundary(end),.91,1.78,.69,0xd5d3c4);
     panel(boundary(start),boundary(end),1.82,.12,.83,0xaaa99d);
     for(let d=start;d<=end;d+=4.5)beam(P(boundary(d),.10),P(boundary(d),1.84),.08,0xb3b4a9);

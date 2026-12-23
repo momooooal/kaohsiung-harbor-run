@@ -32,7 +32,7 @@ import {xintianCornerPaving} from './xintian-corner.js';
 import {binhaiBrickApron} from './binhai-harbor-stop.js';
 import {exhibitionGround} from './exhibition-edge.js';
 import {westTramGround} from './west-tram.js';
-import {greenwayGround,greenwayWalk} from './chenggong-greenway.js?v=greenport16';
+import {greenwayGround,greenwayWalk} from './chenggong-greenway.js?v=canal22';
 import {hamasenWalk} from './hamasen-apron.js';
 import {shorePaving} from './binhai-shore.js';
 import {binhaiEastGround} from './binhai-east-frontage.js';
@@ -57,7 +57,7 @@ import {raisedTerraceWay,westLakeFanFinish,westLakePlaza} from './west-lake-terr
 import {westShoreSurface} from './west-lake-shore.js';
 import {cutBankMaterial,southBankWalk} from './panhua-south-bank.js?v=shennong21';
 import {showcasePaving} from './panhua-showcase.js';
-import {chenggongSouthGround,dreamMallBoulevard} from './chenggong-south.js?v=greenport16';
+import {chenggongSouthGround,dreamMallBoulevard} from './chenggong-south.js?v=canal22';
 import {restroomSpurPaving} from './panhua-restroom.js?v=lakewalls21';
 import {c6Ground} from './chenggong-c6.js?v=greenport16';
 import {forecourtGround,retailPaving,retailPath} from './decathlon-forecourt.js';

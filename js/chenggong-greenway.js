@@ -44,22 +44,25 @@ export function greenwayWalk(p,w,quad,strip){
 }
 
 export function greenwayGround(quad,strip,finish,materials){
-  finish('greenway','concrete_pavement_02.jpg',0xc89f84);
+  finish('greenway','concrete_pavement_02.jpg',0xd2bda8);
   // World metre UVs. Rotate the masonry courses with the greenway.
   const mat=materials.get('greenway');
-  mat.customProgramCacheKey=()=>'chenggong-stagger';
+  mat.customProgramCacheKey=()=>'chenggong-pavers';
   mat.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-      vec2 paving=mat2(.94,-.341,-.341,-.94)*vUv*5./vec2(.38,.19);
+      vec2 paving=mat2(.94,-.341,-.341,-.94)*vUv*5./vec2(.365,.365);
       vec2 aa=fwidth(paving);
-      paving.x+=mod(floor(paving.y),2.)*.5;
+      // Square-set pavers with slightly darker transverse bands.
+      float band=1.-step(.5,mod(floor(paving.y),8.));
       vec2 sep=abs(fract(paving)-.5);
       vec2 line=smoothstep(.47-aa*.48,.495+aa*.48,sep);
       float variation=fract(sin(dot(mod(floor(paving),53.),vec2(45.56,72.89)))*113.7);
-      diffuseColor.rgb*=1.+(.095*(variation-.5)-.29*max(line.x,line.y))*(1.-smoothstep(.25,.85,max(aa.x,aa.y)));
+      diffuseColor.rgb*=1.+(.126*(variation-.5)-.084*band-.265*max(line.x,line.y))*(1.-smoothstep(.25,.85,max(aa.x,aa.y)));
     `);
   };
   const band=(line,a,b,r,t,h,type)=>quad(line(a,r),line(a,t),line(b,r),line(b,t),h,type);
+  // June road photographs show the block pavement reaching almost to the
+  // lawn. Match the same course grid across both shoulders of the path.
   // Parallel coloured crossing beside the zebra, short of the rails.
   band(first,-18,-16.2,13.6,34,.077,'paintedWalk');
   for(const r of [34.82,35.23])band(first,-11.4,19,r,r+.12,.072,'line');
@@ -67,14 +70,31 @@ export function greenwayGround(quad,strip,finish,materials){
   for(const [a,b] of [[4,69],[71,145],[146,189],[207,318],[319,365]]){
     // The wide, hard strip west of the rails reaches the grass edge.
     // Beyond the junction a separate service road takes its place.
-    band(at,a,b,-2.08,-1.30,.084,'slabs');
+    band(at,a,b,-2.08,-1.30,.094,'greenway');
     band(at,a,b,-2.22,-2.08,.086,'path');
     if(a<190){
       band(at,a,b,-11.6,-3.08,.067,'chenggongTurf');
-      band(at,a,b,-3.08,-2.22,.082,'slabs');
+      band(at,a,b,-3.08,-2.22,.092,'greenway');
     }
-    band(at,a,b,1.30,1.65,.087,'slabs');
+    // Both sets of pavers drain toward the rail edge. The strip between
+    // the tracks and the footway is grass, not another sidewalk.
+    band(at,a,b,1.30,1.65,.088,'path');
     band(at,a,b,1.65,2.01,.083,'tramLawn');
+  }
+  for(const [a,b] of [[1,64],[79,112]]){
+    band(north,a,b,11.34,13.93,.09,'brick');
+    band(north,a,b,13.93,14.18,.091,'slabs');
+  }
+  // The crossing at the fuel station ends on the road side of the hedge.
+  // Neither that marking nor the depot driveways are route connections.
+  for(let r=14.7;r<23.3;r+=1.06)band(at,160.2,164.4,r,r+.47,.074,'line');
+  for(const [a,b] of [[34,75],[108,151],[211,232],[251,268],[288,312]]){
+    band(at,a,b,35.35,39.8,.085,'slabs');
+    band(at,a,b,35.16,35.35,.09,'path');
+  }
+  for(const s of [241,283]){
+    band(at,s-8,s+8,35.35,49.5,.069,'road');
+    for(let j=-7;j<=7;j++)band(at,s+j-.21,s+j+.21,36.1,39.8,.081,'line');
   }
   // Aprons on both banks and the kerb-side footway beside traffic.
   for(const [line,a,b] of [[canal,-1.65,-.09],[north,.08,1.8]]){
@@ -148,6 +168,32 @@ export function greenwayObjects({nearby,key,tree,beam,panel,P}){
       const p=at(s,r);tree(...p,h,.89);post(p,.04,2,.055,0x836851);
       for(const d of [-1,1])beam(P(at(s+.45*d,r+.24),.075),P(p,1.46),.029,0x968467);
     }
+    // The east side opens into a parking lot before the forecourt.
+    // Separate the low planting and piers from the sliding mesh gate.
+    const run=(s,t,r,y,h,d,c)=>panel(at(s,r),at(t,r),y,h,d,c);
+    for(const [a,b] of [[33,59],[68,89]]){
+      run(a,b,40.4,.19,.19,1.36,0x948f81);
+      for(let s=a;s<b-1;s+=2.2)run(s,Math.min(b,s+2.16),40.4,.56+.045*Math.sin(s),.66,1.21,s%3>1?0x647549:0x566943);
+      for(const s of [a,b])run(s-.24,s+.24,40.44,1.02,1.89,.49,0xddd6bb);
+    }
+    for(const s of [60,64,68,91,95,99]){
+      post(at(s,40.45),.08,1.82,.045,iron);
+      for(const dy of [0,1])beam(P(at(s-3.9,40.45),.18+dy*1.52),P(at(s,40.45),1.7-dy*1.52),.023,silver);
+    }
+    for(const s of [8,13,22,29,38,46,53,60,68,78,89,101,110,119,128,144,159,168,178]){
+      const x=-19.4+Math.sin(s)*.9;
+      tree(...at(s,x),.34+.06*Math.sin(s*2),.54);
+      post(at(s,x),.04,1.6,.049,0x76624d);
+    }
+    // Slim hut next to the lot and the staggered utility boxes past the pumps.
+    run(97,100,43.2,1.49,2.84,2.42,0x80adc5);
+    run(96.85,100.15,43.2,2.98,.19,2.75,0x5f98b6);
+    for(const s of [97.64,98.55,99.47])run(s-.33,s+.33,41.97,1.88,.98,.08,0x374f5b);
+    for(const s of [177,178.3,179.6]){
+      run(s-.60,s+.6,36.8,.69,1.17,.78,0xbfc4bd);
+      run(s-.65,s+.65,36.8,1.31,.08,.90,0x8e948c);
+      run(s-.64,s+.64,36.8,.19,.25,.91,0x454642);
+    }
     // Two-sided arched standards on the open side of the track.
     // The hydrant is alongside the paving, not a barrier in the lane.
     for(const s of [36,112,180]){
@@ -204,6 +250,23 @@ export function greenwayObjects({nearby,key,tree,beam,panel,P}){
     panel(canal(s,-1.23),canal(s,1.23),.141,.012,.09,0x747e79);
     panel(canal(s-.12,2.5),canal(s+.12,9.77),.095,.027,.20,0x7a817d);
   }
+  // Side rails of the separate cycle deck. Keep the full width of the tread.
+  for(const r of [-1.29,1.29]){
+    panel(canal(0,r),canal(len,r),1.21,.065,.086,0xb0bec1);
+    for(let k=0;k<=32;k++)post(canal(len*k/32,r),.16,1.23,.035,0x8c9a9e);
+  }
+  // The far verge has a low white rail in front of the depot yard,
+  // interrupted at the bus shelter. A second, darker line is the bridge pipe.
+  for(const [a,b] of [[291,316],[330,384]]){
+    for(const h of [.27,.51,.92,1.05])panel(at(a,39.4),at(b,39.4),h,.043,.047,0xe1e3db);
+    for(let i=a;i<=b;i+=2.2)post(at(i,39.4),.08,1.07,.044,0xdce2df);
+  }
+  for(const s of [293,305,314,332,349,364,378]){
+    tree(...at(s,46.2),.86+Math.sin(s)*.11,1.24);
+  }
+  beam(P(canal(-1,35.5),1.38),P(canal(len+1,35.5),1.38),.15,0x333d3b);
+  for(let d=1;d<len;d+=7.1)post(canal(d,35.5),.2,1.38,.072,iron);
+  for(const s of [14,48,82])lamp(canal,s,34.5,8.73,-2.47);
   // Vehicle parapets beyond the tracks, including their light standards.
   for(const r of [12.4,34.9]){
     panel(canal(.06,r),canal(len-.07,r),.26,.35,.34,0x959992);
@@ -223,6 +286,15 @@ export function greenwayObjects({nearby,key,tree,beam,panel,P}){
     for(const h of [1.3,10.9,14.8])panel(rim(j),rim(j+1),h,.13,.51,0x758576);
     if(j%3===0)post(rim(j),.04,15.8,.25,0x997141);
   }
+  // Segment panels below the tank rim, warm metal bands and pale service
+  // ladder are visible above the fence. Keep the existing tree screen.
+  for(let j=0;j<36;j++){
+    const edge=k=>[tank[0]+29.21*Math.cos(k*Math.PI/18),tank[1]+29.21*Math.sin(k*Math.PI/18)];
+    for(const [h,w,c] of [[6,3.48,0x9ba990],[9.58,3.61,0xb3bda7],[14.57,.36,0xa28b57]])
+      panel(edge(j),edge(j+1),h,w,.09,c);
+  }
+  for(const x of [-.4,.4])post([tank[0]+29.6,tank[1]+x],.18,16.1,.046,0x936c44);
+  for(let y=1;y<16;y+=.47)panel([tank[0]+29.6,tank[1]-.41],[tank[0]+29.6,tank[1]+.41],y,.04,.08,0xa78758);
   // Across the canal the tank rises behind tree crowns and a horizontal
   // service gallery. The sloping bank follows the north abutment.
   const row=frame(north(1,-7.5),north(1,-123));
@@ -249,6 +321,11 @@ export function greenwayObjects({nearby,key,tree,beam,panel,P}){
   for(const [a,b] of [[3,70],[81,113]])railing(north,a,b,3.14,1.03,1.98);
   for(const s of [5.4,37,67.8,104])lamp(north,s,12,7.8,1.7);
   pole(north,3,12.51,5.8);pole(north,70.5,12.6,5.6);pole(north,130.8,12.3,5.9);
+  // Narrow brick pavement beside the road, distinct from the cycle path.
+  for(const [a,b] of [[2,63],[81,111]]){
+    panel(north(a,11.23),north(b,11.23),.29,.46,.24,0x62534b);
+    panel(north(a,11.23),north(b,11.23),.53,.07,.31,0x8b7965);
+  }
   // Handrail return and slope on the landward side of the crossing.
   for(const [a,b] of [[4,33],[38,66],[82,113]]){
     for(const h of [.52,1.04])panel(north(a,-2.27),north(b,-2.27),h,.045,.056,silver);
