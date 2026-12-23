@@ -83,3 +83,7 @@
 - 8a36423 夢時代步行到一般廁所通道口，輪椅停藍 1 外，返回接點 2131.48 m。
 - 593c428 台塑 G 棟步行到階梯前、輪椅到指標前，返回 473.78 m。辦公室輪椅在此版、步行在 7d2be8b 到木平台前，均返回 441.79 m。
 - 7d2be8b 安泰里步行到入口外、輪椅到花台旁，均沿原路回 848.53 m。高流步行順向、輪椅逆向接近，門外折返 7291.04 m，再沿原方向前進。以上都是 WebGL 角色操作。
+
+### 安泰里花台到洗手台
+
+[同盟二路對街](https://www.google.com/maps/@?api=1&map_action=pano&pano=crr1NSec41A2Z088fnRoMg&heading=358)由 2024-07 切換至 2026-01。向東經 [DsNjNyeCIzFP3Qy7Q7nOtQ](https://www.google.com/maps/@?api=1&map_action=pano&pano=DsNjNyeCIzFP3Qy7Q7nOtQ&heading=333)、WxTdd7Dw_hZ7n30UqbdBKA、XyS9NHA6JnBaVhjvRJD0gw 到[東側回看](https://www.google.com/maps/@?api=1&map_action=pano&pano=oDKFSq_r5hnO4PmgazAUyg&heading=291&pitch=-3&fov=15)，各點 2026-01。另查 2024-07 的 a0QXM67GcjJTQs0LYcpojA 及橋頭 IQqDN7pSl7xg0mrOJv_b8Q。修正交錯格柵、白牆轉角、弧形花台及燈具。街景能看見洗手台，但格柵與灌木遮住地面。約 1.9 m 是兩種角色終點的路程差，並非門檻位置或實測。輪椅仍止於花台。

@@ -25,7 +25,7 @@ export const heartDoors=[
    // Both lowered curbs are visible from Tongmeng Rd. The final sill
    // behind the white fins is not. Use a prefix of the same paved walk.
    wheelStop:{end:planterTurn,label:'安泰里公廁前庭花台旁',pin:'花台旁',
-     note:'從西湖南岸沿自行車柱後方，過龍心橋引道的行穿線。在景石與花台間向左彎，停在藍白牆前庭。降緣高差、洗手台前的淨寬與門檻待確認。'},
+     note:'從西湖南岸沿自行車柱後方，過龍心橋引道的行穿線。在景石與花台間向左彎，停在花台旁。藍白格柵旁可見洗手台。請先確認降緣、轉彎淨寬與門檻高差。'},
    line:[...lakeside,[1248,-4611.5],[1231,-4606.4],...bridgeMouth,...antaiCourt],
    note:'從西湖南岸走同盟二路公園側，沿行穿線過龍心橋引道，再右轉進公園，在景石旁順著花台左彎到玻璃屋旁的公廁入口外。',
    // Use the junction shared by both public works replies. The two
@@ -75,7 +75,8 @@ export function heartDoorGround(quad,strip,finish){
   quad(wc(-5.1,-1.89),wc(7.1,-1.89),wc(-5.1,1.75),wc(7.1,1.75),.075,'slabs');
   quad(wc(-1.2,1.75),wc(7.1,1.75),wc(-.84,3.31),wc(7.1,3.31),.075,'restroomConcrete');
   for(const d of [2,2.9])strip([wc(-.86,d),wc(6.94,d)],.024,'gravel',.077);
-  for(const s of [-4.48,-3.2,-2.1])strip([wc(s,4.28),wc(s,7.16)],.023,'gravel',.077);
+  // Stop each joint inside the curved apron, before the grass.
+  for(const [s,lo,hi] of [[-4.48,5.02,7.16],[-3.2,4.58,7.16],[-2.1,4.29,7.16]])strip([wc(s,lo),wc(s,hi)],.023,'gravel',.077);
   strip([wc(-4.8,3.74),wc(-2.15,3.94),wc(-1.42,3.73),wc(-1.07,3.25),wc(-1.16,1.76)],.096,'restroomConcrete',.078);
   // The two existing circular park walks remain. The former straight
   // chord between them now cuts through planting.
@@ -122,11 +123,22 @@ export function heartDoorModels({nearby,key,panel,beam,P,tree,slab,group}){
     for(const s of [-.52,-.14,.24,.62])box(s,.09,2.65,.108,.036,.154,ivory);
     box(1.99,.15,1.52,.68,.08,1.05,steel);
     box(1.99,.204,1.65,.48,.032,.15,0x3a4552);
-    box(5.53,.14,1.55,3.02,.08,2.69,ivory);
+    // Light return, blue top grille and figure at the bend in the screen.
+    box(5.53,.14,1.41,3.02,.08,2.61,ivory);
+    for(let j=0;j<13;j++)box(4.09+j*.238,.15,2.79,.044,.13,.21,blue);
+    for(const s of [4.74,6.42]){
+      beam(P(wc(s-.29,.202),.31),P(wc(s+.17,.202),2.47),.082,0x215587,.045);
+    }
+    const mint=0x97b4a3;
+    beam(P(wc(4,.188),1.93),P(wc(4,.188),2.38),.21,mint,.054);
+    beam(P(wc(4,.188),.64),P(wc(4,.188),1.86),.34,mint,.06);
+    box(2,.29,2.29,.085,.37,.066,steel);
+    box(2,.45,2.24,.19,.18,.105,0x46555e);
+    box(2,.45,2.18,.151,.15,.022,ivory);
     box(1,-.01,2.94,12.4,.27,.26,ivory);
     for(const s of [-5,7])box(s,-.95,1.48,.18,2.1,2.86,ivory);
     box(-3.06,-.87,1.48,4.05,.19,2.86,0x275295);
-    for(let i=0;i<7;i++)box(-4.96+.61*i,-.26,1.49,.32,.78,2.86,ivory);
+    for(let i=0;i<11;i++)box(-4.96+.39*i,-.21,1.49,.13,.47,2.86,i%2?0x2e62a5:ivory);
     box(.1,-1.86,1.36,2.23,.13,2.56,0x939387);
     for(const u of [-.89,.88])box(u,-.19,1.41,.13,.59,2.71,0xe0e0d9);
     // Recessed lobby, not a roller shutter. No inferred cubicles.
@@ -141,10 +153,24 @@ export function heartDoorModels({nearby,key,panel,beam,P,tree,slab,group}){
     box(.13,-1.78,2.04,.55,.06,.18,0x4f5559);
     box(0,-.8,.079,2,2.6,.025,0x99988e);
     for(const s of [1.35,3.58,5.88])box(s,.126,1.51,.032,.04,2.74,0x6c9aab);
-    for(const [s,d,w] of [[2.85,.84,.54],[3.35,1.06,.54],[3.9,1.19,.61],[5.55,1.23,2.79]]){
-      box(s,d,.29,w,1.16,.46,0xaca695);
-      box(s,d,.58,w,1.01,.27,0x697e42);
+    // The bed wraps from the blue wall onto the pale return. Its
+    // front edge stays well outside both approaches to the basins.
+    const hedge=[[1.62,.69],[2.32,.97],[3.17,1.21],[4.24,1.29],[5.81,1.28],[6.78,1.12]];
+    for(let i=1;i<hedge.length;i++){
+      const a=wc(...hedge[i-1]),b=wc(...hedge[i]);
+      panel(a,b,.249,.35,.84,0xb7ac92);
+      panel(a,b,.434,.052,.86,0xd1c5ac);
+      panel(a,b,.473,.032,.72,0x544a36);
+      for(let n=0;n<5;n++){
+        const t=(n+.5)/5;
+        const pt=a.map((v,k)=>v+(b[k]-v)*t);
+        beam(P(pt,.47),P(pt,.761+.065*Math.sin(i*5+n)),.299,n%2?0x628246:0x516b34);
+      }
     }
+    // Park light, clear of the opening and the walk.
+    post(-1.47,.81,.073,3.23,.058,steel);
+    for(const s of [-1.69,-1.25])beam(P(wc(-1.47,.81),3),P(wc(s,.81),3.42),.024,steel);
+    box(-1.47,.81,3.42,.48,.42,.06,ivory);
     // Rocks mark the edge, not a dropped kerb or a passage through it.
     for(const [s,d,r] of [[-2.3,3.24,.62],[-2.84,3.08,.48],[-3.7,8.42,.71]]){
       const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(r),new THREE.MeshLambertMaterial({color:0xbeb6a4}));

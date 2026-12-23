@@ -7,9 +7,9 @@ import {clipHarborStationTerrain} from './station-entrance.js?v=r7-2';
 import {harborStartSurface} from './harbor-start-surface.js?v=run-music';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
 import {nearbyWalks} from './nearby-walks.js';
-import {heartApproaches,harborApproaches,addStationGates,serviceGates,gatesInReach} from './service-paths.js?v=land8d';
-import {serviceArrows} from './service-overlay.js?v=land8d';
-import {harborServices, endpointActions} from './harbor-services.js?v=land8d';
+import {heartApproaches,harborApproaches,addStationGates,serviceGates,gatesInReach} from './service-paths.js?v=court9a';
+import {serviceArrows} from './service-overlay.js?v=court9a';
+import {harborServices, endpointActions} from './harbor-services.js?v=court9a';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=r13dec16';
@@ -166,7 +166,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=land8d'));({mappedSurroundings}=await import('./preview-surroundings.js?v=land8d'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=porch8b'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=court9a'));({mappedSurroundings}=await import('./preview-surroundings.js?v=court9a'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=porch8b'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);

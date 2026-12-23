@@ -76,7 +76,7 @@ export {uncoveredRoadRuns} from './road-ownership.js';
 
 // Road edges meet at their bisectors. Vertices carry world-metre UVs so pavement
 // does not stretch at long segments. Existing detailed street surfaces sit above.
-import {heartDoorGround} from './heart-doorways.js?v=land8d';
+import {heartDoorGround} from './heart-doorways.js?v=court9a';
 import {parkDoorGround} from './wang-park-doors.js?v=porch8b';
 
 export function streetGround(parent,points){
