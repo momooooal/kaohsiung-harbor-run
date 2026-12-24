@@ -4,7 +4,7 @@ import {aboutPage,mountAbout} from './about.js?v=workshop-1216';
 import {communityPage,mountCivic} from './civic.js?v=workshop-1216';
 import {previewPage,mountPreview} from './route-preview.js?v=curb25';
 let catalog;
-import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=lakerun21-517';
+import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=harbor-print-1224';
 import {gpxPage,mountGpx,recordings} from './gpx.js?v=heart517-sync';
 import { friendlyDirectory } from './friendly-directory.js';
 import {notesSection} from './field-notes.js?v=workshop-1216';

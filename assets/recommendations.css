@@ -75,3 +75,19 @@
   .run-view-tabs:has(a){gap:6px}
   .run-view-tabs:has(a) :is(button,a){padding-inline:clamp(5px,calc(16vw - 46px),18px)}
 }
+
+/* The Dec 24 artwork and every target scale in the same image box. */
+#run-image-wrap.harbor-print { isolation:isolate; user-select:none; }
+.harbor-print img { width:100%; height:auto; display:block; }
+#run-image-wrap.harbor-print button {
+  position:absolute; transform:none; aspect-ratio:auto; padding:0; margin:0;
+  border:0; background:transparent; cursor:pointer; min-width:0; min-height:0;
+  border-radius:6px; touch-action:manipulation;
+}
+#run-image-wrap.harbor-print .run-hotspot { border-radius:50%; }
+#run-image-wrap.harbor-print button[aria-pressed=true] {
+  outline:2px solid #146862; outline-offset:1px; box-shadow:0 0 0 1px white;
+}
+#run-image-wrap.harbor-print button:is(:focus-visible,:hover) {
+  outline:2px solid #0b3451; outline-offset:1px; box-shadow:0 0 0 1px white;
+}

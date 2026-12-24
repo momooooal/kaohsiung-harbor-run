@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {harborPrint,harborTargets,harborPrintPoi} from '../js/harbor-route-card.js';
 import {mapsUrl} from '../js/recommendations.js';
 import {loadAudit,edgeKey,mainLegs,advice} from '../js/mobility.js';
 import {chenggong} from '../data/harbor-course.js';
@@ -249,6 +250,23 @@ const sha256=value=>createHash('sha256').update(value).digest('hex');
 assert.equal(sha256(fs.readFileSync(new URL('../'+harborCard.asset,import.meta.url))),'4e78354cfe0ccad2e27b08c5ed4450b3ad895fb30c3086b06c0006ae6592a54c');
 assert.equal(sha256(JSON.stringify(harborCard.hotspots)),'2a14bb8e1a2d57a51e17e626d6a2a561d8d6c31a77a454e097d68c3207acab94');
 const poi=new Map(d.pois.map(p=>[p.poiId,p]));
+// Only the print uses the nine new stops. Leaflet still uses the original ten.
+assert.equal(sha256(fs.readFileSync(new URL('../'+harborPrint.asset,import.meta.url))),'26a35e771862228b8489ecc33a96bff0f7bf0fd7aba1662eab28a392ee4f9d0c');
+assert.deepEqual(harborPrint.stops.map(([id])=>id),['shihjia','kaixuan','harbor-lrt-c5','exhibition','music','greatbridge','ferry','tunnel','hamasen']);
+assert.deepEqual(harborPrint.places.map(([id])=>id),['qianjin','gym','ruh5','ice','decathlon']);
+const railC5=JSON.parse(fs.readFileSync(new URL('../data/harbor-map-transit.json',import.meta.url))).lightRail.find(s=>s.code==='C5');
+assert.deepEqual(harborPrintPoi('harbor-lrt-c5').coordinates,railC5.coordinates);
+const targets=harborTargets();
+assert.equal((targets.match(/<button /g)||[]).length,37);
+for(const [id,,[cx,cy],label,row] of [...harborPrint.stops,...harborPrint.places]){
+  assert(harborPrintPoi(id,poi.get(id)),id);
+  assert.equal(targets.split('data-poi="'+id+'"').length-1,row?3:2);
+  const radius=row?29:20;
+  for(const [x,y,w,h] of [[cx-radius,cy-radius,radius*2,radius*2],label,...(row?[row]:[])]){
+    assert(x>=0 && y>=0 && x+w<=harborPrint.width && y+h<=harborPrint.height,id);
+    assert(x>=400 || y+h<=440 || y>=640,'QR codes must remain unobstructed');
+  }
+}
 assert.equal(new Set(d.routes.map(r=>r.variantId)).size,6);
 for(const r of d.routes){assert(r.stopIds.every(id=>poi.has(id)));assert(d.cards.some(c=>c.id===r.cardId));assert(r.segmentIds.every(id=>d.segments.some(s=>s.segmentId===id)));assert(!r.gpx);if(r.type!=='單程')assert.equal(r.stopIds[0],r.stopIds.at(-1));for(const s of r.geometry||[]){assert(s.coordinates.length>10);assert(s.coordinates.every(([lat,lon])=>lat>22&&lat<23&&lon>120&&lon<121));}assert(fs.existsSync(new URL('../assets/routes/share-'+r.variantId+'.svg',import.meta.url)));}
 assert(!d.routes.find(r=>r.variantId==='love-21').stopIds.includes('greatbridge'));assert(!d.routes.find(r=>r.variantId==='pier-22').stopIds.includes('hedong'));
