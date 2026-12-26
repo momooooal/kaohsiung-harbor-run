@@ -1,3 +1,4 @@
+import {asiaGround} from './asia-blocks.js?v=asia27';
 import {southGround} from './harbor-south-details.js?v=south26';
 import {shidaiBlockPaving} from './shidai-blocks.js?v=c5west27';
 import {c5WestGround} from './c5-west.js?v=c5west27';
@@ -635,7 +636,11 @@ export function streetGround(parent,points,harbor=false){
     }
   }
   siwei?.finish(quad);
-  if(harbor){southGround({strip});shidaiBlockPaving({quad,strip});}
+  if(harbor){
+    southGround({strip});
+    shidaiBlockPaving({quad,strip});
+    asiaGround({quad,strip});
+  }
   for(const box of xingzhong)box.finish(quad);
   if(near.has(key(1385,-667)))westBlockGround({strip,quad},cornerWidth);
   forecourtGround(strip);

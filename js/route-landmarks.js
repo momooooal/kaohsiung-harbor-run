@@ -1,3 +1,4 @@
+import {asiaBlocks} from './asia-blocks.js?v=asia27';
 import {bayDetails} from './harbor-bay-details.js?v=bay26';
 import {westDetails} from './harbor-west-details.js?v=wharf26';
 import {quayDetails} from './harbor-quay-details.js?v=music26';
@@ -262,6 +263,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
       southDetails(kit);
       shidaiBlocks(kit);
       c5West(kit);
+      asiaBlocks(kit);
       dreamEast(kit);
       c6Crossroads(kit);
       bayDetails(kit);
