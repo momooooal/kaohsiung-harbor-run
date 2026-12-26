@@ -1,3 +1,4 @@
+import {o1Outside,o1ShelterKeys} from './o1-outside.js';
 import {hamasenBlocks} from './hamasen-blocks.js?v=quays27';
 import {pierBlocks} from './pier-blocks.js?v=quays27';
 import {musicBlocks} from './music-blocks.js?v=quays27';
@@ -136,6 +137,7 @@ restoredFootprints.add(antaiFootprint);
 restoredFootprints.add(parkShowcase[0].map(Math.round).join());
 for(const key of restroomShellKeys)restoredFootprints.add(key);
 for(const key of bankEnclosures)restoredFootprints.add(key);
+for(const id of o1ShelterKeys)restoredFootprints.add(id);
 for(const id of linhaiFootprints)restoredFootprints.add(id);
 restoredFootprints.add('-1539,-1305'); // Open fuel canopy, not a full-height infill block.
 export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false,harbor=false) {
@@ -267,6 +269,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
       southDetails(kit);
       shidaiBlocks(kit);
       c5West(kit);
+      o1Outside(kit);
       hamasenBlocks(kit);
       pierBlocks(kit);
       musicBlocks(kit);

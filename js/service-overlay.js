@@ -139,8 +139,8 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     get('.service-tags').innerHTML=badges(types);
     get('.note-body p').textContent=essentials(place,mode,gate);
     back.hidden=!atDoor;skip.hidden=go.hidden=atDoor;
-    enter.hidden=!atDoor||!['R6','R7'].includes(gate?.station)||['bike','wheelchair'].includes(mode);
-    enter.textContent=gate?.station==='R6'?'進站找廁所':'進站找服務';
+    enter.hidden=!atDoor||!['R6','R7','O1'].includes(gate?.station)||['bike','wheelchair'].includes(mode);
+    enter.textContent=gate?.station==='O1'?'進站找置物櫃':gate?.station==='R6'?'進站找廁所':'進站找服務';
     card.hidden=false;
   }
   function clearPins(){for(const pin of signMap.values())pin.hidden=true;}

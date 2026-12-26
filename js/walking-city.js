@@ -19,6 +19,7 @@ import legs from '../data/walking-legs.js';
 import blocks from '../data/walking-blocks.js';
 import {stops} from '../data/shared-route.js';
 import {stationExits,stationFootprints} from '../data/station-exits.js';
+import {o1StationExits} from './o1-outside.js';
 import precincts from '../data/station-surroundings.js';
 import {stationEntrance,stationApproach,clipStationGround,stationFinishes} from './station-entrance.js?v=r7-2';
 import {surfaceTexture} from './daylight.js';
@@ -163,7 +164,10 @@ export function walkingCity(start=0, contextOnly=false, replaced=shihjiaSchoolFo
   const scenery=walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings:contextOnly},!contextOnly);
   const corridors=walkingCorridors(scene,scenery,contextOnly);
   const finishes=stationFinishes();
-  const approachModels = stationExits.map(exit=>[stationEntrance(scene,exit,true,finishes),185]);
+  // Match the west-facing O1 stair opening in the harbor route model only.
+  const portals=contextOnly&&routePoints?.some(p=>Math.hypot(p.x+1710,p.z+1319)<90)
+    ?o1StationExits:stationExits;
+  const approachModels = portals.map(exit=>[stationEntrance(scene,exit,true,finishes),185]);
   approachModels.push([ferryGroup,310]);
   if(coffee)approachModels.push([coffee,170]);
   const approaches=approachModels.map(([model,range])=>({model,range,bounds:fixedModelBounds(model)}));
@@ -236,7 +240,7 @@ export function walkingCity(start=0, contextOnly=false, replaced=shihjiaSchoolFo
           diffuseColor.rgb*=mix(wall,glass,pane);
         }
       }`);
-    clipStationGround(shader,stationExits,'streetPos.xz');
+    clipStationGround(shader,portals,'streetPos.xz');
   };
   // Preserve metre-based shader coordinates while making the large street
   // shell independently cullable. Wide waterfront polygons keep their true bounds.
@@ -274,7 +278,7 @@ export function walkingCity(start=0, contextOnly=false, replaced=shihjiaSchoolFo
     if(contextOnly)shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
       if((groundSite.x>677. && groundSite.x<1040. && groundSite.y>112. && groundSite.y<432.) ||
          (groundSite.x>45. && groundSite.x<333. && groundSite.y>-1025. && groundSite.y< -502.))discard;`);
-    clipStationGround(shader,stationExits,'groundSite');
+    clipStationGround(shader,portals,'groundSite');
   };
   if(!contextOnly)stops.forEach(([name],i)=>{
     if(i===5)return; // The second coffee stop occupies the same physical site.

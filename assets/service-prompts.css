@@ -70,3 +70,28 @@
   .note-buttons .note-link{top:23px}
   .note-buttons button{min-height:34px}
 }
+
+/* O1 walking guide stays in the same screen as the movement controls. */
+.o1-entry,.o1-dock:not([hidden]),.o1-dock label{display:flex;align-items:center;gap:8px}
+.o1-entry,.o1-dock{flex-wrap:wrap;margin:.55rem 0}
+.o1-entry span{font-size:.9rem}
+.o1-dock{padding:9px 12px;border-radius:13px;background:#e1f3ef;color:#0b3850}
+.o1-dock label,.o1-entry label{font-weight:700}
+.o1-dock [role=status]{font-size:.9rem;line-height:1.45;flex:1 1 18rem}
+#preview-controls :is(.o1-entry,.o1-dock) select{color:#103952;font:inherit;padding:6px 8px;border:1px solid #60918e;background:white;border-radius:9px;min-height:42px}
+#preview-controls :is(.o1-dock button,.o1-near){border:0;border-radius:10px;background:#006b62;color:white;padding:6px 12px;font-size:.95rem;font-weight:700}
+#preview-controls .o1-return{background:#123b52}
+.o1-level{position:absolute;top:10px;left:10px;font-weight:bold;border-radius:8px;background:#072c40eb;color:white;padding:6px 10px;pointer-events:none;font-size:14px}
+@container(max-width:700px){
+  .o1-dock{padding:7px 9px;gap:5px;margin:5px 0}
+  .o1-dock label{width:100%}
+  .o1-dock select{flex:1;min-width:0;font-size:14px!important}
+  .o1-dock [role=status]{font-size:13px;flex-basis:100%}
+  .o1-dock button{flex:1}
+}
+@media(max-height:520px){
+  .run-screen:is(:fullscreen,.expanded) .o1-dock{max-height:28dvh;overflow:auto;margin:0;padding:4px}
+}
+.o1-link{display:inline-block;margin:.3rem .7rem;text-decoration:underline;text-underline-offset:.22em}
+.o1-dock [role=status] span{display:inline-block;margin-inline-end:.7em}
+.o1-dock [role=status] span:only-child{margin:0}

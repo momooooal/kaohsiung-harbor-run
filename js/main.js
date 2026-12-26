@@ -2,7 +2,7 @@ import {contactPage,mountContact} from './contact.js?v=managed-4';
 import {publicRoutes} from './public-routes.js';
 import {aboutPage,mountAbout} from './about.js?v=workshop-1216';
 import {communityPage,mountCivic} from './civic.js?v=workshop-1216';
-import {previewPage,mountPreview} from './route-preview.js?v=quays27';
+import {previewPage,mountPreview} from './route-preview.js?v=o1walk27';
 let catalog;
 import {recommendationsPage,mountRecommendations,recommendationsUrl} from './recommendations.js?v=harbor-print-1224';
 import {gpxPage,mountGpx,recordings} from './gpx.js?v=heart517-sync';
@@ -175,6 +175,12 @@ function render() {
   const isGame=[...(entrance?['/explore']:[]),'/explore/activity','/explore/short','/explore/walk'].includes(path);
   if (isGame) {
     document.querySelector('.status-note').innerHTML = '<a href="#/explore/short">港灣去程練習</a> · <a href="#/explore/station/O1-2">從街口走近捷運出口</a><p>3D 場景依地圖與街景建模。建物細節、尺度及通行空間為示意。</p>';
+    if(entrance?.code==='O1'){
+      const guide=document.createElement('a');
+      guide.href='#/explore/run/harbor-108/from/o1-run'+entrance.id.at(-1);
+      guide.textContent='進入哈瑪星站穿堂・找置物櫃';
+      document.querySelector('.status-note').prepend(guide,' · ');
+    }
     document.querySelector('#mission-list').innerHTML='<li>從哈瑪星出發，沿紅線走訪港灣。</li><li>在去程末端觀察折返方向。</li><li>全程模式沿回程路徑返回哈瑪星。</li>';
     document.querySelector('.game-help').textContent='點選畫面後用 WASD 或方向鍵移動及轉向，手機可按住方向鍵。按 E 或「觀察」可觀看鄰近地標全景，再按一次或前進即可返回。';
     document.querySelector('.game-shell').before(friendlyDirectory());

@@ -9,8 +9,8 @@ import {harborStartSurface} from './harbor-start-surface.js?v=run-music';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
 import {nearbyWalks} from './nearby-walks.js';
 import {heartApproaches,harborApproaches,addStationGates,serviceGates,gatesInReach} from './service-paths.js?v=sill9c';
-import {serviceArrows} from './service-overlay.js?v=sill9c';
-import {harborServices, endpointActions} from './harbor-services.js?v=sill9c';
+import {serviceArrows} from './service-overlay.js?v=o1walk27';
+import {harborServices, endpointActions} from './harbor-services.js?v=o1walk27';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=r13dec16';
@@ -35,7 +35,7 @@ export function previewPage(data,route){
  const itinerary=harbor?['中山三路・獅甲站外','凱旋站 3 號出口','時代大道南側','高雄展覽館',
    '總圖','泓荒之力折返','新光路北側','光榮碼頭','高流','駁二','鼓山輪渡站','西子灣隧道口','哈瑪星站 2 號出口']:
    recordingRoute?['凹子底站北側','博愛橋西側','西湖南岸','盤花公園','願景橋南端折返','西湖景觀橋','東西湖跨路拱橋','博愛橋東側','忠言路口']:route.stopIds.map(id=>names.get(id));
- return `<section class="wrap page-body"><h1>3D 路線探索</h1><label>選擇路線 <select id="preview-route">${data.routes.map(r=>`<option value="${r.variantId}" ${r===route?'selected':''}>${r.name}</option>`).join('')}</select></label><h2>${heading}</h2><p>${summary}</p><p>場景供路線預覽，實際通行請依現場指示。騎乘與無障礙條件請在出發前確認。</p><button class="btn dark" id="preview-start">開始探索</button> <a href="#/run/${route.variantId}">查看路線與資源</a><div class="run-actions">${endpointActions(data,route,endpoints)}</div><output id="preview-error" role="status"></output><section id="preview-controls" hidden><div class="run-actions"><label>移動方式 <select id="preview-mode">${Object.entries(MODES).map(([id,m])=>`<option value="${id}">${m.name}</option>`).join('')}</select></label><select aria-label="探索方式" id="preview-travel"><option>路線導覽</option><option>自由探索</option></select><button id="preview-camera">切換至第三人稱</button><button id="preview-pause">暫停</button><label>前往沿途地點 <select id="preview-stop"><option value="">選擇地點</option></select></label>${harbor?'':route.variantId==='heart-5'?'<label><input id="preview-spur" type="checkbox"> 延伸探索：過願景橋至北岸再返回</label>':''}<label>陰影 <select id="preview-quality"><option value="near">近景日照</option><option value="on">細緻</option><option value="off">關閉陰影</option></select></label><label><input type="checkbox" id="preview-guides"> 顯示地面導引</label><button id="preview-reset">回到起點</button></div>${harbor?'<p>↑ 順跑、↓ 逆跑。可從任一沿途地點出發，在店家或車站附近點「互動」。</p>':''}<div id="preview-stage"  tabindex="0" aria-label="可用方向鍵移動的路線場景"><canvas id="preview-mini" width="150" height="110" aria-label="路徑與面向"></canvas></div><div class="run-actions" aria-label="移動控制">${['←','↑','↓','→'].map((t,i)=>`<button class="btn outline" data-move="${['a','w','s','d'][i]}">${t}</button>`).join('')}</div>${visitPanel}<p id="preview-access"></p><output id="preview-position"></output><small> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://github.com/momooooal/kaohsiung-harbor-run/blob/main/DATA-SOURCES.md">場景素材署名</a></small></section><h2>沿途經過</h2><p>${itinerary.join(' → ')}</p></section>`;
+ return `<section class="wrap page-body"><h1>3D 路線探索</h1><label>選擇路線 <select id="preview-route">${data.routes.map(r=>`<option value="${r.variantId}" ${r===route?'selected':''}>${r.name}</option>`).join('')}</select></label><h2>${heading}</h2><p>${summary}</p><p>場景供路線預覽，實際通行請依現場指示。騎乘與無障礙條件請在出發前確認。</p><button class="btn dark" id="preview-start">開始探索</button> <a href="#/run/${route.variantId}">查看路線與資源</a><div class="run-actions">${endpointActions(data,route,endpoints)}</div><output id="preview-error" role="status"></output><section id="preview-controls" hidden><div class="run-actions"><label>移動方式 <select id="preview-mode">${Object.entries(MODES).map(([id,m])=>`<option value="${id}">${m.name}</option>`).join('')}</select></label><select aria-label="探索方式" id="preview-travel"><option>路線導覽</option><option>自由探索</option></select><button id="preview-camera">切換至第三人稱</button><button id="preview-pause">暫停</button><label>前往沿途地點 <select id="preview-stop"><option value="">選擇地點</option></select></label>${harbor?'':route.variantId==='heart-5'?'<label><input id="preview-spur" type="checkbox"> 延伸探索：過願景橋至北岸再返回</label>':''}<label>陰影 <select id="preview-quality"><option value="near">近景日照</option><option value="on">細緻</option><option value="off">關閉陰影</option></select></label><label><input type="checkbox" id="preview-guides"> 顯示地面導引</label><button id="preview-reset">回到起點</button></div>${harbor?'<div class="o1-entry"><label>哈瑪星站導覽 <select id="o1-start"><option value="">找置物櫃、轉輕軌</option><option value="run1">從 1 號出口外出發</option><option value="run2">從 2 號出口外出發</option><option value="platform">從捷運月台出發</option><option value="c14">從輕軌 C14 出發</option></select></label><span>↑ 順跑、↓ 逆跑。可在店家或車站附近點「互動」。</span></div>':''}<div id="preview-stage"  tabindex="0" aria-label="可用方向鍵移動的路線場景"><canvas id="preview-mini" width="150" height="110" aria-label="路徑與面向"></canvas></div><div class="run-actions" aria-label="移動控制">${['←','↑','↓','→'].map((t,i)=>`<button class="btn outline" data-move="${['a','w','s','d'][i]}">${t}</button>`).join('')}</div>${visitPanel}<p id="preview-access"></p><output id="preview-position"></output><small> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://github.com/momooooal/kaohsiung-harbor-run/blob/main/DATA-SOURCES.md">場景素材署名</a></small></section><h2>沿途經過</h2><p>${itinerary.join(' → ')}</p></section>`;
 }
 
 const waterfrontStarts={
@@ -142,19 +142,32 @@ export function mountPreview(data,route,sectionId){
    }
    el('preview-start').before(links);
  }
+ const o1Entry=home==='harbor-108'&&/^o1-(platform|run1|run2|c14)$/.test(sectionId)?sectionId.slice(3):null;
+ if(home==='harbor-108'){
+   const jump=document.createElement('a');
+   jump.href='#/explore/run/harbor-108/from/o1-platform';
+   jump.textContent='哈瑪星站・找置物櫃與轉乘輕軌';
+   if(o1Entry){
+     const start={run1:'1 號出口外',run2:'2 號出口外',platform:'捷運月台',c14:'輕軌 C14'};
+     el('preview-start').textContent='哈瑪星站導覽・從'+start[o1Entry]+'出發';
+   }else{
+     jump.className='o1-link';
+     el('preview-start').after(jump);
+   }
+ }
  let course=previewCourse(route);
  const harbor=route.variantId==='harbor-108',hasSpur=course.fork!==undefined;
  let audit;
  let cleanup=()=>{};
  el('preview-start').onclick=async e=>{
   if(e.currentTarget.disabled)return;
-  const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,stationModule,shihjiaModule,recordedLane,recording,heartModule;try{
+  const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,stationModule,shihjiaModule,o1,exterior,recordedLane,recording,heartModule;try{
     audit=await loadAudit(route.variantId);
     if(harbor){
       const run=await import('./recorded-harbor.js?v=whales20');
       recordedLane=run.recordedLane;
-      [stationModule,shihjiaModule,recording]=await Promise.all([
-      import('./r6-station-visit.js?v=ask2'),import('./r7-visit.js?v=ask2'),run.recordedRun()
+      [stationModule,shihjiaModule,o1,exterior,recording]=await Promise.all([
+      import('./r6-station-visit.js?v=ask2'),import('./r7-visit.js?v=ask2'),import('./o1-visit.js'),import('./o1-outside.js'),run.recordedRun()
       ]);
     }
     if(home==='central-52')stationModule=await import('./r9-visit.js?v=r9-9');
@@ -167,7 +180,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=quays27'));({mappedSurroundings}=await import('./preview-surroundings.js?v=quays27'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=jamb9b'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=o1walk27'));({mappedSurroundings}=await import('./preview-surroundings.js?v=quays27'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=o1walk27'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -262,7 +275,7 @@ export function mountPreview(data,route,sectionId){
   const grass=surfaceTexture('aerial_grass_rock.jpg');grass.wrapS=grass.wrapT=THREE.RepeatWrapping;grass.repeat.set(90,90);
   const land=new THREE.MeshLambertMaterial({map:grass,color:0xadba99});
   mapped.riverChannel?.cutTerrain(land);
-  if(harbor)clipHarborStationTerrain(land);
+  if(harbor)clipHarborStationTerrain(land,exterior.o1StationExits);
   const guides=el('preview-guides');guides.checked=false;
   guides.onchange=()=>{for(const mesh of chunks.values())mesh.visible=guides.checked;dirty=true;};
   const guide=new THREE.MeshBasicMaterial({color:0xecc87b});
@@ -304,7 +317,7 @@ export function mountPreview(data,route,sectionId){
   let spurEnabled=false;
   const spur=el('preview-spur');
   points=main;lengths=mainLengths;total=mainLengths.at(-1);
-  let station=null,previousMode=null,kaixuan,shihjia,shihjiaAt,liftAt;
+  let hamasen,station=null,previousMode=null,kaixuan,shihjia,shihjiaAt,liftAt;
   const clamp=THREE.MathUtils.clamp;
   const portals=stationModule?.stationPortals?.(raw,i=>fullLengths[laneIndices[rawIndices[i]]])??[];
   const focusStage=()=>{keys.clear();stage.focus({preventScroll:true});};
@@ -494,7 +507,8 @@ export function mountPreview(data,route,sectionId){
     leadIn=null;
     endWalk();clearTrip();services?.overlay?.reset();
     if(previousMode===null)return;
-    station.stop();if(station===shihjia)station=kaixuan;
+    station.stop();
+    if(station===hamasen||station===shihjia)station=kaixuan;
     setMode(previousMode);previousMode=null;
     if(streetView){
       ({look,pitch,paused}=streetView);streetView=null;
@@ -536,6 +550,7 @@ export function mountPreview(data,route,sectionId){
   }
   function enterStation(id){
     if(!station||station.active||mode==='bike')return false;
+    if(id==='hamasen'&&trip?.docked){startO1('run2');return true;}
     if(id==='shihjia'&&visit?.id===id&&distance>=total-.02&&mode!=='wheelchair'){
       endWalk();startR7(true);return true;
     }
@@ -735,6 +750,43 @@ export function mountPreview(data,route,sectionId){
   el('preview-mode').value=mode;el('preview-mode').disabled=false;el('preview-travel').disabled=false;
   guides.disabled=false;el('preview-travel').selectedIndex=0;
   el('preview-camera').textContent='切換至第三人稱';pause(false);
+  // The station is a separate walk. Never insert the transfer or B1
+  // corridor into the GPX distance, numbered stops or street collision mesh.
+  let joinOne,nearO1,startO1;
+  if(harbor){
+    const first=exterior.o1Approaches[1][0];
+    joinOne=nearestDistance(main,mainLengths,new THREE.Vector3(first[0],0,first[2]));
+    const starts=el('o1-start');
+    nearO1=document.createElement('button');
+    nearO1.hidden=true;nearO1.className='o1-near';
+    stage.parentElement.querySelector('[data-move]').parentElement.append(nearO1);
+    controller.signal.addEventListener('abort',()=>nearO1.remove());
+    const resume=n=>{
+      restoreStreet();relocate(n===1?joinOne:total);
+      destination.value=n===1?'':'hamasen';focusStage();
+    };
+    hamasen=o1.hamasenVisit({scene,arrows,stage,mini,status:el('preview-position'),access:el('preview-access'),
+      focus:()=>{pause(false);focusStage();},finish:resume,obstruction,
+      resetLook(){look=pitch=0;dirty=true;},
+      updateStreet(p){
+        mapped.update(p);structures.update(p);city?.center(p.x,p.z);skyDome.position.copy(p);
+        ground.position.x=p.x;ground.position.z=p.z;grass.offset.set(p.x*90/620,-p.z*90/620);
+        updateSun(p);
+      }
+    });
+    startO1=start=>{
+      restoreStreet();useSpur(false);
+      relocate(start==='run1'?joinOne:total);destination.value='';
+      previousMode=mode;station=hamasen;setMode('walk');
+      el('preview-mode').disabled=el('preview-travel').disabled=guides.disabled=true;
+      for(const mesh of chunks.values())mesh.visible=false;
+      streetView={look,pitch,paused:false};services.setVisiting(true);arrows.hide();
+      nearO1.hidden=true;hamasen.begin(start);pause(false);focusStage();
+      stage.parentElement.scrollIntoView({block:'center',behavior:'instant'});
+    };
+    starts.onchange=()=>{if(starts.value)startO1(starts.value);starts.value='';};
+    nearO1.onclick=()=>startO1(nearO1.dataset.start);
+  }
   function setMode(value){
     if(visit&&(visit.wheel||visit.pin)&&visit.modes&&!visit.modes.includes(value)){
       el('preview-mode').value=mode;
@@ -815,6 +867,13 @@ export function mountPreview(data,route,sectionId){
   }
   const resize=()=>{if(!active)return;renderer.setSize(stage.clientWidth,stage.clientHeight);camera.aspect=stage.clientWidth/(stage.clientHeight||1);updateLens();dirty=true;};
   const observer=new ResizeObserver(resize);observer.observe(stage);resize();
+  function updateSun(p){
+    const sx=Math.round(p.x/5)*5,sz=Math.round(p.z/5)*5;
+    if(sx!==shadowX||sz!==shadowZ){
+      shadowX=sx;shadowZ=sz;sun.position.set(sx+32,48,sz-24);sun.target.position.set(sx,0,sz);
+      renderer.shadowMap.needsUpdate=true;
+    }
+  }
   function tick(now){
     frame=requestAnimationFrame(tick);
     const dt=paused?0:Math.min(.06,(now-last)/1000);last=now;
@@ -834,6 +893,7 @@ export function mountPreview(data,route,sectionId){
     }
     if(leadIn)input*=leadIn.dir;
     if(station?.active){
+      if(nearO1)nearO1.hidden=true;
       if(trip&&station===kaixuan&&!returning)
         services.overlay.journey(trip.id,'r6',station.instruction||'按 ↑ 進站，沿指標往廁所',mode);
       station.render({dt,input,turn:Number(keys.has('d'))-Number(keys.has('a')),look,pitch,third,avatar,camera,renderer,mode});return;
@@ -935,10 +995,14 @@ export function mountPreview(data,route,sectionId){
     }
     // Cache the near shadow map between route cells. Camera pans and paused
     // frames reuse the static street shadows without a second geometry pass.
-    const sx=Math.round(p.x/5)*5,sz=Math.round(p.z/5)*5;
-    if(sx!==shadowX||sz!==shadowZ){
-      shadowX=sx;shadowZ=sz;sun.position.set(sx+32,48,sz-24);sun.target.position.set(sx,0,sz);
-      renderer.shadowMap.needsUpdate=true;
+    updateSun(p);
+    if(nearO1){
+      const one=Math.abs(distance-joinOne)<29,two=total-distance<29;
+      nearO1.hidden=!!(trip||visit)||!(one||two);
+      const id=one?'run1':'run2';
+      if(!nearO1.hidden&&id!==nearO1.dataset.start){
+        nearO1.dataset.start=id;nearO1.textContent='哈瑪星 '+id.at(-1)+' 號口・找置物櫃';
+      }
     }
     if(move&&(walked||offset!==previousOffset))facingSign=Math.sign(move);
     const face=trip?.docked&&trip.face;
@@ -1041,9 +1105,10 @@ export function mountPreview(data,route,sectionId){
     el('preview-position').textContent=(nearby?selected.label:heartRun&&spurEnabled&&distance>forkDistance&&distance<fullLengths[joinIndex]?'願景橋東側・過橋延伸':locationName)+' · '+pct+'%'+(heartRun?' · '+heartRun.kmAt(along)+' 公里':'');
     renderer.render(scene,camera);
   }
-  cleanup=()=>{if(!active)return;active=false;cancelAnimationFrame(frame);observer.disconnect();controller.abort();keys.clear();station?.stop();(kaixuan??station)?.dispose();shihjia?.dispose();access.remove();arrows?.dispose();services?.dispose();for(const mesh of chunks.values())mesh.dispose?.();chunks.clear();sun.shadow.map?.dispose();avatar.dispose();city?.dispose();skyDome.geometry.dispose();skyDome.material.dispose();mapped.dispose();structures.dispose();grass.dispose();box.dispose();guide.dispose();land.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
+  cleanup=()=>{if(!active)return;active=false;cancelAnimationFrame(frame);observer.disconnect();controller.abort();keys.clear();station?.stop();(kaixuan??station)?.dispose();shihjia?.dispose();hamasen?.dispose();access.remove();arrows?.dispose();services?.dispose();for(const mesh of chunks.values())mesh.dispose?.();chunks.clear();sun.shadow.map?.dispose();avatar.dispose();city?.dispose();skyDome.geometry.dispose();skyDome.material.dispose();mapped.dispose();structures.dispose();grass.dispose();box.dispose();guide.dispose();land.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
   renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();cleanup();retry();},opt);
-  if(requestGuide==='kaixuan-exit-3'&&station)enterStation();
+  if(o1Entry)startO1(o1Entry);
+  else if(requestGuide==='kaixuan-exit-3'&&station)enterStation();
   else if(requestGuide)beginWalk(requestGuide);
   tick(performance.now());
  };
