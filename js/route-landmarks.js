@@ -65,6 +65,9 @@ import {lakeBankWalk} from './lake-bank-walk.js?v=rivergrove16';
 import {lakeRelief} from './lake-relief.js?v=doors6c';
 import {boaiStreet,northDashunSignal} from './boai-walk.js?v=xinde21';
 import {stationSquare} from './aozihdi-street.js?v=shennong21';
+import {r13Detail} from './heart-r13-detail.js?v=heart27';
+import {banksDetail} from './heart-banks-detail.js?v=heart27';
+import {lakesDetail} from './heart-lakes-detail.js?v=heart27';
 import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js?v=lakewalls21';
 import {restroomShellKeys} from './panhua-restroom.js?v=lakewalls21';
 import {westLakeShore} from './west-lake-shore.js?v=bridgeview21';
@@ -291,6 +294,10 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
       const site={panel,beam,P,tree,slab,group,eastExit:survey.features.r13East.line,westExit:survey.features.r13West.line};
       boaiStreet(site);
       stationSquare(site);
+      const kit={nearby,key,group,panel,beam,P,tree,slab};
+      r13Detail(kit);
+      lakesDetail(kit);
+      banksDetail(kit);
     }
     if(nearby.has(key(1160,-4665)))lakeBankWalk({key,group,panel,beam,P,tree,slab});
     if(nearby.has(key(660,-4660)))panhuaQuay({key,group,panel,beam,P,tree,slab});
