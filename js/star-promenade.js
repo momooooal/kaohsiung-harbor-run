@@ -76,7 +76,7 @@ export function starGround(quad,strip){
 
 // Curved lookout above the canal. Positions follow the park outline and
 // mapped crossings, not the 2011 construction fences. Deck is scenery only.
-function outlook({panel,beam,P}){
+function outlook({panel,beam,P,harbor}){
   const arm=(a,b,u,v,r,c)=>beam(P(a,u),P(b,v),r,c);
   const arc=(a,r=39)=>[726+r*Math.cos(a),34+r*Math.sin(a)];
   const hub=[714,35],steel=0xd5dedb;
@@ -102,7 +102,9 @@ function outlook({panel,beam,P}){
   for(let i=0;i<10;i++){
     const p=[691+i*3,3+i*1.5],q=[694+i*3,4.5+i*1.5];
     panel(p,q,4.33,.097,5.78,0x94bebb);
-    const a=[p[0]-1.36,p[1]+2.69],b=[p[0]+1.36,p[1]-2.69];
+    // The north-west foot of the last frame otherwise lands on the recorded walk.
+    const k=harbor&&i===9?2:1;
+    const a=[p[0]-1.36*k,p[1]+2.69*k],b=[p[0]+1.36,p[1]-2.69];
     arm(a,b,4.19,4.19,.105,steel);
     if(i%3===0)for(const v of [a,b])arm(v,v,.13,4.18,.104,steel);
   }

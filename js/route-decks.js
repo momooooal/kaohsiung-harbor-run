@@ -85,7 +85,7 @@ function jointOpening(edge,p,y){
     return Math.abs(other.height(at)-y)<.45&&Math.hypot(q[0]-p[0],q[1]-p[1])<other.span.width*.55;
   });
 }
-export function buildRouteDecks({nearby,key,group,beam,panel,P}){
+export function buildRouteDecks({harbor,nearby,key,group,beam,panel,P}){
   const materials=new Map();
   // The folded end screens belong to the long lake bridge only. Double
   // sided for the low bank view. Fade subpixel perforations in the distance.
@@ -104,6 +104,20 @@ export function buildRouteDecks({nearby,key,group,beam,panel,P}){
     mat.customProgramCacheKey=()=> 'deck-surface-'+id;
     mat.onBeforeCompile=s=>{
       s.vertexShader='varying vec2 deckUv;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ndeckUv=uv;');
+      // Fine rectangular metal grate, faded to its average tone beyond
+      // pixel resolution. Keep the original ramp datum and all deck UVs.
+      if(id==='dolphin'){
+        s.fragmentShader='varying vec2 deckUv;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+          vec2 grid=deckUv*vec2(17.,9.);
+          vec2 filterWidth=fwidth(grid);
+          vec2 openCell=smoothstep(vec2(.10),vec2(.18)+filterWidth,abs(fract(grid)-.5));
+          float holes=mix(openCell.x*openCell.y,.35,smoothstep(.1,.6,max(filterWidth.x,filterWidth.y)));
+          float panelJoint=1.-smoothstep(.006,.011+fwidth(deckUv.y)*.38,abs(fract(deckUv.y/2.+.5)-.5));
+          float gutter=smoothstep(1.39,1.41,abs(deckUv.x));
+          diffuseColor.rgb=mix(vec3(.62,.65,.65)*(1.-.71*holes),vec3(.265,.30,.303),gutter)
+              *(1.-.35*panelJoint*(1.-smoothstep(.18,.5,fwidth(deckUv.y))));`);
+        return;
+      }
       const period=wood?'.16':id==='canal'?'.29':'2.4';
       s.fragmentShader='varying vec2 deckUv;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
         float d=deckUv.y/${period};
@@ -175,6 +189,18 @@ export function buildRouteDecks({nearby,key,group,beam,panel,P}){
           beam(at(lo,side-sign*.63,-.48),at(end,side-sign*.63,-.48),.083,0x939d9c);
           continue;
         }else beam(base,top,.045,0x7c8282);
+        // Keep the existing side openings clear at the two bridge junctions.
+        // The mesh spans are attached to the posts, not the path centre.
+        if(harbor&&span.id==='1019915763'){
+          beam(at(lo,side,-.14),at(hi,side,-.14),.085,0xabb7b8);
+          beam(base,at(lo,side,.16),.083,0x677177);
+          if(i<29){
+            beam(at(lo,side,.11),at(hi,side,.11),.046,0x7a898a);
+            for(const h of [.225,.31,.509,.609,.82,.92])
+              beam(at(lo,side,h),at(hi,side,h),.009,0x738385);
+            beam(at(mid,side,.11),at(mid,side,1.08),.019,0x97a8a9);
+          }
+        }
         if(span.id==='1019915763'&&i>=29){
           // Low kick rail and inclined handrail seen from the landing.
           const out=side+sign*.16;
@@ -218,7 +244,7 @@ export function buildRouteDecks({nearby,key,group,beam,panel,P}){
     }
     const geo=new THREE.BufferGeometry();
     geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
-    const mesh=new THREE.Mesh(geo,surface(wood?'wood':span.id==='472258210'?'canal':'slab',wood));mesh.name='route-deck-'+span.id;mesh.userData.walkingSurface=true;mesh.receiveShadow=true;
+    const mesh=new THREE.Mesh(geo,surface(wood?'wood':span.id==='472258210'?'canal':harbor&&span.id==='1019915763'?'dolphin':'slab',wood));mesh.name='route-deck-'+span.id;mesh.userData.walkingSurface=true;mesh.receiveShadow=true;
     group(...point(.5)).add(mesh);
   }
   if(screens.length){

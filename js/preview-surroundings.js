@@ -28,7 +28,7 @@ import {surfaceTexture} from './daylight.js';
 import {streetFrontages} from './street-frontages.js?v=transfer21';
 import streets from '../data/route-streets.js';
 import {antaiFootprint} from './heart-doorways.js?v=court9a';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=asia27';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=quays27';
 import {theatreKey} from './r9-park-features.js';
 import {addRouteArchitecture} from './route-architecture.js?v=jamb9b';
 import {courtShells} from './heart-run-court.js?v=shennong21';
@@ -38,7 +38,7 @@ import {hedongFrontage,hedongShophouse} from './hedong-shophouses.js';
 import {isMinshengCornerFront,minshengCornerFront} from './minsheng-corner-front.js';
 import {isLiteratureMuseum,literatureMuseum} from './literature-museum.js';
 import {commercialCornerProfile,siweiProfile,siweiCorner,siweiNortheast} from './siwei-junction.js?v=west-5';
-import {c8Roofs} from './star-promenade.js';
+import {c8Roofs} from './star-promenade.js?v=quays27';
 import {isStarPlace,starPlaceExterior} from './wufu-star-place.js';
 import {edgeShell,pavilion} from './park-corner.js?v=corner-1';
 import {tongmengProfile,tongmengBuilding} from './tongmeng-frontage.js';
@@ -69,6 +69,7 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false,ha
  const grass=surfaceTexture('aerial_grass_rock.jpg');grass.wrapS=grass.wrapT=THREE.RepeatWrapping;grass.repeat.set(.19,.19);materials[5].map=grass;materials[5].color.setHex(0xc4ccac).convertSRGBToLinear();
  // Vary the water with the viewing angle and metre-scale ripples. It is drawn
  // only inside the mapped water polygons, underneath decks and quay walls.
+ materials[3].customProgramCacheKey=()=>harbor?'harbor-basin':'water';
  materials[3].onBeforeCompile=shader=>{
    shader.vertexShader='varying vec3 waterSite;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwaterSite=(modelMatrix*vec4(position,1.)).xyz;');
    shader.fragmentShader='varying vec3 waterSite;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -78,6 +79,19 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false,ha
      float grazing=pow(1.-abs(normalize(cameraPosition-waterSite).y),4.);
      diffuseColor.rgb=mix(vec3(.027,.083,.106),vec3(.145,.245,.29),.22+.73*grazing);
      diffuseColor.rgb+=vec3(.11,.14,.15)*(pow(ripple,6.)-.20)*atten;
+     ${harbor?`
+     // At eye level the fine wavelets disappear quickly. Break up long
+     // views across the harbour with broad, antialiased sky reflections.
+     vec2 wake=uv*vec2(1.15,1.38);
+     float folds=sin(wake.y*2.4+wake.x+1.36*sin(wake.x*.51-wake.y*.34));
+     float secondary=sin(wake.x*1.81-wake.y*3.87+sin(wake.y+2.6*folds));
+     float bands=sin(wake.x*.96-wake.y*2.1+2.91*folds+secondary);
+     float soft=1.-smoothstep(.11,2.8,length(fwidth(wake)));
+     vec3 blue=mix(vec3(.024,.087,.102),vec3(.166,.303,.363),grazing);
+     diffuseColor.rgb=mix(diffuseColor.rgb,blue,.85);
+     diffuseColor.rgb+=soft*vec3(.021,.027,.032)*(bands+.47*folds+.69*secondary);
+     diffuseColor.rgb+=vec3(.21,.219,.22)*soft*atten*smoothstep(.89,.998,ripple)*smoothstep(.1,.96,folds);
+     `:''}
    `);
  };
  const parking=surfaceTexture('asphalt_02.jpg');parking.wrapS=parking.wrapT=THREE.RepeatWrapping;parking.repeat.set(.18,.18);materials[6].map=parking;

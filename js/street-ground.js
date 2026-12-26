@@ -1,3 +1,7 @@
+import {hamasenGround} from './hamasen-blocks.js?v=quays27';
+import {pierGround} from './pier-blocks.js?v=quays27';
+import {musicGround} from './music-blocks.js?v=quays27';
+import {terminalGround} from './terminal-blocks.js?v=quays27';
 import {asiaGround} from './asia-blocks.js?v=asia27';
 import {southGround} from './harbor-south-details.js?v=south26';
 import {shidaiBlockPaving} from './shidai-blocks.js?v=c5west27';
@@ -21,10 +25,10 @@ import {whaleReserveGround,whaleWalkVerge} from './whale-light-rail.js';
 import {whaleParkingGround} from './whale-parking-landing.js';
 import {musicApron,dayiApron} from './music-quay.js?v=quay21';
 import {fishGround} from './fishing-port.js?v=xinbin';
-import {starGround,starRoad} from './star-promenade.js';
+import {starGround,starRoad} from './star-promenade.js?v=quays27';
 import {libraryTurnGround} from './library-turn.js';
 import {northPaving} from './xinguang-north.js';
-import {portGround} from './kw2.js';
+import {portGround} from './kw2.js?v=quays27';
 import {promenadeGround} from './dayong-walk.js';
 import {warehouseWalk} from './pier-two.js';
 import {dayiParkSurface} from './love-pier-viaduct.js?v=quay21';
@@ -639,6 +643,10 @@ export function streetGround(parent,points,harbor=false){
   if(harbor){
     southGround({strip});
     shidaiBlockPaving({quad,strip});
+    hamasenGround({quad,strip});
+    pierGround({quad,strip});
+    musicGround({quad,strip});
+    terminalGround({quad,strip});
     asiaGround({quad,strip});
   }
   for(const box of xingzhong)box.finish(quad);

@@ -49,7 +49,7 @@ export function portGround(quad,finish,strip){
   street(32,90,-12.8,-4.6,'path');
 }
 
-export function portFront({panel,beam,P,tree,slab}){
+export function portFront({harbor,panel,beam,P,tree,slab}){
   const box=p=>(a,b,n,y,h,d,c)=>panel(p(a,n),p(b,n),y,h,d,c);
   const post=(p,a,b,r,c)=>beam(P(p,a),P(p,b),r,c);
   const face=(s,n)=>q(n,-s),east=box(face);
@@ -98,10 +98,13 @@ export function portFront({panel,beam,P,tree,slab}){
       beam(P(peak,10.56),P(p,8.06),.14,red);
     }
   }
-  for(let n=-22;n>=-117;n-=2.77){
-    const here=q(1090.1,n);
+  // Keep all 35 posts off the mapped rail centreline, and retain the
+  // gap at each crossing. The earlier alignment passed within 13 cm.
+  const [offset,start,spacing]=harbor?[1086.8,-27,2.46]:[1090.1,-22,2.77];
+  for(let i=0;i<35;i++){
+    const n=start-i*spacing,here=q(offset,n);
     post(here,.07,.9,.063,0xc9673e);
-    if(n>-114)beam(P(here,.68),P(q(1090.1,n-2.77),.68),.022,steel);
+    if(i<34)beam(P(here,.68),P(q(offset,n-spacing),.68),.022,steel);
   }
   for(const [a,b] of [[-180,-204],[-207,-228],[-230,-249]]){
     const w=1095.52;
