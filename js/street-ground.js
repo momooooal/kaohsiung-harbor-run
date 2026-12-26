@@ -1,3 +1,4 @@
+import {southGround} from './harbor-south-details.js?v=south26';
 import {shidaiGround} from './chenggong-junction.js?v=c5street26';
 import {c24Pavement} from './c24-platforms.js?v=transfer21';
 import {recordedPaving,parkSideWalk,boaiLanes} from './heart-run-surfaces.js?v=xinde21';
@@ -80,7 +81,7 @@ export {uncoveredRoadRuns} from './road-ownership.js';
 import {heartDoorGround} from './heart-doorways.js?v=court9a';
 import {parkDoorGround} from './wang-park-doors.js?v=jamb9b';
 
-export function streetGround(parent,points){
+export function streetGround(parent,points,harbor=false){
   const batches=new Map(),textures=new Map(),materials=new Map(),near=new Set();
   const key=(x,z)=>Math.floor(x/125)+','+Math.floor(z/125);
   for(let i=0;i<points.length;i++){
@@ -631,6 +632,7 @@ export function streetGround(parent,points){
     }
   }
   siwei?.finish(quad);
+  if(harbor)southGround({strip});
   for(const box of xingzhong)box.finish(quad);
   if(near.has(key(1385,-667)))westBlockGround({strip,quad},cornerWidth);
   forecourtGround(strip);

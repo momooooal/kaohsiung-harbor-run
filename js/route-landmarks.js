@@ -1,3 +1,4 @@
+import {southDetails} from './harbor-south-details.js?v=south26';
 import {bridgeDetails} from './chenggong-bridge-detail.js?v=c5street26';
 import {shidaiObjects} from './chenggong-junction.js?v=c5street26';
 import {whaleAprons} from './whale-aprons.js';
@@ -125,7 +126,7 @@ for(const key of restroomShellKeys)restoredFootprints.add(key);
 for(const key of bankEnclosures)restoredFootprints.add(key);
 for(const id of linhaiFootprints)restoredFootprints.add(id);
 restoredFootprints.add('-1539,-1305'); // Open fuel canopy, not a full-height infill block.
-export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false) {
+export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false,harbor=false) {
   const box=new THREE.BoxGeometry(),round=new THREE.CylinderGeometry(1,1,1,10);
   const material=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});
   const batches=new Map(),groups=new Map(),dummy=new THREE.Object3D(),axis=new THREE.Vector3(0,1,0);
@@ -249,6 +250,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     westTramObjects({nearby,key,panel,beam,P,tree,group});
     exhibitionEdge({nearby,key,panel,beam,P,tree});
     greenwayObjects({nearby,key,panel,beam,P,tree,slab});
+    if(harbor)southDetails({nearby,key,group,panel,beam,P,tree,slab});
     shidaiObjects({nearby,key,group,tree,beam,panel,P});
     bridgeDetails({nearby,key,group,tree,beam,panel,P,slab});
     hamasenFrontage({nearby,key,panel,beam,P,tree,group});

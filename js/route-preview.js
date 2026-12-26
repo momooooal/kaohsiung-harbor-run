@@ -167,7 +167,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=c5street26'));({mappedSurroundings}=await import('./preview-surroundings.js?v=c5street26'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=jamb9b'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=south26'));({mappedSurroundings}=await import('./preview-surroundings.js?v=south26'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=jamb9b'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -281,7 +281,7 @@ export function mountPreview(data,route,sectionId){
     mesh.visible=guides.checked;mesh.frustumCulled=false;scene.add(mesh);chunks.set(index,mesh);
   }
   const fixed=new THREE.Group();scene.add(fixed);
-  const structures=routeLandmarks(fixed,sceneryPoints,false,home==='central-52');
+  const structures=routeLandmarks(fixed,sceneryPoints,false,home==='central-52',home==='harbor-108');
   const ground=new THREE.Mesh(box,land);ground.scale.set(620,.8,620);ground.position.y=-.6;scene.add(ground);
   const walks=nearbyWalks(home,project);
   if(run)walks.push(...run.accesses,...harborApproaches(run,savedLane));
