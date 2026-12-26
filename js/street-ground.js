@@ -1,6 +1,7 @@
 import {southGround} from './harbor-south-details.js?v=south26';
-import {shidaiBlockPaving} from './shidai-blocks.js?v=street27';
-import {shidaiGround} from './chenggong-junction.js?v=c5street26';
+import {shidaiBlockPaving} from './shidai-blocks.js?v=c5west27';
+import {c5WestGround} from './c5-west.js?v=c5west27';
+import {shidaiGround} from './chenggong-junction.js?v=c5west27';
 import {c24Pavement} from './c24-platforms.js?v=transfer21';
 import {recordedPaving,parkSideWalk,boaiLanes} from './heart-run-surfaces.js?v=xinde21';
 import {boaiPavement} from './boai-walk.js?v=xinde21';
@@ -420,6 +421,7 @@ export function streetGround(parent,points,harbor=false){
   if(near.has(key(1514,1620))||near.has(key(1346,1162))){
     greenwayGround(quad,strip,finish,materials);
     shidaiGround(quad,strip,finish,materials);
+    if(harbor)c5WestGround({quad,strip});
   }
   if(near.has(key(1055.4,-1444.1))){
     finish('wufuApron','concrete_pavement_02.jpg',0xb39693);

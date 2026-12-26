@@ -225,7 +225,7 @@ export function shidaiObjects({nearby,key,group,tree,beam,panel,P}){
   across(7.31,-13.29,-12.03,2.57,.14,.21,black);
   // Sparse parked vehicles set back in the two marked rows, aligned
   // with the bay stripes. Leave the gate and bus shelters clear.
-  for(const [s,start,count] of [[95.4,49,4],[107.5,52.2,3],[122.6,45.8,5]]){
+  for(const [s,start,count] of [[95.4,49,4],[107.5,52.2,3],[124.8,45.8,5]]){
     for(let i=0;i<count;i++){
       const r=start+i*3.2,ink=[0xd4d5d1,0x485a68,0x989c99,0xeceadf,0x535459][i];
       wheels(s,r,1.27,.756,.29);
@@ -297,7 +297,7 @@ export function shidaiObjects({nearby,key,group,tree,beam,panel,P}){
   // The west parcel is open lawn, not a second carriageway. Colour
   // breaks on the distant hoarding and a low edge towards the plaza.
   const colours=[0x628aab,0x9ccee0,0x439e9c,0xdc9475,0xba6b7f,0xd7b765];
-  for(const [a,b,r] of [[12,187,-46],[206,287,-67]]){
+  for(const [a,b,r] of [[12,86,-46]]){
     for(let s=a,i=0;s<b;s+=8,i++){
       run(s,Math.min(b,s+8),r,1.44,2.76,.18,colours[i%6]);
       post(s,r+.088,.035,2.82,.054,silver);

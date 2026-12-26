@@ -130,6 +130,28 @@ function forecourts({panel,beam,P,tree,group}){
     }
   }
   for(const r of [-95,-86,-77,-68,-59,-50,-41])tree(...at(-29.9,r),.84,.84,.31);
+  // Zhonghua: the existing street-tree rows sit BETWEEN the side and
+  // through lanes. Continue their two narrow islands up to the stop bars,
+  // clear of the walking line at local r = -29.2 and all crossing paint.
+  for(const [s,t,a,b] of [[-40.3,-40.4,-33.25,-197.3],[-20.3,-20.5,-33.25,-197.3],
+      [-41.3,-42.15,9.32,144],[-19.2,-20.47,8.7,144]]){
+    const lane=(d,h,depth,w,ink)=>panel(at(s+d,a),at(t+d,b),h,depth,w,ink);
+    lane(0,.135,.177,1.95,0x969888);
+    lane(0,.235,.048,1.66,0x667e42);
+    for(const side of [-1,1]){
+      lane(side*.91,.226,.061,.138,0xc3bcaa);
+      lane(side*1.24,.086,.014,.115,0xe6dfc5);
+    }
+    const dir=Math.sign(b-a);
+    for(let i=0;i<6;i++){
+      const u=s-.91+i*.305;
+      band(u,u+.3,a,.154,.176,.05,i%2?0x49483d:0xf2af47);
+    }
+    for(let j=0;j<9;j++){
+      const r=a+dir*(2.11+j*3.38),centre=s+(t-s)*(r-a)/(b-a);
+      cross(centre,r,r+dir*2.15,.317,.145+.07*Math.cos(r),1.41,0x658342);
+    }
+  }
   // The countersunk kerbs, occasional drains and planting bars stay outside
   // the pedestrian opening. Transverse bands match the north plaza's joints.
   const border=[[7,-23],[110.9,-22.6],[129.45,-33],[132.5,-34],[135.6,-34.45],
