@@ -503,6 +503,11 @@ export function streetGround(parent,points,harbor=false){
     }
     if(kind==='road'&&linhaiRoad(p,strip))continue;
     if(kind==='road'){
+      if(materials.has('bankSquares')){
+        // The hard kerb band sits below the tile edge and parking paint.
+        if(p[0].join()==='202.7,-4345')strip(p.slice(3,16),8.18,'road',.045);
+        if(p[0].join()==='-184.9,-4527.8')strip(p,8.18,'road',.045);
+      }
       if(gymApproachGround(p,w,strip,quad))continue;
       const street=libraryCarriageway(p);
       if(street){strip(street.alignment,street.widths,'road',.050,n);continue;}
@@ -518,6 +523,15 @@ export function streetGround(parent,points,harbor=false){
       // Zhiping's western corner to Vision Bridge. Let the shore turn
       // with the mapped bends. Leave the zebra and the sloped deck free.
       if(p[0].join()==='172.2,-4355.1'&&p.at(-1).join()==='-185,-4429.1'){
+        // Vision Bridge, south end. The six-metre street axes leave grass
+        // between the turning lanes and under both mapped crosswalks.
+        // Tie the edges to the deck and stop below the landing triangles.
+        quad([-225.5,-4436],[-192.4,-4437.8],[-225,-4403],[-189.8,-4403],.046,'road');
+        quad([-193,-4434.7],[-179,-4426.7],[-193,-4403],[-179,-4403],.046,'road');
+        quad([-235,-4427],[-225.5,-4428.9],[-235,-4404],[-225,-4403],.046,'road');
+        quad([-225,-4437.51],[-190,-4438],[-225,-4434.65],[-190,-4434.65],.058,'road');
+        quad([-192.4,-4437.8],[-183.6,-4437.8],[-192.4,-4434.74],[-183.6,-4426.81],.056,'bankSquares');
+        quad([-183.6,-4435.2],[-174.3,-4433.7],[-183.6,-4426.71],[-174.3,-4426.18],.056,'bankSquares');
         strip(p,[6.2,6.4,6,6.5,6.2,5.1,5.3,5.5,5.7,6.2],'bankSquares',.059);
         strip(p,w,i=>i===0?'panhuaStone':'bankAsphalt',.069);continue;
       }
@@ -712,7 +726,9 @@ export function streetGround(parent,points,harbor=false){
       const halfWidth=(dream?.width||3)/2;
       // The first Dashun survey vertex lies on the waiting apron.
       // Start the paint at the street edge without moving the walk.
-      const inset=a[0]===1376.3&&a[1]===-5133.1?2.35:.25;
+      const visionApron=a[0]===-185&&a[1]===-4429.1;
+      const inset=visionApron?(b[0]===-193.4?6.55:3.08):
+        a[0]===1376.3&&a[1]===-5133.1?2.35:.25;
       for(let j=inset;j+.47<len;j+=1.05)quad(p(j,-halfWidth),p(j,halfWidth),p(j+.47,-halfWidth),p(j+.47,halfWidth),.084,'line');
     }
   }

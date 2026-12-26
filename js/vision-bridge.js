@@ -118,6 +118,19 @@ export function drawVisionBridge({nearby,key,group,beam,panel,P}){
         beam(at(t,r(t),.03),at(t,r(t)+side*.12,.62),.055,0xd7d9cf);
         beam(at(t,r(t)+side*.12,.62),at(t,r(t),1.26),.055,0xd7d9cf);
         beam(at(t,r(t),.01),at(t,r(t),.13),.091,0xbdbfb7);
+        // Paired rail feet and W-barrier flange plates follow the actual
+        // cross-section and deck crown, including the curved west rail.
+        for(const off of [g(t),r(t)]){
+          const place=sidewalk(t,side,off);
+          const pad=delta=>place.map((v,k)=>v+delta*along[k]);
+          panel(pad(-.131),pad(.131),top(t)+.036,.052,.24,0x888f89);
+          for(const dir of [-1,1])beam(P(pad(.104*dir),top(t)+.055),P(pad(.104*dir),top(t)+.092),.021,0xb3bbba);
+        }
+        beam(at(t,g(t)-side*.12,.67),at(t,g(t)+side*.11,.67),.046,0xabb0ad);
+        if(i%8===3){
+          beam(at(t,g(t),.85),at(t,g(t),.94),.034,0x6b7474);
+          beam(at(t,g(t),.94),at(t,g(t),1.018),.058,0xe4a247);
+        }
       }
       for(const h of [.26,.46,.67,.9,1.24]){
         const shift=side*.12*(1-Math.abs(h-.62)/.62);

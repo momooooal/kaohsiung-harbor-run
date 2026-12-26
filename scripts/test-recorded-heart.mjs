@@ -14,6 +14,13 @@ import {vergeTrees} from '../js/r13-west-verge.js';
 import {shennongTrees} from '../js/shennong-front.js';
 import {southBankWalk} from '../js/panhua-south-bank.js';
 import {westLakeShore} from '../js/west-lake-shore.js';
+import {r13Detail} from '../js/heart-r13-detail.js';
+import {streetLife} from '../js/heart-street-life.js';
+import {lakesDetail} from '../js/heart-lakes-detail.js';
+import {lakeFringe} from '../js/heart-lake-fringe.js';
+import {banksDetail} from '../js/heart-banks-detail.js';
+import {parkCanopy} from '../js/heart-park-canopy.js';
+import {visionDetail} from '../js/heart-vision-detail.js';
 
 const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const id='heart-5';
@@ -131,3 +138,48 @@ for(const seg of high.filter(d=>d.span.id==='71001369')){
   }
 }
 console.log('Heart: 501 ordered fixes, independent landings, progress, arch tree clearance and optional span OK');
+
+// Exercise all seven local detail layers with the production three.js.
+// The stub only substitutes for glyph rasterisation, not scene geometry.
+const ink={fillRect(){},strokeRect(){},fillText(){},strokeText(){},beginPath(){},arc(){},fill(){}};
+document.createElement=()=>({getContext:()=>ink});
+const layout=JSON.stringify([run.full,run.fullLengths,run.anchors]);
+const valid=values=>assert(values.every(Number.isFinite),'invalid heart fixture '+values);
+for(const draw of [r13Detail,streetLife,lakesDetail,lakeFringe,banksDetail,parkCanopy,visionDetail]){
+  let count=0;
+  const furniture=[];
+  function record(a,b,ymin,ymax,r){
+    valid([...a,...b,ymin,ymax,r]);
+    count++;
+    if(draw===visionDetail&&ymin<2.45&&ymax>.14)furniture.push({a,b,r});
+  }
+  const kit={...fixtures,key:(x,z)=>Math.floor(x/100)+','+Math.floor(z/100),
+    panel:(a,b,y,h,w)=>record(a,b,y-h/2,y+h/2,w/2),
+    beam:(a,b,r)=>record([a.x,a.z],[b.x,b.z],Math.min(a.y,b.y)-r,Math.max(a.y,b.y)+r,r),
+    tree(x,z,s,w,y=0,anchor,crown){if(!crown)record([x,z],[x,z],y,y+s*3,.21)},
+    slab(ring,y){valid([...ring.flat(),y]);count++},
+    group:()=>({add(mesh){
+      for(const att of Object.values(mesh.geometry.attributes))valid(att.array);
+      count++;
+    }})};
+  draw({...kit,nearby:new Set()});
+  assert.equal(count,0,draw.name+' must skip unrelated regions');
+  draw(kit);
+  assert(count>0,draw.name+' missing');
+  // Check the actual deck extension and both passes, not only the turnaround.
+  for(const {a,b,r} of furniture){
+    const dx=b[0]-a[0],dz=b[1]-a[1],den=dx*dx+dz*dz||1;
+    for(let i=1;i<full.length;i++){
+      const p=full[i-1],q=full[i];
+      if(Math.min(p.x,q.x)>235||Math.abs(p.x-a[0])>Math.abs(dx)+Math.abs(q.x-p.x)+r+1)continue;
+      const n=Math.max(1,Math.ceil(Math.hypot(q.x-p.x,q.z-p.z)*5));
+      for(let j=0;j<=n;j++){
+        const x=p.x+(q.x-p.x)*j/n-a[0],z=p.z+(q.z-p.z)*j/n-a[1];
+        const t=Math.max(0,Math.min(1,(x*dx+z*dz)/den));
+        assert(Math.hypot(x-t*dx,z-t*dz)>r+.95,'object in bridge approach at '+a);
+      }
+    }
+  }
+}
+assert.equal(JSON.stringify([run.full,run.fullLengths,run.anchors]),layout);
+console.log('Heart: local layers, finite geometry and Vision Bridge approach clearances OK');

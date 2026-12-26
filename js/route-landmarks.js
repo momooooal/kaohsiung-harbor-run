@@ -66,6 +66,10 @@ import {lakeRelief} from './lake-relief.js?v=doors6c';
 import {boaiStreet,northDashunSignal} from './boai-walk.js?v=xinde21';
 import {stationSquare} from './aozihdi-street.js?v=shennong21';
 import {r13Detail} from './heart-r13-detail.js?v=heart27';
+import {streetLife} from './heart-street-life.js?v=heart27b';
+import {lakeFringe} from './heart-lake-fringe.js?v=heart27b';
+import {parkCanopy} from './heart-park-canopy.js?v=heart27b';
+import {visionDetail} from './heart-vision-detail.js?v=heart27b';
 import {banksDetail} from './heart-banks-detail.js?v=heart27';
 import {lakesDetail} from './heart-lakes-detail.js?v=heart27';
 import {heartRiverStreet,heartPalmRow,parkShowcase} from './heart-river-street.js?v=lakewalls21';
@@ -84,7 +88,7 @@ import {sanduoStationFootprint,sanduoStationShell} from './sanduo-station-shell.
 import {gymShopfront} from './gym-shopfront.js';
 import {gymMedianTree} from './gym-approach-ground.js';
 import {decathlonForecourt,retailBuildingKeys,retailMedianPalm} from './decathlon-forecourt.js';
-import {drawVisionBridge} from './vision-bridge.js?v=hexi21';
+import {drawVisionBridge} from './vision-bridge.js?v=heart27b';
 import {tongmengQuay,bankEnclosures} from './tongmeng-quay.js?v=hexi21';
 import {xintianCornerScreen} from './xintian-corner.js';
 import {kaixuanLinkStructures,kaixuanRoofKeys} from './kaixuan-link-scene.js';
@@ -298,6 +302,10 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
       r13Detail(kit);
       lakesDetail(kit);
       banksDetail(kit);
+      streetLife(kit);
+      lakeFringe(kit);
+      parkCanopy(kit);
+      visionDetail(kit);
     }
     if(nearby.has(key(1160,-4665)))lakeBankWalk({key,group,panel,beam,P,tree,slab});
     if(nearby.has(key(660,-4660)))panhuaQuay({key,group,panel,beam,P,tree,slab});
