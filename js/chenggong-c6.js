@@ -1,4 +1,4 @@
-import {c6StationPass,c6ShopWalk} from '../data/chenggong-c6-access.js';
+import {c6StationPass,c6ShopWalk,c6BallparkCrossing} from '../data/chenggong-c6-access.js';
 import {groundRails} from '../data/chenggong-south.js';
 
 // OpenStreetMap C6 platforms 427358210/215 and charging canopies
@@ -68,7 +68,8 @@ export function c6Ground(strip,quad){
     for(const side of [-.11,.11])strip([site(1,side),site(len-1,side)],.10,'yellow',.068);
     for(const side of [-4.9,4.9])for(let s=1;s<len-2.5;s+=8.5)strip([site(s,side),site(Math.min(len-.4,s+3.1),side)],.12,'line',.068);
   }
-  const west=[1312.8,1042.8],east=[1339.3,1034.2],len=Math.hypot(east[0]-west[0],east[1]-west[1]);
+  const west=project(c6BallparkCrossing[0]),east=project(c6BallparkCrossing.at(-1));
+  const len=Math.hypot(east[0]-west[0],east[1]-west[1]);
   for(let t=.46;t<len-.5;t+=1.58){
     const p=(s,d)=>offset(west,east,s,d);quad(p(t,-1.55),p(t+.69,-1.55),p(t,1.55),p(t+.69,1.55),.068,'line');
   }

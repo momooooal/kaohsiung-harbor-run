@@ -1,4 +1,5 @@
 import {southGround} from './harbor-south-details.js?v=south26';
+import {shidaiBlockPaving} from './shidai-blocks.js?v=street27';
 import {shidaiGround} from './chenggong-junction.js?v=c5street26';
 import {c24Pavement} from './c24-platforms.js?v=transfer21';
 import {recordedPaving,parkSideWalk,boaiLanes} from './heart-run-surfaces.js?v=xinde21';
@@ -61,7 +62,7 @@ import {cutBankMaterial,southBankWalk} from './panhua-south-bank.js?v=shennong21
 import {showcasePaving} from './panhua-showcase.js';
 import {chenggongSouthGround,dreamMallBoulevard} from './chenggong-south.js?v=c5street26';
 import {restroomSpurPaving} from './panhua-restroom.js?v=lakewalls21';
-import {c6Ground} from './chenggong-c6.js?v=wharf24';
+import {c6Ground} from './chenggong-c6.js?v=street27';
 import {forecourtGround,retailPaving,retailPath} from './decathlon-forecourt.js';
 import {kaixuanPaving,kaixuanLinkGround,timesMappedApron,timesSideRoad} from './kaixuan-link-scene.js';
 import {shidaiPavementFinish} from './shidai-east-frontage.js';
@@ -632,7 +633,7 @@ export function streetGround(parent,points,harbor=false){
     }
   }
   siwei?.finish(quad);
-  if(harbor)southGround({strip});
+  if(harbor){southGround({strip});shidaiBlockPaving({quad,strip});}
   for(const box of xingzhong)box.finish(quad);
   if(near.has(key(1385,-667)))westBlockGround({strip,quad},cornerWidth);
   forecourtGround(strip);
