@@ -1,3 +1,5 @@
+import {westDetails} from './harbor-west-details.js?v=wharf26';
+import {quayDetails} from './harbor-quay-details.js?v=wharf26';
 import {southDetails} from './harbor-south-details.js?v=south26';
 import {bridgeDetails} from './chenggong-bridge-detail.js?v=c5street26';
 import {shidaiObjects} from './chenggong-junction.js?v=c5street26';
@@ -250,7 +252,12 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     westTramObjects({nearby,key,panel,beam,P,tree,group});
     exhibitionEdge({nearby,key,panel,beam,P,tree});
     greenwayObjects({nearby,key,panel,beam,P,tree,slab});
-    if(harbor)southDetails({nearby,key,group,panel,beam,P,tree,slab});
+    if(harbor){
+      const kit={nearby,key,group,panel,beam,P,tree,slab};
+      southDetails(kit);
+      quayDetails(kit);
+      westDetails(kit);
+    }
     shidaiObjects({nearby,key,group,tree,beam,panel,P});
     bridgeDetails({nearby,key,group,tree,beam,panel,P,slab});
     hamasenFrontage({nearby,key,panel,beam,P,tree,group});
