@@ -3,6 +3,7 @@
 // building frames; none of this geometry defines a walking surface or POI.
 import {c9Point as c9} from './c9-passenger-walk.js';
 import {quay} from './music-quay.js';
+import portBlocks from '../data/walking-blocks.js';
 import piers from '../data/corridor-details.js';
 import survey from '../data/preview-landmarks.js';
 
@@ -304,13 +305,55 @@ function pierParking({group,beam,P,panel}){
 
 // On the Love River side, keep the existing eight trees in their surveyed
 // arrangement. Recess the small hexagonal surrounds below the trunk braces.
-function waterfrontBeds({panel}){
+// West end of the Dolphin Walk, plaza and reverse water views, Nov 2025
+// (WqeArd5inxu-s4UcdaIiGg, Uf6Yn-zKsCgknuKKuBCWEA,
+// FCnAhW7G6gl5Wf-b0x4cKQ, -0bOSeof3TUZb0Pvp-1LhQ). Approximate
+// details on the existing gallery, tree pits and quay, not a new path.
+function waterfrontBeds({panel,beam,P}){
   for(const [x,z] of [[-80,-984],[-69,-988],[-60,-992],[-83,-971],
     [-56,-977],[-78,-954],[-55,-962],[-43,-944]]){
     const pos=(i,r)=>[x+Math.cos(i*Math.PI/3)*r,z+Math.sin(i*Math.PI/3)*r];
     for(let i=0;i<6;i++){
       panel(pos(i,1.79),pos(i+1,1.79),.147,.16,.166,0xc5c3b4);
       panel(pos(i,1.455),pos(i+1,1.455),.125,.11,.481,i%3?0x748544:0x7c9251);
+      const a=pos(i,1.36),b=pos(i+1,1.36);
+      for(let k=0;k<3;k++){
+        const h=.18+.039*((k*3+i-x)%4);
+        panel(mix(a,b,k/3),mix(a,b,(k+1)/3),.163+h/2,h,.59,
+          [0x769541,0xa0ae4e,0x718933,0x93a645][(k+i-x)%4]);
+      }
+    }
+    // Third brace on the open side of the two existing timber legs.
+    beam(P([x,z-.95],.14),P([x,z],2.26),.041,0x906b43);
+    beam(P([x,z],2.09),P([x,z],2.24),.18,0x535132);
+  }
+  // Deep fins shade the recessed strip of glass above the open forked
+  // columns. Follow the surveyed curve, retaining the undercroft sightline.
+  const edge=portBlocks.buildings.find(([,r])=>r[0][0]===-92&&r[0][1]===-992)[1];
+  for(let i=4;i<edge.length;i++){
+    const a=edge[i-1],b=edge[i],pt=frame(a,b),len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const count=Math.ceil(len/1.22);
+    panel(pt(0,-.14),pt(len,-.14),8.3,3.44,.12,0x434558);
+    for(let j=0;j<count;j++){
+      const s=len*j/count;
+      panel(pt(s,-.12),pt(s,-.55),9.13,8.65,.16,0xf7f8f4);
+      panel(pt(s,-.21),pt(s+len/count,-.21),7.29,.063,.062,0x9699a0);
+    }
+    for(const y of [4.81,6.58,10.07,13.49])
+      panel(pt(0,-.26),pt(len,-.26),y,.17,.51,white);
+  }
+  // Continue the existing low pipe and post profile north to the landing.
+  const tube=(w,n,h,v,m,y,r,c)=>beam(P(quay(w,n),h),P(quay(v,m),y),r,c);
+  for(let n=213;n<=279;n+=3){
+    tube(1.05,n,.08,1.05,n,.21,.147,steel);
+    tube(1.05,n,.13,1.05,n,.78,.095,white);
+    tube(1.05,n,.76,.96,n,.94,.096,white);
+    tube(.96,n,.94,.75,n,1.03,.094,white);
+    tube(.75,n-3,1.03,.75,n-1.5,.91,.02,steel);
+    tube(.75,n-1.5,.91,.75,n,1.03,.02,steel);
+    if(n%6===0){
+      tube(2.23,n,.08,2.23,n,.33,.052,white);
+      tube(2.23,n-6,.3,2.23,n,.3,.072,white);
     }
   }
 }

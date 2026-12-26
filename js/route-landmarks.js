@@ -1,6 +1,6 @@
 import {bayDetails} from './harbor-bay-details.js?v=bay26';
 import {westDetails} from './harbor-west-details.js?v=wharf26';
-import {quayDetails} from './harbor-quay-details.js?v=wharf26';
+import {quayDetails} from './harbor-quay-details.js?v=music26';
 import {southDetails} from './harbor-south-details.js?v=bay26';
 import {bridgeDetails} from './chenggong-bridge-detail.js?v=c5street26';
 import {shidaiObjects} from './chenggong-junction.js?v=c5street26';
