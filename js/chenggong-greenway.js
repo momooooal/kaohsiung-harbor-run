@@ -14,14 +14,17 @@ export function greenwayWalk(p,w,quad,strip){
   function section(line,a,b,finish){
     const y=([x,z])=>levelAt(line,line.along(x,z));
     const cuts=breaks(line,a,b);
-    for(const [l,r,material] of [[-1.30,-1.13,'slabs'],[-1.13,1.13,finish],[1.13,1.30,'slabs']]){
+    const courses=finish==='cycleCrossing'?[[-1.54,1.53,finish]]:
+      [[-1.30,-1.13,'slabs'],[-1.13,1.13,finish],[1.13,1.30,'slabs']];
+    for(const [l,r,material] of courses){
       for(let i=1;i<cuts.length;i++)
         quad(line(cuts[i-1],l),line(cuts[i-1],r),line(cuts[i],l),line(cuts[i],r),y,material);
     }
   }
   if(start){
     strip(p.slice(0,-2),w,'path',.069);
-    section(first,0,first.lengthM-4.3,'greenway');
+    section(first,0,19,'cycleCrossing');
+    section(first,19,first.lengthM-4.3,'greenway');
     section(first,first.lengthM-4.3,first.lengthM,'quayApron');
     section(second,0,4.6,'quayApron');
     section(second,4.6,second.lengthM-1.65,'greenway');
@@ -50,7 +53,7 @@ export function greenwayGround(quad,strip,finish,materials){
       vec2 sep=abs(fract(paving)-.5);
       vec2 line=smoothstep(.47-aa*.48,.495+aa*.48,sep);
       float variation=fract(sin(dot(mod(floor(paving),53.),vec2(45.56,72.89)))*113.7);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.79,.705,.59),.49);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.38,.38,.36),.65);
       diffuseColor.rgb*=1.+(.094*(variation-.5)-.07*band-.37*max(line.x,line.y))*(1.-smoothstep(.25,.85,max(aa.x,aa.y)));
     `);
   };
@@ -66,19 +69,18 @@ export function greenwayGround(quad,strip,finish,materials){
   band(first,-18,-16.2,13.6,34,.077,'paintedWalk');
   for(const r of [34.82,35.23])band(first,-11.4,19,r,r+.12,.072,'line');
   // Soft verge beyond the walk, drive and river access stay open.
-  for(const [a,b] of [[4,69],[71,145],[146,189],[207,326]]){
+  for(const [a,b] of [[0,192.9],[207,326]]){
     // The wide, hard strip west of the rails reaches the grass edge.
     // Beyond the junction a separate service road takes its place.
-    band(at,a,b,-2.08,-1.30,.094,'greenway');
-    band(at,a,b,-2.22,-2.08,.086,'path');
-    if(a<190){
-      band(at,a,b,-11.6,-3.08,.067,'chenggongTurf');
-      band(at,a,b,-3.08,-2.22,.092,'greenway');
+    if(a<190)band(at,28,b,-11.6,-9.66,.067,'chenggongTurf');
+    else{
+      band(at,a,b,-2.08,-1.30,.094,'greenway');
+      band(at,a,b,-2.22,-2.08,.086,'path');
     }
     // Both sets of pavers drain toward the rail edge. The strip between
     // the tracks and the footway is grass, not another sidewalk.
-    band(at,a,b,1.30,1.65,.088,'path');
-    band(at,a,b,1.65,2.01,.083,'tramLawn');
+    band(at,Math.max(a,19),b,1.30,1.65,.088,'path');
+    band(at,Math.max(a,17),b,1.65,2.01,.083,'tramLawn');
   }
   for(const [a,b] of [[1,64],[79,112]]){
     band(north,a,b,11.34,13.93,.09,'brick');
@@ -212,8 +214,17 @@ export function greenwayObjects({nearby,key,tree,beam,panel,P,slab}){
     for(const [s,r,h] of [[9,-4.8,.54],[17,-4.9,.66],[27,-5,.53],[39,-5,.56],[53,-5.4,.67],
       [67,-5.6,.49],[81,-5.8,.61],[96,-6,.56],[113,-6.1,.53],[132,-6.4,.54],[149,-6.6,.65],
       [166,-6.5,.46],[182,-6.6,.58],[227,-14,.49],[269,-13,.58],[306,-14.1,.57],[350,-14.3,.52]]){
-      const p=at(s,r);tree(...p,h,.89);post(p,.04,2,.055,0x836851);
-      for(const d of [-1,1])beam(P(at(s+.45*d,r+.24),.075),P(p,1.46),.029,0x968467);
+      const edge=s<190?r-3.25:r,p=at(s,edge);
+      const young=s<190;
+      const fork=young?2.32+.37*Math.cos(s):1.46;
+      post(p,.04,fork+1.1,.069,0x77614b);
+      tree(...p,h*(young?1.27:1),young ? .56 : .89,fork,.50,true);
+      for(const d of [-1,1]){
+        beam(P(at(s+.52*d,edge+.28),.075),P(p,1.62),.041,0x94714d);
+        beam(P(p,fork),P(at(s+d*.4,edge+d*.25),fork+.77),.034,0x70543d);
+      }
+      beam(P(at(s,edge-.52),.075),P(p,1.62),.041,0x94714d);
+      post(p,1.55,1.72,.09,0x465440);
     }
     // Dual arms on the frontage, separate short standards on the
     // maintenance drive. Red and white edge posts stop before the turn.
@@ -234,7 +245,7 @@ export function greenwayObjects({nearby,key,tree,beam,panel,P,slab}){
       post(at(s,40.45),.08,1.82,.045,iron);
       for(const dy of [0,1])beam(P(at(s-3.9,40.45),.18+dy*1.52),P(at(s,40.45),1.7-dy*1.52),.023,silver);
     }
-    for(const s of [8,13,22,29,38,46,53,60,68,78,89,101,110,119,128,144,159,168,178]){
+    for(const s of [29,38,46,53,60,68,78,89,101,110,119,128,144,159,168,178]){
       const x=-19.4+Math.sin(s)*.9;
       tree(...at(s,x),.34+.06*Math.sin(s*2),.54);
       post(at(s,x),.04,1.6,.049,0x76624d);

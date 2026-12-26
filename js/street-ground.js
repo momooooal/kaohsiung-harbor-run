@@ -1,3 +1,4 @@
+import {shidaiGround} from './chenggong-junction.js?v=c5street26';
 import {c24Pavement} from './c24-platforms.js?v=transfer21';
 import {recordedPaving,parkSideWalk,boaiLanes} from './heart-run-surfaces.js?v=xinde21';
 import {boaiPavement} from './boai-walk.js?v=xinde21';
@@ -32,7 +33,7 @@ import {xintianCornerPaving} from './xintian-corner.js';
 import {binhaiBrickApron} from './binhai-harbor-stop.js';
 import {exhibitionGround} from './exhibition-edge.js?v=curb25';
 import {westTramGround} from './west-tram.js?v=curb25';
-import {greenwayGround,greenwayWalk} from './chenggong-greenway.js?v=curb25';
+import {greenwayGround,greenwayWalk} from './chenggong-greenway.js?v=c5street26';
 import {hamasenWalk} from './hamasen-apron.js';
 import {shorePaving} from './binhai-shore.js';
 import {binhaiEastGround} from './binhai-east-frontage.js';
@@ -57,7 +58,7 @@ import {raisedTerraceWay,westLakeFanFinish,westLakePlaza} from './west-lake-terr
 import {westShoreSurface} from './west-lake-shore.js';
 import {cutBankMaterial,southBankWalk} from './panhua-south-bank.js?v=shennong21';
 import {showcasePaving} from './panhua-showcase.js';
-import {chenggongSouthGround,dreamMallBoulevard} from './chenggong-south.js?v=canal22';
+import {chenggongSouthGround,dreamMallBoulevard} from './chenggong-south.js?v=c5street26';
 import {restroomSpurPaving} from './panhua-restroom.js?v=lakewalls21';
 import {c6Ground} from './chenggong-c6.js?v=wharf24';
 import {forecourtGround,retailPaving,retailPath} from './decathlon-forecourt.js';
@@ -414,7 +415,10 @@ export function streetGround(parent,points){
   if(near.has(key(1235,-1100)))boulevardGround({strip,quad,finish});
   if(near.has(key(875,-1436)))southwestGround({strip,quad});
   if(near.has(key(1488,1551)))chenggongSouthGround(strip,quad);
-  if(near.has(key(1514,1620))||near.has(key(1346,1162)))greenwayGround(quad,strip,finish,materials);
+  if(near.has(key(1514,1620))||near.has(key(1346,1162))){
+    greenwayGround(quad,strip,finish,materials);
+    shidaiGround(quad,strip,finish,materials);
+  }
   if(near.has(key(1055.4,-1444.1))){
     finish('wufuApron','concrete_pavement_02.jpg',0xb39693);
     wufuShelterPaving(quad);

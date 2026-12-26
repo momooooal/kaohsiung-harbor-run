@@ -59,7 +59,7 @@ const waterfrontStarts={
   'chenggong-west-bridge':{route:'harbor-108',name:'成功二路西側・沿自行車道往跨河橋',coordinates:[22.59868,120.30342],travelBearing:340,bearing:340},
   'c6-south-crossing':{route:'harbor-108',name:'經貿園區站・南端道口',coordinates:[22.600573,120.302676],travelBearing:340,bearing:340},
   'chenggong-ballpark-side':{route:'harbor-108',name:'經貿園區站北側・棒球場側街口',coordinates:[22.6016736,120.3026745],travelBearing:340,bearing:340},
-  'dreammall-track':{route:'harbor-108',name:'成功二路・夢時代輕軌與時代大道',coordinates:[22.5952948,120.3047524],travelBearing:340,bearing:161},
+  'dreammall-track':{route:'harbor-108',name:'成功二路・夢時代輕軌與時代大道',coordinates:[22.5952948,120.3047524],travelBearing:340,bearing:340},
   'kaixuan-times-junction':{route:'harbor-108',name:'時代大道・西側行穿線',coordinates:[22.5985266,120.3136682],travelBearing:145,bearing:145},
   'kaixuan-ground':{route:'harbor-108',name:'凱旋站・1 號出口前庭',coordinates:[22.5960374,120.3153795],travelBearing:145,bearing:325},
   'times-avenue':{route:'harbor-108',name:'時代大道・南側往中華五路',coordinates:[22.5976756,120.3120182],travelBearing:250,bearing:250},
@@ -167,7 +167,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=curb25'));({mappedSurroundings}=await import('./preview-surroundings.js?v=curb25'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=jamb9b'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=c5street26'));({mappedSurroundings}=await import('./preview-surroundings.js?v=c5street26'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=jamb9b'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -925,6 +925,14 @@ export function mountPreview(data,route,sectionId){
       for(let i=Math.max(0,chunk-2);i<=Math.min(Math.floor((points.length-2)/16),chunk+2);i++)if(!chunks.has(i))build(i);
     }
     mapped.update(p);structures.update(p);city?.center(p.x,p.z);
+    // Northbound from Shidai the logistics frontage is visible across
+    // the open tram corridor. Fade to the usual range on side streets.
+    if(greenway){
+      const along=(1620.405-p.z)*.94+(1513.922-p.x)*.341;
+      const across=(p.x-1513.922)*.94-(p.z-1620.405)*.341;
+      const lift=90*clamp(Math.min((along+80)/70,(310-along)/160,(70-Math.abs(across))/48),0,1);
+      scene.fog.near=100+lift;scene.fog.far=280+lift;
+    }
     // Cache the near shadow map between route cells. Camera pans and paused
     // frames reuse the static street shadows without a second geometry pass.
     const sx=Math.round(p.x/5)*5,sz=Math.round(p.z/5)*5;
