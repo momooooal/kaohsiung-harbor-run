@@ -50,24 +50,7 @@ export function southDetails({nearby,key,group,panel,beam,P}){
   const visible=p=>nearby.has(key(...p));
   const post=(p,base,top,radius,color)=>beam(P(p,base),P(p,top),radius,color);
   const bar=(a,b,y,r,c)=>beam(P(a,y),P(b,y),r,c);
-  function face(p,toward,y,width,height,text,vertical=false){
-    if(typeof document==='undefined')return;
-    const canvas=document.createElement('canvas');
-    canvas.width=vertical?128:512;canvas.height=vertical?512:144;
-    const ctx=canvas.getContext('2d');if(!ctx)return;
-    ctx.fillStyle='#116447';ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.strokeStyle='#eaece5';ctx.lineWidth=4;
-    ctx.strokeRect(5,5,canvas.width-10,canvas.height-10);
-    ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.font='bold 86px sans-serif';
-    if(vertical)[...text].forEach((c,i)=>ctx.fillText(c,64,70+122*i));
-    else ctx.fillText(text,256,72,462);
-    const map=new THREE.CanvasTexture(canvas);map.encoding=THREE.sRGBEncoding;
-    const material=new THREE.MeshBasicMaterial({map,toneMapped:false});
-    material.addEventListener('dispose',()=>map.dispose());
-    const sign=new THREE.Mesh(new THREE.PlaneGeometry(width,height),material);
-    sign.position.copy(P(p,y));sign.lookAt(P(toward,y));group(...p).add(sign);
-  }
+  const face=(...args)=>wayfinding({group,P},...args);
   function mast(at,s,r,arm,name,vertical=false){
     if(!visible(at(s,r)))return;
     const p=at(s,r),side=Math.sign(arm),tip=r+arm;
@@ -191,6 +174,38 @@ export function southDetails({nearby,key,group,panel,beam,P}){
     }
   }
   for(const [a,b] of [[7,28],[32,59],[64,91],[243,264],[269,293],[298,335]])hedge(mall,a,b,9.72,.42);
+  const {car,scooter}=parkedVehicles({nearby,key,panel,beam,P});
+  // The school-side bays face across the diagonal apron; station rows face
+  // inland. Use the individual widths of the painted parking modules.
+  for(const [across,indices] of [[1.525,[0,1,3,8,9]],[7.46,[1,2,4,7]],[9.49,[0,1,3,4]],[15.5,[3,4,6]]]){
+    for(const i of indices){
+      const d=1.915+i*1.03,polarity=across>8?-1:1;
+      scooter((x,y)=>z(151.4+across+polarity*x-.283*d,4.65+d+polarity*y),.132,i+Math.floor(across));
+    }
+  }
+  for(const [start,end,indices] of [[109,119,[2,3,4,6]],[123,143,[5,6,8,15]],
+      [150,162,[0,1,3,4,6]],[168,183,[1,5,6]],[189,202,[2,5,6]],[208,219,[1,2]],[226,234,[2,3]]]){
+    const width=(end-start)/Math.round((end-start)/1.14);
+    for(const i of indices){
+      const s=start+(i+.5)*width;
+      scooter((x,y)=>k(s-y,47.86+x),.08,i+start);
+    }
+  }
+  // The long axis of the last car park meets Zhonghua obliquely. Keep
+  // vehicles within the existing marked bays and leave drive aisles open.
+  for(const [start,r,indices] of [[6.25,-17.71,[0,2,3,6,11,12,14,23,38,39,41,46,52]],
+      [22.25,-28.9,[0,2,3,8]],[81.25,-28.9,[0,3,4]],[186.25,-14.5,[1,4,6,7,14,15,21]],
+      [254.75,-14.5,[1,3,4,5,11,13]]]){
+    const sign=r<-20?-1:1;
+    for(const i of indices)car((x,y)=>avenue(start+i*2.5-sign*y,r+sign*x),i+Math.floor(start));
+  }
+  for(const i of [2,5,6,11,12,13,16,18])car((x,y)=>avenue(476.6+2.9*i+.549*x-.836*y,-16.57+.836*x+.549*y),i,.062);
+  for(const i of [1,2,5,7,17,18,31,32,33,59,60,67,91,97,109,112])car((x,y)=>mall(7.4+i*2.8-y,49.7+x),i);
+}
+
+export function parkedVehicles({nearby,key,panel,beam,P}){
+  const visible=p=>nearby.has(key(...p));
+  const bar=(a,b,y,r,c)=>beam(P(a,y),P(b,y),r,c);
   // Fill individual marked bays, never the walking strip. Wheels, hubs,
   // inclined forks and mirrors use the same local batches as street fixtures.
   const paint=[0x596574,0xc8c9bf,0x265077,0xf1eee6,0x323b3d,0x8d3b32,0x383b47];
@@ -217,24 +232,6 @@ export function southDetails({nearby,key,group,panel,beam,P}){
       bar(p,at(.41,dir*.33),base+1.215,.076,black);
     }
   }
-  // The school-side bays face across the diagonal apron; station rows face
-  // inland. Use the individual widths of the painted parking modules.
-  for(const [across,indices] of [[1.525,[0,1,3,8,9]],[7.46,[1,2,4,7]],[9.49,[0,1,3,4]],[15.5,[3,4,6]]]){
-    for(const i of indices){
-      const d=1.915+i*1.03,polarity=across>8?-1:1;
-      scooter((x,y)=>z(151.4+across+polarity*x-.283*d,4.65+d+polarity*y),.132,i+Math.floor(across));
-    }
-  }
-  for(const [start,end,indices] of [[109,119,[2,3,4,6]],[123,143,[5,6,8,15]],
-      [150,162,[0,1,3,4,6]],[168,183,[1,5,6]],[189,202,[2,5,6]],[208,219,[1,2]],[226,234,[2,3]]]){
-    const width=(end-start)/Math.round((end-start)/1.14);
-    for(const i of indices){
-      const s=start+(i+.5)*width;
-      scooter((x,y)=>k(s-y,47.86+x),.08,i+start);
-    }
-  }
-  // The long axis of the last car park meets Zhonghua obliquely. Keep
-  // vehicles within the existing marked bays and leave drive aisles open.
   function car(at,i,ground=.058){
     if(!visible(at(0,0)))return;
     const colour=paint[i%paint.length],high=i%3===0;
@@ -253,12 +250,24 @@ export function southDetails({nearby,key,group,panel,beam,P}){
       panel(at(2,.48*side),at(2,.78*side),ground+.68,.138,.07,0xeae9d9);
     }
   }
-  for(const [start,r,indices] of [[6.25,-17.71,[0,2,3,6,11,12,14,23,38,39,41,46,52]],
-      [22.25,-28.9,[0,2,3,8]],[81.25,-28.9,[0,3,4]],[186.25,-14.5,[1,4,6,7,14,15,21]],
-      [254.75,-14.5,[1,3,4,5,11,13]]]){
-    const sign=r<-20?-1:1;
-    for(const i of indices)car((x,y)=>avenue(start+i*2.5-sign*y,r+sign*x),i+Math.floor(start));
-  }
-  for(const i of [2,5,6,11,12,13,16,18])car((x,y)=>avenue(476.6+2.9*i+.549*x-.836*y,-16.57+.836*x+.549*y),i,.062);
-  for(const i of [1,2,5,7,17,18,31,32,33,59,60,67,91,97,109,112])car((x,y)=>mall(7.4+i*2.8-y,49.7+x),i);
+  return {car,scooter};
+}
+
+export function wayfinding({group,P},p,toward,y,width,height,text,vertical=false){
+  if(typeof document==='undefined')return;
+  const canvas=document.createElement('canvas');
+  canvas.width=vertical?128:512;canvas.height=vertical?512:144;
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  ctx.fillStyle='#116447';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.strokeStyle='#eaece5';ctx.lineWidth=4;
+  ctx.strokeRect(5,5,canvas.width-10,canvas.height-10);
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='bold 86px sans-serif';
+  if(vertical)[...text].forEach((c,i)=>ctx.fillText(c,64,70+122*i));
+  else ctx.fillText(text,256,72,462);
+  const map=new THREE.CanvasTexture(canvas);map.encoding=THREE.sRGBEncoding;
+  const material=new THREE.MeshBasicMaterial({map,toneMapped:false});
+  material.addEventListener('dispose',()=>map.dispose());
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(width,height),material);
+  sign.position.copy(P(p,y));sign.lookAt(P(toward,y));group(...p).add(sign);
 }

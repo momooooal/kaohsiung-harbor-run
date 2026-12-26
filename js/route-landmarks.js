@@ -1,6 +1,7 @@
+import {bayDetails} from './harbor-bay-details.js?v=bay26';
 import {westDetails} from './harbor-west-details.js?v=wharf26';
 import {quayDetails} from './harbor-quay-details.js?v=wharf26';
-import {southDetails} from './harbor-south-details.js?v=south26';
+import {southDetails} from './harbor-south-details.js?v=bay26';
 import {bridgeDetails} from './chenggong-bridge-detail.js?v=c5street26';
 import {shidaiObjects} from './chenggong-junction.js?v=c5street26';
 import {whaleAprons} from './whale-aprons.js';
@@ -255,6 +256,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     if(harbor){
       const kit={nearby,key,group,panel,beam,P,tree,slab};
       southDetails(kit);
+      bayDetails(kit);
       quayDetails(kit);
       westDetails(kit);
     }
