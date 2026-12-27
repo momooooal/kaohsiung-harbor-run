@@ -1,4 +1,4 @@
-import {serviceOverlay} from './service-overlay.js?v=o1walk27';
+import {serviceOverlay} from './service-overlay.js?v=services27d';
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
@@ -76,19 +76,42 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     const doors=walk?[walk.join,walk.points.at(-1)]:p.poiId==='kaixuan'?portals:[];
     places.push({p,point,marker,resource,services,walk,doors,interactionRadius,name:p.poiId==='kaixuan'?'捷運凱旋站':guide&&p.poiId==='hamasen'?'捷運哈瑪星站 O1':names[p.poiId]||p.name});
   }
-  const overlay=guide?serviceOverlay({places,stage,dialog,visit,focusStage,guide}):null;
+  const overlay=guide?serviceOverlay({places,stage,dialog,visit,focusStage,guide,stationChoice}):null;
+  // Central Park has no reminder overlay. Offer the same service lookup
+  // without adding station paths or new POIs to its route data.
+  let lookup;
+  if(viewConcourse){
+    lookup=document.createElement('select');
+    lookup.setAttribute('aria-label','沿途服務資訊');
+    lookup.add(new Option('沿途服務資訊',''));
+    for(const place of places)lookup.add(new Option(place.name,place.p.poiId));
+    for(const [id,label] of [['r8','捷運三多商圈站 R8'],['r9','捷運中央公園站 R9']]){
+      if(!places.some(o=>o.p.poiId===id))lookup.add(new Option(label,id));
+    }
+    lookup.onchange=()=>{
+      const id=lookup.value;lookup.value='';
+      const place=places.find(o=>o.p.poiId===id);
+      if(place)visit(place,true);
+      else if(id)stationChoice?.(id)?.open();
+    };
+    document.getElementById('preview-reset').parentElement.append(lookup);
+  }
+  const o1=document.getElementById('o1-start')?.closest('.o1-entry');
+  if(o1)menu.before(o1);
   const escBoard = () => {dialog.close();};
   const closeButton=dialog.querySelector('.visit-close'),closeLabel=closeButton.textContent;
   closeButton.onclick = escBoard;
   // close fires asynchronously. Do not clear a movement key that was
   // already pressed after the player returned focus to the scene.
-  dialog.onclose = () => { if(document.activeElement!==stage)focusStage(); };
+  dialog.onclose = () => { if(!document.querySelector('.metro-chooser[open]')&&document.activeElement!==stage)focusStage(); };
   let nearby = [], signature = '', priorTip = '',currentMode,arrived=null;
   const mallPlan='https://www.dreammall.com.tw/files/FLOORGUIDE/202307_1F.png';
   const mallAccess='https://www.dreammall.com.tw/static/web/styles/img/service.webp';
-  function visit(place) {
-    if (!overlay&&!nearby.includes(place)&&!(viewConcourse&&place.p.poiId==='r9')) return;
+  function visit(place,viaLookup=false) {
+    if (!viaLookup&&!overlay&&!nearby.includes(place)&&!(viewConcourse&&place.p.poiId==='r9')) return;
     const {p,resource,services,name} = place;
+    const choice=stationChoice?.(p.poiId);
+    if(o1)o1.hidden=p.poiId!=='hamasen'||!!arrived;
     dialog.querySelector('h3').textContent = name;
     const entrance=resource.display?.entrance || p.address || '';
     const antai=place.walk?.id==='antai-wc',museum=place.walk?.id==='hakka';
@@ -162,7 +185,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
         }
         if(guide&&s.type==='storage'&&s.fee&&!s.visitorAdvice&&!s.publicNote)
           reply.textContent=[s.restrictions,s.fee].filter(Boolean).join(' · ');
-        if(p.poiId==='kaixuan'&&s.type==='toilet'&&enterStation){
+        if(!choice&&p.poiId==='kaixuan'&&s.type==='toilet'&&enterStation){
           if(currentMode==='bike'){
             reply.append(' 請先在站外停車。');
           }else if(currentMode==='wheelchair'){
@@ -210,7 +233,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       note.append(document.createElement('br'),other);
       panel.append(route,note);reply.after(panel);
     }
-    if(p.poiId==='shihjia'&&enterStation){
+    if(!choice&&p.poiId==='shihjia'&&enterStation){
       const panel=document.createElement('details'),summary=document.createElement('summary');
       const intro=document.createElement('p');
       panel.className='station-preview';
@@ -232,7 +255,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       }
       reply.after(panel);
     }
-    if(p.poiId==='r9'&&viewConcourse){
+    if(!choice&&p.poiId==='r9'&&viewConcourse){
       const panel=document.createElement('details'),summary=document.createElement('summary');
       const intro=document.createElement('p'),button=document.createElement('button');
       panel.className='station-preview';
@@ -254,7 +277,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       }
       panel.append(intro,button);reply.after(panel);
     }
-    if(place.walk&&!place.walk.serviceOnly&&arrived!==p.poiId&&!overlay){
+    if(place.walk&&!place.walk.serviceOnly&&arrived!==p.poiId&&!overlay&&nearby.includes(place)){
       const details=document.createElement('details'),heading=document.createElement('summary');
       const explanation=document.createElement('p'),go=document.createElement('button');
       heading.textContent='入口導引';go.type='button';go.className='btn dark';
@@ -265,7 +288,6 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     }
     overlay?.decorate(place);
     dialog.querySelector('.metro-option')?.remove();
-    const choice=stationChoice?.(p.poiId);
     if(choice){
       const enter=document.createElement('button');
       enter.type='button';enter.className='btn dark metro-option';enter.textContent=choice.text;
@@ -273,6 +295,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       menu.before(enter);
     }
     if (!dialog.open) dialog.showModal();
+    dialog.scrollTop=0;
   }
   function update(position,mode,closest,camera,items=[]) {
     currentMode=mode;
@@ -327,6 +350,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
   }
   function setVisiting(inside){
     arrived=null;signature=null;
+    if(lookup)lookup.disabled=inside;
     host.hidden=inside;tips.hidden=inside;
     if(inside&&!overlay)for(const place of places)place.marker.visible=false;
   }
@@ -350,7 +374,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     if(place)visit(place);
   }
   return {update,pick,setVisiting,atEntrance,openStationCard,overlay,dispose(){
-    overlay?.dispose();
+    lookup?.remove();overlay?.dispose();
     host.hidden=false;tips.hidden=false;
     dialog.onclose=null;if(dialog.open)dialog.close();host.replaceChildren();
     for(const p of places)if(p.marker)scene.remove(p.marker);

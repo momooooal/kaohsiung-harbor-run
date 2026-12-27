@@ -70,7 +70,7 @@ function makeButton(label,action,kind=''){
 
 // All controls live with the original canvas, also in fullscreen. Buttons
 // deliberately do not feed pointer drags into the camera.
-export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
+export function serviceOverlay({places,stage,dialog,visit,focusStage,guide,stationChoice}){
   const signals=new AbortController(),opts={signal:signals.signal};
   const shell=document.createElement('div'),moves=stage.nextElementSibling;
   shell.className='run-screen';stage.before(shell);shell.append(stage,moves);
@@ -100,7 +100,7 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
   const signMap=new Map();
   let options=new Map(),reading=null,mode,selection='',phase='',activeId=null;
   const info=makeButton('查看服務資訊',()=>open(reading),'note-link');
-  const go=makeButton('帶我過去',()=>start(reading),'note-go');
+  const go=makeButton('帶我過去',()=>stationChoice?.(reading)?open(reading):start(reading),'note-go');
   const skip=makeButton('先繼續跑',()=>{
     state.dismiss(reading);hideCard();focusStage();
   },'note-skip');
@@ -138,6 +138,7 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
     get('.note-body strong').textContent=place.name;
     get('.service-tags').innerHTML=badges(types);
     get('.note-body p').textContent=essentials(place,mode,gate);
+    go.textContent=stationChoice?.(id)?'查看站內服務':'帶我過去';
     back.hidden=!atDoor;skip.hidden=go.hidden=atDoor;
     enter.hidden=!atDoor||!['R6','R7','O1'].includes(gate?.station)||['bike','wheelchair'].includes(mode);
     enter.textContent=gate?.station==='O1'?'進站找置物櫃':gate?.station==='R6'?'進站找廁所':'進站找服務';
@@ -232,7 +233,7 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide}){
   function decorate(place){
     const id=place.p.poiId;
     launch.dataset.id=id;launch.textContent='帶我過去';
-    launch.hidden=!!activeId||!options.has(id);
+    launch.hidden=!!activeId||!options.has(id)||!!stationChoice?.(id);
     const pin=place.p.poiId==='aozihdi'?place.p.exits?.find(e=>String(e.number)==='1'):null;
     const exit=stationExitById.get(options.get(id)?.gate.exitId);
     const gate=options.get(id)?.gate;

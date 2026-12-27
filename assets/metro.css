@@ -21,3 +21,25 @@
 }
 @media(max-height:480px){.metro-panel{margin:2px 0}.metro-hud{font-size:12px;padding:5px}.metro-details{max-height:64px;overflow:auto}}
 .metro-option{margin:.4rem 0 .65rem}
+.metro-panel[hidden],.o1-entry[hidden]{display:none!important}
+#service-visit .o1-entry{padding:.6rem;background:#edf7f5;border-radius:12px}
+#service-visit .o1-entry select{max-width:100%}
+.metro-chooser{width:min(400px,94vw);max-height:90dvh;border:none;padding:0;border-radius:18px;color:#103955;box-shadow:0 20px 80px #08233755}
+.metro-chooser::backdrop{background:#071f36a8}
+.metro-chooser form{display:grid;gap:14px;margin:0;padding:clamp(14px,4vw,22px)}
+.metro-chooser header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.metro-chooser h3,.metro-chooser p{margin:0}
+.metro-chooser h3{font-size:1.14rem;line-height:1.5}
+.metro-chooser fieldset{min-width:0;padding:0;border:0;margin:0}
+.metro-chooser label,.metro-chooser legend{font-size:.91rem;font-weight:700;min-width:0;padding:0}
+.metro-chooser .metro-purposes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}
+.metro-chooser button,.metro-chooser select{border:1px solid #abc4cc;background:white;border-radius:10px;color:#123a4d;padding:7px 9px;font:inherit;font-size:1rem;min-height:44px;cursor:pointer}
+.metro-chooser select{display:block;width:100%;margin-top:5px;font-weight:400}
+.metro-chooser button[aria-pressed=true]{background:#e0f6ed;color:#005449;border:2px solid #09786d;font-weight:700}
+.metro-chooser p{font-size:.91rem;line-height:1.55}
+.metro-chooser #metro-enter{background:#09665f;border-color:#09665f;color:white;font-weight:700}
+.metro-chooser :focus-visible{outline:3px solid #de8222;outline-offset:2px}
+@media(max-width:660px){
+ .metro-pick label{flex-basis:100%}
+ .metro-pick button{flex:auto;min-height:40px}
+}

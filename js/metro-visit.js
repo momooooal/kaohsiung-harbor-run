@@ -43,8 +43,9 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
   const codes=stationRoutes[home];if(!codes)return;
   const plans=codes.map(makePlan);
   const panel=document.createElement('section');panel.className='metro-panel';
-  panel.innerHTML='<div class="metro-start"><label>捷運站導覽<select id="metro-entry" aria-label="從哪個出口外出發"><option value="">選擇出發入口</option></select></label><button type="button" class="metro-near" hidden></button></div>'+
-    '<div class="metro-pick" hidden><label>前往<select id="metro-target"></select></label><button type="button" id="metro-guide">帶我過去</button><button type="button" id="metro-free">自由走動</button></div>';
+  panel.hidden=true;
+  panel.innerHTML='<div class="metro-start"><button type="button" class="metro-near" hidden></button></div>'+
+    '<div class="metro-pick" hidden><label>前往<select id="metro-target"></select></label><button type="button" id="metro-guide">帶我過去</button><button type="button" id="metro-free">自由走動</button><button type="button" id="metro-back">回主線</button></div>';
   const shell=stage.closest('.run-screen')||stage;
   if(shell===stage)stage.before(panel);else shell.prepend(panel);
   const hud=document.createElement('div');hud.className='metro-hud';hud.hidden=true;
@@ -53,25 +54,40 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
   hud.addEventListener('pointerdown',e=>e.stopPropagation());
   const details=document.createElement('div');details.className='metro-details';details.hidden=true;
   (stage.nextElementSibling||shell).after(details);
+  // Keep station-only controls out of the route toolbar, even in fullscreen.
+  const picker=document.createElement('dialog');
+  picker.className='metro-chooser';picker.setAttribute('aria-labelledby','metro-title');
+  picker.innerHTML=`<form method="dialog">
+    <header><h3 id="metro-title"></h3><button aria-label="關閉站內服務" value="cancel">關閉</button></header>
+    <label>從哪裡出發<select id="metro-entry"></select></label>
+    <fieldset><legend>想去哪裡？</legend><div class="metro-purposes">
+      <button type="button" data-purpose="toilet">找廁所</button>
+      <button type="button" data-purpose="locker">找置物櫃</button>
+      <button type="button" data-purpose="lift">使用電梯</button>
+      <button type="button" data-purpose="street">選擇出口</button>
+    </div></fieldset>
+    <label>目的地<select id="metro-destination"></select></label>
+    <p id="metro-note" role="status"></p>
+    <button type="button" id="metro-enter">開始引導</button>
+  </form>`;
+  panel.after(picker);
+  const places=el('metro-destination'),note=el('metro-note');
   const output=el('preview-position'),access=el('preview-access'),entry=el('metro-entry'),target=el('metro-target');
   const near=panel.querySelector('.metro-near'),pick=panel.querySelector('.metro-pick'),action=el('metro-act');
   let tip;const offered=new Set();
   let walk,plan,room,lift,player,heading,elapsed=0,step=0,lastInfo='',nearby,returnTarget;
   const exteriors=plans.map(p=>{
     const ext=metroExterior(p,THREE);scene.add(ext.group);
-    const group=document.createElement('optgroup');group.label=p.code+' '+p.name+'站';
-    for(const n of Object.keys(p.info)){
-      group.append(new Option(group.label+'・'+n+' 號出口'+(p.lifts[n]?'（有電梯）':''),p.code+'-'+n));
-    }
-    entry.append(group);return ext;
+    return ext;
   });
+  const lookup=document.querySelector('select[aria-label="沿途服務資訊"]');
   const disabledBefore=new Map();
-  const controls=['preview-mode','preview-travel','preview-guides','o1-start','preview-spur'].map(el).filter(Boolean);
+  const controls=['preview-mode','preview-travel','preview-guides','preview-stop','preview-reset','o1-start','preview-spur'].map(el).concat(lookup).filter(Boolean);
   function stop(){
     if(!walk)return;
     if(player){scene.add(player);player.visible=true;}
     lift.dispose();room.dispose();setMetroReplacement(scene,plan.code,false);
-    panel.firstElementChild.hidden=false;pick.hidden=hud.hidden=details.hidden=true;stage.classList.remove('in-metro');
+    panel.hidden=near.hidden=true;panel.firstElementChild.hidden=false;pick.hidden=hud.hidden=details.hidden=true;stage.classList.remove('in-metro');
     controls.forEach(b=>b.disabled=disabledBefore.get(b));
     for(const k of ['station','metroAt','metroGoal','metroStep','metroMeters','level','metroPose'])delete output.dataset[k];
     mini.canvas.setAttribute('aria-label','路徑與面向');
@@ -93,9 +109,62 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
     const code={r8:'R8',r9:'R9',aozihdi:'R13',kaixuan:'R6',shihjia:'R7'}[id];
     const base=plans.find(p=>p.code===code);
     if(walk||!base)return;
-    if(nearby?.[0]===code)return {text:'進站找廁所、置物櫃與出口',open:()=>nearby?.[0]===code&&start(code,nearby[1],true)};
-    const entry=base.joins.find(k=>!stepFree(modeOf())||base.lifts[k])||Object.keys(base.lifts)[0];
-    return {text:'從 '+entry+' 號出口外開始站內導覽',open:()=>start(code,entry)};
+    return {text:'查看站內服務',open:()=>offer(base)};
+  }
+  function offer(base){
+    if(walk||!base||picker.open)return false;
+    const {code,lifts,info,targets,nodes}=base;
+    const wheel=stepFree(modeOf()),local=nearby?.[0]===code&&nearby[1];
+    const allowed=n=>!wheel||!!lifts[n];
+    const entrances=Object.keys(info);
+    const preferred=base.joins.find(allowed)||entrances.find(allowed);
+    el('metro-title').textContent=code+' '+base.name+'站・站內服務';
+    entry.replaceChildren();
+    if(local)entry.add(new Option('目前位置・'+local+' 號出口附近','here'));
+    for(const n of entrances){
+      const opt=new Option(n+' 號出口外'+(lifts[n]?'（有電梯）':''),code+'-'+n);
+      opt.disabled=!allowed(n);entry.add(opt);
+    }
+    entry.value=local?'here':code+'-'+preferred;
+    function describe(){
+      const here=entry.value==='here',lift=lifts[nodes[places.value]?.lift];
+      const alert=lift?.key==='P'?'月台電梯位於付費區，須通過閘門。':
+        wheel?'無階動線請走 '+entrances.filter(n=>lifts[n]).join('、')+' 號出口電梯。':
+        modeOf()==='bike'?'請在站外停車，進站後改用步行。':'';
+      note.textContent=(here?'從跑步路線走到入口，回程接回原處。':'從指定出口外預覽，回程沿站外通道接回跑線。')+alert;
+      el('metro-enter').textContent=here?'從這裡出發':'從入口外預覽';
+    }
+    function choose(kind){
+      for(const b of picker.querySelectorAll('[data-purpose]'))b.setAttribute('aria-pressed',String(b.dataset.purpose===kind));
+      places.replaceChildren();
+      if(kind==='lift'){
+        for(const l of Object.values(lifts)){
+          // Select a waiting area, never a cabin or a floor that this lift skips.
+          places.add(new Option(label(l.u.id,base)+(l.key==='P'?'（需驗票）':''),l.u.id));
+        }
+        const n=entry.value==='here'?local:entry.value.split('-')[1];
+        if(lifts[n])places.value=lifts[n].u.id;
+      }else{
+        for(const id of targets.filter(id=>nodes[id].type===kind)){
+          const street=kind==='street',n=id.slice(6);
+          const opt=new Option(label(id,base),street?entrance(base,n,wheel):id);
+          if(street&&!allowed(n)){opt.disabled=true;opt.textContent+='（無地面電梯）';}
+          places.add(opt);
+        }
+        places.selectedIndex=[...places.options].findIndex(o=>!o.disabled);
+      }
+      describe();
+    }
+    picker.querySelectorAll('[data-purpose]').forEach(b=>b.onclick=()=>choose(b.dataset.purpose));
+    places.onchange=describe;
+    entry.onchange=()=>picker.querySelector('[data-purpose="lift"][aria-pressed="true"]')?choose('lift'):describe();
+    el('metro-enter').onclick=()=>{
+      const here=entry.value==='here',n=here?local:entry.value.split('-')[1];
+      if(here&&(nearby?.[0]!==code||nearby[1]!==n)){note.textContent='已離開入口，請重新選擇出發位置。';return;}
+      if(places.value&&start(code,n,here,places.value)){picker.close();focus();}
+      else note.textContent='請先結束目前的導引，再選擇入口。';
+    };
+    choose('toilet');picker.showModal();return true;
   }
   function start(code,n,fromRoad=false,goal='wc'){
     if(walk)return;
@@ -113,7 +182,7 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
     walk=navigator(plan,start,modeOf());
     room=buildRoom(plan,THREE);lift=liftModels(THREE,room.room,walk.cars);
     setMetroReplacement(scene,code,true);
-    entry.value='';panel.firstElementChild.hidden=true;pick.hidden=hud.hidden=false;stage.classList.add('in-metro');
+    panel.hidden=false;panel.firstElementChild.hidden=true;pick.hidden=hud.hidden=false;stage.classList.add('in-metro');
     controls.forEach(b=>{disabledBefore.set(b,b.disabled);b.disabled=true;});
     output.dataset.station=code;mini.canvas.setAttribute('aria-label',plan.name+'站當層動線');
     target.replaceChildren();
@@ -129,8 +198,8 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
     guide(goal);
     stage.scrollIntoView({block:'center',behavior:'instant'});return true;
   }
-  entry.onchange=()=>{if(entry.value)start(...entry.value.split('-'));};
-  near.onclick=()=>{if(nearby)start(...nearby,true);};
+  near.onclick=()=>{if(nearby)offer(plans.find(p=>p.code===nearby[0]));};
+  el('metro-back').onclick=()=>guide(returnTarget);
   el('metro-guide').onclick=()=>guide(target.value);
   target.onchange=()=>guide(target.value);
   el('metro-free').onclick=()=>{walk.toggle();el('metro-free').textContent=walk.free?'繼續引導':'自由走動';focus();redraw();};
@@ -154,12 +223,11 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
       if(stepFree(mode)&&!pl.lifts[n]&&!pl.accessibleJoin?.[n])continue;
       const d=dist(p,pl.anchors?.[n]||pl.nodes[connection(pl,n,stepFree(mode))]);if(d<gap&&d<(pl.nearRadius?.[n]||10)){gap=d;nearby=[pl.code,n];}
     }
-    near.hidden=!nearby;
-    if(nearby)near.textContent='進入'+stations[nearby[0]]+'站・找廁所與置物櫃';
-    for(const o of entry.options){
-      if(!o.value)continue;
-      const [code,n]=o.value.split('-');
-      o.disabled=stepFree(mode)&&!plans.find(p=>p.code===code).lifts[n];
+    const hiddenPrompt=!nearby||el('preview-reminders')?.checked===false;
+    if(panel.hidden!==hiddenPrompt)panel.hidden=near.hidden=hiddenPrompt;
+    if(nearby){
+      const text=stations[nearby[0]]+'站・查看站內服務';
+      if(near.textContent!==text)near.textContent=text;
     }
   }
   function show(p,mode){
@@ -277,7 +345,7 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
     }else renderer.render(world,camera);
   }
   const direct=/^metro-(r\d+)-(\d)$/.exec(sectionId||'');
-  return {get active(){return !!walk;},start,update,render,stop,plans,stationChoice,
+  return {get active(){return !!walk;},get choosing(){return picker.open;},start,update,render,stop,plans,stationChoice,
     openDirect(){if(direct)start(direct[1].toUpperCase(),direct[2]);},
-    dispose(){stop();for(const e of exteriors){scene.remove(e.group);e.dispose();}hud.remove();panel.remove();details.remove();}};
+    dispose(){stop();for(const e of exteriors){scene.remove(e.group);e.dispose();}hud.remove();picker.remove();panel.remove();details.remove();}};
 }

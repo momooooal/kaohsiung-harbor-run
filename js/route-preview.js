@@ -9,8 +9,8 @@ import {harborStartSurface} from './harbor-start-surface.js?v=run-music';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
 import {nearbyWalks} from './nearby-walks.js';
 import {heartApproaches,harborApproaches,addStationGates,serviceGates,gatesInReach} from './service-paths.js?v=sill9c';
-import {serviceArrows} from './service-overlay.js?v=o1walk27';
-import {harborServices, endpointActions} from './harbor-services.js?v=metro27b';
+import {serviceArrows} from './service-overlay.js?v=services27d';
+import {harborServices, endpointActions} from './harbor-services.js?v=services27d';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=r13dec16';
@@ -35,7 +35,7 @@ export function previewPage(data,route){
  const itinerary=harbor?['中山三路・獅甲站外','凱旋站 3 號出口','時代大道南側','高雄展覽館',
    '總圖','泓荒之力折返','新光路北側','光榮碼頭','高流','駁二','鼓山輪渡站','西子灣隧道口','哈瑪星站 2 號出口']:
    recordingRoute?['凹子底站北側','博愛橋西側','西湖南岸','盤花公園','願景橋南端折返','西湖景觀橋','東西湖跨路拱橋','博愛橋東側','忠言路口']:route.stopIds.map(id=>names.get(id));
- return `<section class="wrap page-body"><h1>3D 路線探索</h1><label>選擇路線 <select id="preview-route">${data.routes.map(r=>`<option value="${r.variantId}" ${r===route?'selected':''}>${r.name}</option>`).join('')}</select></label><h2>${heading}</h2><p>${summary}</p><p>場景供路線預覽，實際通行請依現場指示。騎乘與無障礙條件請在出發前確認。</p><button class="btn dark" id="preview-start">開始探索</button> <a href="#/run/${route.variantId}">查看路線與資源</a><div class="run-actions">${endpointActions(data,route,endpoints)}</div><output id="preview-error" role="status"></output><section id="preview-controls" hidden><div class="run-actions"><label>移動方式 <select id="preview-mode">${Object.entries(MODES).map(([id,m])=>`<option value="${id}">${m.name}</option>`).join('')}</select></label><select aria-label="探索方式" id="preview-travel"><option>路線導覽</option><option>自由探索</option></select><button id="preview-camera">切換至第三人稱</button><button id="preview-pause">暫停</button><label>前往沿途地點 <select id="preview-stop"><option value="">選擇地點</option></select></label>${harbor?'':route.variantId==='heart-5'?'<label><input id="preview-spur" type="checkbox"> 延伸探索：過願景橋至北岸再返回</label>':''}<label>陰影 <select id="preview-quality"><option value="near">近景日照</option><option value="on">細緻</option><option value="off">關閉陰影</option></select></label><label><input type="checkbox" id="preview-guides"> 顯示地面導引</label><button id="preview-reset">回到起點</button></div>${harbor?'<div class="o1-entry"><label>哈瑪星站導覽 <select id="o1-start"><option value="">找置物櫃、轉輕軌</option><option value="run1">從 1 號出口外出發</option><option value="run2">從 2 號出口外出發</option><option value="platform">從捷運月台出發</option><option value="c14">從輕軌 C14 出發</option></select></label><span>↑ 順跑、↓ 逆跑。可在店家或車站附近點「互動」。</span></div>':''}<div id="preview-stage"  tabindex="0" aria-label="可用方向鍵移動的路線場景"><canvas id="preview-mini" width="150" height="110" aria-label="路徑與面向"></canvas></div><div class="run-actions" aria-label="移動控制">${['←','↑','↓','→'].map((t,i)=>`<button class="btn outline" data-move="${['a','w','s','d'][i]}">${t}</button>`).join('')}</div>${visitPanel}<p id="preview-access"></p><output id="preview-position"></output><small> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://github.com/momooooal/kaohsiung-harbor-run/blob/main/DATA-SOURCES.md">場景素材署名</a></small></section><h2>沿途經過</h2><p>${itinerary.join(' → ')}</p></section>`;
+ return `<section class="wrap page-body"><h1>3D 路線探索</h1><label>選擇路線 <select id="preview-route">${data.routes.map(r=>`<option value="${r.variantId}" ${r===route?'selected':''}>${r.name}</option>`).join('')}</select></label><h2>${heading}</h2><p>${summary}</p><p>場景供路線預覽，實際通行請依現場指示。騎乘與無障礙條件請在出發前確認。</p><button class="btn dark" id="preview-start">開始探索</button> <a href="#/run/${route.variantId}">查看路線與資源</a><div class="run-actions">${endpointActions(data,route,endpoints)}</div><output id="preview-error" role="status"></output><section id="preview-controls" hidden><div class="run-actions"><label>移動方式 <select id="preview-mode">${Object.entries(MODES).map(([id,m])=>`<option value="${id}">${m.name}</option>`).join('')}</select></label><select aria-label="探索方式" id="preview-travel"><option>路線導覽</option><option>自由探索</option></select><button id="preview-camera">切換至第三人稱</button><button id="preview-pause">暫停</button><label>前往沿途地點 <select id="preview-stop"><option value="">選擇地點</option></select></label>${harbor?'':route.variantId==='heart-5'?'<label><input id="preview-spur" type="checkbox"> 延伸探索：過願景橋至北岸再返回</label>':''}<label>陰影 <select id="preview-quality"><option value="near">近景日照</option><option value="on">細緻</option><option value="off">關閉陰影</option></select></label><label><input type="checkbox" id="preview-guides"> 顯示地面導引</label><button id="preview-reset">回到起點</button></div>${harbor?'<div class="o1-entry" hidden><label>哈瑪星站導覽 <select id="o1-start"><option value="">找置物櫃、轉輕軌</option><option value="run1">從 1 號出口外出發</option><option value="run2">從 2 號出口外出發</option><option value="platform">從捷運月台出發</option><option value="c14">從輕軌 C14 出發</option></select></label><span>↑ 順跑、↓ 逆跑。可在店家或車站附近點「互動」。</span></div>':''}<div id="preview-stage"  tabindex="0" aria-label="可用方向鍵移動的路線場景"><canvas id="preview-mini" width="150" height="110" aria-label="路徑與面向"></canvas></div><div class="run-actions" aria-label="移動控制">${['←','↑','↓','→'].map((t,i)=>`<button class="btn outline" data-move="${['a','w','s','d'][i]}">${t}</button>`).join('')}</div>${visitPanel}<p id="preview-access"></p><output id="preview-position"></output><small> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://github.com/momooooal/kaohsiung-harbor-run/blob/main/DATA-SOURCES.md">場景素材署名</a></small></section><h2>沿途經過</h2><p>${itinerary.join(' → ')}</p></section>`;
 }
 
 const waterfrontStarts={
@@ -152,7 +152,7 @@ export function mountPreview(data,route,sectionId){
      el('preview-start').textContent='哈瑪星站導覽・從'+start[o1Entry]+'出發';
    }else{
      jump.className='o1-link';
-     el('preview-start').after(jump);
+     el('o1-start').closest('.o1-entry').append(jump);
    }
  }
  let course=previewCourse(route);
@@ -718,7 +718,11 @@ export function mountPreview(data,route,sectionId){
   if(parkStation)add('r9','捷運中央公園站（五福路口附近）',nearestDistance(points,lengths,new THREE.Vector3(station.join[0],0,station.join[1])));
   visits.sort((a,b)=>a.order-b.order||Number(a.label.endsWith('（終點）'))-Number(b.label.endsWith('（終點）')));
   const byId=new Map(visits.map(v=>[v.id,v]));
-  for(const [i,v] of visits.entries()){
+  // Keep off-course station spurs addressable by old URLs, but offer
+  // them only under station services. Outdoor race stops remain selectable.
+  const stationSpurs=new Set(['kaixuan-exit-1','kaixuan-ground']);
+  const visibleStops=visits.filter(v=>!(harbor&&v.branch&&stationSpurs.has(v.id)));
+  for(const [i,v] of visibleStops.entries()){
     const option=new Option((i+1)+'. '+v.label,v.id);
     option.dataset.station=recorded?v.d:v.order;
     destination.add(option);
@@ -738,7 +742,6 @@ export function mountPreview(data,route,sectionId){
     relocate(visit.branch||!spurEnabled?visit.d:fullStation(visit.d),visit.bearing);
     destination.value=id;
     stage.focus({preventScroll:true});
-    if(id==='r9')services?.openStationCard();
   }
   destination.onchange=()=>depart(destination.value);
   const requestGuide=sectionId?.startsWith('guide-')?sectionId.slice(6):null;
@@ -798,7 +801,7 @@ export function mountPreview(data,route,sectionId){
       nearO1.hidden=true;hamasen.begin(start);pause(false);focusStage();
       stage.parentElement.scrollIntoView({block:'center',behavior:'instant'});
     };
-    starts.onchange=()=>{if(starts.value)startO1(starts.value);starts.value='';};
+    starts.onchange=()=>{if(starts.value){el('service-visit').close();startO1(starts.value);}starts.value='';};
     nearO1.onclick=()=>startO1(nearO1.dataset.start);
   }
   function setMode(value){
@@ -848,7 +851,7 @@ export function mountPreview(data,route,sectionId){
   // Menus release keyboard movement. Pointer controls retain individual captures.
   stage.addEventListener('blur',()=>keys.clear(),opt);
   window.addEventListener('keyup',e=>keys.delete(aliases[e.key]||e.key.toLowerCase()),opt);
-  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!el('service-visit')?.open)pause(true);},opt);
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))pause(true);},opt);
   window.addEventListener('blur',()=>pause(true),opt);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);},opt);
   stage.style.touchAction='none';
@@ -891,6 +894,9 @@ export function mountPreview(data,route,sectionId){
   function tick(now){
     frame=requestAnimationFrame(tick);
     const dt=paused?0:Math.min(metro?.active?.45:.06,Math.max(0,(now-last)/1000));last=now;
+    // A held movement key must not carry someone past the entrance
+    // while they read the facility card or choose a station service.
+    if(el('service-visit')?.open||metro?.choosing){keys.clear();return;}
     if(paused&&!dirty)return;dirty=false;
     let input=Number(keys.has('w'))-Number(keys.has('s'));
     if(metro?.active){
@@ -1091,7 +1097,7 @@ export function mountPreview(data,route,sectionId){
     else if(!visit)services?.update(p,mode,closest,camera,reminders?
       gatesInReach(gates.get(points),distance,facingSign,mode,accessible):[]);
     if(station)station.updateStreetModel(p);
-    metro?.update(p,mode,visit||trip||station?.active);
+    metro?.update(p,mode,visit||trip||station?.active||leadIn);
     shihjia?.updateStreetModel(p);
     if(visit){
       const status=el('preview-position');
@@ -1137,7 +1143,7 @@ export function mountPreview(data,route,sectionId){
   if(!nearbyScene){
     try{
       const {connection,stationReturn}=await import('./metro-plan.js?v=metro27c');
-      const {metroController}=await import('./metro-visit.js?v=metro27c');
+      const {metroController}=await import('./metro-visit.js?v=services27d');
       if(!active)return;
       metro=metroController({home,stage,scene,mini,sectionId,modeOf:()=>mode,redraw(){dirty=true;},
         focus(){pause(false);focusStage();look=pitch=0;},
@@ -1163,7 +1169,7 @@ export function mountPreview(data,route,sectionId){
           const d=nearestDistance(points,lengths,target);
           // The explicit start selector is a stop jump, like preview-stop.
           // An on-foot detour instead starts and ends at the saved position.
-          if(!fromRoad)relocate(d);
+          if(!fromRoad){relocate(d);destination.value='';}
           const p=poseAt(distance,offset).p;
           let prev=street;
           for(const [i,[x,z]] of [...approach,[p.x,p.z]].entries()){
@@ -1176,7 +1182,7 @@ export function mountPreview(data,route,sectionId){
           if(mode==='bike')setMode('walk');
           services?.setVisiting(true);arrows?.hide();if(nearO1)nearO1.hidden=true;
           for(const m of chunks.values())m.visible=false;
-          el('preview-position').dataset.distance=distance.toFixed(2);
+          if(!fromRoad)el('preview-position').dataset.distance=(heartRun?heartRun.progress(d):d).toFixed(2);
           return {plan,join:prev.id};
         }});
       metro?.openDirect();
