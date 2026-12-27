@@ -214,7 +214,7 @@ export function buildRoom(plan,THREE){
         }
         for(let j=l+1.21;j<h;j+=1.21)panel(j,H*.5,.074,.013,H-1,.016,0xb7b7b1);
         for(const y of [1.41,2.3])panel(m,y,.073,len,.014,.013,0xb5b4b0);
-        if(len>5.2)interior(code,{panel,m,len,l,h,position,rot,H,a,angle,f,at});
+        if(len>5.2&&!(code==='R7'&&(b.id==='wcHall'||b.id==='wc')))interior(code,{panel,m,len,l,h,position,rot,H,a,angle,f,at});
       }
     }
     for(const s of [-1,1]){
@@ -274,7 +274,22 @@ export function buildRoom(plan,THREE){
         }
       }
     }
-    if(code==='R7'&&a.y===-7&&d>6){
+    if(code==='R7'&&b.id==='wcHall'){
+      // Shihjia 01:52–02:00, 02:21–02:29. Brown flooring starts at
+      // the junction. Keep the centre and the turn clear for a chair.
+      box(0,.006,(d+2.88)/2,2*r-.13,.012,d-2.88,0xad9687);
+      for(let z=3;z<d;z+=1.2)box(0,.013,z,2*r-.17,.002,.009,0x755958);
+      for(const t of [5.4,9.6,13.36]){
+        box(r-.129,.424,t,.058,.203,.57,steel);
+        box(r-.162,.424,t,.022,.136,.49,0xffe097,true);
+      }
+      // The wall on the right when returning to the public hall.
+      box(r-.26,.84,3.89,.324,.152,.8,steel);
+      box(r-.26,.68,3.89,.25,.244,.71,trim);
+      box(r-.25,.921,3.83,.209,.021,.5,0x66737a);
+      box(r-.205,1.01,4.11,.052,.171,.057,steel);
+      sign(at(r-.126,3.9,1.57),angle-PI/2,.61,.26,'飲水','','#eff1f2','#24415d');
+    }else if(code==='R7'&&a.y===-7&&d>6){
       for(const s of [-1,1])box(s*(r-.44),.005,d*.5,.81,.01,d,0xbd8769);
     }
     if(e.kind==='gate')gates(f,box,H);
@@ -598,6 +613,72 @@ export function buildRoom(plan,THREE){
       }
     }
   }
+  // Public approach only. The pictograms are surface decals, not
+  // traversable cubicles or the claimed location of accessible stalls.
+  function restroomMark(p,rot,women){
+    const mat=canvas(women?'women':'men',128,304,c=>{
+      c.fillStyle='#ecebe6';c.fillRect(0,0,128,304);
+      c.fillStyle=women?'#c4336b':'#2161a1';
+      c.beginPath();c.arc(64,25,21,0,2*PI);c.fill();
+      c.lineWidth=14;c.lineCap='round';
+      c.strokeStyle=c.fillStyle;
+      for(const s of [-1,1]){
+        c.beginPath();c.moveTo(64+s*30,62);c.lineTo(64+s*(women?55:45),157);c.stroke();
+        c.beginPath();c.moveTo(64+s*14,165);c.lineTo(64+s*14,288);c.stroke();
+      }
+      c.beginPath();c.moveTo(34,55);c.lineTo(94,55);c.lineTo(women?110:94,194);
+      c.lineTo(women?18:34,194);c.fill();
+    });
+    const plane=new THREE.PlaneGeometry(.43,1.02),mesh=new THREE.Mesh(plane,mat);
+    geometries.add(plane);mesh.position.copy(p);mesh.rotation.y=rot;staticGroup.add(mesh);
+  }
+  function publicFoyer({at,d,angle},box,end){
+    const shihjia=code==='R7',front=angle+PI;
+    // The two bearings differ: ahead at R7, oblique on the right at R6.
+    const frontX=shihjia?0:-1.054;
+    const material=shihjia?0xad9687:0x84848a;
+    const from=shihjia?0:2.31;
+    box(0,.007,(from+end)/2,3.275,.014,end-from,material);
+    box(0,.015,from+.062,3.265,.006,.12,shihjia?0x906a5c:0x222427);
+    for(let z=from+.7;z<end;z+=.7)box(0,.015,z,3.19,.003,.008,0x74716e);
+    for(const x of [-1.05,-.35,.35,1.05])box(x,.015,(from+end)/2,.007,.003,end-from,0x74716e);
+    box(0,1.13,end,3.29,2.25,.16,0xedece8);
+    const base=shihjia?.67:.78;
+    box(0,base/2,end-.09,3.26,base,.038,F.base);
+    box(0,base,end-.11,3.26,.024,.028,steel);
+    restroomMark(at(frontX,end-.104,1.392),front,false);
+    const left=shihjia?2.63:3.46;
+    restroomMark(at(1.545,left,1.4),angle-PI/2,true);
+    // Only the lit reveal seen from the corridor, no invented interior.
+    function reveal(x,z,side){
+      const place=(across,up,inset,w,h,depth,color,lit=false)=>{
+        const p=side?at(x-inset,z+across,up):at(x+across,z-inset,up);
+        solid(p,w,h,depth,color,side?angle-PI/2:front,lit);
+      };
+      place(0,1.063,0,1.20,2.126,.052,0x49443f);
+      place(0,1.013,.034,1.076,2.026,.036,0xddcba5,true);
+      place(0,1.81,.059,1.074,.335,.007,0xffe6ad,true);
+      place(0,.112,.059,1.07,.224,.011,0xb6a789);
+      place(-.42,1.017,.061,.134,2.025,.02,0xc0b38f);
+      place(.447,1.017,.061,.10,2.025,.02,0x8e785e);
+    }
+    reveal(1.546,left-.93,true);
+    if(!shihjia){
+      // Kaisyuan 03:33–03:41. Twin cylinders beside the dark tile sill.
+      reveal(.532,end-.138,false);
+      for(const t of [1.65,2.058]){
+        const x=1.392;
+        box(x,.365,t,.343,.73,.343,steel,false,round);
+        box(x,.73,t,.355,.051,.355,trim,false,round);
+        box(x,.76,t,.285,.022,.285,0x272728,false,round);
+        box(x-.161,.392,t,.028,.41,.123,t<2?0x862939:0x394047);
+      }
+    }
+    if(!shihjia)for(const s of [-1,1])for(let z=2.87;z<end-.1;z+=1.12){
+      box(.96*s,hall-.065,z,.19,.073,.19,trim,false,round);
+      box(.96*s,hall-.112,z,.157,.033,.157,0xfff7e5,true,round);
+    }
+  }
   function service(f,box){
     const {d,b,angle,at}=f,locker=b.type==='locker',end=d+1.14;
     const facing=angle+PI;
@@ -606,6 +687,9 @@ export function buildRoom(plan,THREE){
     const wcLabel=code==='R13'?'廁所':'廁所  ♿';
     sign(at(0,end-.096,2.55),facing,3.21,.58,locker?'置物櫃':wcLabel,
       locker?'B1  '+(b.bank[2]?'5、6 號口間  店內':b.bank[0]):'B1  '+side+' 號出口側  Toilets');
+    if(!locker&&(code==='R6'||code==='R7')){
+      publicFoyer(f,box,end);return;
+    }
     // Thin recessed threshold and an illuminated reveal on the approach.
     for(const s of [-1,1]){
       box(s*1.58,1.13,end-.296,.044,2.26,.167,trim);
