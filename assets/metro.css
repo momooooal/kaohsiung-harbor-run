@@ -20,3 +20,4 @@
  #preview-stage.in-metro #preview-mini{top:6px;right:6px;width:83px}
 }
 @media(max-height:480px){.metro-panel{margin:2px 0}.metro-hud{font-size:12px;padding:5px}.metro-details{max-height:64px;overflow:auto}}
+.metro-option{margin:.4rem 0 .65rem}

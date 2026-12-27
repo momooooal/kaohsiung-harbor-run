@@ -21,14 +21,17 @@ import {stops} from '../data/shared-route.js';
 import {stationExits,stationFootprints} from '../data/station-exits.js';
 import {o1StationExits} from './o1-outside.js';
 import precincts from '../data/station-surroundings.js';
-import {stationEntrance,stationApproach,clipStationGround,stationFinishes} from './station-entrance.js?v=r7-2';
+import {stationEntrance,stationApproach,clipStationGround,stationFinishes} from './station-entrance.js?v=metro27b';
+import {centralCanopies} from './metro-streets.js?v=metro27b';
+import {sanduoStationFootprint} from './sanduo-station-shell.js';
 import {surfaceTexture} from './daylight.js';
 import {fixedModelBounds} from './fixed-model-bounds.js';
 import {uncoveredRoadRuns} from './street-ground.js';
 
 // Local east/south metre coordinates, derived from OSM. Floor counts without
 // recorded heights use an indicative extrusion, not a surveyed facade.
-export function walkingCity(start=0, contextOnly=false, replaced=shihjiaSchoolFootprints, routePoints=null){
+export function walkingCity(start=0, contextOnly=false, replaced=shihjiaSchoolFootprints, routePoints=null,central=false){
+  if(central)replaced=new Set([...replaced,...centralCanopies,sanduoStationFootprint]);
   const scene=new THREE.Scene();
   scene.background=new THREE.Color(0xc6dfe3);scene.fog=new THREE.Fog(0xc6dfe3,90,430);
   if(!contextOnly)scene.add(new THREE.HemisphereLight(0xfff5e9,0x9caca2,.79));

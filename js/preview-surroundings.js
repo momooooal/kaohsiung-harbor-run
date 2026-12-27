@@ -7,6 +7,7 @@ import {innerMarinaWater} from '../data/expo-west-marina.js';
 import {stationFootprints} from '../data/station-exits.js';
 import {zhongshanBlocks,zhongshanInfill} from './zhongshan-boulevard.js?v=lingya16';
 import {terminalRoofKeys,haibianArcadeKey} from './terminal-c9-frontage.js';
+import {centralCanopies} from './metro-streets.js?v=metro27b';
 import {sanduoStationFootprint} from './sanduo-station-shell.js';
 import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {binhaiStreetShell} from './binhai-east-frontage.js';
@@ -124,6 +125,7 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false,ha
  const covered=new Set(city ? stationFootprints : []);
  if(harbor){covered.add(quayTankKey);covered.add('1308,1104');}
  covered.add(sanduoStationFootprint);
+ if(hasR9Model)for(const key of centralCanopies)covered.add(key);
  if(hasR9Model&&theatreKey)covered.add(theatreKey); // tiered outdoor seating in r9-garden
  for(const key of undergroundBuildings)covered.add(key);
  covered.add(shihjiaTowerKey);

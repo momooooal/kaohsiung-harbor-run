@@ -8,12 +8,14 @@ function street(x,z,bearing,street,escalator,lift){
   return {lat:lat(z),lng:lng(x),bearing,street,escalator,
     ...(lift?{lift:[lat(lift[1]),lng(lift[0]),lift[2]]}:{})};
 }
+// Short outdoor rise before the upper landing, separate from B1 stairs.
+const raised=(site,count=5,run=.33,rise=.12,y=.2,top=3.43)=>({...site,risers:{count,run,rise,y,top}});
 export const metroStreets = {
   // R13 canopy portals, OSM 550050528 / 550050532, aozihdi-street
   // and heart-run-court. The raw exit 4 point is under the park shade,
   // not at the east-facing recessed staircase. Lift offsets estimated.
   R13:{
-    1:street(1321.6,-5206.1,175,'博愛二路西側・輕軌愛河之心站方向','both',[1321.35,-5192.2,355]),
+    1:street(1321.6,-5206.1,175,'博愛二路西側・輕軌愛河之心站方向','both',[1321.35,-5192.2,85]),
     2:street(1372,-5207.6,267,'博愛二路東側・博愛蕙馨醫院','up'),
     3:street(1358,-5316.7,0,'博愛二路東側・博田國際醫院','none'),
     4:street(1313.8,-5340.7,91,'博愛二路西側・凹子底森林公園','both',[1310,-5359.5,91])
@@ -23,20 +25,20 @@ export const metroStreets = {
   // beside the matching stairs, not at the nearby bus stops.
   R8:{
     1:street(1465.2,-388.2,247,'三多四路南側・大遠百、85 大樓','both'),
-    2:street(1498.9,-345.95,163,'中山二路西側・大遠百、新光碼頭','none',[1486.8,-369.2,253]),
-    3:street(1533.15,-357.25,158,'中山二路東側・一心二路南側','up'),
-    4:street(1554.4,-434.6,85,'三多三路與一心二路之間・SOGO 方向','both',[1550,-440.5,85]),
-    5:street(1507.1,-470.55,159,'三多三路北側・中山二路口','none'),
-    6:street(1476.45,-540.55,342,'中山二路東側・生日公園方向','up'),
-    7:street(1441.45,-521.65,342,'中山二路西側・苓洲國小方向','up')
+    2:raised(street(1498.9,-345.95,163,'中山二路西側・大遠百、新光碼頭','none',[1486.8,-369.2,253]),5,.47,.136,.075,3.52),
+    3:raised(street(1533.15,-357.25,158,'中山二路東側・一心二路南側','up')),
+    4:raised(street(1554.4,-434.6,85,'三多三路與一心二路之間・SOGO 方向','both',[1552,-428.6,85])),
+    5:raised(street(1507.1,-470.55,159,'三多三路北側・中山二路口','none')),
+    6:raised(street(1476.45,-540.55,342,'中山二路東側・生日公園方向','up')),
+    7:raised(street(1441.45,-521.65,342,'中山二路西側・苓洲國小方向','up'))
   },
   // R9-1: existing sunken garden plaza and lift in data/r9-concourse.
   // East mouths from route-streets 1147,-1537 and north-east tip of
   // OSM underground outline 1174,-1767, exit 3 portal approximate.
   R9:{
     1:street(1068.87,-1661.64,278,'中山一路西側・中央公園、城市光廊','both',[1110.216,-1661.671,98]),
-    2:street(1147.1,-1511.3,186,'中山一路東側・五福二路、新堀江商圈','both'),
-    3:street(1176.5,-1766.5,7,'中山一路東側・民生路圓環方向','up')
+    2:raised(street(1147.1,-1511.3,186,'中山一路東側・五福二路、新堀江商圈','both'),6),
+    3:raised(street(1176.5,-1766.5,7,'中山一路東側・民生路圓環方向','up'),6)
   },
   // R7 and R6 use the portal line of data/station-exits.js rather than
   // the geocoder's point in the middle of the roof. Lift anchors match
@@ -53,3 +55,10 @@ export const metroStreets = {
     3:street(2499.298,1371.153,324,'中山三路西側・時代大道方向','up')
   }
 };
+
+// Keys of the OSM headhouses replaced by open shells in metro-exterior.
+// Use these only for the central loop. R8-2 already has sanduo-station-shell.
+export const centralCanopies=new Set([
+  '1464,-392','1524,-372','1541,-436','1500,-482',
+  '1479,-525','1444,-507','1147,-1537'
+]);

@@ -13,7 +13,7 @@ export function liftModels(THREE,room,cars){
     ctx.fillStyle='white';ctx.font='bold 59px sans-serif';ctx.textAlign='center';ctx.fillText(text,320,73,620);
     const map=new THREE.CanvasTexture(c);map.encoding=THREE.sRGBEncoding;
     const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2.85,.45),new THREE.MeshBasicMaterial({map}));
-    mesh.position.set(0,y+2.62,1.39);g.add(mesh);textures.push(mesh);
+    mesh.position.set(0,y+2.62,1.44);g.add(mesh);textures.push(mesh);
   }
   for(const c of Object.values(cars)){
     const shaft=new THREE.Group(),car=new THREE.Group(),doors=[];
@@ -21,8 +21,10 @@ export function liftModels(THREE,room,cars){
     group.add(shaft);shaft.add(car);
     box(car,0,-.055,0,2.58,.11,2.63,0x6e777e);
     box(car,0,2.5,0,2.6,.1,2.66,white);
-    box(car,0,1.24,-1.25,2.58,2.5,.11,steel);
-    box(car,0,.83,-1.1,2.3,.06,.06,bronze);
+    if(!c.through){
+      box(car,0,1.24,-1.25,2.58,2.5,.11,steel);
+      box(car,0,.83,-1.1,2.3,.06,.06,bronze);
+    }
     for(let i=-2;i<=2;i++)box(car,i*.43,2.426,0,.14,.02,2.1,0xfff6df);
     for(const s of [-1,1]){
       box(car,1.27*s,1.25,0,.09,2.5,2.58,steel);
@@ -31,17 +33,25 @@ export function liftModels(THREE,room,cars){
       for(let i=0;i<4;i++)box(car,1.17*s,1.53-i*.16,.64,.04,.09,.21,i===2?0xfbba37:white);
       box(shaft,1.52*s,(c.upper+c.lower+3.15)/2,0,.14,c.upper-c.lower+3.2,2.68,jamb);
     }
-    box(shaft,0,(c.upper+c.lower+3.15)/2,-1.4,3.12,c.upper-c.lower+3.2,.12,jamb);
+    if(c.through){
+      // R7 exit 3: north landing outdoors, south at B1. A closed shaft
+      // remains behind the car at both stops and on both sides in transit.
+      box(shaft,0,(c.upper+c.lower+5.55)/2,-1.4,3.12,c.upper-c.lower+.85,.12,jamb);
+      box(shaft,0,c.lower+1.25,1.28,3.1,2.53,.10,jamb);
+    }else box(shaft,0,(c.upper+c.lower+3.15)/2,-1.4,3.12,c.upper-c.lower+3.2,.12,jamb);
     box(shaft,0,c.upper+3.16,0,3.28,.18,2.95,steel);
     box(shaft,0,(c.upper+c.lower+2.5)/2,1.28,3.1,c.upper-c.lower-2.5,.1,jamb);
     for(const height of [c.upper,c.lower]){
-      box(shaft,0,height+2.74,1.25,3.1,.78,.2,steel);
-      box(shaft,0,height-.035,1.95,3.2,.061,1.37,bronze);
-      sign(shaft,height,c.title+'  '+(c.key==='P'?'B1 ↕ B2':'1F ↕ B1'));
+      const side=new THREE.Group();
+      if(c.through&&height===c.lower)side.rotation.y=Math.PI;
+      shaft.add(side);
+      box(side,0,height+2.74,1.25,3.1,.78,.2,steel);
+      box(side,0,height-.035,1.95,3.2,.061,1.37,bronze);
+      sign(side,height,c.title+'  '+(c.key==='P'?'B1 ↕ B2':'1F ↕ B1'));
       for(const s of [-1,1]){
-        box(shaft,1.16*s,height+1.19,1.3,.73,2.38,.16,steel);
-        box(shaft,.82*s,height+1.19,1.37,.07,2.38,.12,jamb);
-        const leaf=new THREE.Group();shaft.add(leaf);
+        box(side,1.16*s,height+1.19,1.3,.73,2.38,.16,steel);
+        box(side,.82*s,height+1.19,1.37,.07,2.38,.12,jamb);
+        const leaf=new THREE.Group();side.add(leaf);
         leaf.position.set(s*.41,height+1.19,1.205);
         box(leaf,0,0,0,.82,2.38,.08,0x98aaa8);
         box(leaf,-s*.397,0,.044,.021,2.36,.009,jamb);
@@ -51,9 +61,9 @@ export function liftModels(THREE,room,cars){
         box(leaf,0,-.68,.049,.817,.052,.013,bronze);
         doors.push({leaf,height,s});
       }
-      box(shaft,1.17,height+1.19,1.409,.22,.62,.04,jamb);
-      box(shaft,1.17,height+1.15,1.439,.12,.13,.04,0xffc349);
-      for(let j=-3;j<=3;j++)box(shaft,j*.14,height+.009,2.48,.08,.012,.28,0xffcb57);
+      box(side,1.17,height+1.19,1.409,.22,.62,.04,jamb);
+      box(side,1.17,height+1.15,1.439,.12,.13,.04,0xffc349);
+      for(let j=-3;j<=3;j++)box(side,j*.14,height+.009,2.48,.08,.012,.28,0xffcb57);
     }
     parts.push({car,c,doors});
   }

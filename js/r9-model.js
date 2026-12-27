@@ -2,7 +2,7 @@ import {b1,r9Azimuth,r9World} from '../data/r9-concourse.js?v=r9-5';
 
 // Model coordinates: x across, s towards the park, h above B1. The same
 // boxes used to draw solid partitions constrain the visitor and camera.
-export function stationModel(scene,worldSpace=false){
+export function stationModel(scene,worldSpace=false,solids=[]){
   const group=new THREE.Group(),origin=r9World(0,0);
   group.position.set(origin.x,b1,origin.z);
   group.rotation.y=r9Azimuth;
@@ -17,7 +17,7 @@ export function stationModel(scene,worldSpace=false){
     glow:new THREE.MeshBasicMaterial({toneMapped:false}),
     glass:new THREE.MeshPhongMaterial({transparent:true,opacity:.24,depthWrite:false,shininess:80,specular:0x8a999c})
   };
-  const sets=new Map(),solids=[],textures=new Map();
+  const sets=new Map(),textures=new Map();
   function push(geometry,color,kind){
     const id=geometry.id+kind;
     if(!sets.has(id))sets.set(id,{geometry,material:materials[kind],parts:[]});

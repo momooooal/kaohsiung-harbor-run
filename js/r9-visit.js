@@ -3,7 +3,7 @@ import {passengerLift,liftApron} from './r9-lift.js?v=r9-7';
 import {b1,liftTower,gateS,hallPath,toiletDoor,walkToRide,walkToLift,downPath,walkLine,treadY,
   r9World,r9Azimuth,landing,rightUp,inclineLength,rise} from '../data/r9-concourse.js?v=r9-7';
 import {stairPose} from './r9-stair-pose.js?v=r9-5';
-import {stationModel} from './r9-model.js?v=r9-5';
+import {stationModel} from './r9-model.js?v=metro27b';
 import {concourse} from './r9-hall.js?v=r9-7';
 import {canopy,exitCourt} from './r9-exit.js?v=r9-7';
 import {MODES} from './explore.js';
@@ -21,9 +21,14 @@ const clip=THREE.MathUtils.clamp;
 const hallEnd=approach.length-(walkToRide.at(-1)[1]-downPath.at(-1)[1]);
 
 export function centralParkVisit({scene,stage,camera,mini,status,access,sky,finish,focus,resetLook,signal,loadPark}){
-  const roof=stationModel(scene);
+  // Separate the old shaft from the park canopy. Keep all of its
+  // original collision boxes for the filmed visit, including ramp edges.
+  const solids=[],roof=stationModel(scene,false,solids);
+  const shaft=stationModel(roof.group,true,solids);
+  shaft.group.userData.metroPlaceholder='R9';
   canopy(roof);upperSquare(roof);liftApron(roof);
-  const setCar=passengerLift(roof);
+  const setCar=passengerLift(shaft);
+  shaft.finish();
   roof.finish();
   roof.group.traverse(o=>o.layers.enable(0));
   let garden,loadedAt;
@@ -463,6 +468,6 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
   }
   return {begin,render,stop,streetContact,join:wufuJoin,get active(){return enabled;},
     updateStreetModel,
-    dispose(){stop();ui.remove();garden?.dispose();roof.dispose();scene.remove(light,sun);sky.layers.disable(1);}
+    dispose(){stop();ui.remove();garden?.dispose();shaft.dispose();roof.dispose();scene.remove(light,sun);sky.layers.disable(1);}
   };
 }

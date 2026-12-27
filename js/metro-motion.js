@@ -1,4 +1,5 @@
-import {level,floors} from './metro-plan.js';
+import {stairY,landing,rise} from '../data/r9-concourse.js?v=r9-7';
+import {level,floors} from './metro-plan.js?v=metro27b';
 
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -12,7 +13,7 @@ export function directions(plan,goal,mode){
   while(queue.length){
     const n=queue.shift();
     for(const edge of plan.edges){
-      if(edge.a!==n&&edge.b!==n||stepFree(mode)&&edge.kind==='stair')continue;
+      if(edge.a!==n&&edge.b!==n||stepFree(mode)&&(edge.steps||edge.kind==='stair'))continue;
       const v=other(edge,n);
       if(edge.escalator==='only'&&v.y>n.y&&edge.upOnly)continue;
       const cost=table.get(n).cost+edge.length+toll(edge);
@@ -25,7 +26,7 @@ export function directions(plan,goal,mode){
 function pose(e,t,side=0){
   const {a,b,length}=e,dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;
   const u=t/length;
-  return {x:a.x+u*dx+side*dz/l,z:a.z+u*dz-side*dx/l,y:a.y+u*(b.y-a.y)};
+  return {x:a.x+u*dx+side*dz/l,z:a.z+u*dz-side*dx/l,y:a.y+(e.garden?((stairY(u*landing-.35)+stairY(u*landing)+stairY(u*landing+.35))/3-stairY(0)*(1-u))/rise:u)*(b.y-a.y)};
 }
 const edgeAngle=(e,s)=>Math.atan2((e.b.x-e.a.x)*s,(e.b.z-e.a.z)*s);
 export function navigator(plan,start,mode){
@@ -65,7 +66,7 @@ export function navigator(plan,start,mode){
           const dst=car.y===car.upper?car.lower:car.upper;
           if(free||link?.edge?.kind==='lift'){
             action={kind:'ride',label:'搭往'+floorName({y:dst}),car,dst};
-            face(Math.atan2(car.dx,car.dz));
+            face(Math.atan2(car.dx,car.dz)+(car.through&&dst===car.lower?Math.PI:0));
           }
         }else if((free||link?.edge?.kind==='board')&&(car.y!==at.y||car.open<1)){
           action={kind:'call',label:'呼叫電梯',car,dst:at.y};
@@ -99,7 +100,7 @@ export function navigator(plan,start,mode){
           c.state='idle';
           if(c.passenger){
             at=c.y===c.upper?c.cabu:c.cabd;prev=null;e=null;c.passenger=false;
-            face(Math.atan2(c.dx,c.dz));arrived=at===goal;
+            face(Math.atan2(c.dx,c.dz)+(c.through&&c.y===c.lower?Math.PI:0));arrived=at===goal;
           }
           refresh();
         }
@@ -107,7 +108,7 @@ export function navigator(plan,start,mode){
     }
   }
   function allowed(edge,node){
-    if(edge.kind==='lift'||edge.kind==='stair'&&stepFree(mode))return false;
+    if(edge.kind==='lift'||(edge.steps||edge.kind==='stair')&&stepFree(mode))return false;
     if(edge.kind==='board'){
       const c=cars[edge.lift];
       if(c.open!==1||c.state!=='idle'||c.y!==node.y)return false;
@@ -180,6 +181,6 @@ export function navigator(plan,start,mode){
   return {move,activate,choose,point,path,cars,toggle,get free(){return free;},get heading(){return heading;},
     get action(){return action;},get goal(){return goal;},get step(){return e;},get at(){return at;},
     get gate(){return gate;},get arrived(){return arrived;},get travel(){return travel;},get message(){return message;},
-    get paid(){return !directionsCache.has(at??(gate&&s>0?e.b:e.a));}};
+    get paid(){return !directionsCache.has(at??(gate?(s>0?e.b:e.a):(s>0?e.a:e.b)));}};
 
 }

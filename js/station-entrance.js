@@ -110,9 +110,16 @@ export function stationEntrance(parent,exit,placed=true,finishes=stationFinishes
   parent.add(root);
   const boxGeo=new THREE.BoxGeometry(),postGeo=new THREE.CylinderGeometry(1,1,1,12),exteriorParts=new Map();
   const r7=placed&&exit.id==='R7-1';
-  const replaceable=placed && (r7||exit.id==='R6-3'||exit.id==='R6-1') ? new THREE.Group() : null;
+  const replaceable=placed && (exit.code==='R6'||exit.code==='R7') ? new THREE.Group() : null;
   const stairParts=replaceable ? new Map() : exteriorParts;
-  if(replaceable){replaceable.userData[r7?'r7PreviewStairs':'r6PreviewStairs']=true;root.add(replaceable);}
+  if(replaceable){
+    replaceable.userData.metroPlaceholder=exit.code;
+    // The older filmed walks have different coverage. Keep their original
+    // replacement scope and leave all glass walls / roofs in the city.
+    if(r7)replaceable.userData.r7PreviewStairs=true;
+    if(exit.id==='R6-3'||exit.id==='R6-1')replaceable.userData.r6PreviewStairs=true;
+    root.add(replaceable);
+  }
   let matrices=exteriorParts,target=root;
   const dummy=new THREE.Object3D(),up=new THREE.Vector3(0,1,0);
   function store(geometry,color){dummy.updateMatrix();if(!matrices.has(geometry))matrices.set(geometry,[]);matrices.get(geometry).push([dummy.matrix.clone(),color])}
@@ -254,10 +261,15 @@ export function stationEntrance(parent,exit,placed=true,finishes=stationFinishes
     c.fillStyle='#ffda83';c.font='bold 123px sans-serif';c.fillText(exit.number,137,129);
   });
   for(const sign of [-1,1])face(sign*(w/2+.23),1.82,0,1.19,.78,sideFinish,sign*Math.PI/2);
-  const liftStub=placed&&exit.id==='R7-3'?new THREE.Group():null;
+  const hasLift=exit.id==='R6-1'||exit.id==='R7-3';
+  const liftStub=placed&&hasLift?new THREE.Group():null;
   const liftParts=new Map();
-  if(liftStub){liftStub.userData.r7LiftStub=true;root.add(liftStub);matrices=liftParts;}
-  if(exit.id==='R6-1'||exit.id==='R7-3'){
+  if(liftStub){
+    liftStub.userData.metroPlaceholder=exit.code;
+    if(exit.id==='R7-3')liftStub.userData.r7LiftStub=true;
+    root.add(liftStub);matrices=liftParts;
+  }
+  if(hasLift){
     const x=exit.id==='R7-3'?3.94:w/2+2.1,z=exit.id==='R7-3'?-2.05:-front+2;
     box(x,2.27,z,2.8,4.54,3.2,ink.trim);box(x,1.10,z+1.63,1.42,2.20,.09,ink.steel);
     for(const dx of [-.34,.34])box(x+dx,1.27,z+1.69,.58,1.45,.06,ink.glass);

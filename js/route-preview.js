@@ -4,13 +4,13 @@ import {visionContactAdjustment} from './vision-bridge.js?v=heart27b';
 import {bindVisionLandings} from './vision-landing-surface.js';
 import {showcaseContact} from './panhua-showcase.js';
 import {restroomApproachFloor} from './panhua-restroom.js?v=lakewalls21';
-import {clipHarborStationTerrain} from './station-entrance.js?v=r7-2';
+import {clipHarborStationTerrain} from './station-entrance.js?v=metro27b';
 import {harborStartSurface} from './harbor-start-surface.js?v=run-music';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
 import {nearbyWalks} from './nearby-walks.js';
 import {heartApproaches,harborApproaches,addStationGates,serviceGates,gatesInReach} from './service-paths.js?v=sill9c';
 import {serviceArrows} from './service-overlay.js?v=o1walk27';
-import {harborServices, endpointActions} from './harbor-services.js?v=o1walk27';
+import {harborServices, endpointActions} from './harbor-services.js?v=metro27b';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=r13dec16';
@@ -167,12 +167,12 @@ export function mountPreview(data,route,sectionId){
       const run=await import('./recorded-harbor.js?v=whales20');
       recordedLane=run.recordedLane;
       [stationModule,shihjiaModule,o1,exterior,recording]=await Promise.all([
-      import('./r6-station-visit.js?v=ask2'),import('./r7-visit.js?v=ask2'),import('./o1-visit.js'),import('./o1-outside.js'),run.recordedRun()
+      import('./r6-station-visit.js?v=ask2'),import('./r7-visit.js?v=metro27b'),import('./o1-visit.js'),import('./o1-outside.js'),run.recordedRun()
       ]);
     }
     if(home==='central-52'){
       const [station,bay,river,shopping,park,waterfront,avenue]=await Promise.all([
-        import('./r9-visit.js?v=r9-9'),
+        import('./r9-visit.js?v=metro27b'),
         import('./central-bay-detail.js?v=central27a'),
         import('./central-river-detail.js?v=central27b'),
         import('./central-shopping-detail.js?v=central27a'),
@@ -193,7 +193,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=metro27a'));({mappedSurroundings}=await import('./preview-surroundings.js?v=central27b'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=o1walk27'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=metro27b'));({mappedSurroundings}=await import('./preview-surroundings.js?v=metro27b'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=metro27b'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -281,7 +281,7 @@ export function mountPreview(data,route,sectionId){
   const box=new THREE.BoxGeometry();
   const sceneryPoints=route.variantId==='central-52'&&audit
     ? [...full,...centralGroundLegs(audit.route.geometry).flatMap(leg=>leg.coordinates.map(project))] : recorded?[...full,...savedLane.full]:full;
-  const city=walkingCity?.(0,true,restoredFootprints,sceneryPoints);
+  const city=walkingCity?.(0,true,restoredFootprints,sceneryPoints,home==='central-52');
   if(city)scene.add(city.scene);
   const mapped=mappedSurroundings(project,scene,sceneryPoints,city,home==='central-52',home==='harbor-108');
   const chunks=new Map();
@@ -339,7 +339,7 @@ export function mountPreview(data,route,sectionId){
     harbor?enterStation:null,walks,beginWalk,portals.map(p=>full[fullLengths.indexOf(p.at)]),parkStation?viewConcourse:null,reminders?{
       start:startTrip,cancel:cancelTrip,enter:enterStation,redraw(){dirty=true;},
       connected:id=>gates.get(points)?.some(g=>g.id===id)
-    }:null):null;
+    }:null,id=>!trip&&!visit&&!station?.active&&!leadIn&&metro?.stationChoice(id)):null;
   let streetView;
   if(parkStation){
     station=stationModule.centralParkVisit({scene,stage,camera,mini,sky:skyDome,
@@ -1134,15 +1134,16 @@ export function mountPreview(data,route,sectionId){
     for(const m of chunks.values())m.visible=guides.checked;
     lastHeading=null;services?.setVisiting(false);pause(false);focusStage();
   }
-  if(home==='heart-5'&&!nearbyScene){
+  if(!nearbyScene){
     try{
-      const {metroController}=await import('./metro-visit.js?v=metro27a');
+      const {connection}=await import('./metro-plan.js?v=metro27b');
+      const {metroController}=await import('./metro-visit.js?v=metro27b');
       if(!active)return;
       metro=metroController({home,stage,scene,mini,sectionId,modeOf:()=>mode,redraw(){dirty=true;},
         focus(){pause(false);focusStage();look=pitch=0;},
         finish:leaveMetro,
         street(p){
-          mapped.update(p);structures.update(p);city?.center(p.x,p.z);skyDome.position.copy(p);
+          station?.updateStreetModel(p);shihjia?.updateStreetModel(p);mapped.update(p);structures.update(p);city?.center(p.x,p.z);skyDome.position.copy(p);
           ground.position.x=p.x;ground.position.z=p.z;grass.offset.set(p.x*90/620,-p.z*90/620);
         },
         begin(base,n,fromRoad){
@@ -1151,7 +1152,10 @@ export function mountPreview(data,route,sectionId){
           }
           const plan={...base,edges:[...base.edges],nodes:{...base.nodes}};
           const joinN=base.joins.includes(n)?n:base.joins[0];
-          const street=plan.nodes['street'+joinN];
+          const street=plan.nodes[connection(plan,joinN,mode==='wheelchair'||mode==='cane')];
+          const outside=plan.nodes['street'+n];
+          if(base.code==='R7')shihjia?.updateStreetModel(outside);
+          if(base.code==='R9')station?.updateStreetModel(outside);
           const anchor=base.anchors?.[joinN]||street;
           const target=new THREE.Vector3(anchor.x,0,anchor.z);
           const d=nearestDistance(points,lengths,target);

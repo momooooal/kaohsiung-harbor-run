@@ -1,14 +1,15 @@
-import {makePlan,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js';
-import {navigator,stepFree,floorName} from './metro-motion.js';
-import {buildRoom} from './metro-room.js';
-import {metroExterior,setMetroReplacement} from './metro-exterior.js';
-import {liftModels} from './metro-lifts.js';
+import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=metro27b';
+import {navigator,stepFree,floorName} from './metro-motion.js?v=metro27b';
+import {buildRoom} from './metro-room.js?v=metro27b';
+import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=metro27b';
+import {liftModels} from './metro-lifts.js?v=metro27b';
 import {restingContactY} from './route-actor.js?v=r9-3';
 import {MODES} from './explore.js';
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const el=id=>document.getElementById(id);
 function label(id,plan){
+  if(plan.nodes[id].type==='lift')return plan.nodes[id].name+'・'+floorName(plan.nodes[id]);
   if(id==='wc')return '廁所與無障礙廁所・'+({R13:1,R8:3,R9:1,R7:4,R6:1})[plan.code]+' 號口側';
   if(id==='platform')return 'B2 月台（需驗票）';
   return plan.nodes[id].name;
@@ -64,13 +65,14 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
     }
     entry.append(group);return ext;
   });
-  const controls=['preview-mode','preview-travel','preview-guides','o1-start'].map(el).filter(Boolean);
+  const disabledBefore=new Map();
+  const controls=['preview-mode','preview-travel','preview-guides','o1-start','preview-spur'].map(el).filter(Boolean);
   function stop(){
     if(!walk)return;
-    if(player)scene.add(player);
+    if(player){scene.add(player);player.visible=true;}
     lift.dispose();room.dispose();setMetroReplacement(scene,plan.code,false);
     panel.firstElementChild.hidden=false;pick.hidden=hud.hidden=details.hidden=true;stage.classList.remove('in-metro');
-    controls.forEach(b=>b.disabled=false);
+    controls.forEach(b=>b.disabled=disabledBefore.get(b));
     for(const k of ['station','metroAt','metroGoal','metroStep','metroMeters','level','metroPose'])delete output.dataset[k];
     mini.canvas.setAttribute('aria-label','路徑與面向');
     walk=plan=player=null;lastInfo='';heading=undefined;
@@ -79,36 +81,49 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
     if(!walk)return;
     tip=null;
     if(walk.choose(id))target.value=id;
+    else target.value=walk.goal?.id||'';
     el('metro-free').textContent=walk.free?'繼續引導':'自由走動';
     focus();redraw();
+  }
+  function stationChoice(id){
+    const code={r8:'R8',r9:'R9',aozihdi:'R13',kaixuan:'R6',shihjia:'R7'}[id];
+    const base=plans.find(p=>p.code===code);
+    if(walk||!base)return;
+    if(nearby?.[0]===code)return {text:'進站找廁所、置物櫃與出口',open:()=>nearby?.[0]===code&&start(code,nearby[1],true)};
+    const entry=base.joins.find(k=>!stepFree(modeOf())||base.lifts[k])||Object.keys(base.lifts)[0];
+    return {text:'從 '+entry+' 號出口外開始站內導覽',open:()=>start(code,entry)};
   }
   function start(code,n,fromRoad=false,goal='wc'){
     if(walk)return;
     const source=plans.find(p=>p.code===code);if(!source?.info[n])return;
     const mode=modeOf(),wheel=stepFree(mode);
-    if(wheel&&!source.lifts[n]){
+    if(wheel&&!source.lifts[n]&&!(fromRoad&&source.accessibleJoin?.[n])){
       access.textContent='無階動線請選 '+source.name+'站 '+Object.keys(source.info).filter(i=>source.lifts[i]).join('、')+' 號出口電梯。';
       entry.value='';return;
     }
     const route=begin(source,n,fromRoad);
     if(!route){entry.value='';return;}
     plan=route.plan;returnTarget=route.join;
-    const start=fromRoad?returnTarget:'street'+n;
+    const start=fromRoad?returnTarget:entrance(plan,n,wheel);
     offered.clear();tip=null;
     walk=navigator(plan,start,modeOf());
     room=buildRoom(plan,THREE);lift=liftModels(THREE,room.room,walk.cars);
     setMetroReplacement(scene,code,true);
     entry.value='';panel.firstElementChild.hidden=true;pick.hidden=hud.hidden=false;stage.classList.add('in-metro');
-    controls.forEach(b=>b.disabled=true);
+    controls.forEach(b=>{disabledBefore.set(b,b.disabled);b.disabled=true;});
     output.dataset.station=code;mini.canvas.setAttribute('aria-label',plan.name+'站當層動線');
     target.replaceChildren();
-    for(const id of [...plan.targets.filter(t=>!t.startsWith('street')),...plan.targets.filter(t=>t.startsWith('street')),returnTarget]){
-      const option=new Option(label(id,plan),id);
+    const serviceTargets=plan.targets.filter(t=>!t.startsWith('street'));
+    const streetTargets=plan.targets.filter(t=>t.startsWith('street'));
+    // The outdoor and B1 landing of each lift are distinct destinations.
+    const landings=Object.values(plan.lifts).flatMap(l=>[l.d.id,l.u.id]);
+    for(const id of [...serviceTargets,...streetTargets,...landings,returnTarget]){
+      const option=new Option(label(id,plan),id.startsWith('street')?entrance(plan,id.slice(6),wheel):id);
       if(wheel&&id.startsWith('street')&&!plan.lifts[id.slice(6)]){option.disabled=true;option.textContent+='（無地面電梯）';}
       target.add(option);
     }
     guide(goal);
-    stage.scrollIntoView({block:'center',behavior:'instant'});
+    stage.scrollIntoView({block:'center',behavior:'instant'});return true;
   }
   entry.onchange=()=>{if(entry.value)start(...entry.value.split('-'));};
   near.onclick=()=>{if(nearby)start(...nearby,true);};
@@ -119,6 +134,11 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
     if(!walk)return;
     if(walk.action)walk.activate();
     else if(walk.at?.id===returnTarget){stop();finish();return;}
+    else if(walk.arrived&&!walk.free&&walk.at?.type==='lift'){
+      const car=walk.cars[walk.at.lift];
+      guide((walk.at===car.u?car.d:car.u).id);
+      if(walk.action?.kind==='call')walk.activate();
+    }
     else if(walk.arrived)guide(returnTarget);
     else if(tip)guide(tip.id);
     focus();redraw();
@@ -128,7 +148,7 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
     let gap=Infinity;nearby=null;
     if(!hidden)for(const pl of plans)for(const n of pl.joins){
       if(stepFree(mode)&&!pl.lifts[n]&&!pl.accessibleJoin?.[n])continue;
-      const d=dist(p,pl.nodes['street'+n]);if(d<gap&&d<(pl.nearRadius?.[n]||26)){gap=d;nearby=[pl.code,n];}
+      const d=dist(p,pl.anchors?.[n]||pl.nodes[connection(pl,n,stepFree(mode))]);if(d<gap&&d<(pl.nearRadius?.[n]||26)){gap=d;nearby=[pl.code,n];}
     }
     near.hidden=!nearby;
     if(nearby)near.textContent='進入'+stations[nearby[0]]+'站・找廁所與置物櫃';
@@ -152,7 +172,7 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
       hint='已到達 '+label(goal.id,plan);
       if(goal.type==='street')button='引導回跑步路線';
     }
-    if(n?.type==='lift'&&!a&&!c&&!here)hint='門已開，按 ↑ 進入電梯';
+    if(n?.type==='lift'&&!a&&!c&&!here&&walk.cars[n.lift].open===1)hint='門已開，按 ↑ 進入電梯';
     if(n?.type==='cab'&&!a&&!c)hint='已到站，按 ↑ 走出電梯';
     if(id===returnTarget&&here)button='繼續跑步';
     if(c)hint=c.state==='opening'?'開門中':c.state==='closing'?'關門中':c.passenger?'電梯行進中':'等候電梯';
@@ -175,6 +195,11 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
       }else tip=null;
     }else tip=null;
     if(walk.message)hint=walk.message;
+    if(n?.type==='lift'&&here&&!walk.free&&!c){
+      const car=walk.cars[n.lift];
+      hint='已到達 '+label(id,plan);
+      button=car.y===n.y&&car.open===1?'引導進入電梯':'呼叫電梯';
+    }
     if(e?.kind==='stair'&&!here)hint=(e.escalator==='only'?'電扶梯':'樓梯')+'・'+hint;
     const key=[name,hint,button,id,walk.free].join('/');
     if(lastInfo===key)return;lastInfo=key;
@@ -195,9 +220,15 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
     while(dt>0){const h=Math.min(.035,dt);delta+=walk.move(h,input,turn);dt-=h;}
     const p=walk.point(),e=walk.step;
     const outdoor=level(p.y)===0&&e?.kind!=='stair'&&e?.kind!=='lift';
-    const world=outdoor?scene:room.room;
-    if(outdoor)street(new THREE.Vector3(p.x,p.y,p.z));
-    room.update(walk.cars,!!walk.gate);lift.update(world);
+    // R9's garden is open to the sky. Near its lip draw the park first,
+    // then its actual sunken stair court (and the player) above the city's
+    // continuous terrain. Leave the road and park meshes intact elsewhere.
+    const rim=plan.nodes.out1;
+    const garden=plan.code==='R9'&&p.y>-3&&
+      (e?.garden||outdoor&&Math.hypot(p.x-rim.x,p.z-rim.z)<7);
+    const world=outdoor&&!garden?scene:room.room;
+    if(outdoor||garden)street(new THREE.Vector3(p.x,p.y,p.z));
+    room.update(walk.cars,walk.gate);lift.update(garden?scene:world);
     player=avatar.root;
     if(player.parent!==world)world.add(player);
     const target=walk.heading;
@@ -211,27 +242,37 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
     const eye=mode==='wheelchair'?1.23:MODES[mode].eye;
     const centre=new THREE.Vector3(p.x,p.y+eye,p.z);
     const slope=e?.kind==='stair'?(e.b.y-e.a.y)/e.length*Math.cos(Math.atan2(e.b.x-e.a.x,e.b.z-e.a.z)-yaw):0;
+    const close=walk.at?.type==='locker'||walk.at?.type==='toilet';
     const boom=cabin?.68:e?.kind==='stair'?1.65:2.24;
     if(third){
       camera.position.copy(centre).addScaledVector(aim,-boom);
       camera.position.y+=.58+pitch-slope*boom;
       camera.lookAt(centre.clone().addScaledVector(aim,.85));player.visible=true;
     }else{
-      camera.position.copy(centre);aim.y=Math.tan(pitch-.105)+slope*.82;camera.lookAt(centre.clone().add(aim));player.visible=false;
+      camera.position.copy(centre);if(close&&!walk.free&&Math.abs(look)<.5)camera.position.addScaledVector(aim,-1.15);aim.y=Math.tan(pitch-.105)+slope*.82;camera.lookAt(centre.clone().add(aim));player.visible=false;
     }
     // Keep the entire lift doorway in a narrow view without moving the rider.
     if(!third&&walk.at?.type==='lift'){
       const car=walk.cars[walk.at.lift];
-      if(car.open<1&&Math.sin(yaw)*car.dx+Math.cos(yaw)*car.dz<-.86){
+      if(car.open<1&&(Math.sin(yaw)*car.dx+Math.cos(yaw)*car.dz)*(car.through&&car.y===car.lower?-1:1)<-.86){
         camera.position.addScaledVector(aim,-.82*(1-car.open));
         camera.lookAt(centre.clone().add(aim).add(new THREE.Vector3(0,.24*(1-car.open),0)));
       }
     }
     drawMini(mini,plan,walk,p,yaw);show(p,mode);
-    renderer.render(world,camera);
+    if(garden&&camera.position.y>.18){
+      const background=world.background,clear=renderer.autoClear,visible=room.staticGroup.visible;
+      try{
+        renderer.render(scene,camera);
+        room.staticGroup.visible=false;world.background=null;renderer.autoClear=false;
+        renderer.clearDepth();renderer.render(world,camera);
+      }finally{
+        renderer.autoClear=clear;world.background=background;room.staticGroup.visible=visible;
+      }
+    }else renderer.render(world,camera);
   }
   const direct=/^metro-(r\d+)-(\d)$/.exec(sectionId||'');
-  return {get active(){return !!walk;},start,update,render,stop,plans,
+  return {get active(){return !!walk;},start,update,render,stop,plans,stationChoice,
     openDirect(){if(direct)start(direct[1].toUpperCase(),direct[2]);},
     dispose(){stop();for(const e of exteriors){scene.remove(e.group);e.dispose();}hud.remove();panel.remove();details.remove();}};
 }

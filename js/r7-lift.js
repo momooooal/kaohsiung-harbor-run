@@ -1,4 +1,4 @@
-import {stationModel} from './r9-model.js?v=r9-5';
+import {stationModel} from './r9-model.js?v=metro27b';
 import {align} from './r7-entrance.js';
 import {floor} from '../data/r7-concourse.js';
 import {exit3,parkEdge,riseAt} from '../data/r7-access.js';
@@ -6,8 +6,8 @@ import {exit3,parkEdge,riseAt} from '../data/r7-access.js';
 const steel=0x989fa2,cream=0xeeeae1,stone=0xafa69a,metal='metal',dark=0x485057;
 const {x,s,h}=exit3;
 export function parkEntrance(scene){
-  const m=stationModel(scene,true);align(m);
-  const {box,beam,sign}=m;
+  const solids=[],m=stationModel(scene,true,solids);align(m);
+  const {box,beam}=m;
   // The first and last corners have different drops. The hydrant and
   // bollards stand south of the turn into the park walk.
   const edge=[[-44,45.1],...parkEdge.slice(1)];
@@ -78,20 +78,30 @@ export function parkEntrance(scene){
   box(60.75,127.84,h+.33,5.61,.14,.74,stone,'stone',true);
   box(59.96,116.4,.57,.22,6.91,.98,stone,'stone',true);
   box(59.95,116.1,1.21,.94,6.4,.53,0x6e8342);
-  // Ground doors face the landing; the concourse opens to the south.
-  box(x,s-1.5,2.71,3.01,.22,5.27,cream,'stone',true);
-  for(const u of [x-1.39,x+1.39]){
-    box(u,s,2.74,.21,3,5.29,cream,'stone',true);
-    for(let i=1;i<5;i++)box(u,s,i*1.06,.225,3.04,.025,steel);
-    box(u,s+1.51,h+1.2,.81,.22,2.4,steel,metal,true);
+  // Keep the park and the ramp in place when an operable tower is
+  // attached. The original visit still collides with the same panels.
+  const shaft=stationModel(m.group,true,solids);
+  shaft.group.userData.metroPlaceholder='R7';
+  {
+    const {box,sign}=shaft;
+    // Ground doors face the landing; the concourse opens to the south.
+    box(x,s-1.5,2.71,3.01,.22,5.27,cream,'stone',true);
+    for(const u of [x-1.39,x+1.39]){
+      box(u,s,2.74,.21,3,5.29,cream,'stone',true);
+      for(let i=1;i<5;i++)box(u,s,i*1.06,.225,3.04,.025,steel);
+      box(u,s+1.51,h+1.2,.81,.22,2.4,steel,metal,true);
+    }
+    box(x,s+1.44,4.22,3.05,.27,2.31,cream);
+    box(x,s,5.46,3.79,4,.2,cream);
+    box(x,s+1.5,h+2.26,2.11,.24,.16,dark);
+    sign(x,s+1.6,h+2.68,2.21,.55,'電梯　3','Lift  ·  B1',Math.PI,'#154979','#ffffff');
+    box(x-1.55,s-2.74,1.63,.49,2.55,3.17,cream);
+    box(x-1.65,s-2.7,1.21,.32,1.17,2.13,0x616264);
+    sign(x-1.825,s-.57,2.04,.62,.68,'♿','',-Math.PI/2,'#275c8c','#fff');
   }
-  box(x,s+1.44,4.22,3.05,.27,2.31,cream);
-  box(x,s,5.46,3.79,4,.2,cream);
-  box(x,s+1.5,h+2.26,2.11,.24,.16,dark);
-  sign(x,s+1.6,h+2.68,2.21,.55,'電梯　3','Lift  ·  B1',Math.PI,'#154979','#ffffff');
-  box(x-1.55,s-2.74,1.63,.49,2.55,3.17,cream);
-  box(x-1.65,s-2.7,1.21,.32,1.17,2.13,0x616264);
-  sign(x-1.825,s-.57,2.04,.62,.68,'♿','',-Math.PI/2,'#275c8c','#fff');
+  shaft.finish();
+  const dispose=m.dispose;
+  m.dispose=()=>{shaft.dispose();dispose();};
   m.finish();m.group.traverse(o=>o.layers.set(0));
   return m;
 }

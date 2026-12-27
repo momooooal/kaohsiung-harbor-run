@@ -38,7 +38,7 @@ export function mobilityTip(mode, place, metres) {
   return mode === 'run' ? '經過路口或輕軌平交道時放慢腳步，依號誌穿越。' : '沿步道健走，經過街口請沿行穿線通過。';
 }
 
-export function harborServices(data, route, project, scene, stage, focusStage, enterStation, walks=[], beginWalk, portals=[], viewConcourse, guide=null) {
+export function harborServices(data, route, project, scene, stage, focusStage, enterStation, walks=[], beginWalk, portals=[], viewConcourse, guide=null, stationChoice=null) {
   const host = document.getElementById('nearby-services'), dialog = document.getElementById('service-visit');
   const menu = dialog.querySelector('.visit-actions'), reply = dialog.querySelector('.visit-reply');
   const tips = document.getElementById('mobility-tip');
@@ -264,6 +264,14 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
       details.append(heading,explanation,go);menu.after(details);
     }
     overlay?.decorate(place);
+    dialog.querySelector('.metro-option')?.remove();
+    const choice=stationChoice?.(p.poiId);
+    if(choice){
+      const enter=document.createElement('button');
+      enter.type='button';enter.className='btn dark metro-option';enter.textContent=choice.text;
+      enter.onclick=()=>{if(choice.open())dialog.close();};
+      menu.before(enter);
+    }
     if (!dialog.open) dialog.showModal();
   }
   function update(position,mode,closest,camera,items=[]) {

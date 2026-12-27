@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {stations,makePlan,lockerInfo} from '../js/metro-plan.js';
+import {stations,makePlan,lockerInfo,entrance} from '../js/metro-plan.js';
 import {navigator,stepFree} from '../js/metro-motion.js';
 
 for(const code of Object.keys(stations)){
@@ -8,7 +8,7 @@ for(const code of Object.keys(stations)){
   for(const n of Object.values(plan.nodes))if(n.bank)assert.ok(lockerInfo(n).length>2);
   for(const mode of ['walk','wheelchair','cane']){
     const free=stepFree(mode);
-    const street=Object.keys(plan.info).filter(n=>!free||plan.lifts[n]).map(n=>'street'+n);
+    const street=Object.keys(plan.info).filter(n=>!free||plan.lifts[n]).map(n=>entrance(plan,n,free));
     for(const start of street){
       const walk=navigator(plan,start,mode);
       const reach=id=>{
@@ -40,7 +40,7 @@ for(const code of Object.keys(stations)){
       assert.ok(walk.choose(start));
       for(let i=0;!walk.arrived&&i<17000;i++){walk.activate();walk.move(.035,1,0);}
       assert.equal(walk.at?.id,start);
-      if(free)for(const n of Object.keys(plan.info))if(!plan.lifts[n])assert.equal(walk.choose('street'+n),false);
+      if(free)for(const n of Object.keys(plan.info))if(!plan.lifts[n]&&!plan.accessibleJoin?.[n])assert.equal(walk.choose('street'+n),false);
     }
   }
   console.log(code,count,'navigation checks');

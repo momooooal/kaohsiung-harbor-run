@@ -2,7 +2,7 @@ import {MODES} from './explore.js';
 import {restingContactY} from './route-actor.js?v=r9-3';
 import {angle,world,walkways,footing,floor,base,lip,lower,comb,liftY,lockerS,sidewalk} from '../data/r7-concourse.js';
 import {exit3,zebraStart,accessPaths,outdoorLevel} from '../data/r7-access.js';
-import {parkEntrance,liftCabin} from './r7-lift.js';
+import {parkEntrance,liftCabin} from './r7-lift.js?v=metro27b';
 import {entrance} from './r7-entrance.js';
 import {shihjiaHall} from './r7-hall.js?v=r7-2';
 
@@ -44,6 +44,10 @@ export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish
   let entry,hall,player,path,section,d,side,stride,heading,streetY,belt,going,sign,decision,active=false;
   let shadow,atTop=false;
   function updateStreetModel(p){
+    // During a linked station walk, crossing Minquan can pass through
+    // both culling thresholds. Keep the existing entrance layers stable
+    // until the shared walk restores the earlier visibility.
+    if(placeholder?.userData.beforeMetro!=null)return;
     const gap=Math.hypot(p.x-sidewalk.x,p.z-sidewalk.z);
     if(gap<295&&!park){
       park=parkEntrance(scene);
@@ -54,6 +58,7 @@ export function shihjiaVisit({scene,stage,mini,status,access,camera,focus,finish
     }
     if(!entry&&gap<85){
       entry=entrance(scene);
+      entry.model.group.userData.metroPlaceholder='R7';
       if(placeholder)placeholder.visible=false;
       entry.model.group.traverse(o=>o.layers.set(0));
     }
