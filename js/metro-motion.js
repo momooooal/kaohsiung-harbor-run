@@ -76,7 +76,7 @@ export function navigator(plan,start,mode){
         }
       }
     }else if(e.kind==='gate'&&gate!==e&&Math.abs(t-e.length/2)<.82){
-      const entering=(s===1);
+      const entering=t<e.length/2;
       action={kind:'gate',label:entering?'模擬刷卡進站':'模擬刷卡出站'};
     }
   }
@@ -155,9 +155,14 @@ export function navigator(plan,start,mode){
     if(free)side+=Math.sin(heading-edgeAngle(e,1))*input*dt*speed;
     else side=turn?side-turn*s*dt*1.35:side*Math.exp(-dt*3);
     side=clamp(side,-taper,taper);
-    const next=clamp(t+v*dt*(e.kind==='stair'?Math.min(2.7,speed):speed),0,e.length);
-    if(e.kind==='gate'&&gate!==e&&Math.abs(next-e.length/2)<.69&&Math.abs(t-e.length/2)>Math.abs(next-e.length/2)){
-      s=Math.sign(v);refresh();return 0;
+    let next=clamp(t+v*dt*(e.kind==='stair'?Math.min(2.7,speed):speed),0,e.length);
+    if(e.kind==='gate'&&gate!==e){
+      // A running frame can step over the entire 0.82–0.69 m prompt
+      // band. Stop at its inside edge and refresh from the new position.
+      // Backing away from a closed gate must always remain possible.
+      const mid=e.length/2;
+      if(t<mid&&next>t)next=Math.min(next,Math.max(t,mid-.69));
+      if(t>mid&&next<t)next=Math.max(next,Math.min(t,mid+.69));
     }
     const delta=Math.abs(next-t);travel+=delta;t=next;
     if(t===0||t===e.length){
@@ -185,6 +190,9 @@ export function navigator(plan,start,mode){
   return {move,activate,choose,point,path,cars,toggle,get free(){return free;},get heading(){return heading;},
     get action(){return action;},get goal(){return goal;},get step(){return e;},get at(){return at;},
     get gate(){return gate;},get arrived(){return arrived;},get travel(){return travel;},get message(){return message;},
-    get paid(){return !directionsCache.has(at??(gate?(s>0?e.b:e.a):(s>0?e.a:e.b)));}};
+    get paid(){
+      // Turning around or changing destinations cannot change fare zones.
+      return !directionsCache.has(at??(t<e.length/2?e.a:e.b));
+    }};
 
 }

@@ -5,8 +5,35 @@ import {navigator,stepFree} from '../js/metro-motion.js';
 for(const code of Object.keys(stations)){
   const plan=makePlan(code);
   let count=0;
+  // At maximum per-frame travel a runner formerly stuck in front of
+  // R13's north gate without ever receiving the ticket action.
+  for(const gate of plan.edges.filter(e=>e.kind==='gate')){
+    for(const fromPaid of [false,true]){
+      const [start,end]=fromPaid?[gate.b,gate.a]:[gate.a,gate.b];
+      const actor=navigator(plan,start.id,'run');
+      assert.ok(actor.choose(end.id));
+      const forward=()=>actor.move(.035,1,0);
+      for(let i=0;i<250;i++)forward();
+      assert.equal(actor.action?.kind,'gate');
+      assert.equal(actor.paid,fromPaid);
+      assert.equal(forward(),0);
+      assert.ok(actor.move(.035,-1,0)>0);
+      assert.equal(actor.paid,fromPaid);
+      assert.ok(actor.choose(start.id));
+      assert.equal(actor.paid,fromPaid);
+      for(let i=0;i<250&&!actor.arrived;i++)forward();
+      assert.equal(actor.at?.id,start.id);
+      assert.ok(actor.choose(end.id));
+      for(let i=0;i<250;i++)forward();
+      assert.equal(actor.action?.kind,'gate');
+      actor.activate();
+      for(let i=0;i<250&&!actor.arrived;i++)forward();
+      assert.equal(actor.at?.id,end.id);
+      assert.equal(actor.paid,!fromPaid);
+    }
+  }
   for(const n of Object.values(plan.nodes))if(n.bank)assert.ok(lockerInfo(n).length>2);
-  for(const mode of ['walk','wheelchair','cane']){
+  for(const mode of ['walk','run','bike','wheelchair','cane']){
     const free=stepFree(mode);
     const street=Object.keys(plan.info).filter(n=>!free||plan.lifts[n]).map(n=>entrance(plan,n,free));
     for(const start of street){
