@@ -99,3 +99,26 @@ for(const code of Object.keys(stations)){
   assert.deepEqual(traced,full.slice(forkIndex,forkIndex+traced.length).reverse().map(p=>[p.x,p.z]));
   console.log('R6: verified return via '+traced.length+' existing station-side controls');
 }
+
+// R9 Exit 1 has separate lanes in the filmed sunken plaza. The same
+// concourse must also be reachable by lift without riding any escalator.
+{
+  const plan=makePlan('R9');
+  const path=(start,end,mode='walk')=>{
+    const a=navigator(plan,start,mode);
+    assert(a.choose(end));return a.path().map(n=>n.id).filter(Boolean);
+  };
+  assert(path('street1','wc').includes('base1'));
+  assert(!path('street1','wc').includes('rideFoot'));
+  assert(path('wc','street1').includes('rideFoot'));
+  assert(path('platform','street1').some(n=>n.endsWith('Public')));
+  for(const mode of ['wheelchair','cane']){
+    const ids=path(entrance(plan,'1',true),'wc',mode);
+    assert(ids.includes('cab1u')&&ids.includes('cab1d')&&!ids.includes('base1'));
+  }
+  const rider=navigator(plan,'rideFoot','walk');
+  rider.choose('rideTop');rider.move(.1,1,0);
+  const before=rider.point().y;
+  rider.choose('wc');rider.move(.1,-1,0);
+  assert(rider.point().y>=before&&rider.path().some(n=>n.id==='rideTop'));
+}

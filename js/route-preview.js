@@ -172,7 +172,7 @@ export function mountPreview(data,route,sectionId){
     }
     if(home==='central-52'){
       const [station,bay,river,shopping,park,waterfront,avenue]=await Promise.all([
-        import('./r9-visit.js?v=metro27b'),
+        import('./r9-visit.js?v=park27i'),
         import('./central-bay-detail.js?v=central27a'),
         import('./central-river-detail.js?v=central27b'),
         import('./central-shopping-detail.js?v=central27a'),
@@ -1152,8 +1152,8 @@ export function mountPreview(data,route,sectionId){
   }
   if(!nearbyScene){
     try{
-      const {connection,stationReturn}=await import('./metro-plan.js?v=concourse27e');
-      const {metroController}=await import('./metro-visit.js?v=fare27h');
+      const {connection,stationReturn}=await import('./metro-plan.js?v=park27i');
+      const {metroController}=await import('./metro-visit.js?v=park27i');
       if(!active)return;
       // Measure proximity on this traversal of the recorded route, not
       // across a road. A detour walks back over the same GPX bends and

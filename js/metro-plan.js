@@ -2,7 +2,7 @@ import {world as r7World,sidewalk as r7Sidewalk} from '../data/r7-concourse.js';
 import {accessPaths,zebraStart,outdoorLevel} from '../data/r7-access.js';
 import {stepFree as rampWalk,slopeHeight,liftRise} from '../data/r9-access.js?v=r9-7';
 import {parkWalk} from '../data/r9-park-walk.js?v=r9-5';
-import {r9World,b1 as parkB1,rise} from '../data/r9-concourse.js?v=r9-7';
+import {r9World,b1 as parkB1,rise,landing,rightUp,stairCentre,gateX,gateS,toiletDoor} from '../data/r9-concourse.js?v=r9-7';
 // B1 topology from KRTC plans. Dimensions and facing are visual estimates.
 // All coordinates share the outdoor east/south frame. Never splice into GPX.
 import {metroStreets} from './metro-streets.js?v=metro27c';
@@ -33,7 +33,8 @@ export function lockerInfo(node){
 }
 export function makePlan(code){
   const info=metroStreets[code],nodes={},edges=[],lifts={},targets=[];
-  const b1=-7,b2=-14;
+  // Use the original station's level, including the height of its open court.
+  const b1=code==='R9'?parkB1:-7,b2=b1-7;
   function pt(id,x,z,name='',type='hall',y=b1){
     if(nodes[id]||!Number.isFinite(x+z+y))throw Error(code+' '+id);
     return nodes[id]={id,x,z,y,type,name};
@@ -122,14 +123,7 @@ export function makePlan(code){
       const add=(id,s,r,y=b1)=>pt(k+id,...loc(s*sign,r),y===b2?'月台':'付費區','hall',y);
       add('bend',half,6); add('top',half,0);
       add('foot',half-15,0,b2);add('track',half-15,6,b2);
-      // At R9 both faces of the paid island have a pair of gatelines.
-      // Approach from the west (park) or east (exits 2/3), not the ends.
-      if(code==='R9'){
-        add('east',12,6);add('west',12,-5.1);
-        row(['aisleu',k+'east',k+'bend',k+'top'],5.5);
-        row([k+'west',k+'east'],5);
-        for(const side of ['east','west'])edge(k+side+'Public',k+side,6,'gate');
-      }else row(['aisleu',k+'bend',k+'top'],5.5);
+      row(['aisleu',k+'bend',k+'top'],5.5);
       row(['aisled',k+'track',k+'foot'],5);
       edge(k+'top',k+'foot',6,'stair',{escalator:'both'});
       for(const id of links[k]){
@@ -279,23 +273,66 @@ export function makePlan(code){
   }
 
   if(code==='R9'){
-    // Park side: the garden stair and the ramp to the street lift have
-    // distinct landings, separated by the sunken court. Do not route across it.
-    row([['base1',1089.25,-1658.75],['gardenHall',1099,-1657.4],['west',1118,-1655],
-      ['SwestPublic',1118.38,-1641.6],['sw',1119,-1620],['south',1128,-1617],['se',1143,-1615]],10);
-    row(['west',['NwestPublic',1119.64,-1666.5],['nw',1123,-1690],['north',1138,-1688],['ne',1153,-1686]],9);
-    row(['se',['SeastPublic',1146.3,-1638.1],['east',1148,-1650],['NeastPublic',1149.75,-1662.2],'ne'],7);
-    row(['west',['liftFoyer',1119,-1660.5],'wait1d'],4);
-    row(['se',['turn2',1139,-1550],['base2',1149,-1529]],5.8);
-    row(['ne',['turn3',1160,-1740],['base3',1174.4,-1749.3]],5.8);
-    service('sw','wc',1112.864,-1620.765);
-    service('west','store1',1124,-1654,0);
-    service('ne','store2',1161,-1685,1);
+    // Use the authored B1 frame throughout (x to the right when looking
+    // towards the garden, s increasing towards the park). Do not project
+    // the film onto the schematic plan or move the surface portals.
+    const xy=(x,s)=>{const p=r9World(x,s);return [p.x,p.z];};
+    const q=(id,x,s)=>[id,...xy(x,s)];
+    const place=(id,x,s,y)=>Object.assign(nodes[id],r9World(x,s,y-parkB1));
+    // 00:36–01:06. Both approaches meet between the two glazed leaves.
+    row([q('sw',-26.93,-32.1),q('shop',-20,-32.2),q('glass',-12.36,-32.22),
+      q('SwestPublic',gateX,-32.4),q('west',1.75,-30.75),
+      q('NwestPublic',-gateX,-32.4),q('nw',27.65,-32.2)],4.3);
+    service('sw','wc',...xy(...toiletDoor));
+    service('NwestPublic','store1',...xy(10.1,-28.4),0);
+    row(['sw',q('vend',-26.93,-39),q('south',-27.8,-43),q('se',-27.8,-59.15)],3.65);
+    row(['nw',q('north',27.8,-43),q('ne',27.8,-59.15)],3.65);
+    row(['se',q('SeastPublic',gateX,-59.15),q('east',0,-59.15),
+      q('NeastPublic',-gateX,-59.15),'ne'],4.5);
+    row(['se',q('pass2',-30,-59.15),['turn2',1139,-1550],['base2',1149,-1529]],5.8);
+    row(['ne',q('pass3',30,-59.15),q('lockerBend',42.7,-59.15),
+      ['turn3',1160,-1740],['base3',1174.4,-1749.3]],5.8);
+    service('lockerBend','store2',1161,-1685,1);
     service('turn3','store3',1168,-1739,2);
-    stair(1,'base1');edges.at(-1).garden=true;
     stair(2,'base2');stair(3,'base3');
-    paid(1133,-1652.5,8,26,{S:[],N:[]});
-    const car=lifts[1];
+    // Two banks on each side of the paid island, with the original
+    // 1-side mural, reader and shop axes. No public path crosses a gate.
+    const az=98.0648;
+    lift('P',...xy(0,-49.5),az,b1,b2);
+    for(const [suffix,y] of [['u',b1],['d',b2]]){
+      pt('aisle'+suffix,...xy(0,suffix==='u'?-54:-55.5),'付費區','hall',y);
+      edge('aisle'+suffix,'waitP'+suffix,3.3);
+    }
+    for(const [k,side] of [['S',-1],['N',1]]){
+      const add=(id,x,s,y=b1)=>pt(k+id,...xy(side*x,s),y===b2?'月台':'付費區','hall',y);
+      add('west',-gateX,2*gateS+32.4);
+      add('east',-gateX,-54);
+      add('bend',26,-54);add('top',26,-49.5);
+      add('foot',11,-49.5,b2);add('track',11,-55.5,b2);
+      row(['aisleu',k+'east',k+'bend',k+'top'],3.8);
+      row([k+'west',k+'east'],4);
+      for(const a of ['east','west'])edge(k+a+'Public',k+a,5.2,'gate');
+      row(['aisled',k+'track',k+'foot'],4.5);
+      edge(k+'top',k+'foot',6,'stair',{escalator:'both'});
+    }
+    pt('platform',...xy(0,-59.5),'月台','platform',b2);
+    edge('aisled','platform',4);targets.push('platform');
+    // 01:07–01:59. The tower and moving stair are separate. On the
+    // way down use the outer stairs, never the upward belt in reverse.
+    row(['west',q('threshold',1.75,-24.8),q('gardenHall',3.5,-13.1),
+      q('court',rightUp,-3.21),q('stepFoot',stairCentre,-1.5),q('base1',stairCentre,0)],4);
+    row(['threshold',q('liftFoyer',10.32,-24.65),q('liftCorner',12.6,-24.3),'wait1d'],3.6);
+    place('out1',stairCentre,landing,parkB1+rise);
+    place('street1',rightUp,parkWalk.points[1][1],parkB1+rise);
+    const top=pt('rideTop',...xy(rightUp,landing),'','street',parkB1+rise);
+    const head=edges.find(e=>e.a.id==='out1');head.b=top;head.width=1.25;
+    edge('rideTop','street1',1.3,'street');
+    stair(1,'base1');Object.assign(edges.at(-1),{garden:true,escalator:'none'});
+    pt('rideFoot',...xy(rightUp,0));
+    edge('court','rideFoot',1.3);
+    edge('rideFoot','rideTop',1.3,'stair',{garden:true,upOnly:true,escalator:'only',exit:1});
+    for(const e of edges)if(e.kind==='hall')e.clearHalf=.42;
+    const car=lifts[1];car.parkTower=true;
     car.upper=car.u.y=car.cabu.y=liftRise+parkB1;
     nodes.out1.y=nodes.street1.y=rise+parkB1;
     const rampPath=rampWalk.points.slice(1).map(([x,s],i)=>{
@@ -306,7 +343,7 @@ export function makePlan(code){
     const plaza=[];
     parkWalk.points.forEach(([x,s],i)=>{
       if(i<2)return;
-      const {x:e,z,y}=r9World(i===2?6.77:x,s,parkWalk.pose(parkWalk.stations[i]).h);
+      const {x:e,z,y}=r9World(x,s,parkWalk.pose(parkWalk.stations[i]).h);
       const last=nodes[plaza.at(-1)];
       if(last&&i!==parkWalk.points.length-1&&Math.hypot(e-last.x,z-last.z)<1.5)return;
       plaza.push(pt('park'+i,e,z,'','street',y).id);

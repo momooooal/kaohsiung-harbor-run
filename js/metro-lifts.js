@@ -16,6 +16,7 @@ export function liftModels(THREE,room,cars){
     mesh.position.set(0,y+2.62,1.44);g.add(mesh);textures.push(mesh);
   }
   for(const c of Object.values(cars)){
+    if(c.parkTower)continue; // the glass R9 shaft includes its own car and doors
     const shaft=new THREE.Group(),car=new THREE.Group(),doors=[];
     shaft.position.set(c.x,0,c.z);shaft.rotation.y=Math.atan2(c.dx,c.dz);
     group.add(shaft);shaft.add(car);

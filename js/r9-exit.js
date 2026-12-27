@@ -40,9 +40,9 @@ export function canopy(m){
   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
   const soffit=texture('perforated roof',512,512,c=>{
-    c.fillStyle='#f2f1e7';c.fillRect(0,0,512,512);
-    c.fillStyle='#deded4';c.fillRect(16,16,480,480);
-    c.fillStyle='#f6f6ee';c.fillRect(104,104,304,304);
+    c.fillStyle='#dad8cf';c.fillRect(0,0,512,512);
+    c.fillStyle='#b8b9ae';c.fillRect(16,16,480,480);
+    c.fillStyle='#edece3';c.fillRect(104,104,304,304);
     c.fillStyle='#a2a69b';
     for(let i=22;i<494;i+=8)for(let j=22;j<494;j+=8)c.fillRect(i,j,3.5,3.5);
     c.fillStyle='#eeefe5';
@@ -76,11 +76,11 @@ function planting(m){
       c.beginPath();c.ellipse(random()*512,random()*512,2+4*random(),1+2*random(),random()*Math.PI,0,Math.PI*2);c.fill();
     }
   });
-  const leaf=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,map:leaves,color:0x9eb599});
+  const leaf=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,map:leaves,color:0xc4cbb5,vertexColors:true});
   // Splayed banks: the foot recedes towards the street. Each slice meets
   // the stair cheek at one edge and the park railing at the other.
   for(const side of [-1,1]){
-    const pos=[],uv=[],ix=[];
+    const pos=[],uv=[],ix=[],tints=[];
     function edge(s,t){
       const base=Math.max(0,Math.min(1,s/length)),x=8.53+Math.max(0,-s)*.44;
       const inset=side===1?Math.max(0,1-Math.max(0,Math.abs(s-tower.s)-2.1)/3)*1.2:0;
@@ -91,7 +91,12 @@ function planting(m){
       const s=-24+(24+length)*i/48;
       for(let j=0;j<=8;j++){
         const [x,z,h]=edge(s,j/8);
-        pos.push(x,h,-z);uv.push(s/4,Math.hypot(h,x)/3);
+        // Give each terraced bed a raised lip and a shaded lower band.
+        const crown=Math.sin(j*Math.PI*.5)**2;
+        const variation=.08*Math.cos(s*3+j)+.11*Math.sin(s*.87-j);
+        const shade=(side>0?.79:1.11)*(.54+crown*.45+variation);
+        tints.push(shade*(1.01+j*.02),shade,shade*.9);
+        pos.push(x-side*crown*.165,h+crown*.17,-z);uv.push(s/4,Math.hypot(h,x)/3);
         if(i&&j){
           const k=i*9+j;ix.push(k-10,k-9,k,k-10,k,k-1);
         }
@@ -106,6 +111,7 @@ function planting(m){
     }
     const g=new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    g.setAttribute('color',new THREE.Float32BufferAttribute(tints,3));
     g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
     mesh(g,leaf);
     // Flared edge of the sunken garden and the low wall at the base.

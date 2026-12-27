@@ -1,5 +1,5 @@
-import {stairY,landing,rise} from '../data/r9-concourse.js?v=r9-7';
-import {level,floors} from './metro-plan.js?v=concourse27e';
+import {stairY,landing,rise,treadY} from '../data/r9-concourse.js?v=r9-7';
+import {level,floors} from './metro-plan.js?v=park27i';
 
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -26,6 +26,7 @@ export function directions(plan,goal,mode){
 function pose(e,t,side=0){
   const {a,b,length}=e,dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;
   const u=t/length;
+  if(e.garden&&e.upOnly)return {x:a.x+u*dx,z:a.z+u*dz,y:a.y+treadY(u*landing)};
   return {x:a.x+u*dx+side*dz/l,z:a.z+u*dz-side*dx/l,y:a.y+(e.garden?((stairY(u*landing-.35)+stairY(u*landing)+stairY(u*landing+.35))/3-stairY(0)*(1-u))/rise:u)*(b.y-a.y)};
 }
 const edgeAngle=(e,s)=>Math.atan2((e.b.x-e.a.x)*s,(e.b.z-e.a.z)*s);
@@ -52,7 +53,7 @@ export function navigator(plan,start,mode){
     route=r;goal=g;arrived=at===goal;free=false;message='';hold=false;
     if(e&&e.kind!=='lift'){
       const cost=(n,d)=>(r.get(n)?.cost??Infinity)+d;
-      s=cost(e.a,t)<cost(e.b,e.length-t)?-1:1;
+      s=!e.upOnly&&cost(e.a,t)<cost(e.b,e.length-t)?-1:1;
     }
     refresh();return true;
   }
@@ -111,7 +112,7 @@ export function navigator(plan,start,mode){
     }
   }
   function allowed(edge,node){
-    if(edge.kind==='lift'||(edge.steps||edge.kind==='stair')&&stepFree(mode))return false;
+    if(edge.upOnly&&node===edge.b||edge.kind==='lift'||(edge.steps||edge.kind==='stair')&&stepFree(mode))return false;
     if(edge.kind==='board'){
       const c=cars[edge.lift];
       if(c.open!==1||c.state!=='idle'||c.y!==node.y)return false;
@@ -147,7 +148,7 @@ export function navigator(plan,start,mode){
     if(at&&!startEdge(input))return 0;
     const speed=mode==='wheelchair'?2.4:mode==='cane'?1.9:mode==='run'?4.2:3.2;
     const forward=free?Math.cos(heading-edgeAngle(e,1)):s;
-    const v=forward*input;
+    const v=e.upOnly?1:forward*input;
     if(free&&Math.abs(v)>.01)s=Math.sign(v);
     const half=Math.max(0,Math.min(e.kind==='hall'?1.38:e.kind==='street'?.64:0,e.width/2-.72));
     const setback=n=>e.kind==='hall'&&landings.has(n)?2.55:0;
@@ -155,7 +156,7 @@ export function navigator(plan,start,mode){
     if(free)side+=Math.sin(heading-edgeAngle(e,1))*input*dt*speed;
     else side=turn?side-turn*s*dt*1.35:side*Math.exp(-dt*3);
     side=clamp(side,-taper,taper);
-    let next=clamp(t+v*dt*(e.kind==='stair'?Math.min(2.7,speed):speed),0,e.length);
+    let next=clamp(t+v*dt*(e.upOnly?.95:e.kind==='stair'?Math.min(2.7,speed):speed),0,e.length);
     if(e.kind==='gate'&&gate!==e){
       // A running frame can step over the entire 0.82–0.69 m prompt
       // band. Stop at its inside edge and refresh from the new position.

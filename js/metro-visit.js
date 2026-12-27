@@ -1,8 +1,8 @@
-import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=concourse27e';
-import {navigator,stepFree,floorName} from './metro-motion.js?v=fare27h';
-import {buildRoom} from './metro-room.js?v=fare27h';
+import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=park27i';
+import {navigator,stepFree,floorName} from './metro-motion.js?v=park27i';
+import {buildRoom} from './metro-room.js?v=park27i';
 import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=metro27c';
-import {liftModels} from './metro-lifts.js?v=metro27b';
+import {liftModels} from './metro-lifts.js?v=park27i';
 import {restingContactY} from './route-actor.js?v=r9-3';
 import {MODES} from './explore.js';
 
@@ -311,7 +311,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
       (e?.garden||outdoor&&Math.hypot(p.x-rim.x,p.z-rim.z)<7);
     const world=outdoor&&!garden?scene:room.room;
     if(outdoor||garden)street(new THREE.Vector3(p.x,p.y,p.z));
-    room.update(walk.cars,walk.gate);lift.update(garden?scene:world);
+    room.update(walk.cars,walk.gate,garden?scene:world,p);lift.update(garden?scene:world);
     player=avatar.root;
     if(player.parent!==world)world.add(player);
     const target=walk.heading;
@@ -319,7 +319,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     const diff=target-heading;
     heading+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-Math.max(0,elapsed-step)*10));step=elapsed;
     player.position.set(p.x,p.y-restingContactY(mode),p.z);
-    player.rotation.y=heading+Math.PI;avatar.pose(walk.travel,delta>.00001);
+    player.rotation.y=heading+Math.PI;avatar.pose(walk.travel,delta>.00001&&!e?.upOnly);
     const yaw=heading+look,aim=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
     const cabin=e?.kind==='lift'||e?.kind==='board'||walk.at?.type==='cab';
     const eye=mode==='wheelchair'?1.23:MODES[mode].eye;
@@ -332,7 +332,8 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
       camera.position.y+=.58+pitch-slope*boom;
       camera.lookAt(centre.clone().addScaledVector(aim,.85));player.visible=true;
     }else{
-      camera.position.copy(centre);if(close&&!walk.free&&Math.abs(look)<.5)camera.position.addScaledVector(aim,-1.15);aim.y=Math.tan(pitch-.105)+slope*.82;camera.lookAt(centre.clone().add(aim));player.visible=false;
+      camera.position.copy(centre);if(close&&!walk.free&&Math.abs(look)<.5)camera.position.addScaledVector(aim,-1.15);const plaza=plan.code==='R9'&&['court','gardenHall','threshold'].includes(e?.a.id);
+      aim.y=Math.tan(pitch+(plaza ? .12 : e?.upOnly ? .09 : -.105))+slope*.82;camera.lookAt(centre.clone().add(aim));player.visible=false;
     }
     // Keep the entire lift doorway in a narrow view without moving the rider.
     if(!third&&walk.at?.type==='lift'){

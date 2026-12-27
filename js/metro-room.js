@@ -1,8 +1,10 @@
-import {directions} from './metro-motion.js?v=fare27h';
+import {directions} from './metro-motion.js?v=park27i';
 import {stationModel} from './r9-model.js?v=metro27b';
-import {canopy,exitCourt} from './r9-exit.js?v=r9-7';
+import {canopy,exitCourt} from './r9-exit.js?v=park27i';
 import {upperSquare} from './r9-square.js?v=r9-7';
-import {rise as parkRise} from '../data/r9-concourse.js?v=r9-7';
+import {concourse} from './r9-hall.js?v=park27i';
+import {passengerLift} from './r9-lift.js?v=r9-7';
+import {r9Local,b1 as parkB1} from '../data/r9-concourse.js?v=r9-7';
 // Concourse coordinates come from the walking network. All positions are in
 // the same east/up/south frame as the outdoor station. Trim the walls at the
 // union of adjacent floor plates, including the approaches to the lift doors.
@@ -142,6 +144,7 @@ export function buildRoom(plan,THREE){
       }
     }
   }
+  const b1=plan.nodes.wc.y,b2=plan.nodes.platform.y;
   const horizontal=[],openings=[],stairs=[];
   const indoor=plan.edges.filter(e=>['hall','gate','board','stair'].includes(e.kind));
   // Use the same first turn as the pedestrian guide. A flood fill would
@@ -150,7 +153,7 @@ export function buildRoom(plan,THREE){
   // Direction plates are generated from the same unpaid paths as guidance.
   // Keep the nearest WC, locker bank and street lift in each corridor.
   const arrows=Object.values(plan.nodes).filter(n=>['exit','toilet','locker'].includes(n.type)||
-    (n.type==='lift'&&n.y===-7&&n.lift!=='P')).map(n=>({
+    (n.type==='lift'&&n.y===b1&&n.lift!=='P')).map(n=>({
       type:n.type,label:n.type==='exit'?n.id.slice(3):
         n.type==='locker'?'寄物':n.type==='lift'?n.lift+' 電梯':'廁所',
       paths:directions(publicFloor,n,'walk')
@@ -159,13 +162,8 @@ export function buildRoom(plan,THREE){
   for(const e of indoor){
     let {a,b}=e;
     if(e.kind==='stair'&&b.y<a.y)[a,b]=[b,a];
-    if(a.y===-14&&b.y===-14)continue;
-    if(code==='R9'){
-      // The sunken forecourt has a much higher canopy and flared banks.
-      // Keep the standard walls and low ceiling behind its glazed soffit.
-      if(a.id==='base1'&&b.id==='gardenHall')continue;
-      if(a.id==='gardenHall'&&b.id==='west')a={...a,x:1111.5,z:-1655.82};
-    }
+    if(a.y===b2&&b.y===b2)continue;
+    if(code==='R9'&&e.upOnly)continue; // rendered with the outer stairs
     if(['locker','toilet'].includes(a.type))[a,b]=[b,a];
     if(Math.hypot(a.x-b.x,a.z-b.z)<.01)continue;
     const f=frame(a,b);f.e=e;f.r=(e.width||4.4)/2;
@@ -173,8 +171,8 @@ export function buildRoom(plan,THREE){
       stairs.push(f);
       if(e.garden)continue;
       for(const [i,j] of [[a,b],[b,a]]){
-        openings.push({...frame(i,j),r:f.r,from:-1.05,end:i.y===-14?11:Math.min(5.5,f.d),shaft:true});
-        if(i.y!==-7)continue;
+        openings.push({...frame(i,j),r:f.r,from:-1.05,end:i.y===b2?11:Math.min(5.5,f.d),shaft:true});
+        if(i.y!==b1)continue;
         const landing=frame(i,j);
         const stop=landing.at(0,-1.22);
         horizontal.push({...frame(stop,i),from:-.03,end:.01,r:f.r,e:{kind:'landing'}});
@@ -182,8 +180,9 @@ export function buildRoom(plan,THREE){
     }else if(e.kind==='board')openings.push({...f,from:-.92,end:f.d+.12,r:1.05});
     else{
       f.from=ends.has(a.id)?0:-Math.min(1.3,f.r);
-      if(code==='R9'&&a.id==='gardenHall'){
-        openings.push({...f,from:-3.4,end:.25,r:5.5});
+      if(code==='R9'&&['pass2','pass3'].includes(a.id)){
+        f.from=0;
+        openings.push({...f,from:-1.5,end:.35,r:3});
       }
       f.end=f.d+(ends.has(b.id)?0:['locker','toilet'].includes(b.type)?1.29:Math.min(1.3,f.r));
       horizontal.push(f);
@@ -237,7 +236,7 @@ export function buildRoom(plan,THREE){
         box(k*r,H-.055,t,.5,.102,1.48,trim);
         for(const n of [-1,1])box(k*r+n*.104,H-.108,t,.163,.016,1.385,0xffffef,true);
       }
-      if((code==='R13'||code==='R9') && a.y===-7 && r>3 && t>3.5 && t<d-3.5){
+      if((code==='R13'||code==='R9') && a.y===b1 && r>3 && t>3.5 && t<d-3.5){
         box(0,.004,t,r*2,.008,.21,0x534e49);
         box(0,.004,t+.19,r*2,.008,.058,0x726a66);
       }
@@ -289,12 +288,12 @@ export function buildRoom(plan,THREE){
       box(r-.25,.921,3.83,.209,.021,.5,0x66737a);
       box(r-.205,1.01,4.11,.052,.171,.057,steel);
       sign(at(r-.126,3.9,1.57),angle-PI/2,.61,.26,'飲水','','#eff1f2','#24415d');
-    }else if(code==='R7'&&a.y===-7&&d>6){
+    }else if(code==='R7'&&a.y===b1&&d>6){
       for(const s of [-1,1])box(s*(r-.44),.005,d*.5,.81,.01,d,0xbd8769);
     }
     if(e.kind==='gate')gates(f,box,H);
     if(b.type==='locker'||b.type==='toilet')service(f,box);
-    if(a.y===-7&&d>6&&e.kind==='hall'&&!['locker','toilet'].includes(b.type)){
+    if(a.y===b1&&d>6&&e.kind==='hall'&&!['locker','toilet'].includes(b.type)){
       const ahead=wayfinding(a,b),back=wayfinding(b,a);
       if(!ahead.length&&!back.length)return;
       // A turn arrow belongs at the approaching end. On long corridors
@@ -827,31 +826,28 @@ export function buildRoom(plan,THREE){
   }
   const barrier=new THREE.MeshLambertMaterial({color:0xb44543});
   materials.add(barrier);
-  let garden,updateGarden;
-  function parkStairs(f){
-    // The independent park visit already models the real garden, four
-    // escalators and cascade. Reuse those parts here, aligning the two
-    // vertical datums without shifting the stair or entrance in plan.
+  let garden,updateGarden,readers,tower,setTower;
+  function parkStairs(){
+    // Keep the entire film-built public concourse in the same unscaled
+    // coordinate frame as the escalator, the street and the accessible lift.
     garden=stationModel(room);
-    garden.group.position.y=f.a.y;
-    garden.group.scale.y=(f.b.y-f.a.y)/parkRise;
-    canopy(garden);
-    upperSquare(garden);
-    updateGarden=exitCourt(garden);
-    garden.box(0,-12.1,-.12,39,24.2,.22,0xc4c1bc);
-    for(let x=-14;x<=14;x+=2.8)for(let s=-23.5;s<-.5;s+=3.2){
-      garden.box(x,s,.004,.10,.10,.008,steel,'metal');
-      garden.box(x,s,.009,.055,.055,.005,0xd9e1dc,'glow');
+    readers=concourse(garden,true);
+    canopy(garden);upperSquare(garden);updateGarden=exitCourt(garden);
+    tower=stationModel(room);setTower=passengerLift(tower);
+    for(const m of [garden,tower]){
+      m.finish();m.group.traverse(o=>o.layers.enable(0));
     }
-    for(const [x,w] of [[-8.9,20.65],[17.6,2.1]]){
-      garden.box(x,-24.14,1.82,w,.28,3.65,0xd8d9d7);
-      garden.box(x,-24,.2,w,.13,.38,0x777871);
+    room.background.set(0x87bdef);
+    sun.intensity=.38;
+  }
+  function parkHall(f){
+    // Original side walls finish at the two doorways in the east aisle.
+    if(['pass2','pass3','turn2','turn3','lockerBend'].includes(f.a.id)||
+        f.e.kind==='landing'&&f.b.type==='hall'&&['base2','base3'].includes(f.b.id))details(f);
+    else if(f.b.id==='store1'){
+      const box=(x,y,z,w,h,l,c,glow=false,shape=cube)=>solid(f.at(x,z,y),w,h,l,c,f.angle,glow,shape);
+      service(f,box);
     }
-    garden.sign(6.77,-23.83,3.12,4.6,.56,'↑ 出口 2・3    廁所  →','Concourse');
-    garden.sign(6.77,-23.79,3.12,4.6,.56,'↑ 出口 1    中央公園','Central Park',Math.PI);
-    garden.finish();
-    garden.group.traverse(o=>o.layers.enable(0));
-    room.background.set(0xcce7f3);
   }
   function flight(f){
     if(code==='R9'&&f.e.exit===1)return parkStairs(f);
@@ -937,7 +933,9 @@ export function buildRoom(plan,THREE){
       sign(at(0,end+.071,2.77+slope*end),angle,2.75,.51,'↓ B1 穿堂層',code+'  '+titles[code]);
     }
   }
-  horizontal.forEach(details);stairs.forEach(flight);platform();
+  horizontal.forEach(code==='R9'?parkHall:details);
+  stairs.forEach(flight);
+  platform();
   sheets.forEach((arr,i)=>{
     if(!arr.length)return;
     const g=new THREE.BufferGeometry(),uv=[];
@@ -952,11 +950,18 @@ export function buildRoom(plan,THREE){
     items.forEach(([matrix,color],i)=>{batch.setMatrixAt(i,matrix);batch.setColorAt(i,color);});
     batch.frustumCulled=false;staticGroup.add(batch);
   }
-  return {room,staticGroup,update(_lifts,gateOpen=false){
-    if(updateGarden)updateGarden(performance.now()*.0005);
+  return {room,staticGroup,update(_lifts,gateOpen=false,world=room,pose){
+    if(updateGarden){
+      const c=_lifts[1];
+      readers(gateOpen);
+      updateGarden(pose?r9Local([pose.x,pose.z])[1]:0);
+      setTower({h:c.y-parkB1,lowerDoor:c.y===c.lower?c.open:0,upperDoor:c.y===c.upper?c.open:0});
+      if(tower.group.parent!==world)world.add(tower.group);
+    }
     for(const {mesh,edge} of shutters)mesh.visible=gateOpen!==true&&gateOpen!==edge;
   },dispose(){
     garden?.dispose();
+    if(tower){tower.group.parent?.remove(tower.group);tower.dispose();}
     staticGroup.traverse(m=>{if(m.isInstancedMesh)m.dispose?.();});
     room.remove(staticGroup);
     for(const mat of materials){mat.map?.dispose();mat.dispose();}
