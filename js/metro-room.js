@@ -1,4 +1,4 @@
-import {directions} from './metro-motion.js?v=metro27c';
+import {directions} from './metro-motion.js?v=concourse27e';
 import {stationModel} from './r9-model.js?v=metro27b';
 import {canopy,exitCourt} from './r9-exit.js?v=r9-7';
 import {upperSquare} from './r9-square.js?v=r9-7';
@@ -147,9 +147,12 @@ export function buildRoom(plan,THREE){
   // Use the same first turn as the pedestrian guide. A flood fill would
   // point both ways to every exit in a station with a loop around the gates.
   const publicFloor={edges:indoor.filter(e=>!['gate','board'].includes(e.kind))};
-  const arrows=Object.values(plan.nodes).filter(n=>n.type==='exit'||
+  // Direction plates are generated from the same unpaid paths as guidance.
+  // Keep the nearest WC, locker bank and street lift in each corridor.
+  const arrows=Object.values(plan.nodes).filter(n=>['exit','toilet','locker'].includes(n.type)||
     (n.type==='lift'&&n.y===-7&&n.lift!=='P')).map(n=>({
-      label:n.type==='exit'?n.name.match(/\d+/)?.[0]:n.lift+' 電梯',
+      type:n.type,label:n.type==='exit'?n.id.slice(3):
+        n.type==='locker'?'寄物':n.type==='lift'?n.lift+' 電梯':'廁所',
       paths:directions(publicFloor,n,'walk')
     }));
   const ends=new Set(indoor.filter(e=>e.kind==='stair'||e.kind==='board').flatMap(e=>[e.a.id,e.b.id]));
@@ -197,11 +200,18 @@ export function buildRoom(plan,THREE){
         const m=(l+h)/2,len=h-l;
         const panel=(t,y,x,w,hh,dd,c,glow=false)=>solid(position(t,y,x),w,hh,dd,c,rot,glow);
         panel(m,H/2,0,len+.01,H,.145,F.wall);
-        panel(m,.26,.067,len,.52,.032,F.base);
+        const dado=code==='R6'?.78:code==='R7'?.67:.52;
+        panel(m,dado*.5,.067,len,dado,.032,F.base);
         panel(m,.058,.09,len,.116,.036,dark);
-        panel(m,.53,.079,len,.034,.032,steel);
+        panel(m,dado+.01,.079,len,.034,.032,steel);
         panel(m,H-.2,.07,len,.4,.08,F.base);
         panel(m,H-.385,.1,len,.044,.032,F.band);
+        if(code==='R6'||code==='R7'){
+          for(let t=l+2.3;t<h-1.5;t+=8.5){
+            panel(t,.41,.091,1.24,.226,.045,trim);
+            panel(t,.41,.12,1.18,.174,.018,0xf5f9e9,true);
+          }
+        }
         for(let j=l+1.21;j<h;j+=1.21)panel(j,H*.5,.074,.013,H-1,.016,0xb7b7b1);
         for(const y of [1.41,2.3])panel(m,y,.073,len,.014,.013,0xb5b4b0);
         if(len>5.2)interior(code,{panel,m,len,l,h,position,rot,H,a,angle,f,at});
@@ -269,15 +279,18 @@ export function buildRoom(plan,THREE){
     }
     if(e.kind==='gate')gates(f,box,H);
     if(b.type==='locker'||b.type==='toilet')service(f,box);
-    if(d>7.5&&e.kind!=='gate'&&b.type!=='locker'&&b.type!=='toilet'){
-      const info=exitLabels(b,a);
-      const back=exitLabels(a,b);
-      if(info||back){
-        const m=d*.48,w=Math.min(3.35,r*1.62),top=Math.min(2.82,H-.47);
-        box(0,top,m,w,.62,.15,dark);
-        for(const x of [w*.36,-w*.36])box(x,(top+H)/2,m,.042,H-top,.04,trim);
-        sign(at(0,m-.078,top),angle+PI,w-.04,.58,info||titles[code],code+'   '+titles[code]);
-        sign(at(0,m+.078,top),angle,w-.04,.58,back||titles[code],code+'   '+titles[code]);
+    if(a.y===-7&&d>6&&e.kind==='hall'&&!['locker','toilet'].includes(b.type)){
+      const ahead=wayfinding(a,b),back=wayfinding(b,a);
+      if(!ahead.length&&!back.length)return;
+      // A turn arrow belongs at the approaching end. On long corridors
+      // repeat the reassurance number, not a premature turn indication.
+      const w=Math.min(4.15,r*1.72),top=Math.min(2.86,H-.48);
+      const ends=d>18?[4,d-4]:[d*.5];
+      for(const z of ends){
+        box(0,top,z,w,.75,.15,dark);
+        for(const x of [w*.37,-w*.37])box(x,(top+H)/2,z,.042,H-top,.04,trim);
+        directionBoard(at(0,z-.079,top),angle+PI,w,ahead,z<d*.5);
+        directionBoard(at(0,z+.079,top),angle,w,back,z>d*.5);
       }
     }
   }
@@ -286,12 +299,61 @@ export function buildRoom(plan,THREE){
     const l=x*f.u+z*f.v;
     return Math.abs(p.y-f.a.y)<.1&&Math.abs(x*f.v-z*f.u)<r&&l>-r&&l<f.d+r;
   }
-  function exitLabels(node,origin){
-    const labels=arrows.filter(a=>a.paths.get(origin)?.next===node)
-      .sort((p,q)=>p.paths.get(origin).cost-q.paths.get(origin).cost).slice(0,4)
-      .map(a=>a.label).filter(Boolean).sort();
-    const distinct=labels.filter(label=>!labels.includes(label+' 電梯'));
-    return distinct.length?'↑ 出口 '+distinct.join('・'):null;
+  function wayfinding(a,b){
+    // R9 has a clipped garden wall. Match its original navigation node.
+    a=plan.nodes[a.id];b=plan.nodes[b.id];
+    const groups=new Map(),seen=new Map();
+    const destinations=arrows.filter(g=>g.paths.get(a)?.next===b)
+      .sort((p,q)=>p.paths.get(a).cost-q.paths.get(a).cost);
+    for(const {type,label,paths} of destinations){
+      if(type!=='exit'&&seen.has(type)&&seen.get(type)!==paths.get(a).cost)continue;
+      seen.set(type,paths.get(a).cost);
+      const n=paths.get(b).next;
+      const v=frame(a,b),w=n&&frame(b,n);
+      const turn=w?v.u*w.v-v.v*w.u:0;
+      const symbol=turn>.48?'→':turn<-.48?'←':'↑';
+      if(!groups.has(symbol))groups.set(symbol,{symbol,exits:[],services:[]});
+      const group=groups.get(symbol);
+      if(type==='exit')group.exits.push(label);
+      else if(!group.services.includes(label))group.services.push(label);
+    }
+    // Keep a left-hand branch on the left of the board even where the
+    // opposite doorway is closer, e.g. the two R13 WC approaches.
+    return ['←','↑','→'].map(symbol=>groups.get(symbol)).filter(Boolean);
+  }
+  function directionBoard(p,angle,w,groups,far){
+    if(!groups.length){
+      sign(p,angle,w-.04,.69,code+'  '+titles[code],'B1   穿堂層');return;
+    }
+    const key='direction'+JSON.stringify([w,groups,far]);
+    const mat=canvas(key,Math.round(w*172),124,(c,W,H)=>{
+      c.fillStyle='#18262d';c.fillRect(0,0,W,H);c.textBaseline='middle';c.textAlign='center';
+      const plates=far?[{
+        symbol:'↑',exits:groups.flatMap(g=>g.exits),services:[...new Set(groups.flatMap(g=>g.services))]
+      }]:groups;
+      const rows=plates.map(({symbol,exits,services})=>[
+        symbol,exits.length?'出口 '+exits.sort().join('·'):'',services.join('  ')
+      ]);
+      // Separate destination groups by arrow, leaving the lower strip for
+      // services. No route goes through the ticket gates to reach an exit.
+      const widths=rows.map(([,a,b])=>Math.max(4,a.length,b.length)+2);
+      const total=widths.reduce((a,b)=>a+b);
+      let x=0;
+      rows.forEach(([dir,exits,services],i)=>{
+        const dx=W*widths[i]/total;
+        c.fillStyle='#ffda48';c.fillRect(x+2,2,dx-4,services&&exits?69:H-4);
+        c.fillStyle='#1a2324';c.font='bold 54px sans-serif';
+        c.fillText(dir+' '+(exits||services),x+dx/2,services&&exits?37:63,dx-12);
+        if(exits&&services){
+          c.fillStyle='#faf8ea';c.font='bold 39px sans-serif';
+          c.fillText(services,x+dx/2,99,dx-10);
+        }
+        x+=dx;
+      });
+    });
+    const g=new THREE.PlaneGeometry(w-.045,.716);
+    const m=new THREE.Mesh(g,mat);geometries.add(g);m.position.copy(p);
+    m.rotation.y=angle;staticGroup.add(m);
   }
   function column(box,x,z,h){
     const roundPillar=code==='R8'||code==='R13';
@@ -301,15 +363,29 @@ export function buildRoom(plan,THREE){
       box(x,y,z,width,hh,width,c,false,profile);
   }
   function interior(station,{panel,m,len,l,h,position,rot,H,a}){
-    if(station==='R13' && len>11){
+    if(station==='R13' && len>11 && Math.sin(rot+.72)>0){
       // Long blue skyline mural behind stainless and glazed balustrades.
       const n=Math.floor((len-1)/.8),width=n*.8;
       panel(m,1.68,.125,width+.1,1.92,.10,trim);
       panel(m,1.68,.19,width,1.81,.063,0x233357);
+      panel(m,1,.231,width,.139,.022,0x526797);
+      panel(m,1.105,.237,width,.047,.021,0xa5b8c8);
+      // Clear glazed rail and silver posts stand off the mural face.
+      const glass=new THREE.MeshBasicMaterial({color:0x9dc5ca,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide});
+      const shape=new THREE.PlaneGeometry(width,.79);
+      const mesh=new THREE.Mesh(shape,glass);
+      geometries.add(shape);materials.add(glass);mesh.position.copy(position(m,.57,.467));mesh.rotation.y=rot;
+      staticGroup.add(mesh);
+      panel(m,.142,.47,width,.105,.066,steel);
       for(let j=0;j<n;j++){
         const x=m+(j-(n-1)*.5)*.8,high=.34+Math.pow(Math.sin(j*4.5),2)*.67;
         panel(x,1.18+high/2,.23,.75,high,.054,j%2?0x3c6982:0x34476c);
-        for(let z=0;z<2;z++)panel(x+z*.31-.15,1.05+high,.26,.119,.065,.016,0xe9c784,true);
+        // Rhythms of lit windows and the waterfront, not a photographed texture.
+        for(let k=0;k<4;k++){
+          const u=x+(k-1.5)*.163;
+          panel(u,1.10+high*(.75-.08*(k%2)),.269,.099,.041,.012,k%3?0xeec76d:0x8bbbc8,true);
+          panel(u,1.17+high*.28,.271,.099,.059,.012,(j+k)%2?0x9ebbd0:0xdec28d,true);
+        }
         panel(x,1.62,.279,.017,1.72,.019,0xc8d6d8);
         if(j%2===0)panel(x,.527,.47,.044,1.04,.056,steel);
       }
@@ -319,9 +395,14 @@ export function buildRoom(plan,THREE){
     }
     if(station==='R8'&&len>8&&['se','arcade','turn5','shops','ne','south'].includes(a.id)){
       const count=Math.ceil(len/6),w=len/count;
+      // The orange, yellow and green DUO finishes are ornamental accents.
+      // Keep the north and south retail runs visually distinct from the hall.
       const shade=[0xed8237,0xf3c44d,0x45a479][Math.abs(Math.round(a.z/13))%3];
       panel(m,.006,.81,len,.011,1.27,0xece0ce);
       panel(m,.006,1.45,len,.012,.07,0x7f7771);
+      for(let t=l+.25;t<h-.25;t+=.46)panel(t,.012,.81,.008,.002,1.25,0xb4a694);
+      panel(m,2.64,.32,len,.034,.157,0xfff5ce,true);
+      panel(m,3.33,.31,len,.072,.177,0x342f2e);
       for(let i=0;i<count;i++){
         const t=l+(i+.5)*w;
         panel(t,1.46,.105,w-.18,2.9,.09,0x24272b);
@@ -347,6 +428,10 @@ export function buildRoom(plan,THREE){
           }else{
             panel(u,.88,.248,w*.27,.05,.022,0xddd8c7);
             panel(u,1.43,.26,.048,2.56,.036,0x27323c);
+            for(const s of [-1,1]){
+              panel(u+s*.102,1.19,.315,.028,.59,.052,steel);
+              panel(u+s*w*.073,.213,.31,w*.125,.193,.091,0x4a403b);
+            }
           }
           panel(u,2.58,.264,w*.25,.02,.055,0xffdc96,true);
         }
@@ -355,13 +440,27 @@ export function buildRoom(plan,THREE){
           for(let u=0;u<4;u++)panel(t+side*w*(.255+u*.041),2.99,.3,.083,.41,.12,shade);
         }
         if(i%2===0)sign(position(t,2.96,.35),rot,2.18,.44,'参 DUO','Sanduo','#fff1cd','#37312a');
+        else{
+          // Pendant lights and wood fascia over the retail strip are set
+          // back from the concourse lanes, just inside the light flooring.
+          for(const s of [-1,1]){
+            const u=t+s*w*.295;
+            panel(u,H-.29,.986,.019,.58,.022,dark);
+            panel(u,H-.59,.986,.201,.131,.225,shade);
+            panel(u,H-.666,.986,.145,.028,.159,0xfff4d5,true);
+            for(let k=0;k<9;k++)
+              panel(u+w*(k-4)*.028,.25,.375,w*.024,.465,.083,k%3?0xc3a078:0xb28861);
+          }
+        }
       }
       return;
     }
-    if(station==='R9'&&len>10&&l<0){
+    if(station==='R9'&&len>10&&Math.cos(rot+.43)>0&&['west','SwestPublic','NwestPublic','se','ne'].includes(a.id)){
       // Illuminated artwork in the public passage, between pale wall joints.
       const start=m-4,stop=m+4;
       panel(m,1.67,.11,8.25,2.205,.076,0x515256);
+      panel(m,.67,.143,8.22,.13,.04,0xfffdec,true);
+      panel(m,2.66,.143,8.22,.12,.04,0xfffdec,true);
       for(let t=start+.32;t<stop-.32;t+=.64){
         for(let k=0;k<5;k++){
           const v=(t-start)/8;
@@ -383,7 +482,14 @@ export function buildRoom(plan,THREE){
           const t=m+(i-(count-1)/2)*dx;
           panel(t,1.56,.24,dx-.07,.73,.073,0xccc9be);
           panel(t,1.34,.281,dx-.07,.068,.019,0xad2631);
-          for(let j=0;j<5;j++)panel(t+dx*(j-2)*.166,1.66,.29,dx*.137,.252,.055,0x283441);
+          for(let j=0;j<5;j++){
+            const u=t+dx*(j-2)*.166;
+            panel(u,1.66,.29,dx*.137,.252,.055,0x283441);
+            panel(u,1.73,.32,dx*.12,.039,.012,j%2?0xe9bd49:0x68b8bc,true);
+          }
+          panel(t,1.24,.292,dx-.18,.043,.031,0x57a490);
+          panel(t,1.886,.29,dx-.19,.065,.024,0xe6b660);
+
           for(const side of [-1,1])panel(t+side*dx*.32,1.163,.24,.45,.125,.064,0x717282);
         }
       }else if(len>7){
@@ -391,8 +497,22 @@ export function buildRoom(plan,THREE){
       }
       return;
     }
+    if(station==='R6'&&a.id==='shop'&&len>8){
+      // Grey plinth and framed station / network diagram by exit 2.
+      panel(m,1.59,.119,3.74,1.52,.08,steel);
+      panel(m,1.59,.17,3.59,1.42,.04,0xefefea);
+      sign(position(m,2.106,.206),rot,3.51,.308,'R6  凱旋  Kaisyuan','','#edede9','#222c36');
+      panel(m,1.83,.202,3.55,.054,.026,0xbb273c);
+      for(let i=-2;i<=2;i++){
+        panel(m+i*.64,1.83,.233,.071,.08,.02,dark);
+        panel(m+i*.64,1.83,.246,.047,.056,.012,cream);
+        // Diagram anchors only, no claimed train arrival time.
+        sign(position(m+i*.64,1.59,.213),rot,.57,.186,['草衙','前鎮高中','凱旋','獅甲','三多商圈'][i+2],'','#edede9','#303841');
+      }
+    }
     if(len<8)return;
     for(let t=l+4.6;t<h-1.8;t+=24){
+      if(station==='R6'&&a.id==='shop'&&Math.abs(t-m)<4)continue;
       panel(t,1.58,.102,3.18,.74,.09,trim);
       sign(position(t,1.58,.153),rot,3.09,.68,code+'   '+titles[code],station==='R6'?'Kaisyuan':'Aozihdi','#f5f3ed','#28363a');
       panel(t,1.29,.154,3.07,.08,.017,0xb13246);
@@ -447,7 +567,10 @@ export function buildRoom(plan,THREE){
         for(const k of [-1,1])box(x+k*.125,H-.106,z,.208,.024,2.75,0xfffceb,true);
         box(side*10.34,H-.058,z,.29,.12,2.43,0xfffdeb,true);
       }
-      for(const z of [-52,-42,-32,-22,-12,-4.8,4.8,12,22,32,42,52]){
+      // R9's shorter B2 cross-aisle meets the stair at ±11 metres.
+      // Keep the turning radius clear of the edge of the column sleeve.
+      const pair=code==='R9'?14.5:12;
+      for(const z of [-52,-42,-32,-22,-pair,-4.8,4.8,pair,22,32,42,52]){
         const x=side*3.75;
         column(box,x,z,H);
         box(x,1.57,z,.762,1.22,.73,F.band);
@@ -479,7 +602,23 @@ export function buildRoom(plan,THREE){
     const {d,b,angle,at}=f,locker=b.type==='locker',end=d+1.14;
     const facing=angle+PI;
     box(0,2.55,end,3.23,.61,.18,dark);
-    sign(at(0,end-.096,2.55),facing,3.21,.58,locker?'置物櫃':'廁所   ♿',locker?'Lockers':'Toilets');
+    const side={R13:1,R8:3,R9:1,R7:4,R6:1}[code];
+    const wcLabel=code==='R13'?'廁所':'廁所  ♿';
+    sign(at(0,end-.096,2.55),facing,3.21,.58,locker?'置物櫃':wcLabel,
+      locker?'B1  '+(b.bank[2]?'5、6 號口間  店內':b.bank[0]):'B1  '+side+' 號出口側  Toilets');
+    // Thin recessed threshold and an illuminated reveal on the approach.
+    for(const s of [-1,1]){
+      box(s*1.58,1.13,end-.296,.044,2.26,.167,trim);
+      box(s*1.574,1.53,end-.389,.033,1.46,.018,0xf5f4c9,true);
+      // A tiny recess (R7's electronic bank) has no side wall of its
+      // own. Never float a plaque in the intersecting passage.
+      if(d>5.8){
+        box(s*1.563,1.53,d-.72,.116,.549,.59,0x254e64);
+        sign(at(s*1.489,d-.72,1.53),angle-s*PI/2,.565,.49,locker?'寄物':'廁所',locker?'Lockers':'WC','#264960');
+      }
+    }
+    box(0,.005,d+.365,3.14,.01,.202,0x807e74);
+    box(0,2.225,end-.185,3.14,.046,.368,0xfff4db,true);
     if(locker){
       if(code==='R8'&&b.id==='store2'){
         // A single shared location and stock figure, with both bank IDs.
@@ -488,6 +627,7 @@ export function buildRoom(plan,THREE){
         }
       }
       const keys=Object.keys(b.bank[1]),electronic=keys.includes('M2');
+      const enamel=electronic?0xe2dfd5:code==='R6'?0xb03c38:0xabc5ce;
       const slots=[];
       // Each template column represents a physical stack. Mixed-size banks
       // may be compressed horizontally to keep the grouped footprint clear.
@@ -503,9 +643,12 @@ export function buildRoom(plan,THREE){
         const h=Math.min(1.93/n,{S1:.171,S2:.261,S3:.37,S4:.46,M2:.479,L2:.952,L3:.966}[k]||.4);
         for(let i=0;i<n;i++){
           const y=2.019-h*(i+.5);
-          box(x,y,end-.35,w-.012,h-.016,.064,electronic?0xe2dfd5:0xabc5ce);
+          box(x,y,end-.35,w-.012,h-.016,.064,enamel);
           box(x+w*.31,y,end-.397,.044,Math.min(.1,h*.54),.034,dark);
           box(x-w*.23,y+h*.27,end-.391,w*.28,.031,.018,0xe6f5f6);
+          box(x+w*.31,y+.018,end-.418,.018,.022,.009,steel);
+          if(h>.336)for(let v=0;v<3;v++)
+            box(x,y-h*.36+v*.023,end-.386,w*.446,.008,.009,trim);
         }
       }
       if(electronic){
@@ -515,13 +658,17 @@ export function buildRoom(plan,THREE){
         box(1.28,1.03,end-.438,.22,.085,.079,0x283233);
       }
     }else{
-      // Only the public-facing WC entrance. Do not invent a private interior.
-      box(0,1.08,end,3.25,2.16,.22,F.wall);
-      for(const [i,t,c] of [[-1,'女','#a53549'],[0,'♿','#285c91'],[1,'男','#29557e']]){
-        box(i*1.05,1.07,end-.131,.98,2.14,.085,0x585f60);
-        box(i*1.05,1.04,end-.188,.862,2.07,.04,0x737874);
-        sign(at(i*1.05,end-.225,1.54),facing,.45,.48,t,'',c);
+      // Stop at the signed public vestibule. The plans do not specify
+      // how many doors there are or their individual users / order.
+      box(0,1.08,end,3.24,2.16,.22,F.wall);
+      box(0,1.08,end-.119,2.176,2.169,.066,0x687676);
+      for(const s of [-1,1]){
+        box(s*1.154,1.08,end-.225,.141,2.16,.38,steel);
+        box(s*1.329,.35,end-.189,.23,.7,.186,F.base);
       }
+      box(0,2.099,end-.211,2.196,.105,.31,steel);
+      box(0,.318,end-.171,2.106,.632,.064,0x515861);
+      sign(at(0,end-.183,1.48),facing,1.456,.59,wcLabel,'Toilets','#285367');
     }
   }
   const shutters=[];
@@ -535,6 +682,19 @@ export function buildRoom(plan,THREE){
         box(x,1.01,t,.339,.088,1.523,dark);
         box(x,1.066,t-.49,.219,.045,.245,0x3e8479);
         box(x,.71,t-.752,.191,.21,.041,0x279457,true);
+        box(x,1.094,t-.49,.145,.012,.154,0xdeeab9,true);
+        box(x,1.066,t+.49,.219,.045,.245,0x3e8479);
+        box(x,1.094,t+.49,.145,.012,.154,0xdeeab9,true);
+        box(x,.71,t+.752,.191,.21,.041,0x299261,true);
+        for(const z of [-.78,.78]){
+          box(x,.227,t+z,.266,.39,.03,0x929b9c);
+          box(x,.639,t+z,.167,.018,.024,cream,true);
+        }
+        if(k>.88){
+          const wing=s*(k-(k===1.86?.495:.455));
+          box(wing,.651,t,k===1.86?.681:.593,.538,.068,0xbb303c);
+          box(wing,.77,t,k===1.86?.64:.56,.049,.079,0xf4eddf);
+        }
       }
       const m=new THREE.Mesh(cube,barrier);
       m.scale.set(.717,.596,.11);
@@ -546,21 +706,39 @@ export function buildRoom(plan,THREE){
     sign(at(0,t-.097,2.72),angle+PI,3,.53,'進站   月台','Paid area · Platform');
     sign(at(0,t+.097,2.72),angle,3,.53,'出站   出口','Way out');
     // Concourse fixtures placed on the shoulder outside the walking centre.
-    const side=code==='R7'?1:-1;
+    const park=code==='R9';
+    const parkSide=(f.a.id.startsWith('S')?-1:1)*(f.a.id.includes('west')?1:-1);
+    const side=park?parkSide:code==='R7'?1:-1;
     for(const s of [-1,1]){
       const x=side*2.05+s*.423;
       box(x,1.03,.97,.83,2.06,.58,0x89959c);
       box(x,1.33,.67,.65,.57,.041,dark);
-      box(x,1.36,.636,.56,.394,.028,0x81cae4,true);
+      box(x,1.36,.636,.56,.394,.028,0x2863a1,true);
+      for(let i=0;i<4;i++){
+        box(x+.115,1.245+i*.073,.614,.239,.049,.02,0xcde3ec,true);
+        box(x-.148,1.245+i*.073,.614,.178,.049,.02,i%2?0xe1c57f:0x78bed4,true);
+      }
+      box(x,1.659,.622,.661,.089,.049,0xe7e4d8);
+      box(x,.996,.645,.22,.096,.067,0x323d40);
+      box(x,.993,.601,.149,.019,.029,steel);
+      box(x,.174,.668,.71,.348,.02,0x647074);
+      for(let i=-2;i<=2;i++)box(x,.169+i*.047,.65,.35,.018,.027,dark);
       box(x,.776,.62,.57,.11,.13,0x2d383c);
       sign(at(x,.649,1.86),angle+PI,.793,.245,'售票加值');
     }
+    // R9 shows ONE service desk on each face between the two gate banks.
+    if(park&&f.a.id.startsWith('N'))return;
     const x=-side*1.93;
     // Leave a clear transverse lane where a diagonal approach meets a gate.
-    const shift=(code==='R7'&&f.a.id==='north')||(code==='R9'&&f.a.id==='south')?1.17:0;
+    const shift=(code==='R7'&&f.a.id==='north')||park?1.17:0;
     box(x,.49,.927+shift,1.69,.98,.896,F.base);
     box(x,1.01,.93+shift,1.83,.083,1.02,steel);
     box(x,1.62,.998+shift,1.67,1.14,.76,0x72878b);
+    for(const u of [-.797,0,.797])box(x+u,1.62,.585+shift,.042,1.14,.056,steel);
+    box(x,1.199,.557+shift,1.618,.071,.053,0xcedbd8);
+    box(x,1.116,.425+shift,1.735,.042,.334,cream);
+    box(x,.43,.457+shift,1.46,.746,.045,0xbfc5c1);
+    box(x,2.208,.97+shift,1.78,.098,.862,trim);
     sign(at(x,.6+shift,1.96),angle+PI,1.68,.374,'服務台','Information');
   }
   const barrier=new THREE.MeshLambertMaterial({color:0xb44543});
@@ -616,7 +794,11 @@ export function buildRoom(plan,THREE){
     function rail(x,glass){
       ramp(x,.91,.116,.087,glass?0x262d30:steel,clearA,clearB);
       ramp(x,.14,.124,.16,trim,clearA,clearB);
-      if(glass)ramp(x,.52,.056,.697,0x92aeb3,clearA,clearB);
+      if(glass){
+        ramp(x,.52,.056,.697,0x92aeb3,clearA,clearB);
+        ramp(x,.835,.095,.032,0xe6eef0,clearA,clearB);
+        for(let t=clearA+.57;t<clearB;t+=1.73)box(x,.51,t,.072,.73,.028,steel);
+      }
       else for(let i=clearA;i<=clearB;i+=1.41)box(x,.486,i,.047,.872,.047,steel);
     }
     if(only){
@@ -626,7 +808,10 @@ export function buildRoom(plan,THREE){
       const width=paired?2*r-3:up?2*r-2.55:2*r-.31;
       step(0,width,false);
       for(const s of [-1,1]){
-        const escalator=paired||(up&&s===1);
+        // From below, +x is on the viewer's left. R7's surface photos
+        // and the R6 exit 2 passage show the up escalator on the right.
+        const right=code==='R7'||(code==='R6'&&e.exit===2);
+        const escalator=paired||(up&&s===(right?-1:1));
         rail(s*width/2,escalator);
         if(escalator){
           step(s*(r/2+width/4),r-width/2-.063,true);
@@ -664,7 +849,7 @@ export function buildRoom(plan,THREE){
         }
       }
       box(0,2.77,end,2.76,.535,.128,dark);
-      sign(at(0,end-.071,2.77+slope*end),angle+PI,2.75,.51,'↑ '+b.name,'Exit '+e.exit);
+      sign(at(0,end-.071,2.77+slope*end),angle+PI,2.75,.51,'↑ '+b.name,'Exit '+e.exit,'#ffdc51','#192429');
       sign(at(0,end+.071,2.77+slope*end),angle,2.75,.51,'↓ B1 穿堂層',code+'  '+titles[code]);
     }
   }

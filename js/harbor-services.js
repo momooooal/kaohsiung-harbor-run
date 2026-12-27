@@ -1,4 +1,4 @@
-import {serviceOverlay} from './service-overlay.js?v=services27d';
+import {serviceOverlay} from './service-overlay.js?v=concourse27e';
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
@@ -165,7 +165,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
             plan.href='https://static.wixstatic.com/media/b85db7_51423059d42d49bc92c2d2d8269bdb3b~mv2.jpg';
             plan.textContent='園方設施位置圖 ↗';
           }else{
-            reply.textContent='藍鯨館為一般廁所。多功能廁所在另一側的 1 樓綠區，靠紅區交界、停車場通道旁。';
+            reply.textContent='進藍 1 門後右轉，導引到 STUDIO A 旁的通道口，請依廁所指標往內走。多功能廁所在另一側的 1 樓綠區，靠紅區交界、停車場通道旁。';
             plan.href=currentMode==='wheelchair'?mallAccess:mallPlan;
             plan.textContent=currentMode==='wheelchair'?'館方無障礙設施圖 ↗':'館方一樓平面圖 ↗';
           }

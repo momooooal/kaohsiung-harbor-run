@@ -8,9 +8,9 @@ import {clipHarborStationTerrain} from './station-entrance.js?v=metro27b';
 import {harborStartSurface} from './harbor-start-surface.js?v=run-music';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
 import {nearbyWalks} from './nearby-walks.js';
-import {heartApproaches,harborApproaches,addStationGates,serviceGates,gatesInReach} from './service-paths.js?v=sill9c';
-import {serviceArrows} from './service-overlay.js?v=services27d';
-import {harborServices, endpointActions} from './harbor-services.js?v=services27d';
+import {heartApproaches,harborApproaches,addStationGates,serviceGates,gatesInReach} from './service-paths.js?v=concourse27e';
+import {serviceArrows} from './service-overlay.js?v=concourse27e';
+import {harborServices, endpointActions} from './harbor-services.js?v=concourse27e';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=r13dec16';
@@ -193,7 +193,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=metro27c'));({mappedSurroundings}=await import('./preview-surroundings.js?v=metro27c'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=metro27c'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=concourse27e'));({mappedSurroundings}=await import('./preview-surroundings.js?v=metro27c'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=metro27c'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -426,7 +426,12 @@ export function mountPreview(data,route,sectionId){
     if(moving&&trip&&!trip.docked)keys.add('w');
   }
   function startTrip(gate){
-    if(visit||station?.active||trip||Math.abs(gate.at-distance)>73||!accessible(gate.at))return false;
+    if(visit||station?.active||trip||metro?.active||!gates?.has(points))return false;
+    // A mode change and a tap can occur before the next render. Resolve
+    // the destination again now, including the exterior-only mall stop.
+    gate=gatesInReach(gates.get(points),distance,facingSign,mode,accessible)
+      .find(item=>item.gate.id===gate.id)?.gate;
+    if(!gate)return false;
     trip={...gate,sign:facingSign};
     returning=false;
     const ok=approachDoor(gate.at,arriveAtJunction);
@@ -474,7 +479,7 @@ export function mountPreview(data,route,sectionId){
   }
   function beginWalk(id,gate){
     const walk=gate?.walk??walks.find(w=>w.id===id);
-    if(!walk||visit||station?.active)return false;
+    if(!walk||visit||station?.active||walk.modes&&!walk.modes.includes(mode))return false;
     const at=gate?.at??nearestDistance(points,lengths,walk.join);
     if(Math.abs(at-distance)>240)return false;
     const start=poseAt(distance,offset),join=poseAt(at,0);
@@ -1029,7 +1034,8 @@ export function mountPreview(data,route,sectionId){
       }
     }
     if(move&&(walked||offset!==previousOffset))facingSign=Math.sign(move);
-    const face=trip?.docked&&trip.face;
+    // At an exterior stop face the entrance, never advance through it.
+    const face=trip?.docked&&trip.face||(!free&&!returning&&facingSign>0&&distance>=total-.5&&visit?.lookAtDoor);
     const heading=face?Math.atan2(face.x-p.x,face.z-p.z):Math.atan2(tangent.x,tangent.z)-yaw+(facingSign<0?Math.PI:0);
     if(lastHeading===null)lastHeading=heading;
     const angle=heading-lastHeading;
@@ -1077,7 +1083,11 @@ export function mountPreview(data,route,sectionId){
       camera.lookAt(target);
     }else{
       camera.position.copy(p);camera.position.y+=MODES[walkingBike?'walk':mode].eye+.14+groundOffset+walkingHeight;
-      const aim=camera.position.clone().add(forward);aim.y+=Math.tan(pitch-.055);
+      const aim=camera.position.clone().add(forward);
+      // Look up to the wayfinding sign only on the interior approach.
+      const signLift=visit?.id==='dreammall'&&visit.portal&&facingSign>0
+        ?.42*clamp((distance-total+3.6)/3.6,0,1):0;
+      aim.y+=Math.tan(pitch-.055+signLift);
       camera.lookAt(aim);
     }
     skyDome.position.copy(p);ground.position.x=p.x;ground.position.z=p.z;grass.offset.set(p.x*90/620,-p.z*90/620);
@@ -1142,12 +1152,34 @@ export function mountPreview(data,route,sectionId){
   }
   if(!nearbyScene){
     try{
-      const {connection,stationReturn}=await import('./metro-plan.js?v=metro27c');
-      const {metroController}=await import('./metro-visit.js?v=services27d');
+      const {connection,stationReturn}=await import('./metro-plan.js?v=concourse27e');
+      const {metroController}=await import('./metro-visit.js?v=concourse27e');
       if(!active)return;
+      // Measure proximity on this traversal of the recorded route, not
+      // across a road. A detour walks back over the same GPX bends and
+      // does not advance the main route's distance or change its heading.
+      const links=new WeakMap();
+      function stationLink(base,n,wheel){
+        if(!links.has(points))links.set(points,new Map());
+        const cache=links.get(points),key=base.code+'-'+n+'-'+wheel;
+        if(!cache.has(key)){
+          const approach=stationReturn(base,n,wheel,full,forkIndex,joinIndex,spurEnabled);
+          const street=base.nodes[connection(base,approach.length?'1':n,wheel)];
+          const anchor=approach.length?full[forkIndex]:base.anchors?.[n]||street;
+          const target=new THREE.Vector3(anchor.x,0,anchor.z);
+          const d=nearestDistance(points,lengths,target);
+          const foot=sample(d).p;
+          cache.set(key,{approach,street,d,foot});
+        }
+        return cache.get(key);
+      }
       metro=metroController({home,stage,scene,mini,sectionId,modeOf:()=>mode,redraw(){dirty=true;},
         focus(){pause(false);focusStage();look=pitch=0;},
         finish:leaveMetro,
+        roadGap(base,n,wheel){
+          const {d,foot,street,approach}=stationLink(base,n,wheel);
+          return Math.abs(d-distance)+(approach.length?0:Math.hypot(street.x-foot.x,street.z-foot.z));
+        },
         street(p){
           station?.updateStreetModel(p);shihjia?.updateStreetModel(p);mapped.update(p);structures.update(p);city?.center(p.x,p.z);skyDome.position.copy(p);
           ground.position.x=p.x;ground.position.z=p.z;grass.offset.set(p.x*90/620,-p.z*90/620);
@@ -1159,20 +1191,24 @@ export function mountPreview(data,route,sectionId){
           const plan={...base,edges:[...base.edges],nodes:{...base.nodes}};
           const joinN=base.joins.includes(n)?n:base.joins[0];
           const wheel=mode==='wheelchair'||mode==='cane';
-          const approach=stationReturn(plan,joinN,wheel,full,forkIndex,joinIndex,spurEnabled);
-          const street=plan.nodes[connection(plan,approach.length?'1':joinN,wheel)];
+          const {approach,street,d,foot}=stationLink(base,joinN,wheel);
           const outside=plan.nodes['street'+n];
           if(base.code==='R7')shihjia?.updateStreetModel(outside);
           if(base.code==='R9')station?.updateStreetModel(outside);
-          const anchor=approach.length?full[forkIndex]:base.anchors?.[joinN]||street;
-          const target=new THREE.Vector3(anchor.x,0,anchor.z);
-          const d=nearestDistance(points,lengths,target);
           // The explicit start selector is a stop jump, like preview-stop.
           // An on-foot detour instead starts and ends at the saved position.
           if(!fromRoad){relocate(d);destination.value='';}
           const p=poseAt(distance,offset).p;
+          const trace=[...approach,[foot.x,foot.z]];
+          if(fromRoad){
+            const a=sample(d).index,b=sample(distance).index;
+            for(let k=a;k!==b;k+=Math.sign(b-a)){
+              const q=points[k+(b>a?1:0)];trace.push([q.x,q.z]);
+            }
+            trace.push([p.x,p.z]);
+          }
           let prev=street;
-          for(const [i,[x,z]] of [...approach,[p.x,p.z]].entries()){
+          for(const [i,[x,z]] of trace.entries()){
             const q={x,y:.2,z,id:'join'+i,type:'street',name:'回到跑步路線'};
             const len=Math.hypot(prev.x-x,prev.z-z,prev.y-q.y);
             if(len<.01)continue;
@@ -1182,7 +1218,8 @@ export function mountPreview(data,route,sectionId){
           if(mode==='bike')setMode('walk');
           services?.setVisiting(true);arrows?.hide();if(nearO1)nearO1.hidden=true;
           for(const m of chunks.values())m.visible=false;
-          if(!fromRoad)el('preview-position').dataset.distance=(heartRun?heartRun.progress(d):d).toFixed(2);
+          const at=recorded&&spurEnabled?mainStation(distance):distance;
+          el('preview-position').dataset.distance=(heartRun?heartRun.progress(at):at).toFixed(2);
           return {plan,join:prev.id};
         }});
       metro?.openDirect();

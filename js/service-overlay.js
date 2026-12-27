@@ -1,4 +1,4 @@
-import {reminderState} from './service-paths.js?v=sill9c';
+import {reminderState} from './service-paths.js?v=concourse27e';
 import {stationExitById} from '../data/station-exits.js';
 import {mapsUrl,openingHours} from './recommendations.js';
 
@@ -40,11 +40,11 @@ export function essentials(place,mode,gate){
     case 'panhua-restroom':return '收費、開放時段請看現場公告。門檻高差和淨寬尚未量測。';
     case 'shihjia':case 'kaixuan':case 'hamasen':
       return '開站期間。'+resource.display.fee.replace('；','，')+(gate?.note||'')+
-        (mode==='bike'?'請先停車。':mode==='wheelchair'&&gate?.station==='R6'?'僅到站外。':'');
+        (mode==='bike'?'請先停車。':mode==='wheelchair'&&gate?.station==='R6'?'進站請走 1 號出口電梯。':'');
     case 'dreammall':
       if(mode==='wheelchair')return '只到藍 1 門外。綠區多功能廁所須跨館，三處門檻待確認。營業時間內請洽服務台。';
       if(mode==='bike')return '導引到大門外。請先停車，營業時間內步行入館。';
-      return '營業時間內可使用免費廁所。從時代大道側進門右轉，到藍鯨館 1 樓 STUDIO A 旁通道口。';
+      return '營業時間內可使用免費廁所。從時代大道側繞過花台，進藍 1 門右轉，沿藍鯨館 1 樓走到 STUDIO A 旁的廁所通道口。';
     case 'coral':return '一樓棚下白牆，免費，時段依公告。只到門外，'+(mode==='wheelchair'?'金屬收邊高差及無障礙廁間方向待確認。':'門檻高差待確認。');
     case 'park-g-toilet':return resource.display.fee+'開放依現場公告。'+(mode==='wheelchair'?
       '只到西側指標前。入口有階梯，南北兩座坡道通往不同門，尚未確認可到廁所。':
@@ -133,12 +133,14 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide,stati
     const types=serviceTypes(place);
     const kind=['changing','shower','storage','snack','water','toilet'].find(t=>types.includes(t))||'door';
     const arrival={coral:'已到公廁入口外','park-office-toilet':'已到木平台前','park-g-toilet':mode==='wheelchair'?'已到指標前，入口有階梯':'已到入口階梯前',
-      dreammall:['bike','wheelchair'].includes(mode)?'已到商場大門外':'已到一樓廁所通道口',hakka:'已到館前階梯','antai-wc':mode==='wheelchair'?'已到公廁前庭':'已到公廁入口外'};
+      dreammall:['bike','wheelchair'].includes(mode)?'已到藍 1 門外':'已到 STUDIO A 旁廁所通道口',hakka:'已到館前階梯','antai-wc':mode==='wheelchair'?'已到公廁前庭':'已到公廁入口外'};
     get('.note-body b').textContent=atDoor?(arrival[id]||'已到入口'):id==='hakka'?'想找文物館入口嗎？':question[kind];
     get('.note-body strong').textContent=place.name;
     get('.service-tags').innerHTML=badges(types);
     get('.note-body p').textContent=essentials(place,mode,gate);
-    go.textContent=stationChoice?.(id)?'查看站內服務':'帶我過去';
+    const station=stationChoice?.(id);
+    card.dataset.station=station?.code||'';
+    go.textContent=station?'查看站內服務':'帶我過去';
     back.hidden=!atDoor;skip.hidden=go.hidden=atDoor;
     enter.hidden=!atDoor||!['R6','R7','O1'].includes(gate?.station)||['bike','wheelchair'].includes(mode);
     enter.textContent=gate?.station==='O1'?'進站找置物櫃':gate?.station==='R6'?'進站找廁所':'進站找服務';

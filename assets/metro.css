@@ -43,3 +43,7 @@
  .metro-pick label{flex-basis:100%}
  .metro-pick button{flex:auto;min-height:40px}
 }
+
+.metro-chooser .metro-rates{font-size:.9rem;line-height:1.6;color:#164456}
+.metro-chooser .metro-rates summary{color:#00665b;font-weight:700;cursor:pointer}
+.metro-chooser .metro-rates div div{margin-top:.35rem}

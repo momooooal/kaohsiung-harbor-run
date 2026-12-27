@@ -122,7 +122,14 @@ export function makePlan(code){
       const add=(id,s,r,y=b1)=>pt(k+id,...loc(s*sign,r),y===b2?'月台':'付費區','hall',y);
       add('bend',half,6); add('top',half,0);
       add('foot',half-15,0,b2);add('track',half-15,6,b2);
-      row(['aisleu',k+'bend',k+'top'],5.5);
+      // At R9 both faces of the paid island have a pair of gatelines.
+      // Approach from the west (park) or east (exits 2/3), not the ends.
+      if(code==='R9'){
+        add('east',12,6);add('west',12,-5.1);
+        row(['aisleu',k+'east',k+'bend',k+'top'],5.5);
+        row([k+'west',k+'east'],5);
+        for(const side of ['east','west'])edge(k+side+'Public',k+side,6,'gate');
+      }else row(['aisleu',k+'bend',k+'top'],5.5);
       row(['aisled',k+'track',k+'foot'],5);
       edge(k+'top',k+'foot',6,'stair',{escalator:'both'});
       for(const id of links[k]){
@@ -143,7 +150,13 @@ export function makePlan(code){
     row(['south',['rest',1328,-5229],['base1',1320,-5229],['west',1312,-5229]],6.6);
     row(['west',['sw',1312,-5199],['southLift',1324,-5199],'wait1d'],4.6);
     stair(1,'base1');
-    service('rest','wc',1328,-5222); service('west','store1',1305,-5229,0);
+    // The two symbol 5 alcoves on the KRTC R13 plan face one another
+    // across the same approach. Do not infer gender or accessible side.
+    service('rest','wc',1328,-5222);
+    service('rest','wcNorth',1328,-5236);
+    nodes.wc.name='廁所・1 號口通道南側';
+    nodes.wcNorth.name='廁所・1 號口通道北側';
+    service('west','store1',1305,-5229,0);
     row(['se',['turn2',1356,-5208],['corner2',1375,-5190],['lane2',1391,-5191],['base2',1389,-5207]],5);
     stair(2,'base2');
     row(['ne',['base3',1359,-5300]],4);
@@ -204,6 +217,8 @@ export function makePlan(code){
       ['nw',...at(70,.95)],['pass',...at(83,2.2)],['sw',...at(140,2.2)],
       ['corner',...at(146.7,2.4)],['bend',...at(148.5,4.5)],['rest',...at(148.5,13.7)],
       ['alcove',...at(159,13.7)],['base1',...at(167.38,13.23)]],4.7);
+    // Allow for the vending machines in the public hall beside exit 3.
+    edges.find(e=>e.a.id==='hall3').clearHalf=.91;
     stair(3,'base3');stair(1,'base1');
     service('rest','wc',...at(143.1,13.7));
     service('alcove','store1',...at(159,20),0);
@@ -267,9 +282,9 @@ export function makePlan(code){
     // Park side: the garden stair and the ramp to the street lift have
     // distinct landings, separated by the sunken court. Do not route across it.
     row([['base1',1089.25,-1658.75],['gardenHall',1099,-1657.4],['west',1118,-1655],
-      ['sw',1119,-1620],['south',1128,-1617],['se',1143,-1615]],10);
-    row(['west',['nw',1123,-1690],['north',1138,-1688],['ne',1153,-1686]],9);
-    row(['se',['east',1148,-1650],'ne'],7);
+      ['SwestPublic',1118.38,-1641.6],['sw',1119,-1620],['south',1128,-1617],['se',1143,-1615]],10);
+    row(['west',['NwestPublic',1119.64,-1666.5],['nw',1123,-1690],['north',1138,-1688],['ne',1153,-1686]],9);
+    row(['se',['SeastPublic',1146.3,-1638.1],['east',1148,-1650],['NeastPublic',1149.75,-1662.2],'ne'],7);
     row(['west',['liftFoyer',1119,-1660.5],'wait1d'],4);
     row(['se',['turn2',1139,-1550],['base2',1149,-1529]],5.8);
     row(['ne',['turn3',1160,-1740],['base3',1174.4,-1749.3]],5.8);
@@ -279,7 +294,7 @@ export function makePlan(code){
     service('turn3','store3',1168,-1739,2);
     stair(1,'base1');edges.at(-1).garden=true;
     stair(2,'base2');stair(3,'base3');
-    paid(1133,-1652.5,8,26,{S:['south'],N:['north']});
+    paid(1133,-1652.5,8,26,{S:[],N:[]});
     const car=lifts[1];
     car.upper=car.u.y=car.cabu.y=liftRise+parkB1;
     nodes.out1.y=nodes.street1.y=rise+parkB1;

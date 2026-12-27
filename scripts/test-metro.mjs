@@ -32,7 +32,7 @@ for(const code of Object.keys(stations)){
         if(free&&id==='platform')assert.equal(rides,2);
         count++;
       };
-      for(const id of [...street,...plan.targets.filter(s=>s==='wc'||s.startsWith('store'))]){
+      for(const id of [...street,...plan.targets.filter(s=>['toilet','locker'].includes(plan.nodes[s].type))]){
         reach(id);reach(start);
       }
       reach('platform');

@@ -6,7 +6,7 @@ import {stationExitById} from '../data/station-exits.js';
 import {gymBay} from './gym-shopfront.js?v=ask2';
 
 import {heartDoors} from './heart-doorways.js?v=court9a';
-import {harborDoors} from './harbor-doorways.js?v=sill9c';
+import {harborDoors} from './harbor-doorways.js?v=concourse27e';
 import {parkDoors} from './wang-park-doors.js?v=jamb9b';
 
 const vector=([x,z])=>new THREE.Vector3(x,0,z);
@@ -22,6 +22,7 @@ function doorWalk({id,label,line,note,modes,nearby,wheelStop,wheelLimit,portal,p
     const end=line.indexOf(wheelStop.end);
     if(end<1||end>=line.length-1)throw Error('Invalid service stop '+id);
     walk.wheel={...approach(id,wheelStop.label,join,points.slice(0,end),level,wheelStop.note),
+      lookAtDoor:wheelStop.end===portal?points[end]:null,
       modes:wheelStop.modes||['wheelchair'],directions:wheelStop.note,pin:wheelStop.pin,nearby};
   }
   return walk;

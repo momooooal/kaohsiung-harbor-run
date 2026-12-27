@@ -1,5 +1,5 @@
 import {stairY,landing,rise} from '../data/r9-concourse.js?v=r9-7';
-import {level,floors} from './metro-plan.js?v=metro27c';
+import {level,floors} from './metro-plan.js?v=concourse27e';
 
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -32,6 +32,9 @@ const edgeAngle=(e,s)=>Math.atan2((e.b.x-e.a.x)*s,(e.b.z-e.a.z)*s);
 export function navigator(plan,start,mode){
   const {nodes,edges,lifts}=plan;
   const cars={};
+  // Before crossing a stair mouth or fare barrier, bring the avatar
+  // back into its clear approach. Keep other open corridors walkable.
+  const landings=new Set(edges.filter(link=>['gate','stair'].includes(link.kind)).flatMap(link=>[link.a,link.b]));
   const directionsCache=new Set(directions({...plan,edges:edges.filter(e=>e.kind!=='gate')},nodes.wc,'walk').keys());
   for(const l of Object.values(lifts))cars[l.key]={...l,y:l.lower,open:0,state:'idle'};
   let at=nodes[start],e,t=0,s=1,side=0,prev=null,goal,route,free=false;
@@ -147,7 +150,8 @@ export function navigator(plan,start,mode){
     const v=forward*input;
     if(free&&Math.abs(v)>.01)s=Math.sign(v);
     const half=Math.max(0,Math.min(e.kind==='hall'?1.38:e.kind==='street'?.64:0,e.width/2-.72));
-    const taper=clamp(Math.min(t,e.length-t)*.36,0,half);
+    const setback=n=>e.kind==='hall'&&landings.has(n)?2.55:0;
+    const taper=clamp(Math.min(t-setback(e.a),e.length-t-setback(e.b))*.36,0,Math.min(half,e.clearHalf??half));
     if(free)side+=Math.sin(heading-edgeAngle(e,1))*input*dt*speed;
     else side=turn?side-turn*s*dt*1.35:side*Math.exp(-dt*3);
     side=clamp(side,-taper,taper);

@@ -1,6 +1,6 @@
-import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=metro27c';
-import {navigator,stepFree,floorName} from './metro-motion.js?v=metro27c';
-import {buildRoom} from './metro-room.js?v=metro27c';
+import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=concourse27e';
+import {navigator,stepFree,floorName} from './metro-motion.js?v=concourse27e';
+import {buildRoom} from './metro-room.js?v=concourse27e';
 import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=metro27c';
 import {liftModels} from './metro-lifts.js?v=metro27b';
 import {restingContactY} from './route-actor.js?v=r9-3';
@@ -10,6 +10,7 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const el=id=>document.getElementById(id);
 function label(id,plan){
   if(plan.nodes[id].type==='lift')return plan.nodes[id].name+'・'+floorName(plan.nodes[id]);
+  if(plan.code==='R13'&&plan.nodes[id].type==='toilet')return plan.nodes[id].name;
   if(id==='wc')return '廁所與無障礙廁所・'+({R13:1,R8:3,R9:1,R7:4,R6:1})[plan.code]+' 號口側';
   if(id==='platform')return 'B2 月台（需驗票）';
   return plan.nodes[id].name;
@@ -39,7 +40,7 @@ function drawMini(ctx,plan,walk,p,heading){
   ctx.fillStyle='#ec591d';ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(-5,-5);ctx.lineTo(5,-5);ctx.closePath();ctx.fill();ctx.restore();
 }
 
-export function metroController({home,stage,scene,mini,street,begin,finish,focus,redraw,sectionId,modeOf}){
+export function metroController({home,stage,scene,mini,street,roadGap,begin,finish,focus,redraw,sectionId,modeOf}){
   const codes=stationRoutes[home];if(!codes)return;
   const plans=codes.map(makePlan);
   const panel=document.createElement('section');panel.className='metro-panel';
@@ -67,6 +68,7 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
       <button type="button" data-purpose="street">選擇出口</button>
     </div></fieldset>
     <label>目的地<select id="metro-destination"></select></label>
+    <details class="metro-rates" hidden><summary>置物櫃尺寸與費用</summary><div></div></details>
     <p id="metro-note" role="status"></p>
     <button type="button" id="metro-enter">開始引導</button>
   </form>`;
@@ -109,7 +111,7 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
     const code={r8:'R8',r9:'R9',aozihdi:'R13',kaixuan:'R6',shihjia:'R7'}[id];
     const base=plans.find(p=>p.code===code);
     if(walk||!base)return;
-    return {text:'查看站內服務',open:()=>offer(base)};
+    return {code,text:'查看站內服務',open:()=>offer(base)};
   }
   function offer(base){
     if(walk||!base||picker.open)return false;
@@ -128,7 +130,12 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
     entry.value=local?'here':code+'-'+preferred;
     function describe(){
       const here=entry.value==='here',lift=lifts[nodes[places.value]?.lift];
-      const alert=lift?.key==='P'?'月台電梯位於付費區，須通過閘門。':
+      const dest=nodes[places.value],rates=picker.querySelector('.metro-rates');
+      rates.hidden=!dest?.bank;rates.open=false;
+      if(dest?.bank)rates.lastElementChild.replaceChildren(...lockerInfo(dest).map(line=>{
+        const row=document.createElement('div');row.textContent=line;return row;
+      }));
+      const alert=code==='R13'&&dest?.type==='toilet'?'無障礙廁所請依 1 號出口側現場標示。':lift?.key==='P'?'月台電梯位於付費區，須通過閘門。':
         wheel?'無階動線請走 '+entrances.filter(n=>lifts[n]).join('、')+' 號出口電梯。':
         modeOf()==='bike'?'請在站外停車，進站後改用步行。':'';
       note.textContent=(here?'從跑步路線走到入口，回程接回原處。':'從指定出口外預覽，回程沿站外通道接回跑線。')+alert;
@@ -221,9 +228,12 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
     let gap=Infinity;nearby=null;
     if(!hidden)for(const pl of plans)for(const n of pl.joins){
       if(stepFree(mode)&&!pl.lifts[n]&&!pl.accessibleJoin?.[n])continue;
-      const d=dist(p,pl.anchors?.[n]||pl.nodes[connection(pl,n,stepFree(mode))]);if(d<gap&&d<(pl.nearRadius?.[n]||10)){gap=d;nearby=[pl.code,n];}
+      const d=roadGap?roadGap(pl,n,stepFree(mode)):dist(p,pl.anchors?.[n]||pl.nodes[connection(pl,n,stepFree(mode))]);
+      if(d<gap&&d<(roadGap?35:pl.nearRadius?.[n]||10)){gap=d;nearby=[pl.code,n];}
     }
-    const hiddenPrompt=!nearby||el('preview-reminders')?.checked===false;
+    // The route may already be showing a service card for this station.
+    const shown=stage.querySelector('.service-note:not([hidden])');
+    const hiddenPrompt=!nearby||el('preview-reminders')?.checked===false||shown?.dataset.station===nearby[0];
     if(panel.hidden!==hiddenPrompt)panel.hidden=near.hidden=hiddenPrompt;
     if(nearby){
       const text=stations[nearby[0]]+'站・查看站內服務';
@@ -283,7 +293,7 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
     details.replaceChildren();details.hidden=true;
     if(n?.type==='locker'||n?.type==='toilet'){
       details.hidden=false;
-      for(const line of n.bank?lockerInfo(n):[label(id,plan),'穿堂層・非付費區。開站期間請依現場指標使用。']){
+      for(const line of n.bank?['B1 穿堂・非付費區',...lockerInfo(n)]:[label(id,plan),'穿堂層・非付費區。開站期間請依現場指標使用。']){
         const item=document.createElement('div');item.textContent=line;details.append(item);
       }
     }
