@@ -39,17 +39,36 @@ export function canopy(m){
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
+  // 01:36–01:59 and the first seconds of the park walk: the white
+  // soffit is seen against daylight, not as opaque printed checkerboard.
   const soffit=texture('perforated roof',512,512,c=>{
-    c.fillStyle='#dad8cf';c.fillRect(0,0,512,512);
-    c.fillStyle='#b8b9ae';c.fillRect(16,16,480,480);
-    c.fillStyle='#edece3';c.fillRect(104,104,304,304);
-    c.fillStyle='#a2a69b';
-    for(let i=22;i<494;i+=8)for(let j=22;j<494;j+=8)c.fillRect(i,j,3.5,3.5);
-    c.fillStyle='#eeefe5';
-    for(const k of [184,316])c.fillRect(k,102,12,309);
-    c.fillRect(102,248,309,12);
+    const field=c.createLinearGradient(0,0,0,512);
+    field.addColorStop(0,'#d6d3c6');field.addColorStop(.43,'#c5c1b8');field.addColorStop(1,'#e4e2d8');
+    c.fillStyle=field;c.fillRect(0,0,512,512);
+    c.fillStyle='#afada6';c.fillRect(21,21,470,470);
+    c.fillStyle='#d6d4cc';c.fillRect(108,108,296,296);
+    for(let i=27;i<488;i+=7)for(let j=27;j<488;j+=7){
+      if(i<107||i>403||j<107||j>403)c.clearRect(i,j,3,3);
+    }
+    for(let i=0;i<3;i++)for(let j=0;j<2;j++){
+      const u=116+i*96,v=116+j*144;
+      c.fillStyle='#a8a8a1';c.fillRect(u-3,v-3,90,138);
+      c.clearRect(u,v,86,134);
+    }
   });
-  mesh(geo,new THREE.MeshBasicMaterial({map:soffit,side:THREE.DoubleSide,toneMapped:false}));
+  mesh(geo,new THREE.MeshBasicMaterial({map:soffit,alphaTest:.67,side:THREE.DoubleSide,toneMapped:false}));
+  // Glazing sits above the screen on the same curved frame. Share buffers
+  // and depth-test the ribs so the openings stay put as the viewer moves.
+  const pane=mesh(geo,new THREE.MeshBasicMaterial({color:0xfff9ed,transparent:true,
+    opacity:.57,side:THREE.DoubleSide,depthWrite:false,toneMapped:false}));
+  pane.position.y=.12;
+  for(let s=Math.ceil(min/3)*3;s<max;s+=3){
+    const [a,b]=section(s);
+    for(let i=0;i<8;i++){
+      const a0=a+i*(b-a)/8,a1=a0+(b-a)/8;
+      beam([a0,s,h(a0,s)-.03],[a1,s,h(a1,s)-.03],.042,0xe4e3da);
+    }
+  }
   for(const side of [-1,1]){
     for(const [x,s] of [[9.53,15.4],[24.16,-16.9]]){
       const foot=[side*x,s,rise-.38];
@@ -57,7 +76,11 @@ export function canopy(m){
       for(const [dx,ds] of [[-6,-7],[-5,3.8],[-1.3,3.3],[4,-5.7]]){
         const b=s+ds,[l,r]=section(b);
         const a=Math.max(l+.45,Math.min(r-.45,side*(x+dx)));
-        beam(foot,[a,b,h(a,b)],.16,0xe4a111);
+        const y=h(a,b);
+        beam(foot,[a,b,y],.158,0xeeb329);
+        beam([a,b,y-.15],[a,b,y+.025],.27,0xc3bdac);
+        const collar=t=>[foot[0]+(a-foot[0])*t,s+ds*t,foot[2]+(y-foot[2])*t];
+        beam(collar(.07),collar(.12),.198,0xca8c0b);
       }
     }
   }
@@ -77,6 +100,21 @@ function planting(m){
     }
   });
   const leaf=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,map:leaves,color:0xc4cbb5,vertexColors:true});
+  // Uneven leaf edges break up the planted face. One batch covers the
+  // full bed, including reverse views from both upper landings.
+  const foliage=new THREE.IcosahedronGeometry(1,0);
+  const clumps=new THREE.InstancedMesh(foliage,new THREE.MeshLambertMaterial({map:leaves}),2*(4*86+4*21));
+  clumps.frustumCulled=false;m.group.add(clumps);
+  const shape=new THREE.Object3D(),ink=new THREE.Color();
+  let clump=0;
+  function shrub(x,y,z,w,h,d,turn,brightness,tilt=0){
+    shape.position.set(x,y,z);shape.scale.set(w,h,d);
+    shape.rotation.set(tilt,turn,0,'YXZ');shape.updateMatrix();
+    clumps.setMatrixAt(clump,shape.matrix);
+    clumps.setColorAt(clump++,ink.setRGB(brightness,brightness,.92*brightness));
+  }
+  let seed=1125;
+  const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647;};
   // Splayed banks: the foot recedes towards the street. Each slice meets
   // the stair cheek at one edge and the park railing at the other.
   for(const side of [-1,1]){
@@ -85,6 +123,21 @@ function planting(m){
       const base=Math.max(0,Math.min(1,s/length)),x=8.53+Math.max(0,-s)*.44;
       const inset=side===1?Math.max(0,1-Math.max(0,Math.abs(s-tower.s)-2.1)/3)*1.2:0;
       return [side*(x+t*(8.4-base*8.24)+inset*(1-t)),s,rise*(base+(1-base)*t)+.14];
+    }
+    for(let j=0;j<4;j++)for(let i=0;i<86;i++){
+      const s=-23.7+(i+rnd())*(23.2+length)/86,t=.17+j*.257+rnd()*.046;
+      const [x,z,y]=edge(s,t),size=.21+rnd()*.19;
+      const sun=side<0||s<-.7&&s>-7;
+      const light=(sun?1.08:.57)*(.7+rnd()*.45);
+      shrub(x-side*.1,y+.12,-z,size,size*.85,size*1.55,rnd(),light);
+    }
+    // Shrubs at the heads of the yellow braces, outside the stair rails.
+    for(let i=0;i<4;i++){
+      const s=13.9+i*1.1,[x,,y]=edge(s,.97);
+      for(let j=0;j<21;j++){
+        const angle=j*2.4,r=.33+.61*rnd();
+        shrub(x,y+.32,-s,.15,.11,r,angle,.84+.31*(j%3),-.38-rnd()*.62);
+      }
     }
     let prior;
     for(let i=0;i<=48;i++){
@@ -142,6 +195,13 @@ export function exitCourt(m){
   }
   for(let i=0;i<86;i++)box(0,-2.69+i*.008,.003,16.8,.004,.006,0x454749,'metal');
   box(0,-2.36,-.012,16.95,.73,.026,0x8a908f,'metal');
+  // Cladding seams, tinted glass and stainless trims continue above
+  // the B1 opening. No post extends into the public crossing below.
+  for(let x=-16.5;x<=16.5;x+=1.5){
+    box(x,-24,6.55,.055,.135,5.47,0x929ba1,'metal');
+    box(x,-24.15,3.55,.024,1.52,.016,0x939595);
+    if(x%3===0)box(x,-23.64,3.495,.245,.26,.11,0x444c51,'metal');
+  }
   // The cascade is a fixed dark stone spine. No decoration or temporary
   // restriction is inferred from the activity at the time of filming.
   for(let i=0;i<65;i++){
@@ -193,6 +253,16 @@ export function exitCourt(m){
           box(edge,s,h+.513,.17,.23,.69,0xe6bd41);
         }
       }
+      for(const n of [-.726,.726]){
+        const edge=x+n;
+        for(const u of [-.59,length+.6]){
+          const y=treadY(u);
+          box(edge,u,y+.55,.16,.08,.6,0x333945,'metal');
+          box(edge,u+(u<0?-.05:.05),y+.78,.103,.024,.062,0xeecb43,'glow');
+        }
+        for(let s=1.45;s<length-1;s+=1.25)
+          box(edge,s,treadY(s)+.48,.167,.012,.9,0x929899,'metal');
+      }
       const runLength=Math.hypot(rise,length-1.82);
       box(x,length/2,rise*.5-.48,1.63,runLength+.26,.81,0x4e5559,'metal',false,slope);
       if(x!==rightUp)for(let s=0;s<length;s+=pitch){
@@ -211,7 +281,9 @@ export function exitCourt(m){
         beam([x,a,lo+1.87],[x,b,hi+1.87],.035,metal);
         beam([x,a,lo+1.25],[x,b,hi+1.25],.027,metal);
         beam([x,a,lo+1.25],[x,a,lo+1.87],.018,metal);
-        box(x-side*.082,a,lo+.98,.008,.009,.48,0x4c4948);
+        box(x-side*.082,a,lo+.621,.01,.013,1.27,0x4c4948);
+        slopeBox(x-side*.083,a,b,lo+.633,hi+.633,.016,.016,0x494e54);
+        slopeBox(x-side*.086,a,b,lo+1.255,hi+1.255,.022,.044,0xb5b7b5,'metal');
       }
     }
   }
@@ -221,9 +293,18 @@ export function exitCourt(m){
 
 // The visitor rides the centre of one moving tread. Flatten the treads at
 // both comb plates; the stairs next to the ride have their own landings.
-function movingSteps({group}){
+function movingSteps({group,texture}){
   const n=Math.ceil(length/pitch)+3;
-  const metal=new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshLambertMaterial(),n*5);
+  // Grooves stay with the animated tread rather than sliding beneath
+  // the passenger. The rider and comb plates share the same pitch.
+  const grooves=texture('grooved tread',512,128,c=>{
+    c.fillStyle='#f0f0f0';c.fillRect(0,0,512,128);
+    for(let x=0;x<512;x+=4){
+      c.fillStyle='#969696';c.fillRect(x,0,1,128);
+      c.fillStyle='#fff';c.fillRect(x+1,0,1,128);
+    }
+  });
+  const metal=new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshLambertMaterial({map:grooves}),n*5);
   metal.frustumCulled=false;
   group.add(metal);
   const temp=new THREE.Object3D(),color=new THREE.Color();

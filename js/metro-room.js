@@ -2,9 +2,9 @@ import {kaixuanFit} from './metro-kaixuan.js?v=kai27k';
 import {shihjiaRoom} from './metro-shihjia.js?v=shih27j';
 import {directions} from './metro-motion.js?v=kai27k';
 import {stationModel} from './r9-model.js?v=metro27b';
-import {canopy,exitCourt} from './r9-exit.js?v=park27i';
+import {canopy,exitCourt} from './r9-exit.js?v=park28d';
 import {upperSquare} from './r9-square.js?v=r9-7';
-import {concourse} from './r9-hall.js?v=park27i';
+import {concourse} from './r9-hall.js?v=park28d';
 import {passengerLift} from './r9-lift.js?v=r9-7';
 import {r9Local,b1 as parkB1} from '../data/r9-concourse.js?v=r9-7';
 // Concourse coordinates come from the walking network. All positions are in

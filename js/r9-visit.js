@@ -4,8 +4,8 @@ import {b1,liftTower,gateS,hallPath,toiletDoor,walkToRide,walkToLift,downPath,wa
   r9World,r9Azimuth,landing,rightUp,inclineLength,rise} from '../data/r9-concourse.js?v=r9-7';
 import {stairPose} from './r9-stair-pose.js?v=r9-5';
 import {stationModel} from './r9-model.js?v=metro27b';
-import {concourse} from './r9-hall.js?v=park27i';
-import {canopy,exitCourt} from './r9-exit.js?v=park27i';
+import {concourse} from './r9-hall.js?v=park28d';
+import {canopy,exitCourt} from './r9-exit.js?v=park28d';
 import {MODES} from './explore.js';
 import {parkWalk,marks,parkJoin} from '../data/r9-park-walk.js?v=r9-5';
 import {upperSquare} from './r9-square.js?v=r9-5';
