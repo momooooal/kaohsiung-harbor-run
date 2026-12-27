@@ -1,4 +1,5 @@
-import {directions} from './metro-motion.js?v=park27i';
+import {shihjiaRoom} from './metro-shihjia.js?v=shih27j';
+import {directions} from './metro-motion.js?v=shih27j';
 import {stationModel} from './r9-model.js?v=metro27b';
 import {canopy,exitCourt} from './r9-exit.js?v=park27i';
 import {upperSquare} from './r9-square.js?v=r9-7';
@@ -933,8 +934,14 @@ export function buildRoom(plan,THREE){
       sign(at(0,end+.071,2.77+slope*end),angle,2.75,.51,'↓ B1 穿堂層',code+'  '+titles[code]);
     }
   }
-  horizontal.forEach(code==='R9'?parkHall:details);
-  stairs.forEach(flight);
+  let shihjia;
+  if(code==='R7'){
+    shihjia=shihjiaRoom(room,plan);
+    stairs.filter(f=>f.e.exit&&f.e.exit!==1).forEach(flight);
+  }else{
+    horizontal.forEach(code==='R9'?parkHall:details);
+    stairs.forEach(flight);
+  }
   platform();
   sheets.forEach((arr,i)=>{
     if(!arr.length)return;
@@ -951,6 +958,7 @@ export function buildRoom(plan,THREE){
     batch.frustumCulled=false;staticGroup.add(batch);
   }
   return {room,staticGroup,update(_lifts,gateOpen=false,world=room,pose){
+    shihjia?.update(gateOpen);
     if(updateGarden){
       const c=_lifts[1];
       readers(gateOpen);
@@ -960,6 +968,7 @@ export function buildRoom(plan,THREE){
     }
     for(const {mesh,edge} of shutters)mesh.visible=gateOpen!==true&&gateOpen!==edge;
   },dispose(){
+    shihjia?.dispose();
     garden?.dispose();
     if(tower){tower.group.parent?.remove(tower.group);tower.dispose();}
     staticGroup.traverse(m=>{if(m.isInstancedMesh)m.dispose?.();});

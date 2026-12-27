@@ -236,7 +236,7 @@ export function makePlan(code){
     // gallery, both locker banks, north lobby, WC and park-side lift.
     const xy=(r,s)=>{const {x,z}=r7World(r,s);return [x,z];};
     const q=(id,r,s)=>[id,...xy(r,s)];
-    row([q('base1',.71,15.58),q('sw',.71,20.58),q('west',17.08,20.58),
+    row([q('base1',.71,17.4),q('sw',.71,20.58),q('west',17.08,20.58),
       q('south',24.2,20.58),q('se',56.08,20.58),q('base2',56.08,15.58)],5.1);
     row(['west',q('middle',17.08,87),q('nw',16.85,105.26)],5.1);
     row([q('cabinets',4.04,105.37),q('rest',8,105.37),q('turn4',11.6,105.37),'nw',
@@ -247,6 +247,15 @@ export function makePlan(code){
     service('cabinets','store4',...xy(4.04,102.98),0);
     service('middle','store1',...xy(15.79,87),1);
     for(let i=1;i<=4;i++)stair(i,'base'+i);
+    // The forecourt has four shallow steps before the interior flights.
+    nodes.out1.y=.32;nodes.street1.y=.096;
+    for(const e of edges){
+      if(e.exit===1)e.shihjia=true;
+      if(e.a.id==='out1')e.shihjiaApron=true;
+      if(e.shihjia||e.shihjiaApron)
+        e.length=Math.hypot(e.b.x-e.a.x,e.b.y-e.a.y,e.b.z-e.a.z);
+      if(e.b.id==='wc'||e.b.id==='wcHall')e.clearHalf=.48;
+    }
     paid(...xy(24.2,62),320,25,{S:['south'],N:['north']});
     // R7-3 has a through car. The upper door faces the north landing;
     // downstairs the south door opens towards the unpaid east arm.

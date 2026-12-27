@@ -1,7 +1,7 @@
-import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=park27i';
-import {navigator,stepFree,floorName} from './metro-motion.js?v=park27i';
-import {buildRoom} from './metro-room.js?v=park27i';
-import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=metro27c';
+import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=shih27j';
+import {navigator,stepFree,floorName} from './metro-motion.js?v=shih27j';
+import {buildRoom} from './metro-room.js?v=shih27j';
+import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=shih27j';
 import {liftModels} from './metro-lifts.js?v=park27i';
 import {restingContactY} from './route-actor.js?v=r9-3';
 import {MODES} from './explore.js';
@@ -283,7 +283,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
       hint='已到達 '+label(id,plan);
       button=car.y===n.y&&car.open===1?'引導進入電梯':'呼叫電梯';
     }
-    if(e?.kind==='stair'&&!here)hint=(e.escalator==='only'?'電扶梯':'樓梯')+'・'+hint;
+    if(e?.kind==='stair'&&!here)hint=(e.escalator==='only'||e.shihjia&&e.ascending?'電扶梯':'樓梯')+'・'+hint;
     const key=[name,hint,button,id,walk.free].join('/');
     if(lastInfo===key)return;lastInfo=key;
     hud.firstElementChild.textContent=name;hud.children[1].textContent=hint;
@@ -307,7 +307,9 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     // then its actual sunken stair court (and the player) above the city's
     // continuous terrain. Leave the road and park meshes intact elsewhere.
     const rim=plan.nodes.out1;
-    const garden=plan.code==='R9'&&p.y>-3&&
+    const openShihjia=plan.code==='R7'&&p.y>-.8&&
+      (e?.shihjia||e?.shihjiaApron||outdoor&&Math.hypot(p.x-rim.x,p.z-rim.z)<4.1);
+    const garden=openShihjia||plan.code==='R9'&&p.y>-3&&
       (e?.garden||outdoor&&Math.hypot(p.x-rim.x,p.z-rim.z)<7);
     const world=outdoor&&!garden?scene:room.room;
     if(outdoor||garden)street(new THREE.Vector3(p.x,p.y,p.z));
@@ -319,7 +321,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     const diff=target-heading;
     heading+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-Math.max(0,elapsed-step)*10));step=elapsed;
     player.position.set(p.x,p.y-restingContactY(mode),p.z);
-    player.rotation.y=heading+Math.PI;avatar.pose(walk.travel,delta>.00001&&!e?.upOnly);
+    player.rotation.y=heading+Math.PI;avatar.pose(walk.travel,delta>.00001&&!e?.upOnly&&!e?.ascending);
     const yaw=heading+look,aim=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
     const cabin=e?.kind==='lift'||e?.kind==='board'||walk.at?.type==='cab';
     const eye=mode==='wheelchair'?1.23:MODES[mode].eye;

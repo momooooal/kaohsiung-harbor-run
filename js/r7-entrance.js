@@ -1,4 +1,4 @@
-import {world,angle,stairs,top,base,lip,stairX,upX,comb,lower,liftY,pitch} from '../data/r7-concourse.js';
+import {world,local,floor,footing,angle,stairs,top,base,lip,stairX,upX,comb,lower,liftY,pitch} from '../data/r7-concourse.js';
 import {stationModel} from './r9-model.js?v=r9-5';
 
 const steel=0xbfc7ce,brass=0xe7b747,metal='metal';
@@ -11,7 +11,27 @@ export function align(model){
 
 // Fixed stairs descend on the right. The left belt runs only outwards.
 // Both use the cut-out, canopy, glazing and fascia of the street model.
-export function entrance(scene){
+// Follow the actual four flights and their three landings when entering.
+// Select the moving belt at B1 for ascent. Hold the lane while reversing
+// mid-flight, and switch across the flat platforms only.
+export function shihjiaStairPose(e,u){
+  const [x0,s0]=local(e.a),[x1,s1]=local(e.b),s=s0+(s1-s0)*u;
+  const f=Math.max(0,Math.min(1,(s-base-.45)/(s0-base-.45)));
+  const g=Math.max(0,Math.min(1,(lip-s)/(lip-s1)));
+  const lane=e.ascending?upX:stairX;
+  const h=e.ascending?liftY(s):footing(s,top).h;
+  return world(lane+(x0-lane)*f+(x1-lane)*g,s,e.a.y+(h-floor)*(e.b.y-e.a.y)/(top-floor));
+}
+
+// Street → four shallow granite treads → the upper platform.
+// Both e.a and e.b are sampled at their own survey-side anchors.
+export function shihjiaApronPose(e,u){
+  const [x0,s0]=local(e.a),[x1,s1]=local(e.b);
+  const s=s0+(s1-s0)*u;
+  return world(x0+(x1-x0)*u,s,footing(s,e.b.y).h);
+}
+
+export function entrance(scene,linked=false){
   const model=stationModel(scene,true);
   align(model);
   const {box,beam}=model;
@@ -73,6 +93,34 @@ export function entrance(scene){
       box(x*.95,a,y+.93,.014,.018,2.96,0x919393);
     }
   }
+  if(linked){
+    // 49c766b6 00:00–00:30 and cbd4eccf 01:04–01:37. The belt
+    // is enclosed by brushed stainless side panels all the way up.
+    for(const x of [-1.54,-.12]){
+      panel(x,comb,lower,top+.73,floor+.73,.06,.035,steel,metal);
+      panel(x,comb,lower,top+.51,floor+.51,.055,.03,0x869498,metal);
+      for(let n=0;n<14;n++){
+        const s=comb+(lower-comb)*n/14;
+        box(x,s,liftY(s)+.46,.138,.01,.70,0x8a9395,metal);
+      }
+    }
+    for(const x of [-1.55,1.55]){
+      for(let a=lip;a<base;a+=1.22){
+        const b=Math.min(a+1.22,base),s=(a+b)/2;
+        for(const dy of [.09,.16])box(x,s,liftY(s)+dy,.04,b-a,.03,0x626669,metal,false,tilt);
+      }
+      for(let s=lip;s<5.5;s+=1.25){
+        box(x,s,1.31,.07,.075,1.54,steel,metal);
+        box(x,s+.59,1.31,.035,1.17,1.42,0x749994,'glass');
+      }
+      box(x,.32,2.07,.102,10.88,.098,steel,metal);
+    }
+    // Recessed transition at the lower comb.
+    for(const x of [-1.52,-.15]){
+      box(x,base+.075,floor+.47,.136,.018,.37,0xe7b747);
+      box(x,base+.085,floor+.48,.085,.018,.15,0x313b45);
+    }
+  }
   // Opaque back of the green glass above the throat and slatted light strips.
   box(0,5.62,1.25,3.85,.08,1.64,0x68918c,'glass');
   box(0,5.69,-.18,3.8,.15,1.59,0xc2c4bc);
@@ -94,23 +142,26 @@ export function entrance(scene){
   model.finish();
 
   const count=Math.ceil((lower-comb+1.53)/pitch);
-  const step=new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshLambertMaterial(),count*5);
+  const step=new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshLambertMaterial(),count*(linked?6:5));
   step.frustumCulled=false;step.layers.set(1);model.group.add(step);
   const item=new THREE.Object3D();
-  for(let i=0;i<count;i++)for(let j=0;j<5;j++)
-    step.setColorAt(i*5+j,new THREE.Color([0x37383c,brass,brass,brass,0x212426][j]).convertSRGBToLinear());
+  const stride=linked?6:5;
+  for(let i=0;i<count;i++)for(let j=0;j<stride;j++)
+    step.setColorAt(i*stride+j,new THREE.Color([0x37383c,brass,brass,brass,0x212426,brass][j]).convertSRGBToLinear());
   function animate(progress){
     const mod=(pitch-progress%pitch)%pitch;
+    step.instanceMatrix.needsUpdate=true;
     for(let i=0;i<count;i++){
       const s=comb-.76+i*pitch+mod,h=liftY(s);
       const set=(j,x,y,z,w,v,d)=>{
-        item.position.set(x,y,-z);item.scale.set(w,v,d);item.updateMatrix();step.setMatrixAt(i*5+j,item.matrix);
+        item.position.set(x,y,-z);item.scale.set(w,v,d);item.updateMatrix();step.setMatrixAt(i*stride+j,item.matrix);
       };
       set(0,upX,h-.134,s,1.17,.268,pitch);
       set(1,upX,h+.003,s-.16,1.17,.006,.024);
       set(2,upX-.566,h+.003,s,.029,.006,pitch);
       set(3,upX+.566,h+.003,s,.029,.006,pitch);
       set(4,upX,h-.103,s+.19,1.08,.19,.005);
+      if(linked)set(5,upX,h+.004,s,.024,.007,pitch);
     }
   }
   animate(0);

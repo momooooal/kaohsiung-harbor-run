@@ -122,3 +122,23 @@ for(const code of Object.keys(stations)){
   rider.choose('wc');rider.move(.1,-1,0);
   assert(rider.point().y>=before&&rider.path().some(n=>n.id==='rideTop'));
 }
+
+// The two R7 lanes meet only on the landings, never across the handrail.
+{
+  const {local,upX,stairX}=await import('../data/r7-concourse.js');
+  const plan=makePlan('R7');
+  for(const up of [true,false]){
+    const a=navigator(plan,up?'base1':'out1','walk');
+    a.choose(up?'out1':'base1');
+    let seen=false;
+    for(let i=0;i<1500&&!a.arrived;i++){
+      a.move(.03,1,0);
+      const [x,s]=local(a.point());
+      if(s>8&&s<9){
+        assert(Math.abs(x-(up?upX:stairX))<.01);
+        seen=true;
+      }
+    }
+    assert(seen&&a.arrived);
+  }
+}
