@@ -95,3 +95,24 @@
 .o1-link{display:inline-block;margin:.3rem .7rem;text-decoration:underline;text-underline-offset:.22em}
 .o1-dock [role=status] span{display:inline-block;margin-inline-end:.7em}
 .o1-dock [role=status] span:only-child{margin:0}
+
+/* Blue 1: the shop sign and overhead pictograms occupy the top of
+   the portrait view. Keep the journey actions below the sight line. */
+@container (max-width:735px){
+  #preview-controls:has(#preview-position[data-service="dreammall"]) .service-layer :is(.service-note,.service-trip){
+    top:auto;bottom:8px;left:8px;width:min(340px,calc(100% - 16px));max-width:none;
+    max-height:46%;overflow-y:auto;overscroll-behavior:contain;
+  }
+  #preview-controls:has(#preview-position[data-service="dreammall"]) #preview-stage #preview-mini{
+    top:7px;bottom:auto;
+  }
+  #preview-controls:has(#preview-position[data-service="dreammall"]) .service-note .note-body :is(p,strong,.service-tags){
+    display:none;
+  }
+  #preview-controls:has(#preview-position[data-service="dreammall"]) .service-note .note-buttons{
+    margin-top:6px;
+  }
+  #preview-controls:has(#preview-position[data-service="dreammall"]) .note-buttons .note-link{
+    position:static;min-height:40px;flex:1;
+  }
+}
