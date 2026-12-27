@@ -1,4 +1,4 @@
-import {shihjiaStairPose,shihjiaApronPose} from './r7-entrance.js?v=shih27j';
+import {shihjiaStairPose,shihjiaApronPose} from './r7-entrance.js?v=shih28k';
 import {stairY,landing,rise,treadY} from '../data/r9-concourse.js?v=r9-7';
 import {level,floors} from './metro-plan.js?v=kai27k';
 

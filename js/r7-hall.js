@@ -1,7 +1,7 @@
 import {floor,base,lockerS,local} from '../data/r7-concourse.js';
 import {stationModel} from './r9-model.js?v=r9-5';
 import {exit3} from '../data/r7-access.js';
-import {align} from './r7-entrance.js?v=shih27j';
+import {align} from './r7-entrance.js?v=shih28k';
 
 const steel=0xb6bdc2,panel=0xebeae6,dark=0x66635f,warm=0xfffcf0,red=0xc73442;
 const right=Math.PI/2,left=-right,back=Math.PI,lit='glow',metal='metal';
@@ -28,7 +28,7 @@ export function shihjiaHall(scene,plan=null){
     });
   }
   const gray=stone('light','rgb(209,204,194)','#807970');
-  const russet=stone('brown','#9b7a66','#826755');
+  const russet=stone('brown',plan?'#876d64':'#9b7a66',plan?'#79625b':'#826755');
   function room(a,b,u,v,ceiling=3.16,brown=false,openings=false){
     const x=(a+b)/2,s=(u+v)/2,w=b-a,d=v-u;
     const light=(i,j)=>{
@@ -45,6 +45,11 @@ export function shihjiaHall(scene,plan=null){
     }else if(openings){
       for(const [p,q] of [[a,21],[26.68,b]])m.tile((p+q)/2,s,0,q-p,d,gray,1.66,light);
       for(const [p,q] of [[u,37],[52,72],[87,v]])m.tile(23.84,(p+q)/2,0,5.68,q-p,gray,1.66,light);
+    }else if(plan&&a===14){
+      // Lay abutting floor fields. Overlaying two tile meshes here
+      // caused orange flashes down the length of the gallery.
+      m.tile((a+17.215)/2,s,0,17.215-a,d,russet,2.16,(x,s)=>.68+Math.min(.19,(x-14)*.18)+.05*Math.cos(s*1.95));
+      m.tile((17.215+b)/2,s,0,b-17.215,d,gray,1.66,light);
     }else m.tile(x,s,0,w,d,brown?russet:gray,brown?2.22:1.66,light);
     box(x,s,ceiling+.076,w,d,.15,0xc8c9cb);
     // Paid concourse and the outer edge of the gallery, 49c766b6
@@ -64,14 +69,49 @@ export function shihjiaHall(scene,plan=null){
       }
       if(openings)return;
     }
+    // The WC passage has a continuous recessed tray with single strips.
+    // Leave the reveals at the edges open; the return at each end is lower.
+    if(plan&&a===6.46){
+      for(const dir of [-1,1]){
+        box(x+dir*1.19,s,ceiling-.084,.68,d,.17,0xd6d7d6);
+        box(x+dir*.9,s,ceiling-.169,.095,d,.015,0xa0a4a6);
+        box(x+dir*.806,s,ceiling-.045,.09,d,.09,0x787f84);
+      }
+      for(let j=u+.6;j<v;j+=.6){
+        box(x,j,ceiling-.005,1.535,.009,.008,0xb4b6bb);
+        if(Math.round((j-u)/.6)%5===0){
+          box(x,j,ceiling-.027,.302,1.24,.045,0xc0c3c8,metal);
+          box(x,j,ceiling-.055,.236,1.187,.019,0xfaffff,lit);
+        }
+      }
+      return;
+    }
     const flatEnd=plan&&a===14?17.13:b;
-    for(let i=a+.61;i<flatEnd;i+=.61)box(i,s,ceiling-.008,.011,d,.016,0x878686);
+    for(let i=a+.61;i<flatEnd;i+=.61)box(i,s,ceiling-.008,.009,d,.016,0xa7a6a4);
     for(let j=u+.61;j<v;j+=.61){
-      box((a+flatEnd)/2,j,ceiling-.008,flatEnd-a,.012,.016,0x868789);
+      box((a+flatEnd)/2,j,ceiling-.008,flatEnd-a,.009,.016,0xa8a6a3);
       const row=Math.round((j-u)/.61);
       if(row%5===2){
         for(let i=a+1.22;i<=flatEnd-.94;i+=3.66){
           const cx=w<4?x:i+.27;
+          if(plan&&(a===14||a===1.7)){
+            const across=a===1.7;
+            box(cx,j,ceiling-.033,across?1.21:.61,across?.23:1.21,.047,0x7b8287,metal);
+            for(const shift of (across?[0]:[-.162,.162]))
+              box(cx+shift,j,ceiling-.065,across?1.19:.205,across?.155:1.19,.022,0xf5fcff,lit);
+            if(!across)for(let k=-5;k<=5;k++)box(cx,j+k*.106,ceiling-.079,.595,.012,.013,steel,metal);
+            if(row%10===2){
+              const vent=cx+(across?1.16:1.213);
+              box(vent,j,ceiling-.024,.58,.58,.032,0x595e61);
+              for(const a of [.55,.435,.317,.20]){
+                for(const d of [-a/2,a/2]){
+                  box(vent+d,j,ceiling-.062,.037,a,.05,0xbabbb8);
+                  box(vent,j+d,ceiling-.062,a,.037,.05,0xbabbb8);
+                }
+              }
+            }
+            continue;
+          }
           box(cx,j,ceiling-.037,.65,1.23,.063,steel,metal);
           for(const dx of [-.18,0,.18])box(cx+dx,j,ceiling-.075,.15,1.14,.018,warm,lit);
         }
@@ -93,6 +133,34 @@ export function shihjiaHall(scene,plan=null){
       box(r,mid,.22,.16,gap,.59,dark);
     }
   }
+  // 49c766b6 01:00–01:24 and 01:54–02:09. Subtle highlights on
+  // glazed panels and matte plinths. Bake the repeated reflections once.
+  function glazedWall(x,a,b,angle){
+    const corridor=x!==14;
+    const map=m.texture('glazed-'+corridor,768,704,(c,w,h)=>{
+      const g=c.createLinearGradient(0,0,0,h);
+      for(const [y,v] of [[0,'#a6a8a8'],[.11,'#cbd0d6'],[.27,'#dadee1'],[.63,'#ced0cc'],[.745,'#bbbfbd'],[.75,'#979690'],[.95,'#878480'],[1,'#686765']])g.addColorStop(y,v);
+      c.fillStyle=g;c.fillRect(0,0,w,h);
+      for(let j=0;j<3;j++){
+        c.fillStyle='#68707b44';c.fillRect(j*256,0,1.7,h);
+        c.fillStyle='#ffffff55';c.fillRect(j*256+2,0,1,h);
+      }
+      for(const y of [106,524,604]){
+        c.fillStyle='#a1a5a777';c.fillRect(0,y,w,2);
+        c.fillStyle='#ffffffaa';c.fillRect(0,y+2,w,1.4);
+      }
+      const gleam=c.createRadialGradient(w/2,0,2,w/2,0,w/2);
+      gleam.addColorStop(0,'#f3faff99');gleam.addColorStop(1,'#e1f3ff00');
+      c.fillStyle=gleam;c.fillRect(0,0,w,h);
+      c.fillStyle='#f4fbffbd';c.shadowColor='#f4fbff';c.shadowBlur=20;
+      if(corridor){
+        c.fillRect(270,168,197,10);c.fillRect(274,183,192,3);
+      }else c.fillRect(15,93,738,5);
+    });
+    const face=m.poster(x+.087*Math.sin(angle),(a+b)/2,1.67,b-a,corridor?2.50:2.87,map,angle);
+    const uv=face.geometry.attributes.uv;
+    for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*(b-a)/3.56);
+  }
   function wall(x,a,b,across=false){
     const put=(t,h,z,w,y,color,solid=false)=>{
       if(across)box(t,x,h,w,z,y,color,'stone',solid);
@@ -100,6 +168,13 @@ export function shihjiaHall(scene,plan=null){
     };
     const s=(a+b)/2,d=b-a;
     put(s,1.65,.16,d,3.47,panel,true);
+    if(plan&&!across&&(x===14||x===6.46||x===9.55)){
+      glazedWall(x,a,b,x===9.55?left:right);
+      put(s,.379,.201,d,.755,0x95918d);put(s,.055,.214,d,.11,0x615c59);
+      for(const h of [.116,.644,.765])put(s,h,.204,d,.012,0xb6b5b1);
+      for(let j=a+1.19;j<b;j+=1.19)put(j,.44,.205,.01,.644,0x777574);
+      return;
+    }
     put(s,.32,.2,d,.64,0x878481);put(s,.057,.217,d,.115,dark);
     for(const h of [.65,1.49,2.36,2.89])put(s,h,.167,d,.013,0xafaeae);
     for(let j=a+1.19;j<b;j+=1.19)put(j,1.8,.164,.009,2.6,0xb2b3b4);
@@ -113,6 +188,12 @@ export function shihjiaHall(scene,plan=null){
     }
     for(const h of [.14,1.01,1.12])beam([x,a,h],[x,b,h],h>1?.049:.032,steel);
     box(x,(a+b)/2,.055,.16,b-a,.11,dark);
+    if(plan){
+      box(x,(a+b)/2,1.029,.099,b-a,.052,0x77818a,metal);
+      box(x,(a+b)/2,1.076,.125,b-a,.047,steel,metal);
+      for(let j=0;j<n;j++)for(const h of [.22,.945])
+        box(x,a+j*d+.13,h,.066,.12,.074,0x647179,metal);
+    }
   }
   function hanging(x,s,title,en,width=3.1,rotation=0){
     const turn=Math.abs(rotation)===right;
@@ -131,7 +212,32 @@ export function shihjiaHall(scene,plan=null){
   function lightBox(x,s,width,angle,chart=false){
     const map=m.texture(chart?'rail diagram':'poster',768,414,(c,w,h)=>{
       c.fillStyle=chart?'#eeeae1':'#72bcd2';c.fillRect(0,0,w,h);
-      if(chart){
+      if(chart&&plan){
+        // Paired network and local blow-up in one pale metal frame. The
+        // simplified orientation panel is scenery, not a navigation map.
+        c.fillStyle='#cfd0cf';c.fillRect(0,0,w,37);
+        c.font='bold 22px sans-serif';c.fillStyle='#54575a';
+        c.fillText('路線圖',112,26);c.fillText('R7　獅甲站',477,26);
+        c.fillRect(0,36,w,4);c.fillRect(321,37,2,h-37);
+        for(const [color,points] of [['#b36866',[[64,53],[64,274],[158,369],[293,369]]],['#d99165',[[13,233],[290,233]]],['#74a698',[[49,303],[49,198],[150,198],[256,303],[49,303]]]]){
+          c.strokeStyle=color;c.lineWidth=3;c.beginPath();
+          for(const [a,b] of points)c.lineTo(a,b);c.stroke();
+        }
+        c.fillStyle='#868989';
+        for(let i=0;i<16;i++){
+          c.fillRect(69,56+i*14,35,3);c.fillRect(138,62+i*8,70,2);
+          c.fillRect(21+i*17,239,3,18);
+        }
+        c.strokeStyle='#8a979f';c.strokeRect(394,134,297,96);c.fillStyle='#bac4c3';
+        c.fillRect(436,169,214,57);
+        for(const x of [400,664])for(const y of [78,231]){
+          c.strokeRect(x,y,20,54);c.fillRect(x+2,y+18,16,25);
+        }
+        for(let j=0;j<3;j++)for(let i=0;i<4;i++){
+          c.fillStyle='#84949d';c.fillRect(377+i*93,315+j*20,11,11);
+          c.fillStyle='#91918f';c.fillRect(394+i*93,317+j*20,48,4);
+        }
+      }else if(chart){
         c.fillStyle='#234161';c.fillRect(0,0,w,32);
         for(let i=0;i<3;i++){
           c.lineWidth=5;c.strokeStyle=['#b73d3b','#e8893c','#56a684'][i];c.beginPath();
@@ -245,15 +351,19 @@ export function shihjiaHall(scene,plan=null){
   room(14,20.3,24.8,101.4);
   room(20.3,32,24.8,101.4,3.16,false,true);
   wall(14,24.8,101.4);wall(32,24.8,101.4);
-  box(15.61,63.1,.002,3.21,76.6,.004,0x976f59);
-  m.tile(15.61,63.1,.005,3.21,76.6,russet,2.16,(x,s)=>.68+Math.min(.19,(x-14)*.18)+.05*Math.cos(s*1.95));
+  if(!plan){
+    box(15.61,63.1,.002,3.21,76.6,.004,0x976f59);
+    m.tile(15.61,63.1,.005,3.21,76.6,russet,2.16,(x,s)=>.68+Math.min(.19,(x-14)*.18)+.05*Math.cos(s*1.95));
+  }
   box(16.48,63.1,.011,.114,76.6,.01,0xf3e1c1);
   for(let j=26;j<101;j+=3.61){
     box(14.23,j,2.84,.19,3.48,.056,0xf5f5fc,lit);
     if(j<99&&Math.round(j)%3===0)box(14.12,j,.47,.06,.74,.17,0xfdf5d4,lit);
   }
   for(const s of [33,55,68,81,94,113])floorMark(s>102?8:15.79,s);
-  for(const [s,chart] of [[30,true],[46,false],[64,true],[75,false]])lightBox(14.15,s,3.08,right,chart);
+  // Posters are clustered by the south entrance. The long centre is bare.
+  for(const [s,chart] of (plan?[[30,true],[33.35,false],[64,true],[75,false]]:[[30,true],[46,false],[64,true],[75,false]]))
+    lightBox(14.15,s,3.08,right,chart);
   for(const s of [40,57,93])fire(14.19,s);
   rail(20.32,25,101.3);
   const gates=plan?.edges.filter(e=>e.kind==='gate');
@@ -263,6 +373,10 @@ export function shihjiaHall(scene,plan=null){
       box(14.092,s,2.83,.038,3.42,.085,0xf3f6ff,lit);
       box(14.092,s,2.74,.025,3.36,.025,0xf0eeed,lit);
     }
+    // Small projecting WC sign ahead of the dark bank, not an entrance.
+    box(14.67,90.73,2.553,1.15,.103,.325,0xd4d4cd,metal);
+    sign(14.664,90.668,2.553,1.093,.295,'↑　廁所','Toilets',0,'#e9edec','#395477');
+    box(14.155,90.73,2.536,.116,.229,.384,steel,metal);
     floorMark(18.18,41);floorMark(18.18,66);floorMark(18.18,86);
     for(const s of [29,93]){
       const facing=s<60?0:back;
@@ -396,9 +510,36 @@ export function shihjiaHall(scene,plan=null){
     const n=i>2?i-1:i;
     for(const [j,bottom,h] of [[0,1.39,.571],[1,.8,.57],[2,.06,.72]]){
       box(14.822,s,bottom+h/2,.035,.55,h,0x62676d,metal);
-      box(14.858,s+.19,bottom+h*.69,.05,.04,.135,steel,metal);
       const number=n*3+j+1;
-      if(plan||number>=4)sign(14.846,s-.032,bottom+h-.127,.235,.117,String(number).padStart(3,'0'),'',right,'#62676d','#fafafa');
+      if(plan){
+        // 01:32. Recessed handles alternate at the shared edge of
+        // each pair. The third column contains the payment panel.
+        const side=n%2?-1:1, slot=s+side*.192;
+        box(14.858,slot,bottom+h*.57,.044,.084,.162,steel,metal);
+        box(14.883,slot,bottom+h*.57,.009,.049,.124,0x47494b);
+        box(14.891,slot+side*.019,bottom+h*.57,.009,.019,.125,0x888987,metal);
+        const label=m.texture('R7 door '+number,176,96,c=>{
+          c.fillStyle='#54585b';c.fillRect(0,0,176,96);
+          c.fillStyle='#e1e4e7';c.font='bold 79px sans-serif';
+          c.fillText(String(number).padStart(3,'0'),20,70,136);
+          c.fillStyle='#b4bec6';c.fillRect(24,77,129,5);
+        });
+        m.poster(14.843,s-side*.030,bottom+h-.147,.304,.166,label,right);
+        if([1,3,13,15].includes(number)){
+          box(14.847,s,bottom+h-.349,.009,.178,.193,red);
+          for(const dy of [.04,.018,-.045])box(14.853,s,bottom+h-.349+dy,.006,.131,.012,0xebc2bc);
+        }
+        if(number===8||number===9){
+          const y=bottom+(h-.217)*.50;
+          box(14.846,s,y,.009,.199,.209,panel);
+          box(14.845,s,y+.136,.006,.096,.074,steel);
+          box(14.849,s,y+.134,.004,.074,.058,0x515659);
+          sign(14.855,s,y,.161,.072,number===8?'20 吋':'28 吋','',right,'#e3e4e2','#535456');
+        }
+        continue;
+      }
+      box(14.858,s+.19,bottom+h*.69,.05,.04,.135,steel,metal);
+      if(number>=4)sign(14.846,s-.032,bottom+h-.127,.235,.117,String(number).padStart(3,'0'),'',right,'#62676d','#fafafa');
       if([7,9,13,15,18].includes(number))box(14.848,s,bottom+.24,.011,.145,.192,number%2?red:panel);
     }
   }
@@ -442,7 +583,7 @@ export function shihjiaHall(scene,plan=null){
   hanging(8,108.75,'廁所 Toilets','',2.22);
   hanging(16.9,102.47,'← 4 出口　廁所','Exit 4     Toilets',3.23);
   hanging(15.83,100.14,'↑ 1 出口','Exit 1',2.55,back);
-  lightBox(6.96,101.55,3.21,back,true);lightBox(1.86,105.44,3.6,right);
+  lightBox(plan?7.31:6.96,101.55,plan?2.64:3.21,back,true);lightBox(1.86,105.44,3.6,right);
   box(4.04,101.82,1.03,2.36,.695,2.06,0x929a9c,'stone',true);
   // 49c766b6 02:25–02:33. Two short banks flank the payment
   // panel. The station list gives 10 + 8 small and 4 large doors.
@@ -466,7 +607,11 @@ export function shihjiaHall(scene,plan=null){
     box(2.6,101.82,1,.41,.695,2.06,0x343c6a);
     sign(2.6,102.175,1.67,.399,.22,'寄物','Lockers',back,'#243869','#ffffff');
     floorMark(4.46,104.04,right);
-    sign(10.49,102.325,1.938,1.54,.195,'販賣機','',back,'#1f3650','#64c9fc');
+    sign(10.49,102.336,1.951,1.27,.187,'手機配件','',back,'#366ca0','#7ffbff');
+    box(5.53,101.79,1,.562,.57,1.988,0xc7b6c0);
+    box(5.53,102.084,1.39,.524,.03,.91,0xe3e1de);
+    box(5.53,102.103,1.49,.267,.016,.569,0xc890aa);
+    box(5.53,102.111,1.051,.398,.016,.061,0x656364);
     for(let j=0;j<6;j++)box(10.49,102.347,.72+j*.206,1.389,.048,.026,steel,metal);
     box(10.49,102.347,.426,.68,.048,.148,0x584741);
     sign(1.98,105.28,2.81,1.48,.16,'獅甲　R7','',right,'#271918','#ff624a');
@@ -511,8 +656,8 @@ export function shihjiaHall(scene,plan=null){
       }
       if(female){c.beginPath();c.moveTo(97,79);c.lineTo(70,174);c.lineTo(186,174);c.lineTo(159,79);c.fill();}
     });
-    const size=plan&&(female||rotation===0)?1.19:.60;
-    const decal=m.poster(x,s,1.61,size,size,map,rotation);
+    const size=plan&&(female||rotation===0)?.992:.60;
+    const decal=m.poster(x,s,plan?1.35:1.61,plan?.863*size:size,size,map,rotation);
     if(plan)decal.material.alphaTest=.55;
   }
   let a=109.2;
@@ -522,10 +667,25 @@ export function shihjiaHall(scene,plan=null){
     wall(5.25,s-.77,s+.77);
     for(const j of [s-.77,s+.77])wall(j,5.25,6.46,true);
     box(6.4,s,2.6,.28,1.61,.72,panel);
+    if(plan){
+      // Public reveal with warm side light visible at 01:54. Do not
+      // extend the corridor beyond the observed doorway.
+      box(5.86,s,2.267,1.06,1.363,.064,0xf9dfae);
+      box(5.85,s,2.231,.69,.42,.023,0xfff5d2,lit);
+      for(const d of [-1,1]){
+        box(5.86,s+d*.664,1.399,1.05,.024,1.708,0xf1d4aa);
+        box(5.84,s+d*.644,2.076,.96,.022,.031,0xffefc7,lit);
+        box(6.51,s+d*.68,1.115,.035,.038,2.23,0xafa9a2,metal);
+      }
+      if(title==='女'){
+        sign(6.56,s-1.094,1.61,.44,.22,'女廁　←','Women',right,'#f1f0e9','#bc466a');
+        sign(6.56,s+.99,1.67,.269,.23,'←','',right,'#e8e2d7','#514d4a');
+      }
+    }
     box(5.84,s,2.74,.5,1.1,.079,0xffedc6,lit);
     for(const z of [s-1.19,s+1.18]){
       if(title.length===1){
-        if(!plan||title==='女'&&z>s)symbol(6.56,z,right,title==='女');
+        if(!plan||title==='女'&&z>s)symbol(6.56,z+(plan?.453:0),right,title==='女');
       }
       else sign(6.56,z,1.68,.84,.48,title,'',right,'#ebebea',ink);
     }
@@ -541,11 +701,22 @@ export function shihjiaHall(scene,plan=null){
   symbol(8.02,126.9,0,false);
   if(plan){
     // Thin glowing insets on the left-hand skirting, 01:53–02:04.
-    for(const s of [111.3,119.48,124.1])box(6.57,s,.38,.034,.48,.17,0xfff4c7,lit);
-    floorMark(8.04,121.31,back);
+    for(const s of [111.3,119.48,124.1]){
+      box(6.57,s,.407,.042,.48,.197,0xdbcec1,metal);
+      sign(6.597,s,.406,.439,.149,'← 出口','',right,'#fff7c8','#687851');
+    }
+    floorMark(8.04,117.34,back);
+    floorMark(8.04,124.11,back);
     for(const x of [6.92,7.46,8,8.54,9.08])box(x,118.07,.006,.008,17.68,.006,0x836357);
   }
-  fire(9.35,122.8,-1);
+  if(plan){
+    // Flush fire panel visible across from the last WC return at 02:01.
+    box(9.43,122.8,1.09,.022,1.04,1.58,0xacb0b2,metal);
+    for(const h of [.61,1.46])box(9.415,122.8,h,.014,1,.018,dark);
+    for(const d of [-.29,.29])box(9.417,122.8+d,1.62,.036,.084,.085,0xe34d56,lit);
+    box(9.427,121.87,.389,.032,.168,.125,steel,metal);
+    box(9.404,121.87,.389,.018,.093,.066,dark);
+  }else fire(9.35,122.8,-1);
   for(let i=0;i<2;i++){
     const s=109.87+i*.59,h=1.05-i*.25;
     box(6.8,s,h*.5,.541,.557,h,steel,metal,true);

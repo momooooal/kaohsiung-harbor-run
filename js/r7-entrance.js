@@ -38,6 +38,13 @@ export function entrance(scene,linked=false){
   for(const {s,a,b,y} of stairs){
     const outside=s<lip,x=outside?0:stairX,w=outside?5.2:1.67;
     box(x,s,y-.102,w,b-a,.204,outside?0xc3b8a6:0xb39884);
+    if(linked&&!outside){
+      for(let k=0;k<3;k++)box(x,a+.044+k*.014,y+.004,w,.007,.008,0x866f64);
+      box(x,s,y+.002,.006,b-a,.005,0x9b8173);
+      if(b-a>.35)for(const ds of [-.038,0,.038])
+        box(x,b-.22+ds,y+.005,w,.022,.009,0xc4a765);
+      continue;
+    }
     box(x,a+.029,y+.003,w,.05,.006,outside?0x9f9889:0x725e53);
     if(b-a>.35){
       const line=outside?b-.35:b-.18,width=outside?.49:.084;
@@ -65,7 +72,9 @@ export function entrance(scene,linked=false){
     for(const [a,b] of [[lip,comb],[comb,lower],[lower,base]]){
       const y=liftY(a),z=liftY(b);
       panel(x,a,b,y+.36,z+.36,.13,.93,0x9ea5a5,'metal');
-      panel(x,a,b,y+.85,z+.85,.13,.1,0x202329,'stone',true);
+      const hand=linked?1.19:.85;
+      panel(x,a,b,y+hand,z+hand,.13,.1,0x202329,'stone',true);
+      if(linked)panel(x,a,b,y+.96,z+.96,.122,.403,0x9ca4aa,metal);
       panel(x,a,b,y+.12,z+.12,.15,.07,0x777c84,'metal');
     }
     for(const s of [lip,base]){
@@ -75,7 +84,30 @@ export function entrance(scene,linked=false){
   }
   panel(upX,comb,lower,top-.29,liftY(lower)-.29,1.25,.35,0x343338);
   box(upX,(lower+base)/2,liftY(lower)-.07,1.33,base-lower,.14,steel,'metal');
-  for(const x of [-.02,1.45]){
+  // The film shows continuous rails at two heights. Straight runs
+  // meet horizontal pairs at every landing instead of following each riser.
+  if(linked){
+    const corners=stairs.filter(t=>t.b-t.a>.5).flatMap(({a,b,y})=>[[a,y],[b,y]]);
+    corners.push([base,floor],[base+.37,floor]);
+    for(let n=1;n<corners.length;n++){
+      const [a,y]=corners[n-1],[b,z]=corners[n];
+      const posts=Math.ceil((b-a)/1.28);
+      for(const x of [.02,1.444]){
+        for(const h of [.68,.96])beam([x,a,y+h],[x,b,z+h],h>.8?.036:.026,steel);
+        for(let k=0;k<posts;k++){
+          const u=a+(b-a)*k/posts,r=y+(z-y)*k/posts;
+          beam([x,u,r-.145],[x,u,r+.955],.027,steel);
+          beam([x,u,r-.026],[x,u,r+.022],.052,steel);
+        }
+        if(n===1||n===corners.length-1){
+          const [u,r]=n===1?[a,y]:[b,z];
+          beam([x,u,r+.68],[x,u,r+.96],.028,steel);
+        }
+      }
+      panel(-.038,a,b,y+.226,z+.226,.071,.76,0x998376,metal);
+      panel(-.038,a,b,y+.634,z+.634,.073,.04,steel,metal);
+    }
+  }else for(const x of [-.02,1.45]){
     let prev=[x,lip-.48,top+.89];
     for(let i=4;i<stairs.length;i++){
       const {s,y,a,b}=stairs[i],here=[x,s,y+.89];
@@ -96,6 +128,17 @@ export function entrance(scene,linked=false){
   if(linked){
     // 49c766b6 00:00–00:30 and cbd4eccf 01:04–01:37. The belt
     // is enclosed by brushed stainless side panels all the way up.
+    // Low brushed reveal and high stainless cladding on the incline.
+    // Do not close the gap at the lower comb or alter the boarding lane.
+    for(const x of [-1.51,-.15]){
+      const rim=x<-.8?x+.059:x-.059;
+      const shades=[0xc7cdd2,0xb3b8bd,0x9da3a9,0xa4a9ac,0xb3bbc2,0xc6cfd3,0x9ca3ac];
+      for(let k=0;k<shades.length;k++){
+        const h=.242+k*.137;
+        panel(rim,comb,lower,top+h,floor+h,.019,.119,shades[k],metal);
+      }
+      for(const h of [.18,1.111])panel(rim,comb,lower,top+h,floor+h,.049,.052,0xe5edf1,metal);
+    }
     for(const x of [-1.54,-.12]){
       panel(x,comb,lower,top+.73,floor+.73,.06,.035,steel,metal);
       panel(x,comb,lower,top+.51,floor+.51,.055,.03,0x869498,metal);
@@ -143,11 +186,19 @@ export function entrance(scene,linked=false){
 
   const count=Math.ceil((lower-comb+1.53)/pitch);
   const step=new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshLambertMaterial(),count*(linked?6:5));
+  if(linked){
+    // CBD4ECCF 01:14–01:21. Ridges follow the moving tread and its riser.
+    step.material.map=model.texture('R7 tread grooves',512,8,(c,w,h)=>{
+      c.fillStyle='#87888a';c.fillRect(0,0,w,h);
+      c.fillStyle='#fdfdfb';
+      for(let i=0;i<128;i++)c.fillRect(i*4,0,1.73,h);
+    });
+  }
   step.frustumCulled=false;step.layers.set(1);model.group.add(step);
   const item=new THREE.Object3D();
   const stride=linked?6:5;
   for(let i=0;i<count;i++)for(let j=0;j<stride;j++)
-    step.setColorAt(i*stride+j,new THREE.Color([0x37383c,brass,brass,brass,0x212426,brass][j]).convertSRGBToLinear());
+    step.setColorAt(i*stride+j,new THREE.Color([linked?0x76777b:0x37383c,brass,brass,brass,linked?0x696972:0x212426,brass][j]).convertSRGBToLinear());
   function animate(progress){
     const mod=(pitch-progress%pitch)%pitch;
     step.instanceMatrix.needsUpdate=true;
