@@ -1,4 +1,4 @@
-import {directions} from './metro-motion.js?v=metro27b';
+import {directions} from './metro-motion.js?v=metro27c';
 import {stationModel} from './r9-model.js?v=metro27b';
 import {canopy,exitCourt} from './r9-exit.js?v=r9-7';
 import {upperSquare} from './r9-square.js?v=r9-7';

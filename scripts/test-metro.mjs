@@ -45,3 +45,30 @@ for(const code of Object.keys(stations)){
   }
   console.log(code,count,'navigation checks');
 }
+
+// Verify against both route choices, with the production branch and its
+// protected turn coordinates. Never guide back through a straight shortcut.
+{
+  const {stationReturn}=await import('../js/metro-plan.js');
+  const {previewCourse}=await import('../js/preview-course.js');
+  const {assemblePreviewLane}=await import('../js/preview-lane.js');
+  const {recordedLane,readRun}=await import('../js/recorded-harbor.js');
+  const {default:clearance}=await import('../data/preview-clearance.js');
+  const fs=await import('node:fs'),vm=await import('node:vm'),ctx=vm.createContext({});
+  vm.runInContext(fs.readFileSync('assets/three.min.js','utf8'),ctx);
+  globalThis.THREE=ctx.THREE;
+  const project=([lat,lon])=>new THREE.Vector3((lon-120.29)*102820,0,(22.61-lat)*110750);
+  const route=JSON.parse(fs.readFileSync('data/recommendations.json')).routes.find(r=>r.variantId==='harbor-108');
+  const saved=assemblePreviewLane(previewCourse(route),route.variantId,project,clearance[route.variantId].edges);
+  const {full,forkIndex,joinIndex}=recordedLane(saved,readRun(fs.readFileSync('assets/gpx/kaohsiung-harbor-run-20261212.gpx','utf8')),project);
+  const plan=makePlan('R6');
+  const connect=(n,free,extended)=>stationReturn(plan,n,free,full,forkIndex,joinIndex,extended);
+  const traced=connect('1',true,false);
+  assert.ok(traced.length>10);
+  assert.deepEqual(traced,connect('3',true,false));
+  assert.deepEqual(traced,connect('1',false,false));
+  assert.deepEqual(connect('3',false,false),[]);
+  assert.deepEqual(connect('1',false,true),[]);
+  assert.deepEqual(traced,full.slice(forkIndex,forkIndex+traced.length).reverse().map(p=>[p.x,p.z]));
+  console.log('R6: verified return via '+traced.length+' existing station-side controls');
+}

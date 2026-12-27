@@ -64,8 +64,8 @@ import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viadu
 import {lakeBankWalk} from './lake-bank-walk.js?v=rivergrove16';
 import {lakeRelief} from './lake-relief.js?v=doors6c';
 import {boaiStreet,northDashunSignal} from './boai-walk.js?v=metro27';
-import {stationSquare} from './aozihdi-street.js?v=metro27';
-import {r13Detail} from './heart-r13-detail.js?v=heart27';
+import {stationSquare} from './aozihdi-street.js?v=rim4';
+import {r13Detail} from './heart-r13-detail.js?v=rim4';
 import {streetLife} from './heart-street-life.js?v=heart27b';
 import {lakeFringe} from './heart-lake-fringe.js?v=heart27b';
 import {parkCanopy} from './heart-park-canopy.js?v=central27b';

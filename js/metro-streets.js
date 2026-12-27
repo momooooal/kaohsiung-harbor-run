@@ -12,13 +12,16 @@ function street(x,z,bearing,street,escalator,lift){
 const raised=(site,count=5,run=.33,rise=.12,y=.2,top=3.43)=>({...site,risers:{count,run,rise,y,top}});
 export const metroStreets = {
   // R13 canopy portals, OSM 550050528 / 550050532, aozihdi-street
-  // and heart-run-court. The raw exit 4 point is under the park shade,
-  // not at the east-facing recessed staircase. Lift offsets estimated.
+  // and heart-run-court. #4 heads west under the park's white canopy.
+  // https://evalife.tw/wp-content/uploads/PXL_20230113_065436224.jpg
+  // https://terence0105.pixnet.net/blog/posts/4037894677
+  // Bo'ai Street View Jan 2026: lift is SE of the stairs, by Shennong.
+  // Schematic plan is not to scale; use the mapped canopy and ramp.
   R13:{
     1:street(1321.6,-5206.1,175,'博愛二路西側・輕軌愛河之心站方向','both',[1321.35,-5192.2,85]),
     2:street(1372,-5207.6,267,'博愛二路東側・博愛蕙馨醫院','up'),
     3:street(1358,-5316.7,0,'博愛二路東側・博田國際醫院','none'),
-    4:street(1313.8,-5340.7,91,'博愛二路西側・凹子底森林公園','both',[1310,-5359.5,91])
+    4:raised(street(1285.6,-5389.8,270,'博愛二路西側・凹子底森林公園','both',[1310.30,-5340.75,91]),4,.38,.125,.2,4.02)
   },
   // R8: actual canopy outlines in route-streets and the corners of the
   // below-ground station shape 1492,-506. The 2/4 shafts are estimated

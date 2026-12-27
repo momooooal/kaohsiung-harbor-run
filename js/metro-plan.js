@@ -5,7 +5,7 @@ import {parkWalk} from '../data/r9-park-walk.js?v=r9-5';
 import {r9World,b1 as parkB1,rise} from '../data/r9-concourse.js?v=r9-7';
 // B1 topology from KRTC plans. Dimensions and facing are visual estimates.
 // All coordinates share the outdoor east/south frame. Never splice into GPX.
-import {metroStreets} from './metro-streets.js?v=metro27b';
+import {metroStreets} from './metro-streets.js?v=metro27c';
 import {stationLockers,lockerSizes} from '../data/station-lockers.js';
 
 export const stations={R13:'凹子底',R8:'三多商圈',R9:'中央公園',R7:'獅甲',R6:'凱旋'};
@@ -149,10 +149,21 @@ export function makePlan(code){
     row(['ne',['base3',1359,-5300]],4);
     stair(3,'base3');
     row(['north',['elbow',1328,-5294],['nw',1318,-5304],['pass',1318,-5329],
-      ['turn4',1297,-5329],['base4',1297,-5341],['north4',1297,-5366],['aisle4',1313,-5366],'wait4d'],5.4);
+      ['turn4',1318,-5340.7],['north4',1318,-5366],['aisle4',1318,-5389.8],['base4',1305.6,-5389.8]],5.4);
+    row(['turn4','wait4d'],4.2);
     stair(4,'base4');
-    service('pass','store2',1325,-5329,1);service('north4','store3',1290,-5366,2);
-    street('street1',['r13LiftFront',1324.56,-5200],['r13LiftToe',1324.1,-5195],'wait1u');street('street4',['fore4',1316.8,-5359.5],'wait4u');
+    service('pass','store2',1325,-5329,1);service('north4','store3',1311,-5366,2);
+    street('street1',['r13LiftFront',1324.56,-5200],['r13LiftToe',1324.1,-5195],'wait1u');
+    // Exit 4: the stairs open onto the park. Reach the east-facing
+    // elevator by rounding the south side of the tent and the long bed.
+    street('street4',['park4',1282.6,-5374],['corner4',1287,-5370],
+      ['fore4',1313.02,-5370],['toe4',1313.03,-5358.7]);
+    const l=lifts[4];
+    l.upper=l.u.y=l.cabu.y=.64;
+    pt('top4',1312.91,-5343.3,'','street',.64);
+    edges.at(-1).width=1.49;
+    edge('toe4','top4',1.49,'street');edge('top4','wait4u',1.49,'street');
+    for(const edge of edges)edge.length=Math.hypot(edge.a.x-edge.b.x,edge.a.y-edge.b.y,edge.a.z-edge.b.z);
     paid(1342,-5261,0,25,{S:['south'],N:['north']});
   }
   if(code==='R8'){
@@ -249,7 +260,7 @@ export function makePlan(code){
     for(const edge of edges.slice(-3))edge.width=1.45;
     for(const edge of edges)edge.length=Math.hypot(edge.a.x-edge.b.x,edge.a.y-edge.b.y,edge.a.z-edge.b.z);
     return {code,name:stations[code],nodes,edges,lifts,targets,info,
-      joins:['1'],anchors:{1:r7Sidewalk},accessibleJoin:{1:true},nearRadius:{1:8}};
+      joins:['1'],junctions:{1:'sidewalk'},anchors:{1:r7Sidewalk},accessibleJoin:{1:true},nearRadius:{1:8}};
   }
 
   if(code==='R9'){
@@ -296,5 +307,25 @@ export function makePlan(code){
   }
 
   for(const edge of edges)edge.length=Math.hypot(edge.a.x-edge.b.x,edge.a.y-edge.b.y,edge.a.z-edge.b.z);
-  return {joins:code==='R6'?['1','3']:code==='R8'?['2']:['4','1'],code,name:stations[code],nodes,edges,lifts,targets,info};
+  const access=code==='R6'?{joins:['1','3'],accessibleJoin:{3:true}}
+    :code==='R8'?{joins:['2','7'],junctions:{2:'front2'}}
+    :{joins:['4','1'],junctions:{4:'fore4'}};
+  return {...access,code,name:stations[code],nodes,edges,lifts,targets,info};
+}
+
+// R6-1 lies on the optional station walk, not on the recorded turn at R6-3.
+// Retrace the actual curb and crossings in reverse. A straight chord here
+// would cross the station block. Never insert this distance into run progress.
+export function stationReturn(plan,n,stepFree,full,fork,join,extended){
+  if(plan.code!=='R6'||n!=='1'&&!(n==='3'&&stepFree))return [];
+  if(extended&&n==='1')return [];
+  const door=plan.nodes.street1;
+  let end=fork,best=Infinity;
+  for(let i=fork;i<join;i++){
+    const distance=Math.hypot(full[i].x-door.x,full[i].z-door.z);
+    if(distance<best){end=i;best=distance;}
+    if(distance<.6)break;
+  }
+  if(best>2||end===fork)throw new Error('R6 站外接點與支線不符');
+  return full.slice(fork,end+1).reverse().map(p=>[p.x,p.z]);
 }

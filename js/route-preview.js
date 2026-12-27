@@ -193,7 +193,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=metro27b'));({mappedSurroundings}=await import('./preview-surroundings.js?v=metro27b'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=metro27b'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=metro27c'));({mappedSurroundings}=await import('./preview-surroundings.js?v=metro27c'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=metro27c'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -1136,8 +1136,8 @@ export function mountPreview(data,route,sectionId){
   }
   if(!nearbyScene){
     try{
-      const {connection}=await import('./metro-plan.js?v=metro27b');
-      const {metroController}=await import('./metro-visit.js?v=metro27b');
+      const {connection,stationReturn}=await import('./metro-plan.js?v=metro27c');
+      const {metroController}=await import('./metro-visit.js?v=metro27c');
       if(!active)return;
       metro=metroController({home,stage,scene,mini,sectionId,modeOf:()=>mode,redraw(){dirty=true;},
         focus(){pause(false);focusStage();look=pitch=0;},
@@ -1152,11 +1152,13 @@ export function mountPreview(data,route,sectionId){
           }
           const plan={...base,edges:[...base.edges],nodes:{...base.nodes}};
           const joinN=base.joins.includes(n)?n:base.joins[0];
-          const street=plan.nodes[connection(plan,joinN,mode==='wheelchair'||mode==='cane')];
+          const wheel=mode==='wheelchair'||mode==='cane';
+          const approach=stationReturn(plan,joinN,wheel,full,forkIndex,joinIndex,spurEnabled);
+          const street=plan.nodes[connection(plan,approach.length?'1':joinN,wheel)];
           const outside=plan.nodes['street'+n];
           if(base.code==='R7')shihjia?.updateStreetModel(outside);
           if(base.code==='R9')station?.updateStreetModel(outside);
-          const anchor=base.anchors?.[joinN]||street;
+          const anchor=approach.length?full[forkIndex]:base.anchors?.[joinN]||street;
           const target=new THREE.Vector3(anchor.x,0,anchor.z);
           const d=nearestDistance(points,lengths,target);
           // The explicit start selector is a stop jump, like preview-stop.
@@ -1164,9 +1166,9 @@ export function mountPreview(data,route,sectionId){
           if(!fromRoad)relocate(d);
           const p=poseAt(distance,offset).p;
           let prev=street;
-          for(const [i,[x,z]] of [...(base.paths?.[joinN]||[]),[p.x,p.z]].entries()){
+          for(const [i,[x,z]] of [...approach,[p.x,p.z]].entries()){
             const q={x,y:.2,z,id:'join'+i,type:'street',name:'回到跑步路線'};
-            const len=Math.hypot(prev.x-x,prev.z-z);
+            const len=Math.hypot(prev.x-x,prev.z-z,prev.y-q.y);
             if(len<.01)continue;
             plan.nodes[q.id]=q;plan.edges.push({a:prev,b:q,width:2.6,kind:'street',length:len});prev=q;
           }

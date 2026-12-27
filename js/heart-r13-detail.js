@@ -10,8 +10,8 @@ export function r13Detail({nearby,key,group,panel,beam,P}){
   const face=p=>(a,b,r,y,h,d,col)=>panel(p(a,r),p(b,r),y,h,d,col);
 
   // Exit 4 park side. The visible circular end caps are part of the frame,
-  // separate from the recessed flight of stairs farther south.
-  const sign=(t,r=0)=>[1308.2+r,-5385.3-t];
+  // beside the stair and escalator entrance, facing into the park.
+  const sign=(t,r=0)=>[1285.85-r,-5384.62+t];
   const fascia=face(sign);
   fascia(-2.27,2.27,-.26,.24,.39,1.08,0xaea899);
   fascia(-2.19,2.19,-.26,.45,.06,.98,0x887553);
@@ -42,7 +42,7 @@ export function r13Detail({nearby,key,group,panel,beam,P}){
   const mat=new THREE.MeshBasicMaterial({map});
   mat.addEventListener('dispose',()=>map.dispose());
   const board=new THREE.Mesh(new THREE.PlaneGeometry(3.46,.85),mat);
-  board.name='R13-park-sign';board.position.copy(P(sign(0,.068),1.63));board.rotation.y=Math.PI/2;
+  board.name='R13-park-sign';board.position.copy(P(sign(0,.068),1.63));board.rotation.y=-Math.PI/2;
   group(...sign(0)).add(board);
 
   // Webs beneath the tensile shade. Match the eight existing ribs in northCourt.

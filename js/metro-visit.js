@@ -1,7 +1,7 @@
-import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=metro27b';
-import {navigator,stepFree,floorName} from './metro-motion.js?v=metro27b';
-import {buildRoom} from './metro-room.js?v=metro27b';
-import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=metro27b';
+import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=metro27c';
+import {navigator,stepFree,floorName} from './metro-motion.js?v=metro27c';
+import {buildRoom} from './metro-room.js?v=metro27c';
+import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=metro27c';
 import {liftModels} from './metro-lifts.js?v=metro27b';
 import {restingContactY} from './route-actor.js?v=r9-3';
 import {MODES} from './explore.js';
@@ -84,6 +84,10 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
     else target.value=walk.goal?.id||'';
     el('metro-free').textContent=walk.free?'繼續引導':'自由走動';
     focus();redraw();
+    // Keep the destination, the lift control and the direction pad together
+    // when returning from the phone's native select sheet.
+    if(stage.scrollIntoView&&window.innerWidth<=660)
+      stage.scrollIntoView({block:'center',behavior:'instant'});
   }
   function stationChoice(id){
     const code={r8:'R8',r9:'R9',aozihdi:'R13',kaixuan:'R6',shihjia:'R7'}[id];
@@ -118,7 +122,7 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
     // The outdoor and B1 landing of each lift are distinct destinations.
     const landings=Object.values(plan.lifts).flatMap(l=>[l.d.id,l.u.id]);
     for(const id of [...serviceTargets,...streetTargets,...landings,returnTarget]){
-      const option=new Option(label(id,plan),id.startsWith('street')?entrance(plan,id.slice(6),wheel):id);
+      const option=new Option(id===returnTarget?'回到跑步路線':label(id,plan),id.startsWith('street')?entrance(plan,id.slice(6),wheel):id);
       if(wheel&&id.startsWith('street')&&!plan.lifts[id.slice(6)]){option.disabled=true;option.textContent+='（無地面電梯）';}
       target.add(option);
     }
@@ -148,7 +152,7 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
     let gap=Infinity;nearby=null;
     if(!hidden)for(const pl of plans)for(const n of pl.joins){
       if(stepFree(mode)&&!pl.lifts[n]&&!pl.accessibleJoin?.[n])continue;
-      const d=dist(p,pl.anchors?.[n]||pl.nodes[connection(pl,n,stepFree(mode))]);if(d<gap&&d<(pl.nearRadius?.[n]||26)){gap=d;nearby=[pl.code,n];}
+      const d=dist(p,pl.anchors?.[n]||pl.nodes[connection(pl,n,stepFree(mode))]);if(d<gap&&d<(pl.nearRadius?.[n]||10)){gap=d;nearby=[pl.code,n];}
     }
     near.hidden=!nearby;
     if(nearby)near.textContent='進入'+stations[nearby[0]]+'站・找廁所與置物櫃';
@@ -166,10 +170,11 @@ export function metroController({home,stage,scene,mini,street,begin,finish,focus
     output.dataset.metroMeters=walk.travel.toFixed(2);output.dataset.level=String(floor);
     output.dataset.metroPose=[p.x,p.y,p.z].map(x=>x.toFixed(2)).join(',');
     const name=plan.code+' '+plan.name+'站・'+floors[floor]+(floor?(walk.paid?'・付費區':'・非付費區'):'');
-    let hint=walk.free?'← → 轉身，↑ ↓ 前進或後退':'按 ↑ 前往'+label(goal.id,plan);
+    const destination=goal.id===returnTarget?'跑步路線':label(goal.id,plan);
+    let hint=walk.free?'← → 轉身，↑ ↓ 前進或後退':'按 ↑ 前往'+destination;
     let button='';
     if(here){
-      hint='已到達 '+label(goal.id,plan);
+      hint='已到達 '+destination;
       if(goal.type==='street')button='引導回跑步路線';
     }
     if(n?.type==='lift'&&!a&&!c&&!here&&walk.cars[n.lift].open===1)hint='門已開，按 ↑ 進入電梯';

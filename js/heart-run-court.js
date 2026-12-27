@@ -12,25 +12,21 @@ export function northCourt({slab,post,bar,panel,text,tree,along,steel,silver,cha
   // The short approach steps and rail stay entirely behind the plaza line.
   const west=along([1312.3,-5366.7],[1311.5,-5329.3]);
   const band=(a,b,u,y,h,w,c)=>panel(west(a,u),west(b,u),y,h,w,c);
-  // Recessed shaft near the north end and stair mouth near the south.
-  // Retain the opaque back and the two side wings when their doors open.
-  for(const [a,b] of [[0,5],[9.4,23.8],[28.3,37]])
+  // Only the lift is in the long roadside building. The stairs are
+  // under the separate tensile roof in the park, west of this wall.
+  for(const [a,b] of [[0,23.8],[28.3,37]])
     band(a,b,5.7,1.92,3.71,7.9,0x858d89);
-  band(5,9.4,8.53,1.92,3.71,2.2,0x858d89);
-  stub(()=>{
-    band(5,9.4,4.58,1.92,3.71,5.7,0x858d89);
-    band(23.8,28.3,5.7,1.92,3.71,7.9,0x858d89);
-  });
+  band(23.8,28.3,8.53,1.92,3.71,2.2,0x858d89);
+  stub(()=>band(23.8,28.3,4.58,1.92,3.71,5.7,0x858d89));
   for(const [start,count] of [[0,8],[24,7]]){
     for(let i=0;i<count;i++){
       const from=start+i*1.82;
       const draw=()=>band(from,from+1.76,1.64,2.02,3.05,.34,chalk);
-      if((from<9.4&&from+1.76>5)||(from<28.3&&from+1.76>23.8))stub(draw);
+      if(from<28.3&&from+1.76>23.8)stub(draw);
       else draw();
     }
     if(start===0){
-      band(0,5,1.6,.41,.65,.44,sand);band(9.4,14.56,1.6,.41,.65,.44,sand);
-      stub(()=>band(5,9.4,1.6,.41,.65,.44,sand));
+      band(0,14.56,1.6,.41,.65,.44,sand);
     }else{
       band(28.3,36.74,1.6,.41,.65,.44,sand);
       stub(()=>band(24,28.3,1.6,.41,.65,.44,sand));
@@ -49,20 +45,22 @@ export function northCourt({slab,post,bar,panel,text,tree,along,steel,silver,cha
   stub(()=>{
     band(24.3,27.68,1.28,2.18,3.08,.32,basalt);
     for(const t of [24.57,25.98,27.4])post(west(t,1.06),.64,3.69,.066,silver);
-    for(let i=0;i<4;i++)band(23.48,28.42,-1.81+i*.39,.146+i*.142,.15,.39,0x8a8073);
-    band(23.48,28.42,.24,.37,.59,1.44,sand);
   });
+  // Keep the top landing open to the north ramp. Foresteps meet its
+  // eastern edge so a wheelchair never has to climb the outdoor risers.
+  for(let i=0;i<4;i++)band(23.48,28.42,-3.24+i*.39,.19+i*.125,.15,.39,0x8a8073);
+  band(23.4,28.42,-.8,.37,.54,2.54,sand);
   for(const t of [23.45,28.39]){
-    bar(west(t,-2.11),.99,west(t,-.28),1.57,.042,silver);
-    post(west(t,-1.95),.13,1.04,.044,silver);
-    post(west(t,-.32),.64,1.57,.044,silver);
+    bar(west(t,-3.37),1.05,west(t,-1.88),1.57,.042,silver);
+    post(west(t,-3.37),.13,1.05,.044,silver);
+    post(west(t,-1.88),.64,1.57,.044,silver);
   }
   for(const d of [-.34,-1.88]){
-    for(const y of [.51,.95])bar(west(8,d),y,west(23.4,d),y+.55,.044,silver);
-    for(let j=0;j<8;j++)post(west(8+j*2.15,d),.09,.95+j*.077,.036,silver);
+    for(const y of [.51,.95])bar(west(8,d),y,west(23.4,d),y+.44,.044,silver);
+    for(let j=0;j<8;j++)post(west(8+j*2.15,d),.09,.95+j*.061,.036,silver);
   }
   slab([west(8,-.32),west(8,-1.91),west(23.46,-1.91),west(23.46,-.32),west(8,-.32)],
-    .09,sand,p=>p[1]>-5344?.55:0);
+    .2,sand,p=>p[1]>-5344?.44:0);
   // Open tensile roof in the park. Its underside is visible from the run.
   const rim=[[1282,-5394],[1294,-5401],[1302,-5395],[1307,-5390],[1304,-5382],[1297,-5377],[1287,-5380],[1281,-5391]];
   const peak=[1294,-5389];

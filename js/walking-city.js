@@ -22,7 +22,7 @@ import {stationExits,stationFootprints} from '../data/station-exits.js';
 import {o1StationExits} from './o1-outside.js';
 import precincts from '../data/station-surroundings.js';
 import {stationEntrance,stationApproach,clipStationGround,stationFinishes} from './station-entrance.js?v=metro27b';
-import {centralCanopies} from './metro-streets.js?v=metro27b';
+import {centralCanopies} from './metro-streets.js?v=metro27c';
 import {sanduoStationFootprint} from './sanduo-station-shell.js';
 import {surfaceTexture} from './daylight.js';
 import {fixedModelBounds} from './fixed-model-bounds.js';
