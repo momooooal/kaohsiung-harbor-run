@@ -1,4 +1,4 @@
-import {kaixuanFit} from './metro-kaixuan.js?v=kai27k';
+import {kaixuanFit} from './metro-kaixuan.js?v=kai28m';
 import {shihjiaRoom} from './metro-shihjia.js?v=shih28k';
 import {directions} from './metro-motion.js?v=shih28k';
 import {stationModel} from './r9-model.js?v=metro27b';

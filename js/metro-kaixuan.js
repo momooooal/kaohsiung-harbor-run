@@ -92,7 +92,20 @@ export function kaixuanFit({plan,THREE,staticGroup,solid,canvas,sign,cube,round,
       glow.addColorStop(0,'#ffffffbf');glow.addColorStop(1,'#ffffff00');
       c.fillStyle=glow;c.fillRect(j*171,0,171,201);
     }
-    noise(c,512,872);
+    // Glazed panels reflect the twin banks of lights (01:06, 02:29).
+    // Keep the dark toe kick distinct from the charcoal dado.
+    for(const y of [78,103,466]){
+      for(let x=28;x<512;x+=128){
+        const glow=c.createRadialGradient(x,y,0,x,y,24);
+        glow.addColorStop(0,y===466?'#fff8':'#fff');
+        glow.addColorStop(.3,'#fff5');glow.addColorStop(1,'#fff0');
+        c.fillStyle=glow;c.save();c.translate(x,y);c.scale(1,.54);c.translate(-x,-y);
+        c.fillRect(x-24,y-24,48,48);c.restore();
+      }
+    }
+    c.fillStyle='#fafcff38';c.fillRect(0,374,512,2);
+    c.fillStyle='#1f2024';c.fillRect(0,491,512,21);
+    c.fillStyle='#ffffff33';c.fillRect(0,490,512,1);
   });
   const brush=finish('steel-lining',512,512,c=>{
     const g=c.createLinearGradient(0,0,0,512);
@@ -100,6 +113,13 @@ export function kaixuanFit({plan,THREE,staticGroup,solid,canvas,sign,cube,round,
     c.fillStyle=g;c.fillRect(0,0,512,512);
     c.fillStyle='#303031';c.fillRect(0,0,2,512);
     c.fillStyle='#ffffff44';c.fillRect(2,0,3,512);
+    // Reflected pin lights on the brushed partition, 00:20–00:46.
+    for(const h of [85,138,192]){
+      const band=c.createLinearGradient(0,h-19,0,h+19);
+      band.addColorStop(0,'#fff0');band.addColorStop(.5,'#fff7');band.addColorStop(1,'#fff0');
+      c.fillStyle=band;c.fillRect(0,h-19,512,38);
+      c.fillStyle='#fff8';c.fillRect(137,h-1,136,3);
+    }
     for(let i=0;i<512;i+=3){
       c.fillStyle=i%2?'#ffffff17':'#12121210';c.fillRect(0,i,512,1);
     }
@@ -129,6 +149,16 @@ export function kaixuanFit({plan,THREE,staticGroup,solid,canvas,sign,cube,round,
       glow.addColorStop(0,'#fff');glow.addColorStop(.21,'#fffd');glow.addColorStop(1,'#fff0');
       c.fillStyle=glow;c.fillRect(x-60,205,120,120);
     }
+  });
+  // 03:39. A distinct, darker stone finish inside the vestibule.
+  const foyerStone=finish('foyer-stone',512,512,c=>{
+    c.fillStyle='#555455';c.fillRect(0,0,512,512);
+    for(const [x,y] of [[61,319],[266,57],[407,305]]){
+      const g=c.createRadialGradient(x,y,0,x,y,120);
+      g.addColorStop(0,'#fffc');g.addColorStop(.14,'#fff4');g.addColorStop(1,'#fff0');
+      c.fillStyle=g;c.fillRect(0,0,512,512);
+    }
+    noise(c,512,757);
   });
   const glass=new THREE.MeshBasicMaterial({color:0x86a9ae,transparent:true,opacity:.23,side:THREE.DoubleSide,depthWrite:false});
   materials.add(glass);
@@ -222,6 +252,54 @@ export function kaixuanFit({plan,THREE,staticGroup,solid,canvas,sign,cube,round,
       }
     }
   });
+  // Local S-facing graphics. The two opposite faces must not mirror text.
+  function front(mat,s,r,y,w,h,dir=1){
+    const l=r+dir*w/2,u=r-dir*w/2;
+    quad(mat,[[s,y-h/2,l],[s,y-h/2,u],[s,y+h/2,u],[s,y+h/2,l]],unit);
+  }
+  const display=finish('info-display',256,512,c=>{
+    colours(c,'#374e98');c.fillStyle='#fff';c.textAlign='center';c.font='bold 42px sans-serif';
+    c.fillText('沖洗照片',128,58);
+    for(let i=0;i<6;i++){
+      c.fillStyle='#f1f3ff';c.fillRect(14,78+i*69,228,57);
+      for(let j=0;j<5;j++){
+        c.fillStyle=['#bebde7','#758ab2','#d7bed3','#9194b5'][(i+j)%4];
+        c.fillRect(20+j*44,82+i*69,37,37);
+      }
+    }
+  });
+  // 01:25–01:35. Charging console, red dispenser, then the recessed
+  // photo booth with blue price board, lit alcove and folded curtain.
+  function photoKiosk(){
+    box(38.43,-3.49,.044,.71,.52,.08,white);
+    box(38.43,-3.56,1.075,.57,.265,2.04,silver);
+    box(38.43,-3.41,1.56,.414,.036,.75,0x8bbedf,true);
+    for(let i=0;i<5;i++)for(let x of [38.31,38.55]){
+      box(x,-3.409,1.04-i*.078,.184,.04,.041,0x83909f);
+      box(x+.069,-3.38,1.04-i*.078,.028,.016,.018,0x98cffe,true);
+    }
+    letter(38.43,-3.389,.537,0,.43,.211,'行動電源','租借站','#eeeeed','#486985');
+    const mid=42.24;
+    for(const h of [.079,2.246])box(mid,-3.05,h,1.83,1.33,.119,white);
+    for(const [x,w] of [[41.666,.681],[42.971,.368]]){
+      box(x,-3.05,1.16,w,1.33,2.173,white);
+      for(let j=0;j<4;j++)box(x,-2.379,.253+.046*j,w*.38,.007,.013,steel);
+    }
+    box(mid,-3.634,1.141,1.68,.132,2.115,0xbccaf8,true);
+    box(mid+.143,-3.14,2.171,.49,.76,.032,0xe3f2ff,true);
+    for(let j=0;j<8;j++)box(42.5+j*.04,-2.486+.045*(j%2),1.32,.056,.074,1.74,j%2?0x6c739a:0x8793b5);
+    box(41.67,-2.359,.638,.35,.04,.132,grey);
+    box(41.74,-2.327,.638,.131,.033,.045,black);
+    poster(41.667,-2.37,.55,1.341,display,1,1.508);
+    letter(42.958,-2.377,1.988,0,.351,.16,'快照','','#414f96','#fff');
+    letter(41.311,-3.05,1.715,-PI/2,1.038,.312,'證件快照','ID Photo','#f4f4f6','#343268');
+    for(let i=0;i<7;i++)box(40,-3.69,.14+i*.055,1.25,.011,.017,grey);
+    for(const x of [39.37,40.63])box(x,-2.899,1.13,.052,.046,2.195,0xd3b585);
+    box(40,-2.89,.124,1.28,.05,.128,silver);
+    box(40.44,-2.815,.647,.117,.022,.12,steel);
+    letter(39.343,-3.30,1.967,-PI/2,.672,.147,'冷飲','','#91202a','#ffffff');
+    front(snacks,39.345,-3.30,.396,.727,.36,-1);
+  }
   function vending(s,r,ink,banner){
     box(s,r,1.11,1.3,.76,2.22,ink);
     poster(s,r+.384,1.074,1.01,snacks,1,1.46);
@@ -250,9 +328,35 @@ export function kaixuanFit({plan,THREE,staticGroup,solid,canvas,sign,cube,round,
     for(let s=27;s<67;s+=10.4)crossing(s,.4,true);
     for(let s=18;s<66;s+=2.04){
       for(const r of [-2.7,2.98])dots(s,r,H-.033);
-      strip(s,.14,H-.04,1.55,.32);
+      // Twin light rows cross the passage. The circular spots flank them.
+      for(const r of [-.95,1.32])strip(s,r,H-.04,.272,1.844);
     }
     box(20,.264,.013,.12,8,.018,silver);
+    // Exit 3, 01:06–01:12: the wall map precedes the first double door.
+    const wallPlan=finish('route-panel',1024,256,c=>{
+      colours(c,'#f8f8f5');c.fillStyle='#575759';c.fillRect(0,0,1024,10);
+      c.font='bold 18px sans-serif';c.fillText('凱旋站  Kaisyuan',15,39);
+      for(let i=0;i<28;i++){
+        c.beginPath();c.moveTo(i*24,46);c.lineTo(i*24-112,256);
+        c.moveTo(0,48+i*8);c.lineTo(581,104+i*8);c.strokeStyle='#d1d2d0';c.stroke();
+      }
+      c.fillStyle='#cee4d2';c.fillRect(141,139,241,41);c.fillStyle='#d3dfea';c.fillRect(71,52,93,113);
+      for(const [x,y,dx,dy,n,color] of [[784,24,0,10,22,'#cc6670'],[649,128,22,0,16,'#d09354']]){
+        for(let j=0;j<n;j++){
+          const u=x+j*dx,v=y+j*dy;c.fillStyle=color;
+          c.fillRect(u-2,v-2,dx+4,dy+4);c.fillStyle='#fff';c.fillRect(u-1,v-1,2,2);
+          c.fillStyle='#999';c.fillRect(u+5,v+4,dx?2:27,dx?18:2);
+        }
+      }
+    });
+    poster(25.79,-3.695,6.33,1.53,wallPlan,1,1.685);
+    const retreat=finish('floor-arrow',512,128,c=>{
+      colours(c,'#266a51');c.strokeStyle='#fff';c.lineWidth=5;c.strokeRect(3,3,506,122);
+      c.fillStyle='#fff';c.font='bold 65px sans-serif';c.fillText('← ← ←  出口',19,83,476);
+    });
+    for(const s of [29,39.4,49.8,60.2]){
+      quad(retreat,[[s-.82,.012,.593],[s+.82,.012,.593],[s+.82,.012,.207],[s-.82,.012,.207]],unit);
+    }
     for(let s=24;s<65;s+=10)for(const r of [-3.75,4.32])plaque(s,r,'出口  ↔');
     for(const s of [26,57])alarm(s,4.32);
     for(const s of [31,46,48]){
@@ -265,9 +369,7 @@ export function kaixuanFit({plan,THREE,staticGroup,solid,canvas,sign,cube,round,
       for(const x of [s-.74,s+.74])post(x,-3.22,.211,.082,.422,grey);
     }
     vending(40,-3.30,0xa6333d,'飲料');vending(56,-3.30,0xedeee5,'冷飲');
-    box(42.24,-3.05,1.16,1.83,1.33,2.32,0xecece7);
-    box(42.24,-2.365,1.11,.78,.034,2.14,0x494864);
-    letter(42.24,-2.346,2.15,0,1.28,.274,'證件快照','','#f3f3ed','#4d6399');
+    photoKiosk();
     box(58,-3.684,1.22,2.44,.081,2.44,steel);
     for(let i=0;i<23;i++)box(58,-3.63,.12+i*.1,2.42,.062,.027,grey);
     for(const s of [61,61.74,62.48]){
@@ -284,6 +386,10 @@ export function kaixuanFit({plan,THREE,staticGroup,solid,canvas,sign,cube,round,
       quad(glass,[[i,.12,r],[u,.12,r],[u,.95,r],[i,.95,r]],unit);
     }
     box((s+t)/2,r,.114,t-s,.065,.111,steel);
+    box((s+t)/2,r,.036,t-s,.201,.068,0x666465);
+    box((s+t)/2,r,.154,t-s,.073,.023,silver);
+    box((s+t)/2,r,.986,t-s,.114,.033,0x565658);
+    box((s+t)/2,r,1.058,t-s,.096,.009,0xf1f1ec,true);
     beam([s,r,1.028],[t,r,1.028],.107,steel);
     box((s+t)/2,r,.958,t-s,.068,.055,grey);
   }
@@ -337,10 +443,46 @@ export function kaixuanFit({plan,THREE,staticGroup,solid,canvas,sign,cube,round,
     letter(67,4.285,1.94,PI,.86,.88,'3','','#e5c54c','#302b32');
     poster(72.4,4.235,3.62,1.82,diagram);
     poster(81,4.235,6.34,1.91,diagram);
-    poster(105.94,4.235,6.34,2.79,sunset);poster(112.33,4.235,6.34,2.79,sea);
+    // The wrap seen at 02:42–02:53 goes from sunset via a green
+    // railcar to the bay. Use the original two views either side of it.
+    const railcar=finish('harbour-train',768,512,c=>{
+      const sky=c.createLinearGradient(0,0,0,512);
+      sky.addColorStop(0,'#92a2c3');sky.addColorStop(.52,'#d2d9df');sky.addColorStop(.54,'#506b54');sky.addColorStop(1,'#44413f');
+      colours(c,sky);c.fillStyle='#777';
+      for(const x of [181,564])c.fillRect(x,40,6,288);
+      for(const y of [72,121,167])c.fillRect(0,y,768,2);
+      c.fillStyle='#6e9466';c.fillRect(0,231,768,178);
+      c.fillStyle='#e3ddbc';c.fillRect(0,243,768,119);
+      for(let i=0;i<12;i++){
+        const x=9+i*64;c.fillStyle='#3c4c49';c.fillRect(x,255,47,66);
+        c.fillStyle='#7b9292';c.fillRect(x+3,258,41,53);
+        if(i%4===0){c.fillStyle='#9b9c89';c.fillRect(x,324,45,85);}
+        c.fillStyle='#232425';c.fillRect(x,409,43,22);
+      }
+      c.fillStyle='#aaa28b';for(let y of [439,466])c.fillRect(0,y,768,4);
+      noise(c,512,300);
+    });
+    poster(105.94,4.235,6.34,2.79,sunset);
+    poster(111.20,4.235,4.08,2.79,railcar);
+    poster(116.45,4.235,6.34,2.79,sea);
     poster(135,4.235,6.66,1.94,sea);
     for(const s of [76,87,99,120,131,142])plaque(s,4.32,'出口  ↔');
-    for(const s of [92,127])alarm(s,4.32);
+    // The cabinets further into the gallery are narrow flush call points,
+    // unlike the full-height fire box in the first passage (02:42, 03:04).
+    for(const s of [92,127]){
+      box(s,4.278,1.46,.876,.076,.218,steel);
+      for(const i of [-1,1]){
+        box(s+i*.246,4.234,1.47,.117,.065,.148,marble);
+        box(s+i*.246,4.18,1.47,.097,.058,.118,0xc52736,true);
+      }
+    }
+    for(const s of [86.24,132.14]){
+      // White header with compact WC arrow above the free passage.
+      box(s,1.892,3.223,.457,4.845,.507,white);
+      letter(s-.235,3.65,3.13,-PI/2,.893,.321,'↑ 廁所','','#fff','#303239');
+      box(s,1.892,2.962,.461,4.845,.028,steel);
+    }
+    deck(74.5,147,4.014,4.32,.014,darkInlay);
     for(let i=0;i<8;i++)box(139+i*.37,4.125,.47,.369,.385,.085,steel);
     board(79,2.14,'↑ 1、2 出口　廁所','↑ 3 出口');
     poster(116,-17.14,4.9,1.62,diagram,1);
@@ -359,34 +501,80 @@ export function kaixuanFit({plan,THREE,staticGroup,solid,canvas,sign,cube,round,
     deck(144.2,151.8,4.32,10.033,0,granite);deck(144.2,151.8,4.32,10.033,H,soffit);
     end(144.2,4.32,10.033);end(151.8,4.32,10.033);
     for(const s of [145,147.8,150.6])for(const r of [5.5,8.22])strip(s,r,H-.055,.33,1.32);
-    for(const [z,ink] of [[6.26,0xbf9860],[7.84,0xeeeae2]]){
-      box(144.774,z,1.07,1.087,1.432,2.14,ink);
-      box(145.335,z,1.36,.056,1.36,1.09,white,true);
-      for(let j=0;j<4;j++)for(let k=0;k<4;k++){
-        box(145.377,z+(j-1.5)*.277,.993+k*.256,.064,.192,.209,ink===0xbf9860?0xd7bfb1:0xd04a49);
+    // 03:26. A wood-trimmed, multi-shelf machine, followed by a white
+    // dispenser. Keep both in the recess and clear of the public turn.
+    const shelves=finish('packet-rows',512,512,c=>{
+      colours(c,'#785744');
+      for(let j=0;j<7;j++)for(let i=0;i<7;i++){
+        const x=i*72+3,y=j*73;
+        c.fillStyle='#493732';c.fillRect(x,y,72,63);
+        c.fillStyle=['#f6deb8','#eee0d6','#f8f2db','#fce2bf','#e0e8ed'][(i*4+j*3)%5];
+        c.beginPath();c.moveTo(x+6,y+5);c.lineTo(x+55,y+6);c.lineTo(x+67,y+62);c.lineTo(x+16,y+62);c.fill();
+        c.fillStyle=['#ab8376','#b091a3','#9db5b3','#dfb585'][(i+j)%4];
+        c.fillRect(x+17,y+29,36,21);
+        c.fillStyle='#faf6ed';c.fillRect(x+4,y+65,63,8);
       }
-      box(145.34,z,.568,.067,.452,.193,black);
-      const x=145.431;
-      if(ink===0xbf9860){
-        quad(snacks,[[x,.832,z+.627],[x,.832,z-.307],[x,1.902,z-.307],[x,1.902,z+.627]],unit);
-        box(x,z-.493,1.42,.049,.291,.877,grey);
-        box(x+.03,z-.493,1.657,.033,.231,.266,0x202025);
-        box(x+.042,z-.493,1.234,.051,.148,.082,0xd7ce88);
+    });
+    const flower=finish('enamel-pattern',256,256,c=>{
+      colours(c,'#eef2ee');c.fillStyle='#ac202b';
+      for(const [x,z] of [[9,41],[185,215],[251,47],[33,191]]){
+        for(let j=0;j<5;j++){
+          const t=j*PI*.4;c.beginPath();c.arc(x+18*Math.cos(t),z+18*Math.sin(t),20,0,PI*2);c.fill();
+        }
+      }
+    });
+    for(const z of [6.26,7.84]){
+      const wood=z===6.26,x=145.352;
+      box(144.774,z,1.09,1.087,1.432,2.09,wood?0xbd975a:white);
+      for(const r of [z-.62,z+.62])post(145.19,r,.04,.105,.08,grey);
+      if(wood){
+        front(shelves,x,z+.185,1.304,1.003,1.472);
+        box(x,z-.502,1.31,.049,.306,1.457,0x846640);
+        box(x+.032,z-.502,1.677,.027,.24,.404,0x432b6a);
+        box(x+.055,z-.502,1.677,.027,.21,.343,0xdacef1,true);
+        box(x+.047,z-.502,1.063,.059,.213,.15,black);
+        box(x+.085,z-.502,1.058,.013,.154,.026,0xbde4bd,true);
+        box(x,z+.185,.327,.03,.954,.362,0x977246);
+        box(x+.02,z+.185,.327,.03,.892,.311,0xc29c62);
+        letter(x+.048,z-.504,.42,PI/2,.314,.175,'退貨箱','RETURNS','#f0e9d7','#40362c');
       }else{
-        box(x,z+.286,1.367,.08,.751,1.087,0xf3f1e7);
-        box(x+.056,z+.266,1.365,.023,.553,.482,0xb4b6bb);
-        box(x,z-.306,1.311,.075,.411,.443,black);
-        box(x+.052,z-.306,1.311,.022,.33,.321,0x255476);
+        front(flower,x,z,1.096,1.42,2.061);
+        poster(144.774,z+.721,1.069,2.062,flower,1,1.096);
+        box(x,z+.253,1.302,.057,.649,1.13,0xbab8ac);
+        box(x+.042,z+.253,1.302,.039,.587,1.052,0xe6edf0,true);
+        for(let i=0;i<4;i++){
+          box(x+.075,z+.253,.797+i*.256,.056,.578,.033,white,true);
+          for(const j of [-1,0,1])box(x+.084,z+.253+j*.145,.901+i*.256,.084,.092,.147,0xbbd6cc);
+        }
+        box(x+.046,z-.314,1.584,.07,.37,.489,0x343347);
+        box(x+.091,z-.314,1.582,.039,.322,.441,0xb4d2e6,true);
+        box(x+.051,z-.314,1.144,.093,.235,.149,black);
+        box(x+.041,z+.253,.405,.058,.526,.198,0x9b2730);
       }
     }
-    // 03:34–03:38, a silver drinks machine beside the red one.
-    box(141.99,17.114,1.06,.69,.736,2.12,steel);
+    // 03:35–03:40. The red panel beside the bins is the *side* of
+    // the dispenser. Its product window faces the exit stairs.
     for(const z of [16.36,17.114]){
-      const w=.586,y=1.434,x=142.35;
-      quad(snacks,[[x,y-.454,z+w/2],[x,y-.454,z-w/2],[x,y+.454,z-w/2],[x,y+.454,z+w/2]],unit);
-      box(x,z,.433,.058,.45,.143,black);
-      box(x,z-.16,.826,.058,.165,.063,0xb0dce8,true);
+      const x=142.35;
+      box(x,z,1.042,.055,.713,2.015,steel);
+      front(snacks,x+.032,z,1.513,.627,.924);
+      box(x+.068,z,.433,.058,.45,.143,0x514f54);
+      box(x+.053,z-.129,.88,.058,.248,.231,0x404246);
+      box(x+.089,z-.129,.924,.02,.168,.043,0xc1d9ec,true);
+      for(let k=0;k<5;k++)box(x+.036,z,.113+.021*k,.035,.58,.01,grey);
     }
+    box(141.99,17.114,1.06,.69,.736,2.12,steel);
+    const sideArt=finish('red-panel',256,512,c=>{
+      colours(c,'#a3212c');c.fillStyle='#f4ca68';c.font='bold 69px sans-serif';c.textAlign='center';
+      c.fillText('飲料',128,132);
+      for(let i=0;i<3;i++){
+        const x=48+74*i,y=242+(i%2)*93;
+        c.fillStyle=['#e29c4f','#8aaf97','#eed78b'][i];
+        c.strokeStyle='#faf7ef';c.lineWidth=4;c.fillRect(x-28,y-58,56,116);c.strokeRect(x-28,y-58,56,116);
+        c.fillStyle='#fff';c.fillRect(x-23,y-5,46,33);
+      }
+    });
+    poster(141.905,16.005,.77,1.971,sideArt,-1,1.06);
     box(148,9.923,.016,7.7,.175,.021,marble);
     for(const z of [9.3,9.39,9.48])box(148,z,.014,7.61,.042,.024,steel);
     board(148.62,9.45,'← 出口 1     廁所 →','出口 2、3 ↑',3.41,PI);
@@ -397,6 +585,8 @@ export function kaixuanFit({plan,THREE,staticGroup,solid,canvas,sign,cube,round,
     side(139.5,157.23,17.58);side(160.77,167.38,17.58);
     end(139.5,10.033,12.08);end(139.5,15.30,17.58);
     poster(146.82,17.521,5.63,1.69,sea);
+    plaque(146.8,17.58,'← 出口 1');
+    alarm(152.49,17.58);
     letter(163,10.07,1.82,0,3.83,.682,'← 電梯  經 2 號口通道');
     board(163.44,13.53,'↑ 1 出口  前鎮之星','↑ 廁所　出口 2、3');
     // Paired wayfinding bands between the public hall and exit-1 lobby.
@@ -415,11 +605,27 @@ export function kaixuanFit({plan,THREE,staticGroup,solid,canvas,sign,cube,round,
       floor:groupFloor,wall:side,endWall:end,ceiling:(s,t,r,z)=>deck(s,t,r,z,H,soffit),group,signMaterials,B1:0});
     group.children.forEach(m=>geometries.add(m.geometry));
     for(const m of signMaterials.values())materials.add(m);
+    deck(138.54,142.425,12.087,15.29,.025,foyerStone);
+    // Brushed silver inserts directly beside the painted WC pictograms.
+    // Stop at the threshold: no unseen cubicle layout is inferred here.
+    for(const dir of [-1,1]){
+      const r=13.69+dir*1.61,s=dir===1?141.462:142.093;
+      box(s,r-dir*.039,1.336,.316,.052,1.588,0xb0b5b7);
+      box(s,r-dir*.135,.827,.323,.268,.16,steel);
+      box(s,r-dir*.165,.906,.251,.182,.019,0x77767a);
+      post(s+.074,r-dir*.151,.953,.037,.124,silver);
+    }
+    for(const [i,z] of [15.82,15.43].entries()){
+      const x=141.94;
+      post(x,z,.721,.344,.047,silver);post(x,z,.746,.29,.011,black);
+      post(x,z,.046,.344,.055,grey);
+      letter(x+.18,z,.412,PI/2,.196,.279,i?'回收':'一般','',i?'#454743':'#9f2836','#fff');
+    }
     for(const s of [140.66,141.45,142.24])box(s,13.69,.027,.009,3.15,.004,0x555353);
     for(const r of [12.89,13.68,14.47])box(140.32,r,.027,4.11,.011,.004,0x585757);
-    for(const r of [12.71,14.67])post(142.49,r,3.18,.026,.575,steel);
-    box(142.461,13.69,2.73,.081,2.32,.437,steel);
-    letter(142.51,13.69,2.73,PI/2,2.27,.38,'廁所  Toilets','','#f5f5ec','#28354a');
+    for(const r of [12.71,14.67])post(142.49,r,3.258,.026,.444,steel);
+    box(142.461,13.69,2.868,.081,2.32,.367,steel);
+    letter(142.51,13.69,2.868,PI/2,2.27,.352,'廁所  Toilets','','#f5f5ec','#28354a');
     box(138.45,13.69,3.415,.19,3.34,.137,white);
     for(const r of [12.08,15.3])box(140,r,3.415,3.19,.18,.137,white);
     for(const r of [12.53,14.59])dots(140.8,r,H-.032);
@@ -498,14 +704,21 @@ export function kaixuanFit({plan,THREE,staticGroup,solid,canvas,sign,cube,round,
       }
       const rails=i<3?[left+.1,centre,right-.07]:[edge+.123,centre,right-.074];
       for(const r of rails){
-        if(i===1&&r===centre)continue;
+        if((i===1||n===3&&i===2)&&r===centre)continue;
         for(const dy of [.625,.963]){
-          bar(a.s,r,a.y+dy,b.s,r,b.y+dy,dy>.9?.063:.044,hand);
+          bar(a.s,r,a.y+dy,b.s,r,b.y+dy,dy>.9?.066:.047,0x919191);
+          const stripe=dy>.9?.029:.021;
+          bar(a.s,r,a.y+dy+stripe,b.s,r,b.y+dy+stripe,.016,0xf2f0e9);
         }
         const count=Math.ceil(d/1.26);
         for(let j=0;j<count;j++){
           const ratio=(j+.38)/count;
-          post(...p(a.s+ratio*d,r,a.y+h*ratio+.452),.047,.989,hand);
+          const y=a.y+h*ratio;
+          post(...p(a.s+ratio*d,r,y+.452),.052,.989,hand);
+          if(i>2){
+            const footHeight=b.steps?a.y+h*(Math.floor(ratio*steps)+.5)/steps:a.y;
+            post(...p(a.s+ratio*d,r,footHeight+.012),.122,.026,steel);
+          }
         }
       }
       // A single skin follows the nosings and stays vertical at the
@@ -534,7 +747,22 @@ export function kaixuanFit({plan,THREE,staticGroup,solid,canvas,sign,cube,round,
         }
       }
     }
-    turnback(1.65,centre,upper.y,-1);
+    turnback(n===3?upper.s:1.65,centre,upper.y,-1);
+    if(n===3){
+      // 00:06–00:17. The street handrail divides the broad black front
+      // steps. It returns before the offset, divided B1 stair starts.
+      const lip=knots[1],porchRail=.68; // keep clear of the street3 → base3 lane
+      for(const h of [.605,.967]){
+        bar(-.16,porchRail,.2+h,lip.s,porchRail,lip.y+h,.061,steel);
+        bar(lip.s,porchRail,lip.y+h,lip.s+.35,porchRail,lip.y+h,.061,steel);
+      }
+      for(const s of [.19,1.43]){
+        const y=.2+(lip.y-.2)*s/lip.s;
+        post(...p(s,porchRail,y+.466),.057,1.018,hand);
+        post(...p(s,porchRail,y+.019),.112,.044,steel);
+      }
+      turnback(-.16,porchRail,.2,-1);turnback(lip.s+.35,porchRail,lip.y,1);
+    }
     for(const r of [edge+.123,centre,right-.074])turnback(foot.s,r,foot.y,1);
     for(const r of [edge+.123,right-.074]){
       for(const dy of [.625,.963])bar(upper.s-.35,r,upper.y+dy,upper.s,r,upper.y+dy,.056,hand);

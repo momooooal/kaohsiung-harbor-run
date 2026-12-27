@@ -1,6 +1,6 @@
 import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=kai27k';
 import {navigator,stepFree,floorName} from './metro-motion.js?v=shih28k';
-import {buildRoom} from './metro-room.js?v=shih28k';
+import {buildRoom} from './metro-room.js?v=kai28m';
 import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=kai27k';
 import {liftModels} from './metro-lifts.js?v=park27i';
 import {restingContactY} from './route-actor.js?v=r9-3';
