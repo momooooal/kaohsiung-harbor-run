@@ -69,7 +69,8 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false,ha
  const grass=surfaceTexture('aerial_grass_rock.jpg');grass.wrapS=grass.wrapT=THREE.RepeatWrapping;grass.repeat.set(.19,.19);materials[5].map=grass;materials[5].color.setHex(0xc4ccac).convertSRGBToLinear();
  // Vary the water with the viewing angle and metre-scale ripples. It is drawn
  // only inside the mapped water polygons, underneath decks and quay walls.
- materials[3].customProgramCacheKey=()=>harbor?'harbor-basin':'water';
+ const portWater=harbor||hasR9Model;
+ materials[3].customProgramCacheKey=()=>hasR9Model?'central-basin':harbor?'harbor-basin':'water';
  materials[3].onBeforeCompile=shader=>{
    shader.vertexShader='varying vec3 waterSite;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwaterSite=(modelMatrix*vec4(position,1.)).xyz;');
    shader.fragmentShader='varying vec3 waterSite;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -79,7 +80,7 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false,ha
      float grazing=pow(1.-abs(normalize(cameraPosition-waterSite).y),4.);
      diffuseColor.rgb=mix(vec3(.027,.083,.106),vec3(.145,.245,.29),.22+.73*grazing);
      diffuseColor.rgb+=vec3(.11,.14,.15)*(pow(ripple,6.)-.20)*atten;
-     ${harbor?`
+     ${portWater?`
      // At eye level the fine wavelets disappear quickly. Break up long
      // views across the harbour with broad, antialiased sky reflections.
      vec2 wake=uv*vec2(1.15,1.38);
@@ -91,6 +92,20 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false,ha
      diffuseColor.rgb=mix(diffuseColor.rgb,blue,.85);
      diffuseColor.rgb+=soft*vec3(.021,.027,.032)*(bands+.47*folds+.69*secondary);
      diffuseColor.rgb+=vec3(.21,.219,.22)*soft*atten*smoothstep(.89,.998,ripple)*smoothstep(.1,.96,folds);
+     `:''}
+     ${hasR9Model?`
+     // In the narrower Love River reach the two tree-lined banks temper
+     // the sky reflection. Use the direction to the eye for its ripples,
+     // rather than making the water a flat repeating strip at shallow angles.
+     float reach=smoothstep(1060.,1260.,-uv.y)*(1.-smoothstep(1670.,1800.,-uv.y));
+     vec2 across=normalize(cameraPosition.xz-uv+vec2(.0001));
+     float sway=bands*0.37+folds*0.57+secondary*0.17;
+     float along=dot(uv,vec2(-.23,-.97))+2.7*sway;
+     float reflected=.5+.5*sin(along*.31+sin(along*.78)+sway*2.25);
+     float horizon=pow(grazing,7.);
+     float shade=reach*horizon*(.18+.51*reflected)*(.25+.75*abs(across.x));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.042,.123,.104),shade);
+     diffuseColor.rgb+=vec3(.055,.065,.061)*reach*sway*(.29+.71*soft)*grazing;
      `:''}
    `);
  };

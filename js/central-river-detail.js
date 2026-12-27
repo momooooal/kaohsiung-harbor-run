@@ -1,3 +1,5 @@
+import {drawGroves} from './heart-park-canopy.js?v=central27b';
+import {parkedVehicles,wayfinding} from './harbor-south-details.js?v=bay26';
 // Central 52, east / south metres. Scenery only, separate from route positions.
 // The four rings and glass drum follow the two Hedong road views (June 2026
 // looking west, April 2024 looking NW) and Kaohsiung Travel photo 20661.
@@ -149,7 +151,7 @@ function loveBoat({P,panel,beam}){
 // The timber promenade with stainless barriers starts separately at z=-1398.
 // See the two-bank views in https://khh.travel/zh-tw/attractions/detail/232/
 // and https://ceciliafang1103.pixnet.net/blog/posts/8231129919 .
-function promenade({P,panel,beam,tree}){
+function promenade({P,panel,beam,tree},crowns){
   const west=[[-42,-1203],[-49,-1266],[-62,-1349],[-67,-1385],[-77,-1435],[-84,-1470],[-95,-1507],[-109,-1550]];
   for(let i=1;i<west.length;i++){
     const at=frame(west[i-1],west[i]),len=at.span,n=Math.round(len/4.4);
@@ -179,6 +181,7 @@ function promenade({P,panel,beam,tree}){
       panel(at(d,-1.25),at(d,1.25),.076,.008,.057,0x82796d);
     for(let d=7;d<at.span-6;d+=i===1?12.4:14.7){
       if(i===2&&d>28)continue;
+      crowns.push([...at(d,4.78),5.9+.72*Math.sin(d)]);
       for(const r of [3.65,5.91])panel(at(d-1.53,r),at(d+1.53,r),.203,.135,.122,0xaca08e);
       panel(at(d-1.43,4.77),at(d+1.43,4.77),.22,.16,1.99,0x718545);
       for(const s of [-1,1])beam(P(at(d+s*.99,4.78),.27),P(at(d,4.78),2.27),.051,0x756146);
@@ -423,9 +426,50 @@ export function centralRiverDetail(kit){
   const present=(x,z)=>kit.nearby.has(kit.key(x,z));
   if(present(31,-1504))aoTower(kit);
   if(present(17,-1289))loveBoat(kit);
-  if(present(52,-1328))promenade(kit);
+  // Only add crowns to the existing mapped trunks; no new trunks on the
+  // bridge landing or timber deck. Collect while drawing the two banks.
+  const crowns=[];
+  const planted={...kit,tree(x,z,k,w){
+    kit.tree(x,z,k,w);crowns.push([x,z,3.95*k]);
+  }};
+  if(present(52,-1328))promenade(planted,crowns);
   if(present(85,-1205))approaches(kit);
   if(present(134,-1511))coveredFront(kit);
-  if(present(374,-1617)){boulevard(kit);parking(kit);}
+  if(present(374,-1617)){boulevard(planted);parking(kit);accessStreets(kit);}
+  if(crowns.length)drawGroves(kit,crowns,[],{name:'愛河與民生二路',shadowLevel:.086});
   if(present(500,-1637))shopRow(kit);
+}
+
+// Return views from the smaller parallel lanes. Keep both ends and each
+// mouth of a lane clear; these are stationary details, not moving traffic.
+function accessStreets(kit){
+  const {panel,P,beam}=kit;
+  const {car,scooter}=parkedVehicles(kit);
+  for(const [start,end,stalls] of [
+    [[218.31,-1539.75],[365,-1591.68],[39,47,82,111,137]],
+    [[397,-1602.78],[545.93,-1657.73],[15,47,54,81,105,129]]
+  ]){
+    const at=frame(start,end);
+    for(const d of stalls){
+      car((u,v)=>at(d+u,-5.82+v),d);
+      for(const x of [d-2.78,d+2.78])panel(at(x,-6.97),at(x,-4.64),.074,.014,.093,0xe6e0ce);
+      panel(at(d-2.8,-7.01),at(d+2.8,-7.01),.074,.014,.093,0xe6e0ce);
+    }
+    for(const d of [64,93,118]){
+      for(const j of [0,1,3])scooter((u,v)=>at(d+j*1.03-v,-5.82+u),.061,d+j);
+    }
+    for(let s=10;s<at.span-6;s+=19){
+      panel(at(s,-4.26),at(s+.87,-4.26),.077,.012,.34,0x454e50);
+      for(let i=0;i<7;i++)panel(at(s+i*.13,-4.43),at(s+i*.13,-4.1),.086,.013,.036,0x9d9991);
+    }
+  }
+  // The green street blade faces traffic coming in from the east. Back
+  // panel and mounting brackets are visible from the river path.
+  const post=frame([80,-1511.8],[178.9,-1547.2]);
+  const p=post(8,-4.02),tip=post(8,.17);
+  beam(P(p,6.19),P(tip,6.19),.081,0x838e8b);
+  beam(P(p,7.16),P(tip,6.19),.037,0x838e8b);
+  panel(post(8,-2.86),post(8,.02),5.62,.91,.078,0x85938e);
+  for(const r of [-2.46,-.39])beam(P(post(8,r),6.19),P(post(8,r),6),.058,0x737e7d);
+  wayfinding(kit,post(8.06,-1.42),post(12,-1.42),5.62,2.87,.91,'河東路');
 }

@@ -74,8 +74,15 @@ function leafTexture(){
   return texture;
 }
 
-export function parkCanopy({nearby,key,group,beam,panel,P,slab}){
-  if(!nearby.has(key(524,-4579)))return;
+export function parkCanopy(kit){
+  if(!kit.nearby.has(kit.key(524,-4579)))return;
+  drawGroves(kit,groves,infill,{decorate(f){gardenEdges(f);bays(f);streetFaces(f);},clip:offUpperWalk});
+}
+
+// Reuse the batched foliage renderer without sharing planting locations,
+// clipping boundaries or the elevation of the two parks.
+export function drawGroves({nearby,key,group,beam,panel,P,slab},existing,added,
+  {decorate,clip,shadowLevel=.035,name}={}){
   const leaves=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,map:leafTexture(),alphaTest:.57});
   const soil=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,depthWrite:false,opacity:.68});
   const cells=new Map(),ink=new THREE.Color();
@@ -98,11 +105,11 @@ export function parkCanopy({nearby,key,group,beam,panel,P,slab}){
   // pavement layer and clip at the wall of the lowered riverside terraces.
   function dapple(x,z,r,core=false){
     const {shadow}=cell([x,z]);
-    const n=13,y=.035+noise(x*z)*.003;
+    const n=13,y=shadowLevel+noise(x*z)*.003;
     const q=(i,s)=>{
       const angle=2*Math.PI*i/n,dist=r*s*(.90+.15*noise(132*Math.cos(angle)+x));
       let u=x+dist*Math.cos(angle),v=z+.88*dist*Math.sin(angle);
-      if(offUpperWalk(u,v)){u=x;v=z;}
+      if(clip?.(u,v)){u=x;v=z;}
       return [u,y,v,[.012,.019,.009,core?(1-s)*.93:(1-s)*.74]];
     };
     const middle=q(0,0);
@@ -176,12 +183,9 @@ export function parkCanopy({nearby,key,group,beam,panel,P,slab}){
       }
     }
   }
-  for(const row of groves)crown(row,false);
-  for(const row of infill)crown(row,true);
-  const fixtures={beam,panel,P,dapple,lobe,slab};
-  gardenEdges(fixtures);
-  bays(fixtures);
-  streetFaces(fixtures);
+  for(const row of existing)crown(row,false);
+  for(const row of added)crown(row,true);
+  decorate?.({beam,panel,P,dapple,lobe,slab});
   for(const {p,foliage,shadow} of cells.values())for(const buf of [foliage,shadow]){
     if(!buf.position.length)continue;
     const geo=new THREE.BufferGeometry();
@@ -190,7 +194,7 @@ export function parkCanopy({nearby,key,group,beam,panel,P,slab}){
     if(buf.uv.length)geo.setAttribute('uv',new THREE.Float32BufferAttribute(buf.uv,2));
     if(buf===foliage)geo.setAttribute('normal',new THREE.Float32BufferAttribute(buf.normal,3));
     const mesh=new THREE.Mesh(geo,buf===foliage?leaves:soil);
-    mesh.name=buf===foliage?'盤花河畔樹叢':'盤花樹蔭';
+    mesh.name=buf===foliage?(name??'盤花河畔')+'樹叢':(name??'盤花')+'樹蔭';
     group(...p).add(mesh);
   }
 }
