@@ -88,7 +88,7 @@ export {uncoveredRoadRuns} from './road-ownership.js';
 import {heartDoorGround} from './heart-doorways.js?v=court9a';
 import {parkDoorGround} from './wang-park-doors.js?v=jamb9b';
 
-export function streetGround(parent,points,harbor=false){
+export function streetGround(parent,points,harbor=false,central=false){
   const batches=new Map(),textures=new Map(),materials=new Map(),near=new Set();
   const key=(x,z)=>Math.floor(x/125)+','+Math.floor(z/125);
   for(let i=0;i<points.length;i++){
@@ -659,6 +659,8 @@ export function streetGround(parent,points,harbor=false){
     shidaiBlockPaving({quad,strip});
     hamasenGround({quad,strip});
     pierGround({quad,strip});
+  }
+  if(harbor||central){
     musicGround({quad,strip});
     terminalGround({quad,strip});
     asiaGround({quad,strip});

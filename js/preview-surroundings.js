@@ -28,7 +28,7 @@ import {surfaceTexture} from './daylight.js';
 import {streetFrontages} from './street-frontages.js?v=transfer21';
 import streets from '../data/route-streets.js';
 import {antaiFootprint} from './heart-doorways.js?v=court9a';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=heart27b';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=central27a';
 import {theatreKey} from './r9-park-features.js';
 import {addRouteArchitecture} from './route-architecture.js?v=jamb9b';
 import {courtShells} from './heart-run-court.js?v=shennong21';
@@ -159,7 +159,7 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false,ha
  sites.push({height:0,style:3,ring:shore});
  sites.push({height:0,style:3,ring:innerMarinaWater});
  for(const ring of [...context.green,...survey.green])sites.push({height:0,ring,style:5});
- const roads=streetGround(scene,points,harbor);
+ const roads=streetGround(scene,points,harbor,hasR9Model);
  const frontages=streetFrontages(group,points,zhongshanInfill);
  for(const [kind,ring] of streets.areas)sites.push({height:0,ring,style:kind==='water'?3:kind==='green'?5:6});
  for(const [width,source] of [...(city?[]:blocks.roads),...context.roads,...survey.roads])for(const line of isEastSpan(source)?[]:uncoveredRoadRuns(source)){
