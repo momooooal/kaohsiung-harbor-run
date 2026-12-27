@@ -245,6 +245,7 @@ export function metroExterior(plan,THREE){
     // Surface aprons with stone joints and a narrow warning strip at the
     // exact threshold. Do not lay new surfaces over the park's sunken court.
     if((plan.code==='R9'||plan.code==='R7')&&id==='1')continue;
+    if(plan.code==='R6'&&['1','3'].includes(id))continue;
     box(entry,0,-.076,1.91,w,.139,3.82,0xadaaa0);
     for(let i=0;i<6;i++)box(entry,0,-.005,.6*i+.31,w-.04,.006,.584,i%2?0xc1bcb2:0xbab6ac);
     for(const s of [-1,1]){

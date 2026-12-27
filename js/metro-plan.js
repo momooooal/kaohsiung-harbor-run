@@ -1,3 +1,4 @@
+import {kaixuanStairY} from './r6-treads.js?v=kai27k';
 import {world as r7World,sidewalk as r7Sidewalk} from '../data/r7-concourse.js';
 import {accessPaths,zebraStart,outdoorLevel} from '../data/r7-access.js';
 import {stepFree as rampWalk,slopeHeight,liftRise} from '../data/r9-access.js?v=r9-7';
@@ -214,6 +215,9 @@ export function makePlan(code){
     // Allow for the vending machines in the public hall beside exit 3.
     edges.find(e=>e.a.id==='hall3').clearHalf=.91;
     stair(3,'base3');stair(1,'base1');
+    // Do not remap exit 2's separate intermediate level or paid stairs.
+    for(const e of edges)if(e.kind==='stair'&&(e.exit===1||e.exit===3))
+      e.stairHeight=u=>kaixuanStairY(e.exit,u);
     service('rest','wc',...at(143.1,13.7));
     service('alcove','store1',...at(159,20),0);
     row(['nw',['north',...at(70,-8)]],6);

@@ -241,6 +241,35 @@ export function createR6StationScene(scene){
   sign(147,3.6,B1+2.68,2.6,.51,-Math.PI/2,'廁所  →');
   sign(149.0,9.8,B1+2.65,3.0,.50,Math.PI,'← 廁所　出口 1 →');
   sign(oneFoot-.23,rOne,B1+2.68,3.25,.51,-Math.PI/2,'↑  出口 1　地面');
+  r6PublicFoyer({box,rod,wall,endWall,ceiling,floor,group,signMaterials,B1});
+  const elevatorR=rOne-4.5;
+  box(161,elevatorR,B1+1.18,1.92,.20,2.36,colours.steel,true);
+  box(161,elevatorR+.11,B1+1.12,.032,.02,2.22,colours.graphite);
+  sign(161,elevatorR+.13,B1+2.57,2.0,.39,0,'1 號出口電梯','place');
+  for(const {geometry,block,lit,instances} of batches.values()){
+    const mesh=new THREE.InstancedMesh(geometry,lit?luminous:solid,instances.length);
+    for(const [i,[matrix,ink]] of instances.entries()){
+      mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,new THREE.Color(ink).convertSRGBToLinear());
+    }
+    mesh.frustumCulled=false;group.add(mesh);
+    if(block)cameraObstacles.push(mesh);
+  }
+  group.updateMatrixWorld(true);
+  return {group,cameraObstacles,dispose(){
+    group.parent?.remove(group);
+    for(const [object,visible] of oldStairs)object.visible=visible;
+    for(const mesh of group.children){
+      if(mesh.isInstancedMesh)mesh.dispose?.();
+      else mesh.geometry?.dispose();
+    }
+    for(const material of signMaterials.values()){material.map.dispose();material.dispose();}
+    glass.dispose();solid.dispose();luminous.dispose();round.dispose();cube.dispose();
+  }};
+}
+
+// The original filmed vestibule is shared by the two-exit walk and the
+// multi-exit station. Each supplies its own floor datum and mesh batch.
+export function r6PublicFoyer({box,rod,wall,endWall,ceiling,floor,group,signMaterials,B1}){
   // The last seconds reveal three different planes. The blue male icon is
   // on the visitor's right and the pink female icon on the recessed left.
   // The frontal opening is left unlabelled. Only shallow doorway returns
@@ -268,9 +297,9 @@ export function createR6StationScene(scene){
     place(0,.32,B1+2.13,.47,.13,.022,0xffffe0);
   }
   // Back wall looking into the recess, plus its door header.
-  endWall(138.5,12.08,13.01);endWall(138.5,14.20,15.30);
-  box(138.5,13.605,B1+2.82,.19,1.19,1.12,colours.cream,true);
-  reveal(0,138.58,13.605,.98);
+  endWall(138.5,12.08,12.59);endWall(138.5,13.78,15.30);
+  box(138.5,13.185,B1+2.82,.19,1.19,1.12,colours.cream,true);
+  reveal(0,138.58,13.185,.98);
   for(const [r,side] of [[12.08,1],[15.30,-1]]){
     wall(138.5,139.53,r);wall(140.80,side===1?142.35:141.65,r);
     box(140.165,r,B1+2.82,1.27,.18,1.12,colours.cream,true);
@@ -308,27 +337,4 @@ export function createR6StationScene(scene){
     box(s+.157,r,B1+.40,.018,.18,.24,0xe9e6df);
     box(s+.168,r,B1+.45,.018,.15,.060,r<15.8?0x537261:0x934942);
   }
-  const elevatorR=rOne-4.5;
-  box(161,elevatorR,B1+1.18,1.92,.20,2.36,colours.steel,true);
-  box(161,elevatorR+.11,B1+1.12,.032,.02,2.22,colours.graphite);
-  sign(161,elevatorR+.13,B1+2.57,2.0,.39,0,'1 號出口電梯','place');
-  for(const {geometry,block,lit,instances} of batches.values()){
-    const mesh=new THREE.InstancedMesh(geometry,lit?luminous:solid,instances.length);
-    for(const [i,[matrix,ink]] of instances.entries()){
-      mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,new THREE.Color(ink).convertSRGBToLinear());
-    }
-    mesh.frustumCulled=false;group.add(mesh);
-    if(block)cameraObstacles.push(mesh);
-  }
-  group.updateMatrixWorld(true);
-  return {group,cameraObstacles,dispose(){
-    group.parent?.remove(group);
-    for(const [object,visible] of oldStairs)object.visible=visible;
-    for(const mesh of group.children){
-      if(mesh.isInstancedMesh)mesh.dispose?.();
-      else mesh.geometry?.dispose();
-    }
-    for(const material of signMaterials.values()){material.map.dispose();material.dispose();}
-    glass.dispose();solid.dispose();luminous.dispose();round.dispose();cube.dispose();
-  }};
 }

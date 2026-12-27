@@ -1,6 +1,6 @@
 import {toExitOne,toExitThree} from '../data/kaixuan-station-walk.js';
 import {r6WalkLength,r6RestroomAt,sampleR6Walk} from '../data/r6-public-walk.js';
-import {createR6StationScene} from './r6-station-scene.js';
+import {createR6StationScene} from './r6-station-scene.js?v=kai27k';
 import {MODES} from './explore.js';
 import {restingContactY} from './route-actor.js';
 

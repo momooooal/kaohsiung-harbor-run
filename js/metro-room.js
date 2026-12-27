@@ -1,5 +1,6 @@
+import {kaixuanFit} from './metro-kaixuan.js?v=kai27k';
 import {shihjiaRoom} from './metro-shihjia.js?v=shih27j';
-import {directions} from './metro-motion.js?v=shih27j';
+import {directions} from './metro-motion.js?v=kai27k';
 import {stationModel} from './r9-model.js?v=metro27b';
 import {canopy,exitCourt} from './r9-exit.js?v=park27i';
 import {upperSquare} from './r9-square.js?v=r9-7';
@@ -934,10 +935,14 @@ export function buildRoom(plan,THREE){
       sign(at(0,end+.071,2.77+slope*end),angle,2.75,.51,'↓ B1 穿堂層',code+'  '+titles[code]);
     }
   }
-  let shihjia;
+  let shihjia,kai;
   if(code==='R7'){
     shihjia=shihjiaRoom(room,plan);
     stairs.filter(f=>f.e.exit&&f.e.exit!==1).forEach(flight);
+  }else if(code==='R6'){
+    kai=kaixuanFit({plan,THREE,staticGroup,solid,canvas,sign,cube,round,materials,geometries,gates,service});
+    for(const f of horizontal)if(!kai.hall(f))details(f);
+    for(const f of stairs)if(!kai.stairs(f))flight(f);
   }else{
     horizontal.forEach(code==='R9'?parkHall:details);
     stairs.forEach(flight);
@@ -958,6 +963,7 @@ export function buildRoom(plan,THREE){
     batch.frustumCulled=false;staticGroup.add(batch);
   }
   return {room,staticGroup,update(_lifts,gateOpen=false,world=room,pose){
+    kai?.setStreet(world!==room);
     shihjia?.update(gateOpen);
     if(updateGarden){
       const c=_lifts[1];

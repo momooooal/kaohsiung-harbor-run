@@ -1,6 +1,6 @@
 import {shihjiaStairPose,shihjiaApronPose} from './r7-entrance.js?v=shih27j';
 import {stairY,landing,rise,treadY} from '../data/r9-concourse.js?v=r9-7';
-import {level,floors} from './metro-plan.js?v=shih27j';
+import {level,floors} from './metro-plan.js?v=kai27k';
 
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -27,6 +27,7 @@ export function directions(plan,goal,mode){
 function pose(e,t,side=0){
   const {a,b,length}=e,dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;
   const u=t/length;
+  if(e.stairHeight)return {x:a.x+u*dx,z:a.z+u*dz,y:e.stairHeight(u)};
   if(e.shihjia)return shihjiaStairPose(e,u);
   if(e.shihjiaApron)return shihjiaApronPose(e,u);
   if(e.garden&&e.upOnly)return {x:a.x+u*dx,z:a.z+u*dz,y:a.y+treadY(u*landing)};

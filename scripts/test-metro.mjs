@@ -142,3 +142,26 @@ for(const code of Object.keys(stations)){
     assert(seen&&a.arrived);
   }
 }
+
+// Follow every landing in the existing R6 entrance models. Exit 2 uses a
+// separate pair of flights, and a platform connection must not inherit them.
+{
+  const plan=makePlan('R6');
+  const {kaixuanFlights}=await import('../js/r6-treads.js');
+  const matched=plan.edges.filter(e=>e.stairHeight);
+  assert.deepEqual(matched.map(e=>e.exit).sort(),[1,3]);
+  for(const e of matched){
+    const knots=kaixuanFlights[e.exit];
+    assert.equal(knots.filter(k=>k.steps).length,e.exit===3?6:5);
+    assert.equal(e.stairHeight(0),e.a.y);
+    assert.equal(e.stairHeight(1),e.b.y);
+    for(const k of knots)
+      assert(Math.abs(e.stairHeight(1-k.s/knots.at(-1).s)-k.y)<1e-5);
+  }
+  const walk=navigator(plan,'street3','walk');
+  assert(walk.choose('wc'));
+  const ids=walk.path().map(n=>n.id);
+  const expected=['base3','hall3','nw','pass','sw','corner','bend','rest','wc'];
+  assert.deepEqual(ids.filter(id=>expected.includes(id)),expected);
+  assert(!ids.some(id=>id?.startsWith('paid')));
+}

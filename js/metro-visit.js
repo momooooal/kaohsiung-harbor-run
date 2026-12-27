@@ -1,7 +1,7 @@
-import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=shih27j';
-import {navigator,stepFree,floorName} from './metro-motion.js?v=shih27j';
-import {buildRoom} from './metro-room.js?v=shih27j';
-import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=shih27j';
+import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=kai27k';
+import {navigator,stepFree,floorName} from './metro-motion.js?v=kai27k';
+import {buildRoom} from './metro-room.js?v=kai27k';
+import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=kai27k';
 import {liftModels} from './metro-lifts.js?v=park27i';
 import {restingContactY} from './route-actor.js?v=r9-3';
 import {MODES} from './explore.js';
@@ -309,7 +309,11 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     const rim=plan.nodes.out1;
     const openShihjia=plan.code==='R7'&&p.y>-.8&&
       (e?.shihjia||e?.shihjiaApron||outdoor&&Math.hypot(p.x-rim.x,p.z-rim.z)<4.1);
-    const garden=openShihjia||plan.code==='R9'&&p.y>-3&&
+    const openKaixuan=plan.code==='R6'&&p.y>-1.8&&(
+      e?.stairHeight||outdoor&&[1,3].some(n=>
+        walk.at===plan.nodes['out'+n]||walk.at===plan.nodes['street'+n]||
+        e?.kind==='street'&&e.a===plan.nodes['out'+n]));
+    const garden=openKaixuan||openShihjia||plan.code==='R9'&&p.y>-3&&
       (e?.garden||outdoor&&Math.hypot(p.x-rim.x,p.z-rim.z)<7);
     const world=outdoor&&!garden?scene:room.room;
     if(outdoor||garden)street(new THREE.Vector3(p.x,p.y,p.z));
@@ -350,7 +354,8 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
       const background=world.background,clear=renderer.autoClear,visible=room.staticGroup.visible;
       try{
         renderer.render(scene,camera);
-        room.staticGroup.visible=false;world.background=null;renderer.autoClear=false;
+        if(!openKaixuan)room.staticGroup.visible=false;
+        world.background=null;renderer.autoClear=false;
         renderer.clearDepth();renderer.render(world,camera);
       }finally{
         renderer.autoClear=clear;world.background=background;room.staticGroup.visible=visible;
