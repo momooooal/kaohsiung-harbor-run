@@ -1,0 +1,237 @@
+import {makePlan,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js';
+import {navigator,stepFree,floorName} from './metro-motion.js';
+import {buildRoom} from './metro-room.js';
+import {metroExterior,setMetroReplacement} from './metro-exterior.js';
+import {liftModels} from './metro-lifts.js';
+import {restingContactY} from './route-actor.js?v=r9-3';
+import {MODES} from './explore.js';
+
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const el=id=>document.getElementById(id);
+function label(id,plan){
+  if(id==='wc')return '廁所與無障礙廁所・'+({R13:1,R8:3,R9:1,R7:4,R6:1})[plan.code]+' 號口側';
+  if(id==='platform')return 'B2 月台（需驗票）';
+  return plan.nodes[id].name;
+}
+
+function drawMini(ctx,plan,walk,p,heading){
+  const path=walk.path(),floor=level(p.y);
+  const f=n=>level(n.y)===floor;
+  const sc=floor===0?.8:1.34;
+  const xy=q=>[75+sc*(q.x-p.x),55+sc*(q.z-p.z)];
+  ctx.clearRect(0,0,150,110);ctx.lineCap='round';
+  const draw=(a,b,color,w)=>{
+    ctx.beginPath();ctx.moveTo(...xy(a));ctx.lineTo(...xy(b));ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();
+  };
+  for(const {a,b,kind,width} of plan.edges){
+    if(!f(a)&&!f(b))continue;
+    draw(a,b,kind==='gate'?'#db9064':kind==='stair'?'#b5b799':'#b6cdd4',Math.max(3,width*sc));
+  }
+  if(!walk.free)for(let i=1;i<path.length&&f(path[i-1]);i++)draw(path[i-1],path[i],'#007063',2.5);
+  ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+  for(const n of Object.values(plan.nodes)){
+    if(!f(n))continue;
+    const txt=({exit:n.id.slice(3),lift:'↕',locker:'寄',toilet:'廁'})[n.type];if(!txt)continue;
+    ctx.fillStyle='#083d47';ctx.fillText(txt,...xy(n));
+  }
+  ctx.save();ctx.translate(75,55);ctx.rotate(-heading);
+  ctx.fillStyle='#ec591d';ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(-5,-5);ctx.lineTo(5,-5);ctx.closePath();ctx.fill();ctx.restore();
+}
+
+export function metroController({home,stage,scene,mini,street,begin,finish,focus,redraw,sectionId,modeOf}){
+  const codes=stationRoutes[home];if(!codes)return;
+  const plans=codes.map(makePlan);
+  const panel=document.createElement('section');panel.className='metro-panel';
+  panel.innerHTML='<div class="metro-start"><label>捷運站導覽<select id="metro-entry" aria-label="從哪個出口外出發"><option value="">選擇出發入口</option></select></label><button type="button" class="metro-near" hidden></button></div>'+
+    '<div class="metro-pick" hidden><label>前往<select id="metro-target"></select></label><button type="button" id="metro-guide">帶我過去</button><button type="button" id="metro-free">自由走動</button></div>';
+  const shell=stage.closest('.run-screen')||stage;
+  if(shell===stage)stage.before(panel);else shell.prepend(panel);
+  const hud=document.createElement('div');hud.className='metro-hud';hud.hidden=true;
+  hud.innerHTML='<b></b><span></span><button id="metro-act" type="button" hidden></button>';
+  stage.append(hud);
+  hud.addEventListener('pointerdown',e=>e.stopPropagation());
+  const details=document.createElement('div');details.className='metro-details';details.hidden=true;
+  (stage.nextElementSibling||shell).after(details);
+  const output=el('preview-position'),access=el('preview-access'),entry=el('metro-entry'),target=el('metro-target');
+  const near=panel.querySelector('.metro-near'),pick=panel.querySelector('.metro-pick'),action=el('metro-act');
+  let tip;const offered=new Set();
+  let walk,plan,room,lift,player,heading,elapsed=0,step=0,lastInfo='',nearby,returnTarget;
+  const exteriors=plans.map(p=>{
+    const ext=metroExterior(p,THREE);scene.add(ext.group);
+    const group=document.createElement('optgroup');group.label=p.code+' '+p.name+'站';
+    for(const n of Object.keys(p.info)){
+      group.append(new Option(group.label+'・'+n+' 號出口'+(p.lifts[n]?'（有電梯）':''),p.code+'-'+n));
+    }
+    entry.append(group);return ext;
+  });
+  const controls=['preview-mode','preview-travel','preview-guides','o1-start'].map(el).filter(Boolean);
+  function stop(){
+    if(!walk)return;
+    if(player)scene.add(player);
+    lift.dispose();room.dispose();setMetroReplacement(scene,plan.code,false);
+    panel.firstElementChild.hidden=false;pick.hidden=hud.hidden=details.hidden=true;stage.classList.remove('in-metro');
+    controls.forEach(b=>b.disabled=false);
+    for(const k of ['station','metroAt','metroGoal','metroStep','metroMeters','level','metroPose'])delete output.dataset[k];
+    mini.canvas.setAttribute('aria-label','路徑與面向');
+    walk=plan=player=null;lastInfo='';heading=undefined;
+  }
+  function guide(id){
+    if(!walk)return;
+    tip=null;
+    if(walk.choose(id))target.value=id;
+    el('metro-free').textContent=walk.free?'繼續引導':'自由走動';
+    focus();redraw();
+  }
+  function start(code,n,fromRoad=false,goal='wc'){
+    if(walk)return;
+    const source=plans.find(p=>p.code===code);if(!source?.info[n])return;
+    const mode=modeOf(),wheel=stepFree(mode);
+    if(wheel&&!source.lifts[n]){
+      access.textContent='無階動線請選 '+source.name+'站 '+Object.keys(source.info).filter(i=>source.lifts[i]).join('、')+' 號出口電梯。';
+      entry.value='';return;
+    }
+    const route=begin(source,n,fromRoad);
+    if(!route){entry.value='';return;}
+    plan=route.plan;returnTarget=route.join;
+    const start=fromRoad?returnTarget:'street'+n;
+    offered.clear();tip=null;
+    walk=navigator(plan,start,modeOf());
+    room=buildRoom(plan,THREE);lift=liftModels(THREE,room.room,walk.cars);
+    setMetroReplacement(scene,code,true);
+    entry.value='';panel.firstElementChild.hidden=true;pick.hidden=hud.hidden=false;stage.classList.add('in-metro');
+    controls.forEach(b=>b.disabled=true);
+    output.dataset.station=code;mini.canvas.setAttribute('aria-label',plan.name+'站當層動線');
+    target.replaceChildren();
+    for(const id of [...plan.targets.filter(t=>!t.startsWith('street')),...plan.targets.filter(t=>t.startsWith('street')),returnTarget]){
+      const option=new Option(label(id,plan),id);
+      if(wheel&&id.startsWith('street')&&!plan.lifts[id.slice(6)]){option.disabled=true;option.textContent+='（無地面電梯）';}
+      target.add(option);
+    }
+    guide(goal);
+    stage.scrollIntoView({block:'center',behavior:'instant'});
+  }
+  entry.onchange=()=>{if(entry.value)start(...entry.value.split('-'));};
+  near.onclick=()=>{if(nearby)start(...nearby,true);};
+  el('metro-guide').onclick=()=>guide(target.value);
+  target.onchange=()=>guide(target.value);
+  el('metro-free').onclick=()=>{walk.toggle();el('metro-free').textContent=walk.free?'繼續引導':'自由走動';focus();redraw();};
+  action.onclick=()=>{
+    if(!walk)return;
+    if(walk.action)walk.activate();
+    else if(walk.at?.id===returnTarget){stop();finish();return;}
+    else if(walk.arrived)guide(returnTarget);
+    else if(tip)guide(tip.id);
+    focus();redraw();
+  };
+  function update(p,mode,hidden){
+    if(walk)return;
+    let gap=Infinity;nearby=null;
+    if(!hidden)for(const pl of plans)for(const n of pl.joins){
+      if(stepFree(mode)&&!pl.lifts[n]&&!pl.accessibleJoin?.[n])continue;
+      const d=dist(p,pl.nodes['street'+n]);if(d<gap&&d<(pl.nearRadius?.[n]||26)){gap=d;nearby=[pl.code,n];}
+    }
+    near.hidden=!nearby;
+    if(nearby)near.textContent='進入'+stations[nearby[0]]+'站・找廁所與置物櫃';
+    for(const o of entry.options){
+      if(!o.value)continue;
+      const [code,n]=o.value.split('-');
+      o.disabled=stepFree(mode)&&!plans.find(p=>p.code===code).lifts[n];
+    }
+  }
+  function show(p,mode){
+    const n=walk.at,e=walk.step,c=Object.values(walk.cars).find(c=>c.state!=='idle'),a=walk.action;
+    const id=n?.id||'',here=walk.arrived,goal=walk.goal;
+    const floor=level(p.y);
+    output.dataset.metroAt=id;output.dataset.metroGoal=goal.id;output.dataset.metroStep=e?e.a.id+'-'+e.b.id:'';
+    output.dataset.metroMeters=walk.travel.toFixed(2);output.dataset.level=String(floor);
+    output.dataset.metroPose=[p.x,p.y,p.z].map(x=>x.toFixed(2)).join(',');
+    const name=plan.code+' '+plan.name+'站・'+floors[floor]+(floor?(walk.paid?'・付費區':'・非付費區'):'');
+    let hint=walk.free?'← → 轉身，↑ ↓ 前進或後退':'按 ↑ 前往'+label(goal.id,plan);
+    let button='';
+    if(here){
+      hint='已到達 '+label(goal.id,plan);
+      if(goal.type==='street')button='引導回跑步路線';
+    }
+    if(n?.type==='lift'&&!a&&!c&&!here)hint='門已開，按 ↑ 進入電梯';
+    if(n?.type==='cab'&&!a&&!c)hint='已到站，按 ↑ 走出電梯';
+    if(id===returnTarget&&here)button='繼續跑步';
+    if(c)hint=c.state==='opening'?'開門中':c.state==='closing'?'關門中':c.passenger?'電梯行進中':'等候電梯';
+    if(a){
+      button=a.label;
+      hint=a.kind==='gate'?'需持票通過閘門':a.car.title+(a.kind==='call'?'・請先按鈕':'・請選樓層');
+    }
+    // Announce only along the same public corridor, never through a floor or wall.
+    if(!a&&!c&&!here&&!walk.paid&&floor===1&&(!e||e.kind==='hall')){
+      for(const link of plan.edges){
+        const dest=link.b;
+        if(!['locker','toilet'].includes(dest.type)||dest===goal)continue;
+        if(link.a!==n&&link.a!==e?.a&&link.a!==e?.b&&link!==e)continue;
+        if(dist(p,link.a)<5&&!offered.has(dest)){
+          tip=dest;offered.add(dest);break;
+        }
+      }
+      if(tip&&tip!==goal&&dist(p,tip)<12){
+        hint=tip.bank?'這裡可以寄放物品':'需要找廁所嗎？';button='帶我過去';
+      }else tip=null;
+    }else tip=null;
+    if(walk.message)hint=walk.message;
+    if(e?.kind==='stair'&&!here)hint=(e.escalator==='only'?'電扶梯':'樓梯')+'・'+hint;
+    const key=[name,hint,button,id,walk.free].join('/');
+    if(lastInfo===key)return;lastInfo=key;
+    hud.firstElementChild.textContent=name;hud.children[1].textContent=hint;
+    action.textContent=button;action.hidden=!button;
+    output.textContent=name+'　'+hint;
+    access.textContent=stepFree(mode)?'沿電梯動線移動，實際通行與電梯狀態請依現場為準。':'按 ↑ 沿引導走、↓ 折返。自由走動時用左右鍵轉向，可隨時改選目的地。';
+    details.replaceChildren();details.hidden=true;
+    if(n?.type==='locker'||n?.type==='toilet'){
+      details.hidden=false;
+      for(const line of n.bank?lockerInfo(n):[label(id,plan),'穿堂層・非付費區。開站期間請依現場指標使用。']){
+        const item=document.createElement('div');item.textContent=line;details.append(item);
+      }
+    }
+  }
+  function render({dt,input,turn,look,pitch,third,avatar,camera,renderer,mode}){
+    elapsed+=dt;let delta=0;
+    while(dt>0){const h=Math.min(.035,dt);delta+=walk.move(h,input,turn);dt-=h;}
+    const p=walk.point(),e=walk.step;
+    const outdoor=level(p.y)===0&&e?.kind!=='stair'&&e?.kind!=='lift';
+    const world=outdoor?scene:room.room;
+    if(outdoor)street(new THREE.Vector3(p.x,p.y,p.z));
+    room.update(walk.cars,!!walk.gate);lift.update(world);
+    player=avatar.root;
+    if(player.parent!==world)world.add(player);
+    const target=walk.heading;
+    if(heading==null)heading=target;
+    const diff=target-heading;
+    heading+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-Math.max(0,elapsed-step)*10));step=elapsed;
+    player.position.set(p.x,p.y-restingContactY(mode),p.z);
+    player.rotation.y=heading+Math.PI;avatar.pose(walk.travel,delta>.00001);
+    const yaw=heading+look,aim=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+    const cabin=e?.kind==='lift'||e?.kind==='board'||walk.at?.type==='cab';
+    const eye=mode==='wheelchair'?1.23:MODES[mode].eye;
+    const centre=new THREE.Vector3(p.x,p.y+eye,p.z);
+    const slope=e?.kind==='stair'?(e.b.y-e.a.y)/e.length*Math.cos(Math.atan2(e.b.x-e.a.x,e.b.z-e.a.z)-yaw):0;
+    const boom=cabin?.68:e?.kind==='stair'?1.65:2.24;
+    if(third){
+      camera.position.copy(centre).addScaledVector(aim,-boom);
+      camera.position.y+=.58+pitch-slope*boom;
+      camera.lookAt(centre.clone().addScaledVector(aim,.85));player.visible=true;
+    }else{
+      camera.position.copy(centre);aim.y=Math.tan(pitch-.105)+slope*.82;camera.lookAt(centre.clone().add(aim));player.visible=false;
+    }
+    // Keep the entire lift doorway in a narrow view without moving the rider.
+    if(!third&&walk.at?.type==='lift'){
+      const car=walk.cars[walk.at.lift];
+      if(car.open<1&&Math.sin(yaw)*car.dx+Math.cos(yaw)*car.dz<-.86){
+        camera.position.addScaledVector(aim,-.82*(1-car.open));
+        camera.lookAt(centre.clone().add(aim).add(new THREE.Vector3(0,.24*(1-car.open),0)));
+      }
+    }
+    drawMini(mini,plan,walk,p,yaw);show(p,mode);
+    renderer.render(world,camera);
+  }
+  const direct=/^metro-(r\d+)-(\d)$/.exec(sectionId||'');
+  return {get active(){return !!walk;},start,update,render,stop,plans,
+    openDirect(){if(direct)start(direct[1].toUpperCase(),direct[2]);},
+    dispose(){stop();for(const e of exteriors){scene.remove(e.group);e.dispose();}hud.remove();panel.remove();details.remove();}};
+}

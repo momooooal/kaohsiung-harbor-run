@@ -1,0 +1,185 @@
+import {level,floors} from './metro-plan.js';
+
+const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
+const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+export const stepFree=mode=>['wheelchair','cane'].includes(mode);
+export const floorName=n=>floors[level(n.y)];
+const other=(e,n)=>e.a===n?e.b:e.a;
+const toll=e=>e.kind==='gate'?1000:e.kind==='lift'?25:0;
+// Leave paid space via an acknowledged gate. It can never win as a shortcut.
+export function directions(plan,goal,mode){
+  const table=new Map([[goal,{cost:0}]]),queue=[goal];
+  while(queue.length){
+    const n=queue.shift();
+    for(const edge of plan.edges){
+      if(edge.a!==n&&edge.b!==n||stepFree(mode)&&edge.kind==='stair')continue;
+      const v=other(edge,n);
+      if(edge.escalator==='only'&&v.y>n.y&&edge.upOnly)continue;
+      const cost=table.get(n).cost+edge.length+toll(edge);
+      if((table.get(v)?.cost??Infinity)<=cost)continue;
+      table.set(v,{cost,edge,next:n});queue.push(v);
+    }
+  }
+  return table;
+}
+function pose(e,t,side=0){
+  const {a,b,length}=e,dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;
+  const u=t/length;
+  return {x:a.x+u*dx+side*dz/l,z:a.z+u*dz-side*dx/l,y:a.y+u*(b.y-a.y)};
+}
+const edgeAngle=(e,s)=>Math.atan2((e.b.x-e.a.x)*s,(e.b.z-e.a.z)*s);
+export function navigator(plan,start,mode){
+  const {nodes,edges,lifts}=plan;
+  const cars={};
+  const directionsCache=new Set(directions({...plan,edges:edges.filter(e=>e.kind!=='gate')},nodes.wc,'walk').keys());
+  for(const l of Object.values(lifts))cars[l.key]={...l,y:l.lower,open:0,state:'idle'};
+  let at=nodes[start],e,t=0,s=1,side=0,prev=null,goal,route,free=false;
+  let heading=at.type==='street'?Math.PI-(plan.info[start.slice(6)]?.bearing||0)*Math.PI/180+Math.PI:0;
+  let gate=null,action,arrived=false,travel=0,message='',hold=false;
+  const point=()=>at?{x:at.x,y:at.y,z:at.z}:pose(e,t,side);
+  function face(newAngle){if(Number.isFinite(newAngle))heading=angle(newAngle);}
+  function choose(id){
+    const g=nodes[id];
+    if(!g)return false;
+    const r=directions(plan,g,mode);
+    if(!(at?r.has(at):r.has(e.a)||r.has(e.b))){
+      message='這個出口只有階梯或電扶梯，請改走 '+Object.keys(lifts).filter(i=>i!=='P').join('、')+' 號出口的電梯。';return false;
+    }
+    route=r;goal=g;arrived=at===goal;free=false;message='';hold=false;
+    if(e&&e.kind!=='lift'){
+      const cost=(n,d)=>(r.get(n)?.cost??Infinity)+d;
+      s=cost(e.a,t)<cost(e.b,e.length-t)?-1:1;
+    }
+    refresh();return true;
+  }
+  function refresh(){
+    action=null;
+    if(at){
+      const link=route?.get(at);
+      if(at===goal)arrived=true;
+      if(link?.edge&&!free)face(edgeAngle(link.edge,link.next===link.edge.b?1:-1));
+      if(at.type==='cab'||at.type==='lift'){
+        const car=cars[at.lift];
+        if(car.state!=='idle')return;
+        if(at.type==='cab'){
+          const dst=car.y===car.upper?car.lower:car.upper;
+          if(free||link?.edge?.kind==='lift'){
+            action={kind:'ride',label:'搭往'+floorName({y:dst}),car,dst};
+            face(Math.atan2(car.dx,car.dz));
+          }
+        }else if((free||link?.edge?.kind==='board')&&(car.y!==at.y||car.open<1)){
+          action={kind:'call',label:'呼叫電梯',car,dst:at.y};
+        }
+      }
+    }else if(e.kind==='gate'&&gate!==e&&Math.abs(t-e.length/2)<.82){
+      const entering=(s===1);
+      action={kind:'gate',label:entering?'模擬刷卡進站':'模擬刷卡出站'};
+    }
+  }
+  function activate(){
+    const a=action;if(!a)return;
+    if(a.kind==='gate'){gate=e;action=null;return;}
+    const {car,dst}=a;
+    car.dst=dst;car.passenger=a.kind==='ride';car.state=car.open?'closing':'moving';
+    if(car.passenger){e=edges.find(x=>x.lift===car.key&&x.kind==='lift');t=at===e.a?0:e.length;at=null;side=0;}
+    action=null;
+  }
+  function tickCars(dt){
+    for(const c of Object.values(cars)){
+      if(c.state==='closing'){
+        c.open=Math.max(0,c.open-dt*1.5);if(!c.open)c.state='moving';
+      }else if(c.state==='moving'){
+        const step=clamp(c.dst-c.y,-dt*2.35,dt*2.35);
+        c.y+=step;
+        if(Math.abs(c.y-c.dst)<.001){c.y=c.dst;c.state='opening';}
+        if(c.passenger)t=c.upper-c.y;
+      }else if(c.state==='opening'){
+        c.open=Math.min(1,c.open+dt*1.5);
+        if(c.open===1){
+          c.state='idle';
+          if(c.passenger){
+            at=c.y===c.upper?c.cabu:c.cabd;prev=null;e=null;c.passenger=false;
+            face(Math.atan2(c.dx,c.dz));arrived=at===goal;
+          }
+          refresh();
+        }
+      }
+    }
+  }
+  function allowed(edge,node){
+    if(edge.kind==='lift'||edge.kind==='stair'&&stepFree(mode))return false;
+    if(edge.kind==='board'){
+      const c=cars[edge.lift];
+      if(c.open!==1||c.state!=='idle'||c.y!==node.y)return false;
+    }
+    return true;
+  }
+  function startEdge(input){
+    let best,rank=-Infinity;
+    if(!free&&input>0){
+      best=route?.get(at)?.edge;
+    }else if(!free&&prev){
+      best=prev;
+    }else{
+      for(const edge of edges){
+        if(edge.a!==at&&edge.b!==at||!allowed(edge,at))continue;
+        const dir=edge.a===at?1:-1;
+        const r=Math.cos(edgeAngle(edge,dir)-heading)*input;
+        if(r>rank&&r>.15){rank=r;best=edge;}
+      }
+    }
+    if(!best||!allowed(best,at))return false;
+    e=best;t=e.a===at?0:e.length;s=(e.a===at?1:-1)*input;
+    if(!free)face(edgeAngle(e,s));
+    at=null;arrived=false;prev=null;action=null;
+    return true;
+  }
+  function move(dt,input,turn){
+    tickCars(dt);
+    if(e?.kind==='lift')return 0;
+    if(!input)hold=false;
+    if(free)face(heading-turn*dt*2.3);
+    if(!input||hold||!dt||!free&&input>0&&arrived)return 0;
+    if(at&&!startEdge(input))return 0;
+    const speed=mode==='wheelchair'?2.4:mode==='cane'?1.9:mode==='run'?4.2:3.2;
+    const forward=free?Math.cos(heading-edgeAngle(e,1)):s;
+    const v=forward*input;
+    if(free&&Math.abs(v)>.01)s=Math.sign(v);
+    const half=Math.max(0,Math.min(e.kind==='hall'?1.38:e.kind==='street'?.64:0,e.width/2-.72));
+    const taper=clamp(Math.min(t,e.length-t)*.36,0,half);
+    if(free)side+=Math.sin(heading-edgeAngle(e,1))*input*dt*speed;
+    else side=turn?side-turn*s*dt*1.35:side*Math.exp(-dt*3);
+    side=clamp(side,-taper,taper);
+    const next=clamp(t+v*dt*(e.kind==='stair'?Math.min(2.7,speed):speed),0,e.length);
+    if(e.kind==='gate'&&gate!==e&&Math.abs(next-e.length/2)<.69&&Math.abs(t-e.length/2)>Math.abs(next-e.length/2)){
+      s=Math.sign(v);refresh();return 0;
+    }
+    const delta=Math.abs(next-t);travel+=delta;t=next;
+    if(t===0||t===e.length){
+      at=t===0?e.a:e.b;prev=e;gate=null;e=null;side=0;
+      arrived=at===goal;
+      if(arrived&&input>0)hold=true;
+      if(input<0)prev=null;
+      refresh();
+    }else refresh();
+    return delta;
+  }
+  function path(){
+    const result=[point()];let node=at;
+    if(!at)node=s===1?e.b:e.a;
+    for(let i=0;node&&i<=edges.length;i++){
+      result.push(node);node=route?.get(node)?.next;
+    }
+    return result;
+  }
+  function toggle(){
+    if(e?.kind==='lift')return;
+    if(free)choose(goal.id);
+    else{free=true;message='';refresh();}
+  }
+  return {move,activate,choose,point,path,cars,toggle,get free(){return free;},get heading(){return heading;},
+    get action(){return action;},get goal(){return goal;},get step(){return e;},get at(){return at;},
+    get gate(){return gate;},get arrived(){return arrived;},get travel(){return travel;},get message(){return message;},
+    get paid(){return !directionsCache.has(at??(gate&&s>0?e.b:e.a));}};
+
+}

@@ -1,11 +1,11 @@
 import {westTransfer} from './r13-west-verge.js';
-import {northCourt} from './heart-run-court.js?v=shennong21';
+import {northCourt} from './heart-run-court.js?v=metro27';
 import {northDashun} from './boai-walk.js?v=dashun22';
 import {c24Platforms} from './c24-platforms.js?v=transfer21';
 
 // R13: site-specific shells. Metres in the same east / south frame as the
 // surveyed entrances. Street elevations are visual estimates, not clearances.
-export function stationSquare({panel,beam,P,tree,slab,group,eastExit,westExit}){
+export function stationSquare({panel,beam,P,tree,slab,group,eastExit,westExit,stub=draw=>draw()}){
   const silver=0xc4c7c4, chalk=0xede9dd, iron=0x494e50, basalt=0x353941, steel=0x889393;
   const post=(q,lo,hi,r,c)=>beam(P(q,lo),P(q,hi),r,c);
   const bar=(a,y,b,h,r,c)=>beam(P(a,y),P(b,h),r,c);
@@ -51,7 +51,9 @@ export function stationSquare({panel,beam,P,tree,slab,group,eastExit,westExit}){
     const a=i*1.03-.09;
     across(a,a+.028,1.62,4.02,.58,.037,0x858885);
   }
-  for(let i=0;i<6;i++)across(.38,5.61,-1.7-i*.36,.75-i*.127,.13,.35,0x71695c);
+  stub(()=>{
+    for(let i=0;i<6;i++)across(.38,5.61,-1.7-i*.36,.75-i*.127,.13,.35,0x71695c);
+  });
   for(const s of [-.24,6.24]){
     panel(mouth(s,1.12),mouth(s,-17.95),3.59,.85,.31,silver);
     panel(mouth(s,.02),mouth(s,-17.8),1.65,3.26,.11,0x475b60);
@@ -81,15 +83,19 @@ export function stationSquare({panel,beam,P,tree,slab,group,eastExit,westExit}){
       if(j%2===1)bar(w(j-2,r<1?-.16:6.77),.4,w(j,r<1?-.16:6.77),rise(j),.09,silver);
     }
   }
-  panel(w(4,.02),w(4,6.5),1.6,3,.16,basalt);
-  for(let i=0;i<5;i++)panel(w(-1.51+i*.31,.28),w(-1.51+i*.31,6.32),.13+.145*i,.2,.31,steel);
-  for(const r of [.38,3.3,6.2])bar(w(-1.8,r),.95,w(.24,r),1.79,.06,silver);
+  stub(()=>{
+    panel(w(4,.02),w(4,6.5),1.6,3,.16,basalt);
+    for(let i=0;i<5;i++)panel(w(-1.51+i*.31,.28),w(-1.51+i*.31,6.32),.13+.145*i,.2,.31,steel);
+    for(const r of [.38,3.3,6.2])bar(w(-1.8,r),.95,w(.24,r),1.79,.06,silver);
+  });
   panel(w(-1,.12),w(-1,6.48),3.77,.73,.15,chalk);
   text(w(-1.1,.19),w(-1.1,6.43),3.77,.7,'R13  凹子底站   1','#f3f2e9','#23445a');
   panel(w(-2.6,3.4),w(-30,3.4),.05,.06,12,0xbcb5a8);
-  panel(w(-14,2),w(-17,2),2.21,4.36,3.46,0x95a2a3);
-  for(const y of [.46,3.55,4.38])panel(w(-13.82,2),w(-17.2,2),y,.32,3.78,chalk);
-  for(const r of [.14,3.85])for(const t of [-14,-17])post(w(t,r),.04,4.38,.142,chalk);
+  stub(()=>{
+    panel(w(-14,2),w(-17,2),2.21,4.36,3.46,0x95a2a3);
+    for(const y of [.46,3.55,4.38])panel(w(-13.82,2),w(-17.2,2),y,.32,3.78,chalk);
+    for(const r of [.14,3.85])for(const t of [-14,-17])post(w(t,r),.04,4.38,.142,chalk);
+  });
   // Hospital: recessed glazing, curved north-west corner and pointed
   // arches, with solid returns to the back of the surveyed footprint.
   const hosp=along([1368,-5202.2],[1371,-5177.2]),f=(t,u=0)=>hosp(t,-u);
@@ -270,7 +276,7 @@ export function stationSquare({panel,beam,P,tree,slab,group,eastExit,westExit}){
   }
   for(const r of [-.45,3.59])panel(street(-8,r),street(72,r),.102,.007,.12,0x968b7a);
   text(street(46.89,5.24),street(56.34,5.24),3.86,.47,'欣美牙醫診所','#438692','#fbfaf4');
-  northCourt({slab,post,bar,panel,text,tree,along,steel,silver,chalk,basalt});
+  northCourt({slab,post,bar,panel,text,tree,along,steel,silver,chalk,basalt,stub});
   dashunCrossing({street,along,tree,face,text,post,bar,panel,iron,basalt,steel,silver,chalk,slab,group});
 }
 

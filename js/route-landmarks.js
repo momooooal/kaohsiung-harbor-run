@@ -63,8 +63,8 @@ import {penglaiMargins,penglaiShelters} from './penglai-walk.js?v=c13';
 import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js?v=quay21';
 import {lakeBankWalk} from './lake-bank-walk.js?v=rivergrove16';
 import {lakeRelief} from './lake-relief.js?v=doors6c';
-import {boaiStreet,northDashunSignal} from './boai-walk.js?v=xinde21';
-import {stationSquare} from './aozihdi-street.js?v=shennong21';
+import {boaiStreet,northDashunSignal} from './boai-walk.js?v=metro27';
+import {stationSquare} from './aozihdi-street.js?v=metro27';
 import {r13Detail} from './heart-r13-detail.js?v=heart27';
 import {streetLife} from './heart-street-life.js?v=heart27b';
 import {lakeFringe} from './heart-lake-fringe.js?v=heart27b';
@@ -157,10 +157,17 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
   function group(x,z){const id=key(x,z);if(!groups.has(id)){
     const g=new THREE.Group();const [a,b]=id.split(',').map(Number);g.userData.center=[100*a+50,100*b+50];parent.add(g);groups.set(id,g);
   }return groups.get(id);}
+  // Keep the exterior landmarks mounted during entry. Only batch the solid
+  // stand-ins at the R13 shafts separately, so a live visit can open them.
+  let placeholder;
+  function stub(draw){
+    placeholder='R13';
+    try{draw();}finally{placeholder=null;}
+  }
   function put(shape,x,y,z,w,h,d,color,q){
     if(!nearby.has(key(x,z)))return;
-    const g=group(x,z),id=g.id+'-'+shape.id;
-    if(!batches.has(id))batches.set(id,{g,shape,rows:[]});
+    const g=group(x,z),id=g.id+'-'+shape.id+(placeholder||'');
+    if(!batches.has(id))batches.set(id,{g,shape,rows:[],placeholder});
     dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.quaternion.copy(q);dummy.updateMatrix();
     batches.get(id).rows.push([dummy.matrix.clone(),color]);
   }
@@ -299,7 +306,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     lovePierViaduct({nearby,key,group,beam,panel,P,slab});
     dayiParkTrees({nearby,key,tree,beam,P});
     if(points.some(p=>p.z < -4800 && p.x>1300)){
-      const site={panel,beam,P,tree,slab,group,eastExit:survey.features.r13East.line,westExit:survey.features.r13West.line};
+      const site={panel,beam,P,tree,slab,group,stub,eastExit:survey.features.r13East.line,westExit:survey.features.r13West.line};
       boaiStreet(site);
       stationSquare(site);
       const kit={nearby,key,group,panel,beam,P,tree,slab};
@@ -558,8 +565,9 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
   drawBridgeSignalCorners({nearby,key,panel,beam,P,group});
   const releaseWalks=waterfrontWalks({nearby,key,group,panel,beam,P,tree});
   const color=new THREE.Color();
-  for(const {g,shape,rows} of batches.values()){
+  for(const {g,shape,rows,placeholder} of batches.values()){
     const mesh=new THREE.InstancedMesh(shape,material,rows.length);
+    if(placeholder)mesh.userData.metroPlaceholder=placeholder;
     rows.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,color.setHex(c).convertSRGBToLinear());});mesh.frustumCulled=false;g.add(mesh);
   }
   // Roofs, piers and railings can extend well beyond their batching cell.

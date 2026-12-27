@@ -102,7 +102,7 @@ export function boaiPavement(quad,finish){
   // The staggered platforms and continuous twin rails share one alignment in dashunCrossing.
 }
 
-export function boaiStreet({panel,beam,P,tree,slab,group,eastExit}){
+export function boaiStreet({panel,beam,P,tree,slab,group,eastExit,stub=draw=>draw()}){
   const steel=0x787f81,stone=0xd8d7ce,shade=0x37434a;
   const pole=(q,h,r,c,b=.09)=>beam(P(q,b),P(q,h),r,c);
   // Bank, seen from both roads: white bands turn the corner while the
@@ -145,14 +145,16 @@ export function boaiStreet({panel,beam,P,tree,slab,group,eastExit}){
     return [north[0]+6*a*dx+t*dz,north[1]+6*a*dz-t*dx];
   };
   const sill=(t,w,y,h,d,c)=>panel(mouth(-w,t),mouth(w,t),y,h,d,c);
-  for(let j=0;j<5;j++){
-    const t=-1.5+j*.32;
-    sill(t,2.55,.164+j*.145,.15,.32,0xada99d);
-    sill(t-.14,2.55,.24+j*.145,.012,.048,0xcfc9bd);
-  }
-  sill(.99,2.55,.746,.15,1.98,0xbeb9aa);
-  sill(.12,2.52,.829,.018,.36,0xe2dbc3);
-  sill(4.32,2.89,1.67,3.32,.16,0x242b2b);
+  stub(()=>{
+    for(let j=0;j<5;j++){
+      const t=-1.5+j*.32;
+      sill(t,2.55,.164+j*.145,.15,.32,0xada99d);
+      sill(t-.14,2.55,.24+j*.145,.012,.048,0xcfc9bd);
+    }
+    sill(.99,2.55,.746,.15,1.98,0xbeb9aa);
+    sill(.12,2.52,.829,.018,.36,0xe2dbc3);
+    sill(4.32,2.89,1.67,3.32,.16,0x242b2b);
+  });
   for(const s of [-2.73,2.73]){
     pole(mouth(s,.18),3.46,.145,stone);
     panel(mouth(s,-1.68),mouth(s,2.1),.587,1.02,.4,0xb5b2a7);

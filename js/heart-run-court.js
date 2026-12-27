@@ -4,7 +4,7 @@ import {shennongFront} from './shennong-front.js';
 // and an open park shade, not solid multi-storey commercial buildings.
 export const courtShells=['1303,-5367','1355,-5314','1290,-5399'];
 
-export function northCourt({slab,post,bar,panel,text,tree,along,steel,silver,chalk,basalt}){
+export function northCourt({slab,post,bar,panel,text,tree,along,steel,silver,chalk,basalt,stub=draw=>draw()}){
   const sand=0xc5c1b7,glass=0x566e76,leaf=0x607735;
   const wall=(x,z,end,y,h,w,c)=>panel([x,z],[x,end],y,h,w,c);
   const endWall=(x,z,end,y,h,w,c)=>panel([x,z],[end,z],y,h,w,c);
@@ -12,10 +12,29 @@ export function northCourt({slab,post,bar,panel,text,tree,along,steel,silver,cha
   // The short approach steps and rail stay entirely behind the plaza line.
   const west=along([1312.3,-5366.7],[1311.5,-5329.3]);
   const band=(a,b,u,y,h,w,c)=>panel(west(a,u),west(b,u),y,h,w,c);
-  band(0,37,5.7,1.92,3.71,7.9,0x858d89);
+  // Recessed shaft near the north end and stair mouth near the south.
+  // Retain the opaque back and the two side wings when their doors open.
+  for(const [a,b] of [[0,5],[9.4,23.8],[28.3,37]])
+    band(a,b,5.7,1.92,3.71,7.9,0x858d89);
+  band(5,9.4,8.53,1.92,3.71,2.2,0x858d89);
+  stub(()=>{
+    band(5,9.4,4.58,1.92,3.71,5.7,0x858d89);
+    band(23.8,28.3,5.7,1.92,3.71,7.9,0x858d89);
+  });
   for(const [start,count] of [[0,8],[24,7]]){
-    for(let i=0;i<count;i++)band(start+i*1.82,start+i*1.82+1.76,1.64,2.02,3.05,.34,chalk);
-    band(start,start+count*1.82,1.63,.41,.65,.44,sand);
+    for(let i=0;i<count;i++){
+      const from=start+i*1.82;
+      const draw=()=>band(from,from+1.76,1.64,2.02,3.05,.34,chalk);
+      if((from<9.4&&from+1.76>5)||(from<28.3&&from+1.76>23.8))stub(draw);
+      else draw();
+    }
+    if(start===0){
+      band(0,5,1.6,.41,.65,.44,sand);band(9.4,14.56,1.6,.41,.65,.44,sand);
+      stub(()=>band(5,9.4,1.6,.41,.65,.44,sand));
+    }else{
+      band(28.3,36.74,1.6,.41,.65,.44,sand);
+      stub(()=>band(24,28.3,1.6,.41,.65,.44,sand));
+    }
     band(start,start+count*1.82,1.6,3.88,.76,.38,chalk);
   }
   band(14.55,24,1.66,1.94,3.65,.2,glass);
@@ -27,10 +46,12 @@ export function northCourt({slab,post,bar,panel,text,tree,along,steel,silver,cha
   }
   band(23.31,28.68,.1,5.21,1.28,1.41,chalk);
   text(west(28.13,-.62),west(23.82,-.62),5.14,.73,'R13  凹子底  4','#e2e4df','#1d4059');
-  band(24.3,27.68,1.28,2.18,3.08,.32,basalt);
-  for(const t of [24.57,25.98,27.4])post(west(t,1.06),.64,3.69,.066,silver);
-  for(let i=0;i<4;i++)band(23.48,28.42,-1.81+i*.39,.146+i*.142,.15,.39,0x8a8073);
-  band(23.48,28.42,.24,.37,.59,1.44,sand);
+  stub(()=>{
+    band(24.3,27.68,1.28,2.18,3.08,.32,basalt);
+    for(const t of [24.57,25.98,27.4])post(west(t,1.06),.64,3.69,.066,silver);
+    for(let i=0;i<4;i++)band(23.48,28.42,-1.81+i*.39,.146+i*.142,.15,.39,0x8a8073);
+    band(23.48,28.42,.24,.37,.59,1.44,sand);
+  });
   for(const t of [23.45,28.39]){
     bar(west(t,-2.11),.99,west(t,-.28),1.57,.042,silver);
     post(west(t,-1.95),.13,1.04,.044,silver);
@@ -84,9 +105,13 @@ export function northCourt({slab,post,bar,panel,text,tree,along,steel,silver,cha
   for(let j=0;j<18;j++)endWall(1355.17,-5314.54+j,1360.78,4.04-j*.126,.28,1.04,silver);
   endWall(1355.28,-5314.86,1360.66,3.48,.91,.42,chalk);
   text([1360.6,-5315.08],[1355.39,-5315.08],3.49,.86,'R13  凹子底站  3','#e7e5df','#223848');
-  endWall(1355.6,-5310,1360.3,1.54,2.96,.26,basalt);
+  stub(()=>{
+    endWall(1355.6,-5310,1360.3,1.54,2.96,.26,basalt);
+  });
   endWall(1355.49,-5295.5,1360.5,1.03,1.97,.38,steel);
-  for(let i=0;i<4;i++)endWall(1355.72,-5316.49+i*.415,1360.2,.146+i*.14,.14,.42,sand);
+  stub(()=>{
+    for(let i=0;i<4;i++)endWall(1355.72,-5316.49+i*.415,1360.2,.146+i*.14,.14,.42,sand);
+  });
   for(const x of [1355.76,1360.2])bar([x,-5316.8],1,[x,-5314.29],1.67,.045,silver);
   wall(1354.84,-5317,-5296,.405,.63,1.02,leaf);
   // Sidewalk-facing structural bay and deep horizontal fascias, without
