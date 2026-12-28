@@ -5,7 +5,7 @@ import {b1,liftTower,gateS,hallPath,toiletDoor,walkToRide,walkToLift,downPath,wa
 import {stairPose} from './r9-stair-pose.js?v=r9-5';
 import {stationModel} from './r9-model.js?v=metro27b';
 import {concourse} from './r9-hall.js?v=park28d';
-import {canopy,exitCourt} from './r9-exit.js?v=park28d';
+import {canopy,exitCourt} from './r9-exit.js?v=ride29c';
 import {MODES} from './explore.js';
 import {parkWalk,marks,parkJoin} from '../data/r9-park-walk.js?v=r9-5';
 import {upperSquare} from './r9-square.js?v=r9-5';
@@ -25,7 +25,7 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
   // original collision boxes for the filmed visit, including ramp edges.
   const solids=[],roof=stationModel(scene,false,solids);
   const shaft=stationModel(roof.group,true,solids);
-  shaft.group.userData.metroPlaceholder='R9';
+  roof.group.userData.metroPlaceholder='R9';
   canopy(roof);upperSquare(roof);liftApron(roof);
   const setCar=passengerLift(shaft);
   shaft.finish();
@@ -33,7 +33,7 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
   roof.group.traverse(o=>o.layers.enable(0));
   let garden,loadedAt;
   function updateStreetModel(p){
-    roof.group.visible=Math.hypot(p.x-roof.group.position.x,p.z-roof.group.position.z)<360;
+    if(roof.group.userData.beforeMetro==null)roof.group.visible=Math.hypot(p.x-roof.group.position.x,p.z-roof.group.position.z)<360;
     const distance=Math.hypot(Math.max(0,Math.abs(p.x-938)-155),Math.max(0,Math.abs(p.z+1603)-104));
     if(distance<257&&!garden)garden=parkGarden(scene);
     if(garden&&distance>350){garden.dispose();garden=null;}

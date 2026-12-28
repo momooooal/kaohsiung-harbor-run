@@ -172,7 +172,7 @@ export function mountPreview(data,route,sectionId){
     }
     if(home==='central-52'){
       const [station,bay,river,shopping,park,waterfront,avenue]=await Promise.all([
-        import('./r9-visit.js?v=park28d'),
+        import('./r9-visit.js?v=ride29c'),
         import('./central-bay-detail.js?v=central27a'),
         import('./central-river-detail.js?v=central27b'),
         import('./central-shopping-detail.js?v=central27a'),
@@ -545,6 +545,7 @@ export function mountPreview(data,route,sectionId){
   function startR9(fromPark){
     streetView={look,pitch,paused};
     previousMode=mode;
+    metro?.release();
     station.begin(mode==='wheelchair',fromPark);
     if(mode==='run'||mode==='bike')setMode('walk');
     el('preview-mode').disabled=el('preview-travel').disabled=guides.disabled=true;
@@ -560,6 +561,7 @@ export function mountPreview(data,route,sectionId){
     previousMode=mode;station=shihjia;
     if(mode==='run')setMode('walk');
     const contact=startSurface?.(p,tangent);
+    metro?.release();
     station.begin(p,contact?.level??p.y+.14+restingContactY(mode),mode==='wheelchair',fromApron);
     el('preview-mode').disabled=el('preview-travel').disabled=guides.disabled=true;
     services.setVisiting(true);
@@ -581,6 +583,7 @@ export function mountPreview(data,route,sectionId){
     if(!portal||Math.abs(portal.at-doorAt)>85)return false;
     useSpur(true);
     if(trip){arrows.hide();services.overlay.journey(trip.id,'r6','按 ↑ 進站，沿指標往廁所',mode);}
+    metro?.release();
     station.begin(portal,distance,offset);previousMode=mode;if(mode!=='cane')setMode('walk');
     el('preview-mode').disabled=true;el('preview-travel').disabled=true;guides.disabled=true;
     if(spur)spur.disabled=true;
@@ -1107,7 +1110,7 @@ export function mountPreview(data,route,sectionId){
     else if(!visit)services?.update(p,mode,closest,camera,reminders?
       gatesInReach(gates.get(points),distance,facingSign,mode,accessible):[]);
     if(station)station.updateStreetModel(p);
-    metro?.update(p,mode,visit||trip||station?.active||leadIn);
+    metro?.update(p,mode,visit||trip||station?.active||leadIn,dt);
     shihjia?.updateStreetModel(p);
     if(visit){
       const status=el('preview-position');
@@ -1153,7 +1156,7 @@ export function mountPreview(data,route,sectionId){
   if(!nearbyScene){
     try{
       const {connection,stationReturn}=await import('./metro-plan.js?v=kai27k');
-      const {metroController}=await import('./metro-visit.js?v=kai28m');
+      const {metroController}=await import('./metro-visit.js?v=ride29c');
       if(!active)return;
       // Measure proximity on this traversal of the recorded route, not
       // across a road. A detour walks back over the same GPX bends and

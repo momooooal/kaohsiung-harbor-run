@@ -1,9 +1,10 @@
 import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=kai27k';
-import {navigator,stepFree,floorName} from './metro-motion.js?v=shih28k';
-import {buildRoom} from './metro-room.js?v=kai28m';
-import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=kai27k';
+import {navigator,stepFree,floorName} from './metro-motion.js?v=ride29c';
+import {buildRoom} from './metro-room.js?v=ride29c';
+import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=ride29c';
 import {liftModels} from './metro-lifts.js?v=park27i';
 import {restingContactY} from './route-actor.js?v=r9-3';
+import {streetOpening} from './metro-mouth.js?v=ride29c';
 import {MODES} from './explore.js';
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -85,10 +86,37 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   const lookup=document.querySelector('select[aria-label="沿途服務資訊"]');
   const disabledBefore=new Map();
   const controls=['preview-mode','preview-travel','preview-guides','preview-stop','preview-reset','o1-start','preview-spur'].map(el).concat(lookup).filter(Boolean);
+  // One shell per station, shared by street, service picker and direct
+  // visits. Keep it mounted across the threshold, including the lift.
+  const windows=new Set(['R9']),opening=streetOpening(plans.filter(p=>windows.has(p.code)));
+  let shellPlan,building,standby,clock=0;
+  function release(){
+    if(!building)return;
+    opening.close();
+    scene.remove(building.room);
+    setMetroReplacement(scene,shellPlan.code,false);
+    standby.dispose();building.dispose();building=shellPlan=standby=null;
+  }
+  function expose(base,p,nav){
+    if(!windows.has(base.code))return;
+    const fresh=shellPlan?.code!==base.code;
+    if(fresh){
+      release();shellPlan=base;building=buildRoom(base,THREE);
+      building.room.children.filter(o=>o.isLight).forEach(l=>l.visible=false);
+      scene.add(building.room);
+      standby=liftModels(THREE,building.room,nav.cars);
+    }
+    if(fresh||nav===walk&&nav!==building.nav){
+      if(!fresh){standby.dispose();standby=liftModels(THREE,building.room,nav.cars);}
+      building.nav=nav;
+    }
+    if(fresh)setMetroReplacement(scene,base.code,true);
+    opening.open(scene,p,base.code,fresh);
+  }
   function stop(){
     if(!walk)return;
     if(player){scene.add(player);player.visible=true;}
-    lift.dispose();room.dispose();setMetroReplacement(scene,plan.code,false);
+    if(room!==building){lift.dispose();room.dispose();setMetroReplacement(scene,plan.code,false);}
     panel.hidden=near.hidden=true;panel.firstElementChild.hidden=false;pick.hidden=hud.hidden=details.hidden=true;stage.classList.remove('in-metro');
     controls.forEach(b=>b.disabled=disabledBefore.get(b));
     for(const k of ['station','metroAt','metroGoal','metroStep','metroMeters','level','metroPose'])delete output.dataset[k];
@@ -187,8 +215,13 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     const start=fromRoad?returnTarget:entrance(plan,n,wheel);
     offered.clear();tip=null;
     walk=navigator(plan,start,modeOf());
-    room=buildRoom(plan,THREE);lift=liftModels(THREE,room.room,walk.cars);
-    setMetroReplacement(scene,code,true);
+    if(windows.has(code)){
+      street(walk.point());expose(plan,walk.point(),walk);
+      room=building;lift=standby;
+    }else{
+      release();room=buildRoom(plan,THREE);lift=liftModels(THREE,room.room,walk.cars);
+      setMetroReplacement(scene,code,true);
+    }
     panel.hidden=false;panel.firstElementChild.hidden=true;pick.hidden=hud.hidden=false;stage.classList.add('in-metro');
     controls.forEach(b=>{disabledBefore.set(b,b.disabled);b.disabled=true;});
     output.dataset.station=code;mini.canvas.setAttribute('aria-label',plan.name+'站當層動線');
@@ -223,8 +256,15 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     else if(tip)guide(tip.id);
     focus();redraw();
   };
-  function update(p,mode,hidden){
+  function update(p,mode,hidden,dt=0){
     if(walk)return;
+    clock+=dt;
+    const local=plans.find(base=>windows.has(base.code)&&Object.keys(base.info).some(n=>
+      dist(p,base.nodes['out'+n])<(shellPlan?.code===base.code?125:95)));
+    if(local){
+      expose(local,p,shellPlan?.code===local.code?building.nav:navigator(local,'street1','walk'));
+      building.update(building.nav.cars,false,building.room,p,clock*.62);standby.update(building.room);
+    }else release();
     let gap=Infinity;nearby=null;
     if(!hidden)for(const pl of plans)for(const n of pl.joins){
       if(stepFree(mode)&&!pl.lifts[n]&&!pl.accessibleJoin?.[n])continue;
@@ -277,6 +317,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
         hint=tip.bank?'這裡可以寄放物品':'需要找廁所嗎？';button='帶我過去';
       }else tip=null;
     }else tip=null;
+    if(walk.phase)hint=walk.phase==='leave'?'跨出電扶梯':walk.phase==='level'?'即將抵達，請準備離梯':'電扶梯上行・站穩即可，無須按住前進';
     if(walk.message)hint=walk.message;
     if(n?.type==='lift'&&here&&!walk.free&&!c){
       const car=walk.cars[n.lift];
@@ -302,6 +343,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     elapsed+=dt;let delta=0;
     while(dt>0){const h=Math.min(.035,dt);delta+=walk.move(h,input,turn);dt-=h;}
     const p=walk.point(),e=walk.step;
+    const connected=building===room;
     const outdoor=level(p.y)===0&&e?.kind!=='stair'&&e?.kind!=='lift';
     // R9's garden is open to the sky. Near its lip draw the park first,
     // then its actual sunken stair court (and the player) above the city's
@@ -315,25 +357,33 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
         e?.kind==='street'&&e.a===plan.nodes['out'+n]));
     const garden=openKaixuan||openShihjia||plan.code==='R9'&&p.y>-3&&
       (e?.garden||outdoor&&Math.hypot(p.x-rim.x,p.z-rim.z)<7);
-    const world=outdoor&&!garden?scene:room.room;
-    if(outdoor||garden)street(new THREE.Vector3(p.x,p.y,p.z));
-    room.update(walk.cars,walk.gate,garden?scene:world,p);lift.update(garden?scene:world);
-    player=avatar.root;
+    const world=connected||outdoor&&!garden?scene:room.room;
+    if(connected||outdoor||garden)street(new THREE.Vector3(p.x,p.y,p.z));
+    if(connected)expose(plan,p,walk);
+    const host=connected?room.room:garden?scene:world;
+    room.update(walk.cars,walk.gate,host,p,walk.belt);lift.update(host);
+    player=avatar.root;player.userData.metroActor=true;
     if(player.parent!==world)world.add(player);
     const target=walk.heading;
     if(heading==null)heading=target;
     const diff=target-heading;
     heading+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-Math.max(0,elapsed-step)*10));step=elapsed;
     player.position.set(p.x,p.y-restingContactY(mode),p.z);
-    player.rotation.y=heading+Math.PI;avatar.pose(walk.travel,delta>.00001&&!e?.upOnly&&!e?.ascending);
+    player.rotation.y=heading+Math.PI;
+    const stepping=delta>.00001&&(!walk.phase||walk.phase==='leave')&&!e?.ascending;
+    const feet=p.stair?.foot?side=>{
+      const contact=p.stair.foot(side,stepping);
+      return {height:contact.h-p.stair.h,z:(p.s-contact.s)*Math.cos(heading-Math.atan2(e.b.x-e.a.x,e.b.z-e.a.z))};
+    }:walk.phase&&walk.phase!=='leave'?()=>({height:0,z:0}):null;
+    avatar.pose(walk.travel,stepping,false,0,feet);
     const yaw=heading+look,aim=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
     const cabin=e?.kind==='lift'||e?.kind==='board'||walk.at?.type==='cab';
     const eye=mode==='wheelchair'?1.23:MODES[mode].eye;
     const centre=new THREE.Vector3(p.x,p.y+eye,p.z);
     const slope=e?.kind==='stair'?(e.b.y-e.a.y)/e.length*Math.cos(Math.atan2(e.b.x-e.a.x,e.b.z-e.a.z)-yaw):0;
     const close=walk.at?.type==='locker'||walk.at?.type==='toilet';
-    const boom=cabin?.68:e?.kind==='stair'?1.65:2.24;
-    if(third){
+    const boom=cabin?.68:walk.phase?1.97:e?.kind==='stair'?1.65:2.24;
+    if(third&&!(cabin&&plan.code==='R9')){
       camera.position.copy(centre).addScaledVector(aim,-boom);
       camera.position.y+=.58+pitch-slope*boom;
       camera.lookAt(centre.clone().addScaledVector(aim,.85));player.visible=true;
@@ -350,7 +400,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
       }
     }
     drawMini(mini,plan,walk,p,yaw);show(p,mode);
-    if(garden&&camera.position.y>.18){
+    if(!connected&&garden&&camera.position.y>.18){
       const background=world.background,clear=renderer.autoClear,visible=room.staticGroup.visible;
       try{
         renderer.render(scene,camera);
@@ -365,5 +415,5 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   const direct=/^metro-(r\d+)-(\d)$/.exec(sectionId||'');
   return {get active(){return !!walk;},get choosing(){return picker.open;},start,update,render,stop,plans,stationChoice,
     openDirect(){if(direct)start(direct[1].toUpperCase(),direct[2]);},
-    dispose(){stop();for(const e of exteriors){scene.remove(e.group);e.dispose();}hud.remove();picker.remove();panel.remove();details.remove();}};
+    release,dispose(){stop();release();for(const e of exteriors){scene.remove(e.group);e.dispose();}hud.remove();picker.remove();panel.remove();details.remove();}};
 }

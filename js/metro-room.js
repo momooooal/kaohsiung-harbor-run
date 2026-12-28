@@ -1,12 +1,12 @@
 import {kaixuanFit} from './metro-kaixuan.js?v=kai28m';
 import {shihjiaRoom} from './metro-shihjia.js?v=shih28k';
-import {directions} from './metro-motion.js?v=shih28k';
+import {directions} from './metro-motion.js?v=ride29c';
 import {stationModel} from './r9-model.js?v=metro27b';
-import {canopy,exitCourt} from './r9-exit.js?v=park28d';
+import {canopy,exitCourt} from './r9-exit.js?v=ride29c';
 import {upperSquare} from './r9-square.js?v=r9-7';
 import {concourse} from './r9-hall.js?v=park28d';
-import {passengerLift} from './r9-lift.js?v=r9-7';
-import {r9Local,b1 as parkB1} from '../data/r9-concourse.js?v=r9-7';
+import {passengerLift,liftApron} from './r9-lift.js?v=r9-7';
+import {b1 as parkB1} from '../data/r9-concourse.js?v=r9-7';
 // Concourse coordinates come from the walking network. All positions are in
 // the same east/up/south frame as the outdoor station. Trim the walls at the
 // union of adjacent floor plates, including the approaches to the lift doors.
@@ -834,7 +834,7 @@ export function buildRoom(plan,THREE){
     // coordinate frame as the escalator, the street and the accessible lift.
     garden=stationModel(room);
     readers=concourse(garden,true);
-    canopy(garden);upperSquare(garden);updateGarden=exitCourt(garden);
+    canopy(garden);upperSquare(garden);liftApron(garden);updateGarden=exitCourt(garden);
     tower=stationModel(room);setTower=passengerLift(tower);
     for(const m of [garden,tower]){
       m.finish();m.group.traverse(o=>o.layers.enable(0));
@@ -921,7 +921,7 @@ export function buildRoom(plan,THREE){
       box(0,3.206,t,r*1.45,.027,.23,0xfffef2,true);
     }
     if(outdoor){
-      box(0,1.85,d+.95,r*2.6,4,.17,0xcde8f9,true);
+      if(code!=='R9')box(0,1.85,d+.95,r*2.6,4,.17,0xcde8f9,true);
       if(code==='R7' || code==='R6'){
         for(const side of [-1,1]){
           const x=side*(r-.24);
@@ -962,13 +962,13 @@ export function buildRoom(plan,THREE){
     items.forEach(([matrix,color],i)=>{batch.setMatrixAt(i,matrix);batch.setColorAt(i,color);});
     batch.frustumCulled=false;staticGroup.add(batch);
   }
-  return {room,staticGroup,update(_lifts,gateOpen=false,world=room,pose){
+  return {room,staticGroup,update(_lifts,gateOpen=false,world=room,pose,belt=0){
     kai?.setStreet(world!==room);
     shihjia?.update(gateOpen);
     if(updateGarden){
       const c=_lifts[1];
       readers(gateOpen);
-      updateGarden(pose?r9Local([pose.x,pose.z])[1]:0);
+      updateGarden(belt);
       setTower({h:c.y-parkB1,lowerDoor:c.y===c.lower?c.open:0,upperDoor:c.y===c.upper?c.open:0});
       if(tower.group.parent!==world)world.add(tower.group);
     }

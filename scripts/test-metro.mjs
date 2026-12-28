@@ -165,3 +165,77 @@ for(const code of Object.keys(stations)){
   assert.deepEqual(ids.filter(id=>expected.includes(id)),expected);
   assert(!ids.some(id=>id?.startsWith('paid')));
 }
+
+// Regression: R9 service UI and direct links use this navigator, not r9-visit.
+{
+  const plan=makePlan('R9');
+  const {landing,treadY}=await import('../data/r9-concourse.js');
+  const trip=navigator(plan,'rideFoot','walk');
+  trip.choose('rideTop');trip.move(.03,1,0);
+  const phases=new Set();
+  for(let i=0;i<1650&&!trip.arrived;i++){
+    const p=trip.point(),b=trip.belt;
+    phases.add(trip.phase);
+    trip.move(0,1,1);
+    assert.deepEqual(trip.point(),p);assert.equal(trip.belt,b);
+    if(trip.phase==='ride'){
+      assert(Math.abs(trip.step.a.y+treadY(b)-p.y)<1e-6);
+      assert(b<landing);
+    }
+    trip.move(.025,0,0);
+    assert(trip.point().y>=p.y);
+  }
+  assert.deepEqual([...phases],['board','ride','level','leave']);
+  assert.equal(trip.at.id,'rideTop');
+  const walk=navigator(plan,'out1','walk');
+  walk.choose('base1');
+  for(let i=0;i<55;i++)walk.move(.035,1,0);
+  const p=walk.point();
+  assert(p.stair?.foot);
+  for(let i=0;i<80;i++)walk.move(.03,0,0);
+  assert.equal(walk.point().y,p.y);assert.equal(walk.point().s,p.s);
+}
+for(const code of Object.keys(stations)){
+  const plan=makePlan(code);
+  for(const {key,u,d} of Object.values(plan.lifts)){
+    const nav=navigator(plan,u.id,'wheelchair'),car=nav.cars[key];
+    assert(nav.choose(d.id));assert.equal(nav.action.kind,'call');
+    nav.move(.1,1,0);assert.equal(nav.at,u);
+    nav.activate();
+    for(let i=0;i<1800&&!nav.arrived;i++){
+      const before=car.y,open=car.open;
+      if(nav.action?.kind==='ride')nav.activate();
+      nav.move(0,1,0);assert.equal(car.y,before);assert.equal(car.open,open);
+      nav.move(.025,1,0);
+      if(car.passenger)assert(Math.abs(nav.point().y-car.y)<1e-6);
+      if(car.y!==before)assert.equal(car.open,0);
+      if(nav.step?.kind==='board')assert.equal(car.open,1);
+    }
+    assert.equal(nav.at,d);assert.equal(nav.point().y,car.lower);
+  }
+}
+
+// Before the picker opens, the approach uses the real flight and a local
+// cut in the street. No other part of the street should become a portal.
+{
+  const {streetOpening,mouths}=await import('../js/metro-mouth.js');
+  const plan=makePlan('R9'),open=streetOpening([plan]);
+  const mat={onBeforeCompile(){},customProgramCacheKey:()=>''};
+  const street={isMesh:true,visible:true,material:mat,children:[],userData:{}};
+  const scene={children:[street],userData:{}};
+  open.open(scene,plan.nodes.street1,plan.code);
+  const shader={uniforms:{},vertexShader:'#include <project_vertex>',fragmentShader:'#include <clipping_planes_fragment>'};
+  mat.onBeforeCompile(shader);
+  assert.equal(shader.uniforms.openStation.value,1);
+  assert(shader.fragmentShader.includes('discard'));
+  assert.equal(mat.depthTest,undefined);
+  open.close();assert.equal(shader.uniforms.openStation.value,0);
+  for(const code of Object.keys(stations)){
+    const station=makePlan(code);
+    for(const e of station.edges.filter(e=>e.exit&&e.kind==='stair'&&e.b.type==='exit'&&!e.garden)){
+      const well=mouths(station).find(w=>w.x===e.b.x&&w.z===e.b.z);
+      assert(well&&well.r>1&&well.r<=e.width/2&&well.depth>3&&well.depth<e.length);
+      assert(Math.abs(well.u**2+well.v**2-1)<1e-5);
+    }
+  }
+}

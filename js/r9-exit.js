@@ -306,7 +306,11 @@ function movingSteps({group,texture}){
   });
   const metal=new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshLambertMaterial({map:grooves}),n*5);
   metal.frustumCulled=false;
-  group.add(metal);
+  // Rubber splice seams on both handrails follow the same belt clock.
+  const seams=new THREE.InstancedMesh(new THREE.CylinderGeometry(.079,.079,.066,12),
+    new THREE.MeshLambertMaterial({color:0x49494a}),Math.ceil(length/(pitch*8))*2);
+  seams.frustumCulled=false;
+  group.add(metal,seams);
   const temp=new THREE.Object3D(),color=new THREE.Color();
   const parts=[[0,-.133,0,1.264,.265,pitch+.004,0x33363b],
     [0,.002,-.163,1.25,.008,.036,0xe6b33b],[0,.002,0,.018,.008,.33,0xd5a337],
@@ -325,6 +329,17 @@ function movingSteps({group,texture}){
       }
     }
     metal.instanceMatrix.needsUpdate=true;
+    let j=0;
+    temp.scale.setScalar(1);
+    for(let s=travel%(pitch*8);s<length;s+=pitch*8){
+      temp.rotation.x=-Math.PI/2+Math.atan((treadY(s+.05)-treadY(s-.05))/.1);
+      for(const side of [-.726,.726]){
+        temp.position.set(rightUp+side,treadY(s)+.965,-s);
+        temp.updateMatrix();seams.setMatrixAt(j++,temp.matrix);
+      }
+    }
+    temp.rotation.x=0;
+    seams.count=j;seams.instanceMatrix.needsUpdate=true;
   }
   update(0);
   return update;

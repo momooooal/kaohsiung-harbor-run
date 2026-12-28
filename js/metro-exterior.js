@@ -105,7 +105,7 @@ export function metroExterior(plan,THREE){
     }
     // Recessed descent behind the approach steps. The real walk hands
     // over to the concourse renderer on the upper landing.
-    descent(frame,w,top,n*rise,plan.code==='R13'?.96:.21);
+    if(plan.code!=='R9')descent(frame,w,top,n*rise,plan.code==='R13'?.96:.21);
   }
   function descent({box,bar,label},w,top,h,divider=.21){
     for(let i=0;i<9;i++)box(group,0,h-.074-i*.101,-top-.17-i*.34,w-.5,.155,.335,i%2?coal:0x545955);
