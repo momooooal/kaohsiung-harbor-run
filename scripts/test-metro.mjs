@@ -292,3 +292,60 @@ for(const code of Object.keys(stations)){
     up.move(.2,0,0);assert.equal(up.at,e.b);
   }
 }
+
+// Test the generated floor itself. Guidance used to cross a 1.2 m gap at
+// an angled landing while the graph and all centre-line tests still passed.
+{
+  const {buildRoom}=await import('../js/metro-room.js');
+  const {mouths}=await import('../js/metro-mouth.js');
+  const {THREE}=globalThis;
+  // Drawing a station texture isn't needed for raycasting its floor.
+  const context=new Proxy({
+    getImageData:()=>({data:[]}),
+    measureText:()=>({width:10}),
+    createLinearGradient:()=>({addColorStop(){}}),
+    createRadialGradient:()=>({addColorStop(){}})
+  },{get:(ctx,key)=>ctx[key]??(()=>{})});
+  const canvas=globalThis.document;
+  globalThis.document={createElement:()=>({getContext:()=>context})};
+  try{
+    const ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0);
+    ray.far=.32;
+    for(const code of ['R9','R8','R13','R6']){
+      const plan=makePlan(code),model=buildRoom(plan,THREE);
+      const slabs=model.staticGroup.children.filter(o=>o.isMesh&&!o.isInstancedMesh&&o.geometry.type==='BufferGeometry');
+      model.room.updateMatrixWorld(true);
+      for(const edge of plan.edges.filter(e=>e.b.type==='lift'&&e.kind==='hall')){
+        const {a,b}=edge;
+        if(!(code==='R8'&&['wait2d','wait4d'].includes(b.id)||code==='R13'&&b.id==='wait1d'))continue;
+        const axis=new THREE.Vector3(b.x-a.x,0,b.z-a.z).normalize();
+        ray.set(new THREE.Vector3(b.x,b.y+.2,b.z).addScaledVector(axis,1.2),down);
+        assert(ray.intersectObjects(slabs,false).length,code+' '+b.id+' side-facing lift lobby');
+      }
+      for(const e of plan.edges){
+        if(!e.exit||e.kind!=='stair'||e.stairHeight||e.garden||e.a.y!==plan.nodes.wc.y)continue;
+        const {a,b}=e;
+        const axis=new THREE.Vector3(b.x-a.x,0,b.z-a.z).normalize();
+        for(const along of [-.04,-.4,-.8,-1.18])for(const offset of [-.92,-.55,0,.55,.92]){
+          const origin=new THREE.Vector3(a.x,a.y+.2,a.z).addScaledVector(axis,along);
+          origin.x+=axis.z*offset*e.width/2;
+          origin.z-=axis.x*offset*e.width/2;
+          ray.set(origin,down);
+          assert(ray.intersectObjects(slabs,false).length,code+' '+a.id+' landing '+along+' / '+offset);
+        }
+      }
+      if(code==='R6'){
+        const below=mouths(plan).find(m=>m.head<0);
+        assert(below&&below.head> -1&&below.head<-.2);
+        for(const p of [plan.nodes.landA,plan.nodes.landB]){
+          const d=(p.x-below.x)*below.u+(p.z-below.z)*below.v;
+          assert(d>0&&d<below.depth&&Math.abs((p.x-below.x)*below.v-(p.z-below.z)*below.u)<below.r);
+        }
+      }
+      model.dispose();
+    }
+  }finally{
+    if(canvas===undefined)delete globalThis.document;
+    else globalThis.document=canvas;
+  }
+}

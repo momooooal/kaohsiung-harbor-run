@@ -119,7 +119,8 @@ export function buildRoom(plan,THREE){
       if(!layer&&!floor)continue;
       // Cut stair openings into both intersecting slabs. Leave the floor
       // under ascending stairs and the upper landing ceiling intact.
-      let parts=[corners.map(([x,t])=>f.at(x,t,layer?height:0))];
+      const inset=f.e?.kind==='landing' ? .006 : 0;
+      let parts=[corners.map(([x,t])=>f.at(x,t,layer?height+inset:-inset))];
       for(const g of openings){
         if(!g.shaft||Math.abs(g.a.y-f.a.y)>.05||layer!==Number(g.a.y<g.b.y))continue;
         const x=p=>(p.x-g.a.x)*g.v-(p.z-g.a.z)*g.u;
@@ -180,7 +181,10 @@ export function buildRoom(plan,THREE){
         if(i.y!==b1)continue;
         const landing=frame(i,j);
         const stop=landing.at(0,-1.22);
-        horizontal.push({...frame(stop,i),from:-.03,end:.01,r:f.r,e:{kind:'landing'}});
+        // Coordinates are relative to the far edge of the landing.
+        // Include the full distance to the stair nose at a turn.
+        const pad=frame(stop,i);
+        horizontal.push({...pad,from:-.03,end:pad.d+.01,r:f.r,e:{kind:'landing'}});
       }
     }else if(e.kind==='board')openings.push({...f,from:-.92,end:f.d+.12,r:1.05});
     else{
@@ -190,6 +194,14 @@ export function buildRoom(plan,THREE){
         openings.push({...f,from:-1.5,end:.35,r:3});
       }
       f.end=f.d+(ends.has(b.id)?0:['locker','toilet'].includes(b.type)?1.29:Math.min(1.3,f.r));
+      // A side-facing cabin needs a full turning area beyond the wait
+      // marker. Otherwise half the landing ends in the open as its door
+      // slides apart (R13/1 and R8/2,4). Leave head-on approaches alone.
+      if(b.type==='lift'&&b.y===b1){
+        const cab=indoor.find(g=>g.kind==='board'&&g.a===b)?.b;
+        if(cab&&Math.abs(f.u*(cab.x-b.x)+f.v*(cab.z-b.z))<1)
+          f.end=f.d+1.85;
+      }
       horizontal.push(f);
     }
   }
@@ -197,7 +209,7 @@ export function buildRoom(plan,THREE){
   function details(f){
     const {r,d,angle,a,b,e}=f,at=f.at;
     const box=(x,y,z,w,h,l,c,glow=false,shape=cube)=>solid(at(x,z,y),w,h,l,c,angle,glow,shape);
-    const H=a.y< -10?3.45:hall;
+    const H=a.id==='landA'?3.01:a.y< -10?3.45:hall;
     plate(f,r,f.from,f.end,H);
     function wall(start,end,p,q,position,rot){
       for(const [l,h] of spans(start,end,p,q,plates,f)){
@@ -929,15 +941,23 @@ export function buildRoom(plan,THREE){
     }
     const outdoor=b.type==='exit';
     const end=outdoor?d-wellDepth(e)+.14:d;
-    ramp(0,3.52,r*2,.17,0xcacbc5,0,end);
+    // R6/2 has an intermediate corridor at -3.4. Its ceiling must
+    // continue below the pavement, including the two level aprons.
+    const soffit=code==='R6'&&e.exit===2?3.095:3.52;
+    ramp(0,soffit,r*2,.17,0xcacbc5,0,end);
     for(let t=1.6;t<end-.25;t+=2.88){
-      box(0,3.27,t,r*1.5,.106,.32,trim);
-      box(0,3.206,t,r*1.45,.027,.23,0xfffef2,true);
+      box(0,soffit-.25,t,r*1.5,.106,.32,trim);
+      box(0,soffit-.314,t,r*1.45,.027,.23,0xfffef2,true);
     }
     if(outdoor){
         // Terminate the well at the soffit. Cover the cut edge of the
         // paving, leaving full headroom under the lintel and direction sign.
-        solid(at(0,end,.17-a.y),2*r,1.39,.28,F.base,angle);
+        const fascia=code==='R6'?steel:F.base;
+        solid(at(0,end,.17-a.y),2*r,1.39,.28,fascia,angle);
+        if(code==='R6'){
+          // Continue the brushed metal surround above the B1 sign.
+          for(const x of [-1,0,1])solid(at(x*r*.5,end+.144,.17-a.y),.014,1.39,.012,trim,angle);
+        }
         solid(at(0,end, .888-a.y),2*r+.13,.066,.33,steel,angle);
       if(code==='R7' || code==='R6'){
         for(const side of [-1,1]){

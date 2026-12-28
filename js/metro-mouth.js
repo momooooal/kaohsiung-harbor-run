@@ -35,6 +35,14 @@ export function mouths(plan){
     cuts.push({x:e.b.x,z:e.b.z,u:dx/d,v:dz/d,r:e.width/2-.055,head:Math.max(.32,e.b.y+.025),
       depth:wellDepth(e)});
   }
+  // The underside of the 80 cm ground box intersects the lower
+  // ceiling above R6's intermediate corridor. Trim just that underside:
+  // keep the street, the station ceiling and both side walls opaque.
+  if(plan.code==='R6'){
+    const {landA:a,landB:b}=plan.nodes;
+    const d=Math.hypot(b.x-a.x,b.z-a.z),u=(b.x-a.x)/d,v=(b.z-a.z)/d;
+    cuts.push({x:a.x-6*u,z:a.z-6*v,u,v,r:2.62,depth:d+8,head:-.8});
+  }
   for(const l of Object.values(plan.lifts)){
     if(l.key==='P'||l.parkTower)continue;
     cuts.push({x:l.x+1.33*l.dx,z:l.z+1.33*l.dz,u:-l.dx,v:-l.dz,r:1.45,depth:2.7});
@@ -48,7 +56,7 @@ function well(plan){
     vec2 axis=vec2(${num(u)},${num(v)});
     vec2 offsetXZ=site.xz-vec2(${num(x)},${num(z)});
     float runIn=dot(offsetXZ,axis);
-    if(site.y<${num(head)} && runIn>0. && runIn<${num(depth)} && abs(dot(offsetXZ,vec2(axis.y,-axis.x)))<${num(r)})discard;
+    if(site.y<${num(head)} && runIn>0. && runIn<${num(depth)}+(site.y < -.80 ? 2.75 : 0.) && abs(dot(offsetXZ,vec2(axis.y,-axis.x)))<${num(r)})discard;
   }`).join('\n');
 }
 

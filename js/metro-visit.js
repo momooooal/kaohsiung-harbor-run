@@ -1,10 +1,10 @@
 import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=kai27k';
 import {navigator,stepFree,floorName} from './metro-motion.js?v=ride29k';
-import {buildRoom} from './metro-room.js?v=ride29k';
+import {buildRoom} from './metro-room.js?v=ride29p';
 import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=ride29k';
 import {liftModels} from './metro-lifts.js?v=ride29k';
 import {restingContactY} from './route-actor.js?v=r9-3';
-import {streetOpening} from './metro-mouth.js?v=ride29k';
+import {streetOpening} from './metro-mouth.js?v=ride29p';
 import {MODES} from './explore.js';
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
