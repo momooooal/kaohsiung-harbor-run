@@ -1,8 +1,10 @@
-import {kaixuanFit} from './metro-kaixuan.js?v=ride29g';
-import {shihjiaRoom} from './metro-shihjia.js?v=ride29g';
-import {directions} from './metro-motion.js?v=ride29g';
+import {movingSteps} from './metro-drives.js?v=ride29k';
+import {crossSection,dimensions,wellDepth} from './metro-flight.js?v=ride29k';
+import {kaixuanFit} from './metro-kaixuan.js?v=ride29k';
+import {shihjiaRoom} from './metro-shihjia.js?v=ride29k';
+import {directions} from './metro-motion.js?v=ride29k';
 import {stationModel} from './r9-model.js?v=metro27b';
-import {canopy,exitCourt} from './r9-exit.js?v=ride29g';
+import {canopy,exitCourt} from './r9-exit.js?v=ride29k';
 import {upperSquare} from './r9-square.js?v=r9-7';
 import {concourse} from './r9-hall.js?v=park28d';
 import {passengerLift,liftApron} from './r9-lift.js?v=r9-7';
@@ -56,6 +58,7 @@ export function buildRoom(plan,THREE){
   const staticGroup=new THREE.Group();room.add(staticGroup);
   const flat=new THREE.MeshBasicMaterial(),stone=new THREE.MeshLambertMaterial();
   const cube=new THREE.BoxGeometry(),round=new THREE.CylinderGeometry(.5,.5,1,16);
+  const motors=movingSteps(THREE,staticGroup,cube,stone);
   const batches=new Map(),maps=new Map(),materials=new Set(),geometries=new Set([cube,round]);
   const tmp=new THREE.Object3D();
   function solid(p,w,h,d,c,angle=0,glow=false,shape=cube,tilt=0){
@@ -854,51 +857,62 @@ export function buildRoom(plan,THREE){
   function flight(f){
     if(code==='R9'&&f.e.exit===1)return parkStairs(f);
     const {a,b,d,angle,r,e,at}=f;
-    const rise=b.y-a.y,slope=rise/d,tilt=-Math.atan(slope),length=Math.hypot(d,rise);
-    const paired=e.escalator==='both',only=e.escalator==='only',up=e.escalator==='up';
-    const box=(x,y,t,w,h,l,c,glow=false)=>solid(at(x,t,y+slope*t),w,h,l,c,angle,glow);
+    const rise=b.y-a.y;
+    const only=e.escalator==='only',up=e.escalator==='up';
+    const profile=dimensions({a,b}),{apron,pitch,steps}=profile;
+    const {clear,up:upLane,down:downLane}=crossSection(e,code);
+    const floor=s=>rise*profile.grade(s);
+    const box=(x,h,t,w,y,l,c,glow=false)=>solid(at(x,t,h+floor(t)),w,y,l,c,angle,glow);
     const ramp=(x,y,w,h,c,t0=0,t1=d,glow=false)=>{
-      const t=(t0+t1)*.5;
-      solid(at(x,t,y+slope*t),w,h,(t1-t0)*length/d,c,angle,glow,cube,tilt);
-    };
-    const step=(x,w,escalator)=>{
-      const n=Math.max(1,Math.ceil(rise/.16)),step=d/n,h=rise/n;
-      for(let i=0;i<n;i++){
-        const t=(i+.5)*step;
-        box(x,-h*.55,t,w,h*1.18,step+.002,escalator?0x586064:0xaaa79e);
-        // box() follows the sloped centreline. Compensate for the tread
-        // offset so the nosing stays on top, visible when looking down.
-        box(x,h*.426,t-step*.37,w,.012,step*.13,escalator||!i||i===n-1?0xe2b443:0x61635f);
-        if(escalator)for(const s of [-1,1])box(x+s*(w/2-.018),h*.077,t,.032,.012,step*.86,0xf2c64f);
+      for(const [u,v] of [[0,apron],[apron,d-apron],[d-apron,d]]){
+        const i=Math.max(t0,u),j=Math.min(t1,v);
+        if(j<=i)continue;
+        const t=(i+j)*.5,dy=floor(j)-floor(i);
+        solid(at(x,t,y+floor(t)),w,h,Math.hypot(j-i,dy)+.006,c,angle,glow,cube,-Math.atan2(dy,j-i));
       }
     };
-    const clearA=1.05,clearB=d-1.05;
+    const clearA=apron,clearB=d-apron;
+    // A level, full-width approach at both ends leaves room to fan into
+    // the selected lane before any rail begins.
+    for(const s of [0,d]){
+      const dir=s===0?1:-1;
+      box(0,-.085,s+dir*apron/2,r*2,.17,apron+.006,code==='R13'?0xbab7ae:0xaaa59d);
+      box(0,.003,s+dir*(apron-.39),r*2-.21,.012,.29,0xd0a745);
+      for(let i=1;i<r*16;i++)box(-r+i/8,.011,s+dir*(apron-.39),.036,.011,.16,0xeac879);
+    }
+    if(!only){
+      const h=rise/steps;
+      for(let i=0;i<steps;i++){
+        const t=apron+(i+.5)*pitch;
+        box(0,-h*.56,t,2*clear,h*1.12,pitch+.002,code==='R13'?0xbcbab1:0xaaa79e);
+        box(0,.003,t,2*clear-.02,.01,pitch*.12,i===0||i===steps-1?0xf0c442:0x656668);
+      }
+    }
     function rail(x,glass){
-      ramp(x,.91,.116,.087,glass?0x262d30:steel,clearA,clearB);
+      ramp(x,.91,.108,.087,glass?0x25282b:steel,clearA,clearB);
       ramp(x,.14,.124,.16,trim,clearA,clearB);
       if(glass){
         ramp(x,.52,.056,.697,0x92aeb3,clearA,clearB);
         ramp(x,.835,.095,.032,0xe6eef0,clearA,clearB);
         for(let t=clearA+.57;t<clearB;t+=1.73)box(x,.51,t,.072,.73,.028,steel);
+      }else{
+        ramp(x,.62,.053,.052,steel,clearA,clearB);
+        for(let i=clearA;i<=clearB;i+=1.41)box(x,.486,i,.047,.872,.047,steel);
       }
-      else for(let i=clearA;i<=clearB;i+=1.41)box(x,.486,i,.047,.872,.047,steel);
     }
-    if(only){
-      step(0,2*r,true);
-      rail(-r+.15,true);rail(r-.15,true);
-    }else{
-      const width=paired?2*r-3:up?2*r-2.55:2*r-.31;
-      step(0,width,false);
-      for(const s of [-1,1]){
-        // From below, +x is on the viewer's left. R7's surface photos
-        // and the R6 exit 2 passage show the up escalator on the right.
-        const right=code==='R7'||(code==='R6'&&e.exit===2);
-        const escalator=paired||(up&&s===(right?-1:1));
-        rail(s*width/2,escalator);
-        if(escalator){
-          step(s*(r/2+width/4),r-width/2-.063,true);
-          rail(s*(r-.127),true);
-        }else if(up)step(s*(r+width/2)*.5,r-width/2,false);
+    if(only)rail(0,true);
+    for(const s of [-1,1]){
+      const x=s*(r+clear)/2;
+      const moves=e.escalator!=='none'&&(x===upLane||x===downLane);
+      if(!only)rail(s*clear,moves);
+      if(moves){
+        const lane=x===upLane?1:-1;
+        motors.add({at:(u,t,h)=>at(x+u,t+apron,h),angle,width:r-clear-.12,
+          length:d-apron*2,height:t=>floor(t+apron),sign:lane});
+        rail(s*(r-.083),true);
+      }else if(up){
+        // Side cheek beside a single escalator, outside the stair rail.
+        ramp(x,-.092,r-clear,.18,F.base,clearA,clearB);
       }
     }
     for(const s of [-1,1]){
@@ -914,7 +928,7 @@ export function buildRoom(plan,THREE){
 
     }
     const outdoor=b.type==='exit';
-    const end=outdoor?d-Math.min(d-1,d*(b.y+3.51)/rise)+.14:d;
+    const end=outdoor?d-wellDepth(e)+.14:d;
     ramp(0,3.52,r*2,.17,0xcacbc5,0,end);
     for(let t=1.6;t<end-.25;t+=2.88){
       box(0,3.27,t,r*1.5,.106,.32,trim);
@@ -923,19 +937,19 @@ export function buildRoom(plan,THREE){
     if(outdoor){
         // Terminate the well at the soffit. Cover the cut edge of the
         // paving, leaving full headroom under the lintel and direction sign.
-        solid(at(0,end, .38-a.y),2*r,.99,.24,F.base,angle);
+        solid(at(0,end,.17-a.y),2*r,1.39,.28,F.base,angle);
         solid(at(0,end, .888-a.y),2*r+.13,.066,.33,steel,angle);
       if(code==='R7' || code==='R6'){
         for(const side of [-1,1]){
           const x=side*(r-.24);
           box(x,1.42,end,.425,2.84,.4,0xf3f3ee);
-          sign(at(x,end-.21,2.49+slope*end),angle+PI,.402,.40,code,'','#ad2539');
-          sign(at(x,end-.21,2.02+slope*end),angle+PI,.402,.47,String(e.exit),'','#ffcf39','#20252b');
+          sign(at(x,end-.21,2.49+floor(end)),angle+PI,.402,.40,code,'','#ad2539');
+          sign(at(x,end-.21,2.02+floor(end)),angle+PI,.402,.47,String(e.exit),'','#ffcf39','#20252b');
         }
       }
       box(0,2.77,end,2.76,.535,.128,dark);
-      sign(at(0,end-.071,2.77+slope*end),angle+PI,2.75,.51,'↑ '+b.name,'Exit '+e.exit,'#ffdc51','#192429');
-      sign(at(0,end+.071,2.77+slope*end),angle,2.75,.51,'↓ B1 穿堂層',code+'  '+titles[code]);
+      sign(at(0,end-.071,2.77+floor(end)),angle+PI,2.75,.51,'↑ '+b.name,'Exit '+e.exit,'#ffdc51','#192429');
+      sign(at(0,end+.071,2.77+floor(end)),angle,2.75,.51,'↓ B1 穿堂層',code+'  '+titles[code]);
     }
   }
   let shihjia,kai;
@@ -943,7 +957,7 @@ export function buildRoom(plan,THREE){
     shihjia=shihjiaRoom(room,plan);
     stairs.filter(f=>f.e.exit&&f.e.exit!==1).forEach(flight);
   }else if(code==='R6'){
-    kai=kaixuanFit({plan,THREE,staticGroup,solid,canvas,sign,cube,round,materials,geometries,gates,service});
+    kai=kaixuanFit({plan,THREE,staticGroup,motors,solid,canvas,sign,cube,round,materials,geometries,gates,service});
     for(const f of horizontal)if(!kai.hall(f))details(f);
     for(const f of stairs)if(!kai.stairs(f))flight(f);
   }else{
@@ -966,6 +980,7 @@ export function buildRoom(plan,THREE){
     batch.frustumCulled=false;staticGroup.add(batch);
   }
   return {room,staticGroup,update(_lifts,gateOpen=false,world=room,pose,belt=0){
+    motors.tick(belt,pose);
     shihjia?.update(gateOpen,belt);
     if(updateGarden){
       const c=_lifts[1];

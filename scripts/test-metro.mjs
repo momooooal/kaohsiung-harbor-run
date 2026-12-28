@@ -253,3 +253,42 @@ for(const code of Object.keys(stations)){
     }
   }
 }
+
+// Ordinary descent stays under manual control. The two escalator-only
+// entrances must use the opposite lanes on their return trip.
+for(const code of Object.keys(stations)){
+  const plan=makePlan(code);
+  for(const e of plan.edges.filter(e=>e.kind==='stair'&&e.exit&&!e.garden)){
+    const step=navigator(plan,e.b.id,'walk');
+    assert(step.choose(e.a.id));
+    for(let i=0;i<1000&&!step.phase&&step.point().y>e.b.y-1.55;i++)step.move(.025,1,0);
+    if(e.escalator!=='only'){
+      const pose=step.point();assert(!step.phase);
+      for(let i=0;i<16;i++)step.move(.035,0,0);
+      assert.equal(step.point().y,pose.y);
+      assert.equal(step.point().x,pose.x);
+      assert.equal(step.point().z,pose.z);
+    }else{
+      const start=step.point().y;
+      assert.equal(step.step.motor,-1);
+      for(let i=0;i<2000&&!step.arrived;i++)step.move(.032,0,0);
+      assert(step.arrived&&step.point().y<start);
+    }
+    if(e.escalator==='none')continue;
+    const up=navigator(plan,e.a.id,'walk');
+    assert(up.choose(e.b.id));
+    for(let i=0;i<1000&&up.phase!=='ride';i++)up.move(.025,1,0);
+    assert.equal(up.phase,'ride',code+' '+e.b.id);
+    if(e.escalator==='only')assert(up.step.lane<0);
+    const y=up.point().y,belt=up.belt;
+    up.move(0,1,1);assert.equal(up.point().y,y);assert.equal(up.belt,belt);
+    for(let i=0;i<2400&&up.phase;i++)up.move(.025,0,0);
+    assert(up.point().y>y+2);
+    if(e.stairHeight){
+      assert(!up.arrived&&up.point().y>e.b.y);
+      for(let i=0;i<300&&!up.arrived;i++)up.move(.025,1,0);
+    }
+    assert.equal(up.at,e.b,code+' '+e.b.id);
+    up.move(.2,0,0);assert.equal(up.at,e.b);
+  }
+}

@@ -1,3 +1,4 @@
+import {wellDepth} from './metro-flight.js?v=ride29k';
 import {world,lip} from '../data/r7-concourse.js';
 import {stationWorld,exitOneLocal} from '../data/r6-public-walk.js';
 import {kaixuanFlights} from './r6-treads.js';
@@ -32,7 +33,7 @@ export function mouths(plan){
     }
     const dx=e.a.x-e.b.x,dz=e.a.z-e.b.z,d=Math.hypot(dx,dz);
     cuts.push({x:e.b.x,z:e.b.z,u:dx/d,v:dz/d,r:e.width/2-.055,head:Math.max(.32,e.b.y+.025),
-      depth:Math.min(d-1,d*(e.b.y+3.51)/(e.b.y-e.a.y))});
+      depth:wellDepth(e)});
   }
   for(const l of Object.values(plan.lifts)){
     if(l.key==='P'||l.parkTower)continue;

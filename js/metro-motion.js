@@ -1,4 +1,5 @@
-import {shihjiaStairPose,shihjiaApronPose} from './r7-entrance.js?v=ride29g';
+import {passage,onFlight,kaixuanPose} from './metro-flight.js?v=ride29k';
+import {shihjiaStairPose,shihjiaApronPose} from './r7-entrance.js?v=ride29k';
 import {local as shihjiaLocal,comb,lower,base,pitch as shihjiaPitch} from '../data/r7-concourse.js';
 import {stairPose} from './r9-stair-pose.js';
 import {landing,inclineLength,treadY} from '../data/r9-concourse.js?v=r9-7';
@@ -29,7 +30,8 @@ export function directions(plan,goal,mode){
 function pose(e,t,side=0){
   const {a,b,length}=e,dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;
   const u=t/length;
-  if(e.stairHeight)return {x:a.x+u*dx,z:a.z+u*dz,y:e.stairHeight(u)};
+  if(e.stairHeight)return kaixuanPose(e,t);
+  if(e.grade)return onFlight(e,t);
   if(e.shihjia)return shihjiaStairPose(e,u);
   if(e.shihjiaApron)return shihjiaApronPose(e,u);
   if(e.garden&&e.upOnly)return {x:a.x+u*dx,z:a.z+u*dz,y:a.y+treadY(u*landing)};
@@ -56,9 +58,13 @@ export function navigator(plan,start,mode){
   let belt=0;
   const r7=()=>e?.shihjia&&e.ascending;
   const r7S=()=>shihjiaLocal(point())[1];
-  const rider=()=>e?.garden&&e.upOnly||r7()&&r7S()<=base;
+  const progress=(at=t)=>e.run*(e.motor===1?at/e.length:1-at/e.length);
+  const boarded=()=>e?.motor&&progress()>=e.enter&&progress()<e.leave;
+  const rider=()=>boarded()||e?.garden&&e.upOnly||r7()&&r7S()<=base;
 
-  const phase=()=>!rider()?'':r7()?
+  const phase=()=>!rider()?'':boarded()?
+    (progress()<e.enter+.66?'board':progress()<e.crest-.45?'ride':progress()<e.crest+.28?'level':'leave'):
+    r7()?
     (r7S()>lower?'board':r7S()>comb?'ride':r7S()>comb-.76?'level':'leave'):
     t/e.length*landing<.91?'board':
     t/e.length*landing<inclineLength-.91?'ride':t/e.length*landing<inclineLength?'level':'leave';
@@ -159,7 +165,7 @@ export function navigator(plan,start,mode){
     }
     if(!best||!allowed(best,at))return false;
     // Direction is local to this trip, never stored in the shared plan.
-    e=best.shihjia?{...best,ascending:at===best.a}:best;
+    e=passage(best,plan.code,at===best.a,free);
     t=e.a===at?0:e.length;s=(e.a===at?1:-1)*input;
     if(rider()){s=1;belt=0;}
     if(!free||rider())face(edgeAngle(e,s));
@@ -175,9 +181,10 @@ export function navigator(plan,start,mode){
     if(free&&!rider())face(heading-turn*dt*2.3);
     if(!rider()&&(!input||hold||!free&&input>0&&arrived))return 0;
     if(at&&!startEdge(input))return 0;
+    if(boarded())s=e.motor;
     const speed=mode==='wheelchair'?2.4:mode==='cane'?1.9:mode==='run'?4.2:3.2;
     const forward=free?Math.cos(heading-edgeAngle(e,1)):s;
-    const v=rider()?1:e.upOnly||e.ascending?1:forward*input;
+    const v=rider()?e.motor||1:e.upOnly||e.ascending?1:forward*input;
     if(free&&Math.abs(v)>.01)s=Math.sign(v);
     const half=Math.max(0,Math.min(e.kind==='hall'?1.38:e.kind==='street'?.64:0,e.width/2-.72));
     const setback=n=>e.kind==='hall'&&landings.has(n)?2.55:0;
@@ -185,12 +192,28 @@ export function navigator(plan,start,mode){
     if(free)side+=Math.sin(heading-edgeAngle(e,1))*input*dt*speed;
     else side=turn?side-turn*s*dt*1.35:side*Math.exp(-dt*3);
     side=clamp(side,-taper,taper);
-    let next=clamp(t+v*dt*(e.upOnly||e.ascending?.95:e.kind==='stair'?Math.min(2.7,speed):speed),0,e.length);
-    if(rider()){
+    let next=clamp(t+v*dt*(e.upOnly||e.ascending?.95:e.motor?1.58:e.kind==='stair'?Math.min(2.7,speed):speed),0,e.length);
+    if(boarded()){
+      const speed=phase()==='leave'?1.38:.62;
+      next=clamp(t+e.motor*dt*speed*e.length/e.run,0,e.length);
+      // Align the tread under both shoes while the rider is on the incline.
+      belt=progress(next)-(e.stairHeight?e.enter:e.apron)+36;
+    }else if(rider()){
       const leaving=phase()==='leave';
       const span=r7()?shihjiaLocal(e.a)[1]-shihjiaLocal(e.b)[1]:landing;
       next=Math.min(e.length,t+dt*(leaving?1.38:.62)*e.length/span);
       belt=leaving?belt+dt*.62:r7()?comb-shihjiaLocal(pose(e,next))[1]+shihjiaPitch*80:next*landing/e.length;
+    }
+    // Having cleared the upper balustrade at R6, finish crossing its
+    // landing before turning toward a new destination. Never step back
+    // onto the up-only track.
+    if(e.stairHeight&&e.motor&&t>=e.leave){
+      if(s<0){s=1;face(edgeAngle(e,1));}
+      next=Math.max(t,next);
+    }
+    if(e.motor&&!boarded()&&progress()<e.enter&&progress(next)>=e.enter){
+      s=e.motor;face(edgeAngle(e,s));
+      belt=progress(next)-(e.stairHeight?e.enter:e.apron)+36;
     }
     if(e.kind==='gate'&&gate!==e){
       // A running frame can step over the entire 0.82–0.69 m prompt
@@ -200,9 +223,16 @@ export function navigator(plan,start,mode){
       if(t<mid&&next>t)next=Math.min(next,Math.max(t,mid-.69));
       if(t>mid&&next<t)next=Math.max(next,Math.min(t,mid+.69));
     }
+    if(!free&&e.motor&&Math.abs(next-t)>.00001){
+      // Follow the horizontal turn between the stairs and the belt,
+      // including the two corners around the R6 handrail returns.
+      const p=point(),q=pose(e,next);
+      const f=Math.sign(next-t)*s;
+      face(Math.atan2((q.x-p.x)*f,(q.z-p.z)*f));
+    }
     const delta=Math.abs(next-t);travel+=delta;t=next;
     if(t===0||t===e.length){
-      at=t===0?e.a:e.b;prev=e;gate=null;e=null;side=0;
+      at=t===0?e.a:e.b;prev=e.kind==='stair'?edges.find(link=>link.a===e.a&&link.b===e.b):e;gate=null;e=null;side=0;
       arrived=at===goal;
       if(arrived&&input>0)hold=true;
       if(input<0)prev=null;
@@ -214,7 +244,7 @@ export function navigator(plan,start,mode){
     const result=[point()];let node=at;
     // Trace the offset escalator lane as well as the fixed stair lane.
     function sample(link,from,to){
-      if(!link?.shihjia)return;
+      if(!link?.shihjia&&!link?.motor&&!link?.stairHeight)return;
       const n=Math.ceil(Math.abs(to-from)/.5);
       for(let i=1;i<n;i++)result.push(pose(link,from+i*(to-from)/n));
     }
@@ -225,9 +255,9 @@ export function navigator(plan,start,mode){
     for(let i=0;node&&i<=edges.length;i++){
       result.push(node);
       const link=route?.get(node)?.edge;
-      if(link?.shihjia){
-        const up=node===link.a;
-        sample({...link,ascending:up},up?0:link.length,up?link.length:0);
+      if(link?.exit&&link.kind==='stair'){
+        const up=node===link.a,trip=passage(link,plan.code,up,free);
+        sample(trip,up?0:trip.length,up?trip.length:0);
       }
       node=route?.get(node)?.next;
     }

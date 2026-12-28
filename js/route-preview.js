@@ -167,12 +167,12 @@ export function mountPreview(data,route,sectionId){
       const run=await import('./recorded-harbor.js?v=whales20');
       recordedLane=run.recordedLane;
       [stationModule,shihjiaModule,o1,exterior,recording]=await Promise.all([
-      import('./r6-station-visit.js?v=ride29g'),import('./r7-visit.js?v=shih28k'),import('./o1-visit.js'),import('./o1-outside.js'),run.recordedRun()
+      import('./r6-station-visit.js?v=ride29k'),import('./r7-visit.js?v=shih28k'),import('./o1-visit.js'),import('./o1-outside.js'),run.recordedRun()
       ]);
     }
     if(home==='central-52'){
       const [station,bay,river,shopping,park,waterfront,avenue]=await Promise.all([
-        import('./r9-visit.js?v=ride29g'),
+        import('./r9-visit.js?v=ride29k'),
         import('./central-bay-detail.js?v=central27a'),
         import('./central-river-detail.js?v=central27b'),
         import('./central-shopping-detail.js?v=central27a'),
@@ -601,6 +601,8 @@ export function mountPreview(data,route,sectionId){
     dirty=true;
   }
   if(spur){spur.checked=false;spur.onchange=()=>{useSpur(spur.checked);stage.focus({preventScroll:true});};}
+  // Protect the actor before the first street pass, including direct entry.
+  avatar.root.userData.metroActor=true;
   scene.add(avatar.root);
   function sample(d){
     d=clamp(d,0,total);let lo=0,hi=points.length-1;
@@ -827,7 +829,7 @@ export function mountPreview(data,route,sectionId){
     if(visit)el('preview-access').textContent=visit.advice(value);
     if(mode===value)return;
     avatar.dispose();mode=value;access.hidden=!['wheelchair','cane'].includes(mode);
-    avatar=routeActor(mode);scene.add(avatar.root);avatar.root.traverse(o=>{if(o.isMesh)o.castShadow=quality.value==='on';});dirty=true;
+    avatar=routeActor(mode);avatar.root.userData.metroActor=true;scene.add(avatar.root);avatar.root.traverse(o=>{if(o.isMesh)o.castShadow=quality.value==='on';});dirty=true;
   }
   el('preview-mode').onchange=e=>{
     if(leadIn&&!trip)leadIn=null;
@@ -1156,7 +1158,7 @@ export function mountPreview(data,route,sectionId){
   if(!nearbyScene){
     try{
       const {connection,stationReturn}=await import('./metro-plan.js?v=kai27k');
-      const {metroController}=await import('./metro-visit.js?v=ride29g');
+      const {metroController}=await import('./metro-visit.js?v=ride29k');
       if(!active)return;
       // Measure proximity on this traversal of the recorded route, not
       // across a road. A detour walks back over the same GPX bends and

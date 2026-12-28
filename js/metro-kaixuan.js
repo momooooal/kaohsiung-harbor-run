@@ -3,13 +3,14 @@
 // with the multi-exit navigator. s increases from exit 3 towards exit 1,
 // r to the right while entering. The plan is schematic, not a survey.
 // KRTC R6-406(1110815), original walk 68fdfe2f, times below.
+import {kaixuanAxis} from './metro-flight.js?v=ride29k';
 import {stationWorld,exitOneLocal} from '../data/r6-public-walk.js';
 import {kaixuanFlights} from './r6-treads.js?v=kai27k';
 import {r6PublicFoyer} from './r6-station-scene.js?v=kai27k';
 
 const PI=Math.PI,white=0xf3f0ea,steel=0xc2c2c0,black=0x29282a,grey=0x888a8d;
 const marble=0x363537,silver=0xe2e3e3,light=0xfcffff;
-export function kaixuanFit({plan,THREE,staticGroup,solid,canvas,sign,cube,round,materials,geometries,gates,service}){
+export function kaixuanFit({plan,THREE,staticGroup,motors,solid,canvas,sign,cube,round,materials,geometries,gates,service}){
   const B1=plan.nodes.base3.y,H=3.48;
   const a=stationWorld(0,0),b=stationWorld(1,0),yaw=-Math.atan2(b.z-a.z,b.x-a.x);
   const group=new THREE.Group();
@@ -779,10 +780,13 @@ export function kaixuanFit({plan,THREE,staticGroup,solid,canvas,sign,cube,round,
       bar(upper.s,r,upper.y+.418,foot.s,r,foot.y+.418,1.025,steel,cube,.104);
       bar(upper.s,r,upper.y+.969,foot.s,r,foot.y+.969,.085,black);
     }
-    for(let i=1;i<esc.length;i++)for(let j=0;j<62;j++){
-      const run=(foot.s-upper.s)/62,s=upper.s+(j+.5)*run,r=(esc[i]+esc[i-1])/2;
-      block(s,r,escalatorY(s)-.101,run+.004,esc[i]-esc[i-1]-.08,.20,grey);
-      block(s+run*.41,r,escalatorY(s)+.002,.021,esc[i]-esc[i-1]-.10,.007,0xe5bd54);
+    const start=kaixuanAxis(n,foot.s,0,0),finish=kaixuanAxis(n,upper.s,0,0);
+    for(let i=1;i<esc.length;i++){
+      const r=(esc[i]+esc[i-1])/2;
+      motors.add({at:(x,t,h)=>kaixuanAxis(n,foot.s-t,r+x,h),
+        angle:Math.atan2(finish.x-start.x,finish.z-start.z),
+        height:t=>escalatorY(foot.s-t),length:foot.s-upper.s,
+        rail:.969,width:esc[i]-esc[i-1]-.103,sign:i===esc.length-1?1:-1});
     }
     // Keep a continuous soffit at both changes of gradient.
     const lower=6.4+(3.73-B1-H)/.373;

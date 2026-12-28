@@ -1,10 +1,10 @@
 import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=kai27k';
-import {navigator,stepFree,floorName} from './metro-motion.js?v=ride29g';
-import {buildRoom} from './metro-room.js?v=ride29g';
-import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=ride29g';
-import {liftModels} from './metro-lifts.js?v=ride29g';
+import {navigator,stepFree,floorName} from './metro-motion.js?v=ride29k';
+import {buildRoom} from './metro-room.js?v=ride29k';
+import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=ride29k';
+import {liftModels} from './metro-lifts.js?v=ride29k';
 import {restingContactY} from './route-actor.js?v=r9-3';
-import {streetOpening} from './metro-mouth.js?v=ride29g';
+import {streetOpening} from './metro-mouth.js?v=ride29k';
 import {MODES} from './explore.js';
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -310,7 +310,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
         hint=tip.bank?'這裡可以寄放物品':'需要找廁所嗎？';button='帶我過去';
       }else tip=null;
     }else tip=null;
-    if(walk.phase)hint=walk.phase==='leave'?'跨出電扶梯':walk.phase==='level'?'即將抵達，請準備離梯':'電扶梯上行・站穩即可，無須按住前進';
+    if(walk.phase)hint=walk.phase==='leave'?'跨出電扶梯':walk.phase==='level'?'即將抵達，請準備離梯':(e?.motor===-1?'電扶梯下行':'電扶梯上行')+'・站穩即可，無須按住前進';
     if(walk.message)hint=walk.message;
     if(n?.type==='lift'&&here&&!walk.free&&!c){
       const car=walk.cars[n.lift];
@@ -342,7 +342,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     expose(plan,p,walk);
     building.update(walk.cars,walk.gate,building.room,p,walk.belt);
     standby.update(building.room);
-    player=avatar.root;player.userData.metroActor=true;
+    player=avatar.root;
     if(player.parent!==scene)scene.add(player);
     const target=walk.heading;
     if(heading==null)heading=target;
