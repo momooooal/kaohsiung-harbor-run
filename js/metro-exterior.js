@@ -2,6 +2,8 @@
 // Partition only the opaque stair / elevator stand-ins. These stay intact
 // when the independent public concourse isn't loaded, including legacy tours.
 export function setMetroReplacement(scene,code,active){
+  if(active)scene.userData.connectedMetro=code;
+  else delete scene.userData.connectedMetro;
   scene.traverse(o=>{
     if(o.userData.metroPlaceholder===code){
       // Some legacy tours already hide the low-detail elevator when the
@@ -20,6 +22,7 @@ export function setMetroReplacement(scene,code,active){
 
 export function metroExterior(plan,THREE){
   const group=new THREE.Group();
+  group.userData.metroShell=true;
   group.name=plan.code+' station forecourt';
   const entry=new THREE.Group();
   entry.userData.metroThreshold=plan.code;
@@ -103,33 +106,7 @@ export function metroExterior(plan,THREE){
         bar([side,y+.54,-1.96],[side,y+.54,-3.23],.054,steel);
       }
     }
-    // Recessed descent behind the approach steps. The real walk hands
-    // over to the concourse renderer on the upper landing.
-    if(plan.code!=='R9')descent(frame,w,top,n*rise,plan.code==='R13'?.96:.21);
-  }
-  function descent({box,bar,label},w,top,h,divider=.21){
-    for(let i=0;i<9;i++)box(group,0,h-.074-i*.101,-top-.17-i*.34,w-.5,.155,.335,i%2?coal:0x545955);
-    if(plan.code==='R13'){
-      // Open-sided pavilion: sightlines across the escalators stay open.
-      box(group,0,.28,-7.1,w-.42,.66,.15,0x3f4d4f);
-      for(const s of [-1,1]){
-        box(group,s*2.57,1.45,-6.48,.086,2.48,.087,steel);
-        box(group,s*2.57,.79,-8,.07,1.53,3.15,0x738986);
-      }
-    }else{
-      box(group,0,.77,-6.67,w-.2,1.96,.11,0x283338);
-      for(const y of [1.34,1.44,1.54])box(group,0,y,-6.598,w-.3,.024,.05,0x596669);
-      for(const d of [4.65,5.98])box(group,0,2.91,-d,w-.7,.059,.128,0xfbf4da);
-    }
-    box(group,0,2.39,-6.48,w-.58,.41,.14,0x22363c);
-    label(group,0,2.39,-6.393,1.86,.38,c=>{
-      c.fillStyle='#e8f1f3';c.font='bold 110px sans-serif';c.textAlign='center';
-      c.fillText('↓ B1  穿堂層',384,122);
-    });
-    for(const side of [w/2-.53,divider,-w/2+.53]){
-      bar([side,h+.84,-top],[side,.65,-6.5],.09,0x292d31);
-      box(group,side,.61,-4.82,.118,.66,3.12,0x758784,-.27);
-    }
+    // Stop at the landing. buildRoom owns the whole descent in both views.
   }
   function sanduo(frame,id,w,len){
     const {box,oval,label}=frame;
@@ -146,17 +123,11 @@ export function metroExterior(plan,THREE){
       box(group,0,4.01,.33,7.85,.12,1.67,0x8db9b5);
       for(let i=-3;i<=3;i++)box(group,i*1.12,3.95,.33,.073,.21,1.78,steel);
       box(group,0,3.9,-4.4,w,.23,7.9,steel);
-      box(group,0,1.73,-6.4,w,4.13,.16,0x324044);
-      box(group,0,-.068,-3.2,w,.115,6.4,0xb7b8ac);
       label(group,0,3.33,-.201,3.74,.763,nameplate(id));
       return;
     }
     // Entrance 2 already has its own surveyed steps and landing.
-    if(id==='2'){
-      const {count,rise,top}=plan.info[id].risers;
-      descent(frame,w,top,count*rise);
-      return;
-    }
+    if(id==='2')return;
     portalStairs(frame,w,false,plan.info[id].risers);
     const start=2.68;
     for(const side of [-1,1]){
@@ -255,8 +226,6 @@ export function metroExterior(plan,THREE){
     box(entry,0,.009,.18,w-.27,.017,.29,0xd0ae64);
     for(let i=-Math.floor(w*4)+2;i<=Math.floor(w*4)-2;i++)
       for(const z of [.12,.24])box(entry,i*.125,.022,z,.055,.017,.058,0xfbdb86);
-    // Open landings retain the street-side geometry while the stair model
-    // takes over inside. The stair hall is a separate render pass.
     if(plan.code==='R13'&&id==='4'){
       // Existing ribbed canopy and curved station sign are in the park.
       // Add the short approach and pair of moving-stair handrails beneath it.
@@ -265,33 +234,8 @@ export function metroExterior(plan,THREE){
       frame.bar([-1.23,.92,-.08],[-1.23,1.4,-1.65],.066,steel);
       frame.bar([-1.23,1.4,-1.65],[-1.23,1.4,-2.27],.066,steel);
       frame.bar([-1.23,.49,-2.27],[-1.23,1.4,-2.27],.055,steel);
-      for(const r of [1.84,2.88]){
-        frame.bar([r,1.38,-4.05],[r,.64,-6.5],.095,coal);
-        box(group,r,.635,-5.23,.13,.73,2.51,steel,-.28);
-      }
       for(const r of [-3.26,3.26])box(group,r,.77,-6.84,.12,1.59,7.03,0x78918f);
       continue;
-    }
-    if(['R13','R6','R7'].includes(plan.code)){
-      box(entry,0,-.062,-2.03,w,.104,4.11,0x716b64);
-      for(let i=0;i<11;i++){
-        const d=-.17-i*.34;
-        box(entry,0,-.01,d,w,.032,.31,i<3?0xa39883:i<6?0x696658:0x454949);
-        box(entry,0,.007,d+.147,w,.01,.022,i%3?0x938d7a:0xd9c687);
-      }
-      const r=w/2-.15;
-      for(const s of [-1,1]){
-        box(entry,s*r,.56,-1.72,.071,.79,3.48,steel,.05);
-        box(entry,s*r,.99,-1.72,.095,.09,3.48,coal,.05);
-        box(entry,s*r,1.05,-.1,.11,.108,.33,steel);
-      }
-      box(entry,0,1.41,-3.68,w,3.12,.06,0x263541);
-      label(entry,0,1.89,-3.638,Math.min(w-.6,2.48),.49,c=>{
-        c.fillStyle='#16272e';c.fillRect(0,0,768,160);
-        c.font='bold 91px sans-serif';c.fillStyle='#f7f5e6';c.textAlign='center';
-        c.fillText('↓  B1   穿堂層',384,114);
-      });
-      for(let i=0;i<3;i++)box(entry,0,2.49,-.49-.81*i,w*.48,.056,.107,0xfff5db);
     }
   }
   for(const [key,l] of Object.entries(plan.lifts)){

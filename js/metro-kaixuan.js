@@ -844,35 +844,8 @@ export function kaixuanFit({plan,THREE,staticGroup,solid,canvas,sign,cube,round,
     if(f.b.type==='locker')service(f,local);
     return true;
   }
-  // Near a street entrance the controller draws the city, clears depth
-  // and draws the station over it. Retain the city's colour everywhere
-  // except the two real stair openings. This keeps the B1 walls, platform
-  // and lift doors underground when a visitor turns towards the street.
-  const surface=new THREE.Group();
-  surface.name='R6 街面遮蔽';surface.visible=false;surface.renderOrder=-2000;
-  group.add(surface);
-  const ground=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:true});
-  const plane=new THREE.PlaneGeometry(1,1);
-  materials.add(ground);geometries.add(plane);
-  function mask(s,t,r,z){
-    const cover=new THREE.Mesh(plane,ground);
-    cover.rotation.x=-PI/2;
-    cover.position.set((s+t)/2,.169-B1,(r+z)/2);
-    cover.scale.set(t-s,z-r,1);cover.renderOrder=-2000;
-    surface.add(cover);
-  }
-  const lip1=exitOneLocal.s+9.6;
-  // The first steps rise above the pavement before the descent.
-  const left3=-9.7+kaixuanFlights[3][2].s,right1=lip1-kaixuanFlights[1][2].s;
-  mask(-180,left3,-140,140);
-  mask(left3,16.55,-140,-3.74);mask(left3,16.55,3.74,140);
-  mask(16.55,167.38,-140,140);
-  mask(167.38,right1,-140,exitOneLocal.r-3.74);
-  mask(167.38,right1,exitOneLocal.r+3.74,140);
-  mask(right1,330,-140,140);
   return {
     hall,
-    stairs:f=>f.e.exit?f.e.exit!==2:paidStairs(f),
-    setStreet:visible=>{surface.visible=visible;}
+    stairs:f=>f.e.exit?f.e.exit!==2:paidStairs(f)
   };
 }

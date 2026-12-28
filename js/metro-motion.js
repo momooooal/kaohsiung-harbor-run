@@ -1,4 +1,5 @@
-import {shihjiaStairPose,shihjiaApronPose} from './r7-entrance.js?v=shih28k';
+import {shihjiaStairPose,shihjiaApronPose} from './r7-entrance.js?v=ride29g';
+import {local as shihjiaLocal,comb,lower,base,pitch as shihjiaPitch} from '../data/r7-concourse.js';
 import {stairPose} from './r9-stair-pose.js';
 import {landing,inclineLength,treadY} from '../data/r9-concourse.js?v=r9-7';
 import {level,floors} from './metro-plan.js?v=kai27k';
@@ -53,8 +54,13 @@ export function navigator(plan,start,mode){
   // Synchronise the tread at the lower comb, then carry the rider even
   // after keyup. The horizontal run includes the level exit plate.
   let belt=0;
-  const rider=()=>e?.garden&&e.upOnly;
-  const phase=()=>!rider()?'':t/e.length*landing<.91?'board':
+  const r7=()=>e?.shihjia&&e.ascending;
+  const r7S=()=>shihjiaLocal(point())[1];
+  const rider=()=>e?.garden&&e.upOnly||r7()&&r7S()<=base;
+
+  const phase=()=>!rider()?'':r7()?
+    (r7S()>lower?'board':r7S()>comb?'ride':r7S()>comb-.76?'level':'leave'):
+    t/e.length*landing<.91?'board':
     t/e.length*landing<inclineLength-.91?'ride':t/e.length*landing<inclineLength?'level':'leave';
   let gate=null,action,arrived=false,travel=0,message='',hold=false;
   const point=()=>at?{x:at.x,y:at.y,z:at.z}:pose(e,t,side);
@@ -182,8 +188,9 @@ export function navigator(plan,start,mode){
     let next=clamp(t+v*dt*(e.upOnly||e.ascending?.95:e.kind==='stair'?Math.min(2.7,speed):speed),0,e.length);
     if(rider()){
       const leaving=phase()==='leave';
-      next=Math.min(e.length,t+dt*(leaving?1.38:.62)*e.length/landing);
-      belt=leaving?belt+dt*.62:next*landing/e.length;
+      const span=r7()?shihjiaLocal(e.a)[1]-shihjiaLocal(e.b)[1]:landing;
+      next=Math.min(e.length,t+dt*(leaving?1.38:.62)*e.length/span);
+      belt=leaving?belt+dt*.62:r7()?comb-shihjiaLocal(pose(e,next))[1]+shihjiaPitch*80:next*landing/e.length;
     }
     if(e.kind==='gate'&&gate!==e){
       // A running frame can step over the entire 0.82–0.69 m prompt

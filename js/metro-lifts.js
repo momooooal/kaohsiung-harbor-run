@@ -34,6 +34,18 @@ export function liftModels(THREE,room,cars){
       for(let i=0;i<4;i++)box(car,1.17*s,1.53-i*.16,.64,.04,.09,.21,i===2?0xfbba37:white);
       box(shaft,1.52*s,(c.upper+c.lower+3.15)/2,0,.14,c.upper-c.lower+3.2,2.68,jamb);
     }
+    // Cabin leaves travel with the car. Landing leaves only slide on
+    // their own floor. A through-car never opens both ends together.
+    for(const face of (c.through?[1,-1]:[1]))for(const s of [-1,1]){
+      const leaf=new THREE.Group();
+      car.add(leaf);leaf.position.set(s*.41,1.19,face*1.127);
+      box(leaf,0,0,0,.82,2.38,.048,steel);
+      box(leaf,-s*.388,0,-face*.026,.031,2.38,.007,jamb);
+      box(leaf,0,.23,-face*.028,.31,1.16,.01,0x657782);
+      box(leaf,0,.23,-face*.035,.256,1.106,.01,0x304357);
+      box(leaf,0,-.76,-face*.028,.815,.058,.009,bronze);
+      doors.push({leaf,s,face});
+    }
     if(c.through){
       // R7 exit 3: north landing outdoors, south at B1. A closed shaft
       // remains behind the car at both stops and on both sides in transit.
@@ -73,7 +85,10 @@ export function liftModels(THREE,room,cars){
     if(group.parent!==world)world.add(group);
     for(const {car,c,doors} of parts){
       car.position.y=c.y;
-      for(const {leaf,height,s} of doors)leaf.position.x=s*(.41+(c.y===height?c.open:0)*.82);
+      for(const {leaf,height,s,face} of doors){
+        const aligned=face?(!c.through||face===(c.y===c.upper?1:-1)):c.y===height;
+        leaf.position.x=s*(.41+(aligned?c.open:0)*.82);
+      }
     }
   },dispose(){
     group.parent?.remove(group);geometry.dispose();for(const m of mats.values())m.dispose();

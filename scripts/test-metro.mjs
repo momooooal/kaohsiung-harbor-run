@@ -222,19 +222,33 @@ for(const code of Object.keys(stations)){
   const plan=makePlan('R9'),open=streetOpening([plan]);
   const mat={onBeforeCompile(){},customProgramCacheKey:()=>''};
   const street={isMesh:true,visible:true,material:mat,children:[],userData:{}};
-  const scene={children:[street],userData:{}};
+  const paving={...mat};
+  const cover={...street,material:paving,geometry:{type:'PlaneGeometry'},position:{y:-.185}};
+  const tower={...cover,material:{...mat},position:{y:5}};
+  const city={isScene:true,children:[cover,tower],userData:{}};
+  const scene={children:[street,city],userData:{}};
   open.open(scene,plan.nodes.street1,plan.code);
   const shader={uniforms:{},vertexShader:'#include <project_vertex>',fragmentShader:'#include <clipping_planes_fragment>'};
   mat.onBeforeCompile(shader);
   assert.equal(shader.uniforms.openStation.value,1);
   assert(shader.fragmentShader.includes('discard'));
   assert.equal(mat.depthTest,undefined);
+  assert(paving.customProgramCacheKey().includes('/well/'));
+  assert.equal(tower.material.customProgramCacheKey(),'');
+  const {setMetroReplacement}=await import('../js/metro-exterior.js');
+  const old={userData:{metroPlaceholder:'R6'},visible:true};
+  const shell={userData:{},traverse(fn){fn(old);}};
+  setMetroReplacement(shell,'R6',true);
+  assert(!old.visible&&shell.userData.connectedMetro==='R6');
+  setMetroReplacement(shell,'R6',false);
+  assert(old.visible&&!shell.userData.connectedMetro);
   open.close();assert.equal(shader.uniforms.openStation.value,0);
   for(const code of Object.keys(stations)){
     const station=makePlan(code);
     for(const e of station.edges.filter(e=>e.exit&&e.kind==='stair'&&e.b.type==='exit'&&!e.garden)){
-      const well=mouths(station).find(w=>w.x===e.b.x&&w.z===e.b.z);
-      assert(well&&well.r>1&&well.r<=e.width/2&&well.depth>3&&well.depth<e.length);
+      const porch=e.shihjia?1.05:e.stairHeight?(e.exit===3?3.16:2.84):0;
+      const well=mouths(station).find(w=>Math.hypot(w.x-e.b.x-porch*w.u,w.z-e.b.z-porch*w.v)<.1);
+      assert(well&&well.r>1&&well.r<=(e.stairHeight?3.74:e.width/2)&&well.depth>3&&well.depth<e.length,code+' '+e.b.id);
       assert(Math.abs(well.u**2+well.v**2-1)<1e-5);
     }
   }

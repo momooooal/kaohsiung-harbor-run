@@ -1,10 +1,10 @@
 import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=kai27k';
-import {navigator,stepFree,floorName} from './metro-motion.js?v=ride29c';
-import {buildRoom} from './metro-room.js?v=ride29c';
-import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=ride29c';
-import {liftModels} from './metro-lifts.js?v=park27i';
+import {navigator,stepFree,floorName} from './metro-motion.js?v=ride29g';
+import {buildRoom} from './metro-room.js?v=ride29g';
+import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=ride29g';
+import {liftModels} from './metro-lifts.js?v=ride29g';
 import {restingContactY} from './route-actor.js?v=r9-3';
-import {streetOpening} from './metro-mouth.js?v=ride29c';
+import {streetOpening} from './metro-mouth.js?v=ride29g';
 import {MODES} from './explore.js';
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -78,7 +78,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   const output=el('preview-position'),access=el('preview-access'),entry=el('metro-entry'),target=el('metro-target');
   const near=panel.querySelector('.metro-near'),pick=panel.querySelector('.metro-pick'),action=el('metro-act');
   let tip;const offered=new Set();
-  let walk,plan,room,lift,player,heading,elapsed=0,step=0,lastInfo='',nearby,returnTarget;
+  let walk,plan,player,heading,elapsed=0,step=0,lastInfo='',nearby,returnTarget;
   const exteriors=plans.map(p=>{
     const ext=metroExterior(p,THREE);scene.add(ext.group);
     return ext;
@@ -88,7 +88,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   const controls=['preview-mode','preview-travel','preview-guides','preview-stop','preview-reset','o1-start','preview-spur'].map(el).concat(lookup).filter(Boolean);
   // One shell per station, shared by street, service picker and direct
   // visits. Keep it mounted across the threshold, including the lift.
-  const windows=new Set(['R9']),opening=streetOpening(plans.filter(p=>windows.has(p.code)));
+  const opening=streetOpening(plans);
   let shellPlan,building,standby,clock=0;
   function release(){
     if(!building)return;
@@ -98,11 +98,11 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     standby.dispose();building.dispose();building=shellPlan=standby=null;
   }
   function expose(base,p,nav){
-    if(!windows.has(base.code))return;
     const fresh=shellPlan?.code!==base.code;
     if(fresh){
       release();shellPlan=base;building=buildRoom(base,THREE);
       building.room.children.filter(o=>o.isLight).forEach(l=>l.visible=false);
+      building.room.userData.metroShell=true;
       scene.add(building.room);
       standby=liftModels(THREE,building.room,nav.cars);
     }
@@ -116,7 +116,6 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   function stop(){
     if(!walk)return;
     if(player){scene.add(player);player.visible=true;}
-    if(room!==building){lift.dispose();room.dispose();setMetroReplacement(scene,plan.code,false);}
     panel.hidden=near.hidden=true;panel.firstElementChild.hidden=false;pick.hidden=hud.hidden=details.hidden=true;stage.classList.remove('in-metro');
     controls.forEach(b=>b.disabled=disabledBefore.get(b));
     for(const k of ['station','metroAt','metroGoal','metroStep','metroMeters','level','metroPose'])delete output.dataset[k];
@@ -215,13 +214,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     const start=fromRoad?returnTarget:entrance(plan,n,wheel);
     offered.clear();tip=null;
     walk=navigator(plan,start,modeOf());
-    if(windows.has(code)){
-      street(walk.point());expose(plan,walk.point(),walk);
-      room=building;lift=standby;
-    }else{
-      release();room=buildRoom(plan,THREE);lift=liftModels(THREE,room.room,walk.cars);
-      setMetroReplacement(scene,code,true);
-    }
+    street(walk.point());expose(plan,walk.point(),walk);
     panel.hidden=false;panel.firstElementChild.hidden=true;pick.hidden=hud.hidden=false;stage.classList.add('in-metro');
     controls.forEach(b=>{disabledBefore.set(b,b.disabled);b.disabled=true;});
     output.dataset.station=code;mini.canvas.setAttribute('aria-label',plan.name+'站當層動線');
@@ -259,8 +252,8 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   function update(p,mode,hidden,dt=0){
     if(walk)return;
     clock+=dt;
-    const local=plans.find(base=>windows.has(base.code)&&Object.keys(base.info).some(n=>
-      dist(p,base.nodes['out'+n])<(shellPlan?.code===base.code?125:95)));
+    const local=plans.find(base=>Object.keys(base.info).some(n=>
+      dist(p,base.nodes['out'+n])<(shellPlan?.code===base.code?180:145)));
     if(local){
       expose(local,p,shellPlan?.code===local.code?building.nav:navigator(local,'street1','walk'));
       building.update(building.nav.cars,false,building.room,p,clock*.62);standby.update(building.room);
@@ -324,7 +317,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
       hint='已到達 '+label(id,plan);
       button=car.y===n.y&&car.open===1?'引導進入電梯':'呼叫電梯';
     }
-    if(e?.kind==='stair'&&!here)hint=(e.escalator==='only'||e.shihjia&&e.ascending?'電扶梯':'樓梯')+'・'+hint;
+    if(e?.kind==='stair'&&!here&&!walk.phase)hint=(e.escalator==='only'||e.shihjia&&e.ascending?'電扶梯':'樓梯')+'・'+hint;
     const key=[name,hint,button,id,walk.free].join('/');
     if(lastInfo===key)return;lastInfo=key;
     hud.firstElementChild.textContent=name;hud.children[1].textContent=hint;
@@ -343,34 +336,21 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     elapsed+=dt;let delta=0;
     while(dt>0){const h=Math.min(.035,dt);delta+=walk.move(h,input,turn);dt-=h;}
     const p=walk.point(),e=walk.step;
-    const connected=building===room;
-    const outdoor=level(p.y)===0&&e?.kind!=='stair'&&e?.kind!=='lift';
-    // R9's garden is open to the sky. Near its lip draw the park first,
-    // then its actual sunken stair court (and the player) above the city's
-    // continuous terrain. Leave the road and park meshes intact elsewhere.
-    const rim=plan.nodes.out1;
-    const openShihjia=plan.code==='R7'&&p.y>-.8&&
-      (e?.shihjia||e?.shihjiaApron||outdoor&&Math.hypot(p.x-rim.x,p.z-rim.z)<4.1);
-    const openKaixuan=plan.code==='R6'&&p.y>-1.8&&(
-      e?.stairHeight||outdoor&&[1,3].some(n=>
-        walk.at===plan.nodes['out'+n]||walk.at===plan.nodes['street'+n]||
-        e?.kind==='street'&&e.a===plan.nodes['out'+n]));
-    const garden=openKaixuan||openShihjia||plan.code==='R9'&&p.y>-3&&
-      (e?.garden||outdoor&&Math.hypot(p.x-rim.x,p.z-rim.z)<7);
-    const world=connected||outdoor&&!garden?scene:room.room;
-    if(connected||outdoor||garden)street(new THREE.Vector3(p.x,p.y,p.z));
-    if(connected)expose(plan,p,walk);
-    const host=connected?room.room:garden?scene:world;
-    room.update(walk.cars,walk.gate,host,p,walk.belt);lift.update(host);
+    // A single depth buffer and the same upper landing on either side of
+    // the threshold. The camera, car and walker all remain in world space.
+    street(new THREE.Vector3(p.x,p.y,p.z));
+    expose(plan,p,walk);
+    building.update(walk.cars,walk.gate,building.room,p,walk.belt);
+    standby.update(building.room);
     player=avatar.root;player.userData.metroActor=true;
-    if(player.parent!==world)world.add(player);
+    if(player.parent!==scene)scene.add(player);
     const target=walk.heading;
     if(heading==null)heading=target;
     const diff=target-heading;
     heading+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-Math.max(0,elapsed-step)*10));step=elapsed;
     player.position.set(p.x,p.y-restingContactY(mode),p.z);
     player.rotation.y=heading+Math.PI;
-    const stepping=delta>.00001&&(!walk.phase||walk.phase==='leave')&&!e?.ascending;
+    const stepping=delta>.00001&&(!walk.phase||walk.phase==='leave');
     const feet=p.stair?.foot?side=>{
       const contact=p.stair.foot(side,stepping);
       return {height:contact.h-p.stair.h,z:(p.s-contact.s)*Math.cos(heading-Math.atan2(e.b.x-e.a.x,e.b.z-e.a.z))};
@@ -400,17 +380,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
       }
     }
     drawMini(mini,plan,walk,p,yaw);show(p,mode);
-    if(!connected&&garden&&camera.position.y>.18){
-      const background=world.background,clear=renderer.autoClear,visible=room.staticGroup.visible;
-      try{
-        renderer.render(scene,camera);
-        if(!openKaixuan)room.staticGroup.visible=false;
-        world.background=null;renderer.autoClear=false;
-        renderer.clearDepth();renderer.render(world,camera);
-      }finally{
-        renderer.autoClear=clear;world.background=background;room.staticGroup.visible=visible;
-      }
-    }else renderer.render(world,camera);
+    renderer.render(scene,camera);
   }
   const direct=/^metro-(r\d+)-(\d)$/.exec(sectionId||'');
   return {get active(){return !!walk;},get choosing(){return picker.open;},start,update,render,stop,plans,stationChoice,

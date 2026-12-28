@@ -63,6 +63,7 @@ export function stationVisit({scene,portals,streetPose,updateStreet,finish,mini,
   }
   function begin(portal,at,lateral) {
     geometry??=createR6StationScene(scene);
+    geometry.group.userData.metroPlaceholder='R6';
     entry=portal;streetStart=at;sideAtStart=lateral;lead=Math.abs(portal.at-at);
     travel=-lead;side=0;direction=1;heading=null;eyeLevel=null;gait=0;
     mini.canvas.setAttribute('aria-label','凱旋站公共通道、廁所與所在位置');
@@ -144,8 +145,14 @@ export function stationVisit({scene,portals,streetPose,updateStreet,finish,mini,
   }
   const doors=[plan[0],plan.at(-1)];
   function updateStreetModel(p){
+    // The film walk uses its own vertical datum. Keep it available for
+    // that tour but never render its ceiling inside the multi-exit hall.
+    if(scene.userData.connectedMetro==='R6')return;
     const gap=Math.min(...doors.map(q=>Math.hypot(p.x-q.x,p.z-q.z)));
-    if(!geometry&&gap<105)geometry=createR6StationScene(scene);
+    if(!geometry&&gap<105){
+      geometry=createR6StationScene(scene);
+      geometry.group.userData.metroPlaceholder='R6';
+    }
     else if(geometry&&gap>150&&!entry)dispose();
   }
   return {portals,nearest,begin,render,stop,dispose,updateStreetModel,get instruction(){return instruction;},get active(){return Boolean(entry);}};

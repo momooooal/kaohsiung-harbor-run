@@ -167,12 +167,12 @@ export function mountPreview(data,route,sectionId){
       const run=await import('./recorded-harbor.js?v=whales20');
       recordedLane=run.recordedLane;
       [stationModule,shihjiaModule,o1,exterior,recording]=await Promise.all([
-      import('./r6-station-visit.js?v=kai27k'),import('./r7-visit.js?v=shih28k'),import('./o1-visit.js'),import('./o1-outside.js'),run.recordedRun()
+      import('./r6-station-visit.js?v=ride29g'),import('./r7-visit.js?v=shih28k'),import('./o1-visit.js'),import('./o1-outside.js'),run.recordedRun()
       ]);
     }
     if(home==='central-52'){
       const [station,bay,river,shopping,park,waterfront,avenue]=await Promise.all([
-        import('./r9-visit.js?v=ride29c'),
+        import('./r9-visit.js?v=ride29g'),
         import('./central-bay-detail.js?v=central27a'),
         import('./central-river-detail.js?v=central27b'),
         import('./central-shopping-detail.js?v=central27a'),
@@ -1156,7 +1156,7 @@ export function mountPreview(data,route,sectionId){
   if(!nearbyScene){
     try{
       const {connection,stationReturn}=await import('./metro-plan.js?v=kai27k');
-      const {metroController}=await import('./metro-visit.js?v=ride29c');
+      const {metroController}=await import('./metro-visit.js?v=ride29g');
       if(!active)return;
       // Measure proximity on this traversal of the recorded route, not
       // across a road. A detour walks back over the same GPX bends and

@@ -19,8 +19,16 @@ export function shihjiaStairPose(e,u){
   const f=Math.max(0,Math.min(1,(s-base-.45)/(s0-base-.45)));
   const g=Math.max(0,Math.min(1,(lip-s)/(lip-s1)));
   const lane=e.ascending?upX:stairX;
-  const h=e.ascending?liftY(s):footing(s,top).h;
-  return world(lane+(x0-lane)*f+(x1-lane)*g,s,e.a.y+(h-floor)*(e.b.y-e.a.y)/(top-floor));
+  const stair=footing(s,top),h=e.ascending?liftY(s):stair.h;
+  const scale=(e.b.y-e.a.y)/(top-floor);
+  const p=world(lane+(x0-lane)*f+(x1-lane)*g,s,e.a.y+(h-floor)*scale);
+  if(!e.ascending&&stair.foot){
+    p.s=-s;p.stair={h:h*scale,foot(side,moving){
+      const t=stair.foot(side,moving);
+      return {s:-t.s,h:t.h*scale};
+    }};
+  }
+  return p;
 }
 
 // Street → four shallow granite treads → the upper platform.

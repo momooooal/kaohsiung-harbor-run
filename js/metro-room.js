@@ -1,8 +1,8 @@
-import {kaixuanFit} from './metro-kaixuan.js?v=kai28m';
-import {shihjiaRoom} from './metro-shihjia.js?v=shih28k';
-import {directions} from './metro-motion.js?v=ride29c';
+import {kaixuanFit} from './metro-kaixuan.js?v=ride29g';
+import {shihjiaRoom} from './metro-shihjia.js?v=ride29g';
+import {directions} from './metro-motion.js?v=ride29g';
 import {stationModel} from './r9-model.js?v=metro27b';
-import {canopy,exitCourt} from './r9-exit.js?v=ride29c';
+import {canopy,exitCourt} from './r9-exit.js?v=ride29g';
 import {upperSquare} from './r9-square.js?v=r9-7';
 import {concourse} from './r9-hall.js?v=park28d';
 import {passengerLift,liftApron} from './r9-lift.js?v=r9-7';
@@ -902,9 +902,9 @@ export function buildRoom(plan,THREE){
       }
     }
     for(const s of [-1,1]){
-      const count=Math.ceil((clearB-clearA)/.78),depth=(clearB-clearA)/count;
+      const count=Math.ceil(d/.78),depth=d/count;
       for(let i=0;i<count;i++){
-        const t=clearA+depth*(i+.5);
+        const t=depth*(i+.5);
         box(s*r,1.49,t,.147,4.28,depth+.006,F.wall);
         box(s*(r-.08),1.65,t,.024,3.15,.018,0xb4b5b3);
       }
@@ -914,14 +914,17 @@ export function buildRoom(plan,THREE){
 
     }
     const outdoor=b.type==='exit';
-    const end=outdoor?d*.78:d;
+    const end=outdoor?d-Math.min(d-1,d*(b.y+3.51)/rise)+.14:d;
     ramp(0,3.52,r*2,.17,0xcacbc5,0,end);
     for(let t=1.6;t<end-.25;t+=2.88){
       box(0,3.27,t,r*1.5,.106,.32,trim);
       box(0,3.206,t,r*1.45,.027,.23,0xfffef2,true);
     }
     if(outdoor){
-      if(code!=='R9')box(0,1.85,d+.95,r*2.6,4,.17,0xcde8f9,true);
+        // Terminate the well at the soffit. Cover the cut edge of the
+        // paving, leaving full headroom under the lintel and direction sign.
+        solid(at(0,end, .38-a.y),2*r,.99,.24,F.base,angle);
+        solid(at(0,end, .888-a.y),2*r+.13,.066,.33,steel,angle);
       if(code==='R7' || code==='R6'){
         for(const side of [-1,1]){
           const x=side*(r-.24);
@@ -963,8 +966,7 @@ export function buildRoom(plan,THREE){
     batch.frustumCulled=false;staticGroup.add(batch);
   }
   return {room,staticGroup,update(_lifts,gateOpen=false,world=room,pose,belt=0){
-    kai?.setStreet(world!==room);
-    shihjia?.update(gateOpen);
+    shihjia?.update(gateOpen,belt);
     if(updateGarden){
       const c=_lifts[1];
       readers(gateOpen);
