@@ -57,7 +57,8 @@ const lower=(p,y,h=1.95)=>p.box.min.y<y+h&&p.box.max.y>y+.08;
 const parts=snapshot(),fixed=parts.filter(p=>!p.id.endsWith('Wing'));
 const equipment=fixed.filter(p=>p.id&&p.box.max.y>.08&&p.box.min.y<3.5);
 for(const id of ['gate1','gate2','counter1','counter2','ticket1','ticket2','locker1','locker2','locker3',
-    'wc','shop1','shop2','wall','divider','bins','vending1','vending2','westLift','paidLift','aed','serviceDoors','display']){
+    'wc','shop1','shop2','wall','divider','bins','vending1','vending2','westLift','paidLift','aed','serviceDoors','display',
+    'atm','poster','staffDoors']){
   assert.ok(equipment.some(p=>p.id===id),'missing '+id);
 }
 for(const [i,p] of equipment.entries())for(let j=0;j<i;j++){
@@ -131,6 +132,19 @@ for(const key of [...stops,'liftLobby','paid','liftLower']){
 }
 for(const n of [1,2]){
   const id='gate'+n,[x,y,z]=N[id];
+  // Count the rendered scanner bodies and test both approaches of every
+  // lane up to the closed fins, including the non-guided lanes.
+  const posts=equipment.filter(p=>p.id===id&&Math.abs(p.c.y-.5)<.001&&Math.abs(p.w-.88)<.001)
+    .map(p=>p.c.z).sort((a,b)=>a-b);
+  assert.equal(posts.length,n===1?5:6);
+  const gaps=posts.slice(1).map((p,i)=>p-posts[i]);
+  assert.equal(gaps.filter(w=>w>1.4).length,1);
+  if(n===1)assert(gaps.at(-1)>1.4,'exit 1 wide gate must adjoin counter');
+  for(const [i,w] of gaps.entries()){
+    const mid=posts[i]+w/2;
+    if(w>1.4)assert(Math.abs(mid-z)<.001);
+    for(const s of [-1,1])clear([x+s*1.84,y,mid],[x+s*.5,y,mid],.36,parts,id+' side lane '+i);
+  }
   const ray=new THREE.Raycaster(pos([x-1,y+.91,z+.05]),new V(Math.cos(o1Yaw),0,-Math.sin(o1Yaw)),0,2);
   assert.equal(ray.intersectObject(model.group,true)[0]?.object.userData.o1Owner,id+'Wing');
   for(const sign of [-1,1]){
@@ -164,6 +178,7 @@ for(const n of [1,2]){
     assert.equal(reroute.gates.length,0);
   }
 }
+clear([63.47,0,-2.14],[63.47,0,-2.14],.75,parts,'ATM approach');
 for(const [k,car] of Object.entries(model.cars)){
   const endpoints=k==='west'?[['liftLobby','liftBase'],['liftApron','liftStreet']]:[['paid','liftPaid'],['liftLower','liftPlatform']];
   for(const [from,to] of endpoints){

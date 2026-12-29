@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import '../assets/three.min.js';
-import {o1Stops as stops,o1Path,o1Approach} from '../js/o1-path.js?v=dock1';
+import {o1Stops as stops,o1Path,o1Approach} from '../js/o1-path.js?v=dock2';
 import {o1Approaches,o1Transfer,o1Portals,o1LevelTransfer} from '../js/o1-outside.js?v=o1belt1';
-import {o1Local,o1World,o1TreadCount,o1Belts} from '../js/o1-layout.js?v=dock1';
-import {hamasenVisit,o1Footing} from '../js/o1-visit.js?v=dock1';
+import {o1Local,o1World,o1TreadCount,o1Belts,o1Faces,o1Yaw} from '../js/o1-layout.js?v=dock2';
+import {hamasenVisit,o1Footing} from '../js/o1-visit.js?v=dock2';
 import {stationEntrance} from '../js/station-entrance.js?v=orange31';
 import {restingContactY} from '../js/route-actor.js?v=r9-3';
 import {stationLockers} from '../data/station-lockers.js';
@@ -133,6 +133,91 @@ function walkTo(goal,mode='walk'){
   }
   assert.fail('did not reach '+goal+' at '+JSON.stringify(status.dataset));
 }
+function until(test,input=1){
+  for(let k=0;k<1500;k++){
+    const frame=tick(input);
+    if(test(status.dataset))return frame;
+  }
+  assert.fail('stalled '+JSON.stringify(status.dataset));
+}
+// Select a service on the road, then take over from automatic walking.
+const go=tools.querySelector('.o1-go');
+visitor.offer('run2',false);
+const nOptions=choose.options.length;
+assert(!tools.hidden&&visitor.enter.dataset.start==='run2'&&nOptions>15);
+visitor.offer('run2',false);assert.equal(choose.options.length,nOptions);
+const roadStart=world(stops.run2.xyz).add(new THREE.Vector3(.32,0,.2));
+visitor.enter.onclick=()=>visitor.begin(visitor.enter.dataset.start,{p:roadStart,heading:1.4,goal:visitor.enter.dataset.goal});
+select('wc');
+const street=tick(0);
+assert(street.foot.distanceTo(roadStart)<1e-7&&Math.abs(street.heading-1.4)<1e-7);
+assert.equal(status.dataset.metroGoal,'wc');
+go.onclick();const guided=tick(0);assert(guided.d>0);
+const manual=tick(-1);assert(manual.d<guided.d);
+assert.equal(go.textContent,'自動前進');
+go.onclick();tick(0);go.onclick();const idle=tick(0);
+assert.equal(tick(0).d,idle.d);
+go.onclick();visitor.turnBy(.1);assert.equal(tick(0).d,idle.d);
+visitor.stop();assert(tools.hidden&&!status.dataset.metroGate);
+visitor.offer('run1',false);assert.equal(visitor.enter.dataset.start,'run1');
+visitor.offer(null,true);assert(tools.hidden);
+for(const n of [1,2]){
+  const hall='hall'+n;
+  visitor.begin('run'+n);tick(0);
+  assert.equal(status.dataset.metroGoal,hall);
+  visitor.begin(hall,{goal:'paid'});
+  const route=o1Path(stops[hall],'paid'),[gate]=route.gates;
+  assert.equal(gate.n,n);
+  go.onclick();
+  const stopped=until(s=>s.metroAction==='gate',0);
+  assert.equal(status.dataset.metroPaid,'false');
+  assert.match(act.textContent,/進站/);assert(!act.hidden&&go.hidden);
+  assert(Math.abs(stopped.d-gate.start)<.01);
+  assert.deepEqual(tick(0,false,'walk',.44).foot,stopped.foot);
+  act.onclick();act.onclick();
+  assert.deepEqual(tick(0,false,'walk',.28).foot,stopped.foot);
+  until(s=>s.metroPaid==='true'&&!s.metroGate,0);
+  // Reversing requires confirmation at the opposite reader.
+  const reverse=until(s=>s.metroAction==='gate',-1);
+  assert.match(act.textContent,/出站/);
+  assert(Math.abs(reverse.d-gate.end)<.01);
+  assert(tick(1).d>reverse.d);assert(act.hidden);
+  until(s=>s.metroAction==='gate',-1);
+  act.onclick();
+  until(s=>s.metroPaid==='false'&&!s.metroGate,-1);
+  assert.equal(status.dataset.metroAction,'');
+  for(const id of ['counter'+n,'ticket'+n,'locker'+n,...(n===2?['locker3']:[])]){
+    const before=tick(0);select(id);
+    assert(tick(0).foot.distanceTo(before.foot)<1e-6);assert(details.hidden);
+    until(s=>s.stationAt===id);
+    for(let i=0;i<27;i++)tick(0);
+    assert(Math.cos(tick(0).heading-o1Yaw-o1Faces[id])>.999);
+    assert.equal(!details.hidden,id.startsWith('locker'));
+    if(!details.hidden){
+      const lines=details.querySelector('div').options;
+      assert(lines.length&&lines.every(row=>/公分.*小時.*元/.test(row.textContent)));
+      details.open=true;tick(0);assert(details.open);
+    }
+  }
+  visitor.stop();assert(details.hidden&&!details.open);
+}
+// A lift chosen as a destination can be called by walking visitors too.
+visitor.begin('liftLobby',{goal:'liftLobby'});tick(0);
+assert.equal(status.dataset.metroAction,'call');act.onclick();
+const atFloor=until(s=>s.metroAction==='floor',0);
+assert.match(act.textContent,/地面/);assert.deepEqual(tick(0).foot,atFloor.foot);
+act.onclick();
+until(s=>s.ridePhase==='west',0);
+select('run1');
+const landing=until(s=>!s.ridePhase,0);
+assert.equal(status.dataset.metroGoal,'run1');
+assert(landing.foot.distanceTo(world(stops.liftStreet.xyz))<1e-7);
+assert(tick(0).foot.distanceTo(landing.foot)<1e-7);
+visitor.stop();
+visitor.begin('paid',{goal:'liftLower'});
+assert(until(s=>s.metroAction==='call').d<.11);
+assert.equal(stairs.hidden,true);
+visitor.stop();
 for(const n of [1,2]){
   const start='run'+n,goal='hall'+n;
   const r=o1Path(stops[start],goal);
@@ -345,4 +430,4 @@ assert.equal(choose.value,'c14');
 assert.equal(choose.options.find(o=>o.value==='hall2').disabled,true);
 walkTo('c14','cane');walkTo('run2','cane');
 visitor.dispose();
-console.log('O1 passed 100 pairs each by stairs and escalators, four hands-free street belts, tread contact, both cameras, reversal, queued targets, lifts, platform, unpaid corridor, C14 and lockers.');
+console.log('O1 passed 100 pairs each by stairs and escalators, four hands-free street belts, tread contact, both cameras, reversal, queued targets, lift calls and floors, two-way fare checks, dock, counters, tickets, platform, unpaid corridor, C14 and locker fees.');

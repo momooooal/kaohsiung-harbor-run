@@ -1,4 +1,4 @@
-import {serviceOverlay} from './service-overlay.js?v=doors31';
+import {serviceOverlay} from './service-overlay.js?v=dock2';
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
@@ -103,7 +103,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
   closeButton.onclick = escBoard;
   // close fires asynchronously. Do not clear a movement key that was
   // already pressed after the player returned focus to the scene.
-  dialog.onclose = () => { if(!document.querySelector('.metro-chooser[open]')&&document.activeElement!==stage)focusStage(); };
+  dialog.onclose = () => { if(document.activeElement!==stage)focusStage(); };
   let nearby = [], signature = '', priorTip = '',currentMode,arrived=null;
   const mallPlan='https://www.dreammall.com.tw/files/FLOORGUIDE/202307_1F.png';
   const mallAccess='https://www.dreammall.com.tw/static/web/styles/img/service.webp';
@@ -111,7 +111,7 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     if (!viaLookup&&!overlay&&!nearby.includes(place)&&!(viewConcourse&&place.p.poiId==='r9')) return;
     const {p,resource,services,name} = place;
     const choice=stationChoice?.(p.poiId);
-    if(o1)o1.hidden=p.poiId!=='hamasen'||!!arrived;
+    if(o1)o1.hidden=p.poiId!=='hamasen'||!!arrived||!!choice;
     dialog.querySelector('h3').textContent = name;
     const entrance=resource.display?.entrance || p.address || '';
     const antai=place.walk?.id==='antai-wc',museum=place.walk?.id==='hakka';

@@ -1,11 +1,10 @@
-import {o1Stops,o1Path,o1Approach} from './o1-path.js?v=dock1';
-import {createO1Interior} from './o1-interior.js?v=dock1';
-import {o1Local,o1Yaw,o1TreadCount,o1Faces as faces} from './o1-layout.js?v=dock1';
+import {o1Stops,o1Path,o1Approach} from './o1-path.js?v=dock2';
+import {createO1Interior} from './o1-interior.js?v=dock2';
+import {o1Local,o1Yaw,o1TreadCount,o1Faces as faces} from './o1-layout.js?v=dock2';
 import {o1Portals,o1WestLift} from './o1-outside.js?v=o1belt1';
 import {streetOpening} from './metro-mouth.js?v=orange31';
 import {stationLockers,lockerSizes} from '../data/station-lockers.js';
 import {restingContactY} from './route-actor.js?v=r9-3';
-
 import {stationDock} from './station-dock.js?v=dock1';
 
 const destinations={
@@ -126,7 +125,7 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
   let offerKey,feeFor,pending,openGate,called,closing,returnTo,paid,stepOption;
   const cabins={west:{h:o1Local(o1Stops.liftStreet.xyz)[1],open:1},paid:{h:0,open:1}};
   function choices(start,accessible,road=false){
-    const options=groups.map(([name,ids])=>[name,ids.map(id=>{
+    const options=groups.map(([name,ids])=>[name,ids.filter(id=>!road||id!==start).map(id=>{
       const blocked=accessible&&!o1Path(o1Stops[start],id,true);
       const viaLift=road&&blocked&&start==='run2';
       const text=destinations[id]+(viaLift?'・繞至 1 號口':blocked?'・無階不通':'');
@@ -147,6 +146,7 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     if(offerKey===key)return;
     offerKey=key;enter.dataset.start=start;delete enter.dataset.goal;
     enter.hidden=false;choices(start,accessible,true);
+    enter.textContent=accessible?'從這裡搭電梯進站':'從這裡進站';
     dock.show('哈瑪星站・'+start.at(-1)+' 號出口');
     if(start==='run2'&&accessible)note.textContent='無階進站請沿跑線前往 1 號口電梯。';
   }
@@ -157,14 +157,15 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
   };
   function automate(on){
     auto=!!on&&d!==route.length;
+    if(auto)forwardSign=1;
     go.textContent=auto?'停止前進':d!==route.length?'自動前進':destinations[route.path[0].id]&&route.length?'原路返回':'回出發點';
   }
-  function plan(to,resume=false,leave=null,viaLift=false){
+  function plan(to,resume=false,leave=null){
     if(!destinations[to])return;
     if(ride||closing){
       queued={to,resume,leave};choose.value=to;return;
     }
-    const next=o1Path(where,to,stepFree||viaLift,useBelts);
+    const next=o1Path(where,to,stepFree||connects[where.id]===to,useBelts);
     if(!next){choose.value=route?.to??'';return;}
     route=next;choose.value=to;
     returnTo=leave;pending=null;called=null;feeFor=null;dock.fees();
@@ -248,7 +249,7 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     }else if(d===route.length&&connects[where.id]){
       // A lift chosen as a destination can continue straight to its other
       // floor. Use the shaft itself even when stairs would be preferred.
-      plan(connects[where.id],true,null,true);
+      plan(connects[where.id],true);
       callLift(route.rides[0],1);
     }
     focus();
@@ -328,6 +329,7 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     act.hidden=!actionId;
     if(title&&act.textContent!==title)act.textContent=title;
     go.hidden=!!actionId||!!closing||!!called&&!called.ready;
+    stairs.hidden=!stepOption||arrived;
     stairs.disabled=!!ride||arrived||!!pending||!!closing;
     const locker=arrived&&target.startsWith('locker')?target:null;
     if(feeFor!==locker){feeFor=locker;dock.fees(locker?lockerInfo(locker):[]);}
@@ -380,7 +382,10 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
   }
   function turnBy(angle){
     if(ride)rideLook+=angle;
-    else turnInput+=angle;
+    else{
+      if(auto)automate(false);
+      turnInput+=angle;
+    }
   }
   function tangent(at){
     const a=coord(route.sample(at-.45)),b=coord(route.sample(at+.45));
@@ -490,6 +495,18 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
       if(p.y>-.1){
         const street=obstruction(aim,aim.clone().addScaledVector(offset,gap));
         if(Number.isFinite(street))gap=Math.min(gap,Math.max(.04,street-.18));
+      }
+      // At the east street corner the shop wall can leave only a metre
+      // behind the walker. Raise the camera on the same clear side of that
+      // wall, re-checking the entire new ray including the station canopy.
+      if(gap<2.35&&p.y>-.1){
+        const high=offset.clone().multiplyScalar(gap);
+        high.y+=Math.min(1.65,(2.35-gap)*1.55);
+        const length=high.length(),street=obstruction(aim,aim.clone().add(high));
+        high.normalize();ray.set(aim,high);ray.far=length+.2;
+        const hit=ray.intersectObjects(model.cameraObstacles,false)[0];
+        const limit=Math.min(length,street-.18,(hit?.distance??Infinity)-.20);
+        if(limit>gap){offset.copy(high);gap=limit;}
       }
       boom=Math.min(gap,boom+dt*4.2);
       player.visible=boom>.62;

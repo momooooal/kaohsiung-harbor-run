@@ -1,4 +1,4 @@
-import {o1Nodes as N,o1World,o1Yaw,o1TreadCount,o1Belts} from './o1-layout.js?v=dock1';
+import {o1Nodes as N,o1World,o1Yaw,o1TreadCount,o1Belts} from './o1-layout.js?v=dock2';
 import {stationLockers} from '../data/station-lockers.js';
 
 // Public spaces only. The O1 station plan gives the gates, platform and exits;
@@ -10,7 +10,8 @@ import {stationLockers} from '../data/station-lockers.js';
 // passage on mobile01.com/topicdetail.php?f=37&t=2445633 and KRTC O1 stores.
 // See also KRTC station plan 71b56722a4654c95ad24e82e35754492, the July
 // 2024 reverse views at terence0105.pixnet.net/blog/posts/4041024482 and
-// gv47M9LhFcU (07:03–07:31). Unsurveyed offsets are indicative.
+// gv47M9LhFcU (07:03–07:31) and exit 1 in hUkWiujJslo (00:31–00:33).
+// Unsurveyed offsets are indicative.
 const PI=Math.PI, H=PI/2, white=0xeae8e0, steel=0xa8afb0, dark=0x505658;
 const black=0x21282d, amber=0xf4c334, light=0xfffbed, blue=0x1e5671;
 
@@ -474,7 +475,9 @@ export function createO1Interior(scene){
     owner='gate'+id;
     const [x,,z]=N['gate'+id],n=id===1?1:-1;
     const g=gates[owner]={x,z,leaves:[],open:0,signal:glow.clone()};
-    const lanes=id===1?[-1.94,-.79,.79,1.94]:[-1.90,-.79,.79,1.91,3.03,4.15];
+    // Posts measured from the centre of the guided wide lane. Exit 1
+    // has three standard lanes followed by the wide one beside the booth.
+    const lanes=id===1?[-4.18,-3.05,-1.92,-.79,.79]:[-1.90,-.79,.79,1.91,3.03,4.15];
     for(const step of lanes){
       shadow(x,z+step,2,.56);
       box(x,.5,z+step,1.76,1,.28,steel,true);
@@ -531,10 +534,7 @@ export function createO1Interior(scene){
       f.sign(.53,1.39,.091,.59,.39,'O1','Hamasen','#eb7b22','#fff');
     }
     owner='';
-    if(id===1){
-      box(x,.63,3.73,.062,1.26,.83,steel,true);
-      box(x,.63,-4.13,.062,1.26,.52,steel,true);
-    }
+    if(id===1)box(x,.63,4.02,.062,1.26,.31,steel,true);
     overhead(x,0,z,-n*H,3.23,id===1?'↑  1 出口　鼓山輪渡站':'↰  2 出口　輕軌哈瑪星站',
       id===1?'Gushan Ferry Station':'Transfer to Light Rail C14','#1b252d','#ffe065');
     panel(x+n*.06,2.93,z,3.23,.47,n*H,'↑  月台  ↑','Platform  •  Daliao','#161d25','#fff');
@@ -713,7 +713,7 @@ export function createO1Interior(scene){
     wall(59,-4.5,59,-16.5);wall(74,-4.5,74,-11.5);
     ticketBank(1,62.45,2.4,-PI*.75,4);lockers(1,58.62,N.locker1[2],H);
     overhead(61.9,0,-4.36,0,3.51,'↑  1 出口　鼓山輪渡站','Exit 1   Gushan Ferry Station');
-    tactile(N.hall1[0],-1.75,62,-1.75);tactile(62,-1.75,62,-14);
+    tactile(N.hall1[0],N.hall1[2],N.corner1[0],N.corner1[2]);tactile(62,-1.75,62,-14);
     for(let z=-6;z>-13;z-=3.5){
       box(61.9,3.72,z,.42,.12,1.71,dark);
       box(61.9,3.65,z,.27,.047,1.62,light,false,glow);
@@ -732,6 +732,34 @@ export function createO1Interior(scene){
       }
     }
     f.box(.76,2.37,1,5.38,.06,.25,0xffdc9b,false,glow);
+    f.sign(3.46,1.79,.69,1.25,1.72,'哈瑪星','Hamasen','#247e91','#ffe3a8');
+    owner='';
+    // Across the unpaid hall, the bank machine faces the standard
+    // readers between the poster wall and double doors (hUkWiujJslo).
+    wall(65.58,-2.82,65.58,1.42);
+    owner='atm';
+    const atm=local(65.05,0,-2.14,-H);
+    atm.box(0,1,0,1.08,2,.77,0x4b6872,true);
+    atm.box(0,1.38,.40,.97,.98,.066,0xd6dcda);
+    atm.box(-.08,1.34,.444,.52,.36,.04,0x123547);
+    atm.box(-.08,1.34,.467,.43,.27,.012,0x92c8db,false,glow);
+    atm.box(.32,1.33,.457,.17,.052,.047,0x2a834f);
+    atm.box(0,.93,.48,.91,.095,.32,steel);
+    atm.box(0,.77,.402,.46,.061,.04,black);
+    atm.sign(0,1.73,.442,.92,.23,'ATM','','#146760','#ffffff');
+    owner='poster';
+    const poster=local(64.71,0,-1.11,-H);
+    poster.box(0,.044,0,.65,.088,.49,steel);
+    poster.box(0,.85,0,.07,1.57,.07,dark);
+    poster.box(0,1.31,.085,.68,.97,.089,steel,true);
+    poster.sign(0,1.31,.136,.62,.91,'O1','Hamasen','#e47b26','#ffffff');
+    owner='staffDoors';
+    const doors=local(65.4,0,.25,-H);
+    for(const side of [-1,1]){
+      doors.box(side*.46,1.2,0,.901,2.4,.09,steel,true);
+      doors.box(side*.085,1.12,.074,.026,.29,.055,dark);
+      doors.box(side*.46,1.77,.054,.44,.43,.015,0x46616a);
+    }
     owner='';
     panel(61.9,2.93,-4.426,3.5,.47,PI,'↱  2 出口  /  輕軌','Exit 2   •   Light Rail','#235571','#fff');
     // Fit a level public passage between the mapped portals. Keep the

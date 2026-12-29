@@ -249,9 +249,10 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   dock.back.onclick=()=>{
     if(returning&&walk.arrived&&walk.at?.id===returnTarget){action.click();return;}
     guide('run');
+    if(!pending&&returning&&!walk.action)automate(true);
   };
   stairButton.onclick=()=>{
-    if(!walk||walk.phase)return;
+    if(!walk||walk.phase||walk.action)return;
     if(outsideNow()){preferDown=!preferDown;useStairs=false;}
     else useStairs=!useStairs;
     guide(target.value);
@@ -308,7 +309,10 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
       const d=extra+(roadGap?roadGap(pl,join,stepFree(mode)):dist(p,pl.anchors?.[join]||start));
       if(d<gap&&d<(roadGap?35:pl.nearRadius?.[n]||10)){gap=d;nearby=[pl.code,n];}
     }
-    if(preview?.fromCard&&!hidden)return;
+    if(preview?.fromCard&&!hidden){
+      if(entryKey!==preview.base.code+'-'+preview.n+'-'+mode+'-true')present(preview.base,preview.n,true);
+      return;
+    }
     if(nearby)present(plans.find(b=>b.code===nearby[0]),nearby[1]);else if(preview){preview=null;entryKey='';dock.hide();}
   }
   function show(p,mode){
@@ -337,7 +341,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
       hint='已到達 '+destination;
       if(outside&&streetDoor(n))button=door+' 號口・'+(wheel?'電梯進站':'步行進站');
       if(id===hallAt(plan,door,wheel))button=wheel?'搭電梯出站':plan.info[door].escalator==='none'?'走樓梯出站':'搭上行電扶梯';
-      if(n?.bank||n?.type==='toilet')button='從 '+door+' 號口回主線';
+      if(n?.bank)hint+='・可展開尺寸與費用';
     }
     if(walk.free&&close)button=door+' 號口・'+(wheel?'電梯進站':'步行進站');
     if(n?.type==='lift'&&!a&&!c&&!here&&walk.cars[n.lift].open===1)hint='門已開，按 ↑ 進入電梯';
@@ -371,7 +375,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     }
     if(e?.kind==='stair'&&!here&&!walk.phase&&!outside)hint=(e.escalator==='only'||e.shihjia&&e.ascending?'電扶梯':'樓梯')+'・'+hint;
     const switching=!!pending||!!walk.phase||!!c;
-    if(walk.action||here||walk.free)automate(false);
+    if((walk.action||here||walk.free)&&automatic)automate(false);
     output.dataset.metroAction=a?.kind||'';output.dataset.metroAuto=automatic?'1':'0';
     if(pending)hint='抵達平台後再前往所選地點。';
     if(automatic)hint=hint.replace('按 ↑ 前往','前往');
@@ -398,7 +402,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   }
   function render({dt,input,turn,dragging,pitch,third,avatar,camera,renderer,mode}){
     elapsed+=dt;let delta=0;
-    if(input||turn||dragging)automate(false);
+    if(automatic&&(input||turn||dragging))automate(false);
     if(pending&&!walk.phase&&walk.step?.kind!=='lift'&&!Object.values(walk.cars).some(c=>c.state!=='idle')){
       const {id,options}=pending;guide(id,options,true);
     }
@@ -410,9 +414,9 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     previousInput=input;
     while(dt>0){
       const h=Math.min(.035,dt),priorGoal=walk.goal;
-      if(walk.action)automate(false);
+      if(automatic&&walk.action)automate(false);
       delta+=walk.move(h,automatic?1:input,turn,dragging);dt-=h;
-      if(walk.action)automate(false);
+      if(automatic&&walk.action)automate(false);
       if(priorGoal!==walk.goal){
         // A turn can retrace a private approach leg. Only the actual run
         // join can resume the run. Keep an intermediate outdoor starting

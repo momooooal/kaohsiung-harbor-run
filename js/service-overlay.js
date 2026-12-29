@@ -100,7 +100,11 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide,stati
   const signMap=new Map();
   let options=new Map(),reading=null,mode,selection='',phase='',activeId=null;
   const info=makeButton('查看服務資訊',()=>open(reading),'note-link');
-  const go=makeButton('帶我過去',()=>stationChoice?.(reading)?open(reading):start(reading),'note-go');
+  const go=makeButton('帶我過去',()=>{
+    const station=stationChoice?.(reading);
+    if(station){if(station.open()){state.dismiss(reading);hideCard();}}
+    else start(reading);
+  },'note-go');
   const skip=makeButton('先繼續跑',()=>{
     state.dismiss(reading);hideCard();focusStage();
   },'note-skip');

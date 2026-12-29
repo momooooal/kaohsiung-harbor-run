@@ -12,7 +12,7 @@ import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from '.
 import {nearbyWalks} from './nearby-walks.js';
 import {heartApproaches,harborApproaches,addStationGates,serviceGates,gatesInReach} from './service-paths.js?v=doors31';
 import {serviceArrows} from './service-overlay.js?v=concourse27e';
-import {harborServices, endpointActions} from './harbor-services.js?v=dock1';
+import {harborServices, endpointActions} from './harbor-services.js?v=dock2';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=r13dec16';
@@ -170,7 +170,7 @@ export function mountPreview(data,route,sectionId){
       const run=await import('./recorded-harbor.js?v=west29');
       recordedLane=run.recordedLane;
       [stationModule,shihjiaModule,o1,exterior,recording]=await Promise.all([
-      import('./r6-station-visit.js?v=ride29k'),import('./r7-visit.js?v=turn32'),import('./o1-visit.js?v=dock1'),import('./o1-outside.js?v=o1belt1'),run.recordedRun()
+      import('./r6-station-visit.js?v=ride29k'),import('./r7-visit.js?v=turn32'),import('./o1-visit.js?v=dock2'),import('./o1-outside.js?v=o1belt1'),run.recordedRun()
       ]);
     }
     if(home==='central-52'){
@@ -337,6 +337,7 @@ export function mountPreview(data,route,sectionId){
   let spurEnabled=false;
   const spur=el('preview-spur');
   points=main;lengths=mainLengths;total=mainLengths.at(-1);
+  let joinOne,nearO1,startO1;
   let metro,hamasen,station=null,previousMode=null,kaixuan,shihjia,shihjiaAt,liftAt;
   const clamp=THREE.MathUtils.clamp;
   const portals=stationModule?.stationPortals?.(raw,i=>fullLengths[laneIndices[rawIndices[i]]])??[];
@@ -346,7 +347,22 @@ export function mountPreview(data,route,sectionId){
     harbor?enterStation:null,walks,beginWalk,portals.map(p=>full[fullLengths.indexOf(p.at)]),parkStation?viewConcourse:null,reminders?{
       start:startTrip,cancel:cancelTrip,enter:enterStation,redraw(){dirty=true;},
       connected:id=>gates.get(points)?.some(g=>g.id===id)
-    }:null,id=>!trip&&!visit&&!station?.active&&!leadIn&&metro?.stationChoice(id)):null;
+    }:null,id=>{
+      if(trip||visit||station?.active||leadIn||metro?.active)return;
+      if(id!=='hamasen')return metro?.stationChoice(id);
+      // Only an in-reach entrance can walk in from the current street pose.
+      // Further away keep the named preview links in the station card.
+      if(nearO1?.closest('.station-dock:not([hidden])'))return {
+        code:'O1',text:'查看站內服務',open(service){
+          if(service==='toilet')startO1(nearO1.dataset.start,true,'wc');
+          else{
+            nearO1.closest('.station-dock').scrollIntoView({block:'center',behavior:'instant'});
+            if(service==='locker')nearO1.closest('.station-dock').querySelector('select').focus({preventScroll:true});
+          }
+          return true;
+        }
+      };
+    }):null;
   let streetView;
   if(parkStation){
     station=stationModule.centralParkVisit({scene,stage,camera,mini,sky:skyDome,
@@ -832,7 +848,6 @@ export function mountPreview(data,route,sectionId){
   el('preview-camera').textContent='切換至第三人稱';pause(false);
   // The station is a separate walk. Never insert the transfer or B1
   // corridor into the GPX distance, numbered stops or street collision mesh.
-  let joinOne,nearO1,startO1;
   if(harbor){
     const first=exterior.o1Approaches[1][0];
     joinOne=nearestDistance(main,mainLengths,new THREE.Vector3(first[0],0,first[2]));
@@ -1324,7 +1339,7 @@ export function mountPreview(data,route,sectionId){
   if(!nearbyScene){
     try{
       const {connection,stationReturn,routeJoin}=await import('./metro-plan.js?v=dock1');
-      const {metroController}=await import('./metro-visit.js?v=dock1');
+      const {metroController}=await import('./metro-visit.js?v=dock2');
       if(!active)return;
       // Measure proximity on this traversal of the recorded route, not
       // across a road. A detour walks back over the same GPX bends and

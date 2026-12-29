@@ -1,4 +1,4 @@
-import {o1Nodes,o1Edges,o1World,o1Belts} from './o1-layout.js?v=dock1';
+import {o1Nodes,o1Edges,o1World,o1Belts} from './o1-layout.js?v=dock2';
 import {o1Approaches,o1Transfer,o1LiftWalk,o1LevelTransfer} from './o1-outside.js?v=o1belt1';
 
 const nodes=Object.fromEntries(Object.entries(o1Nodes).map(([id,local])=>[id,{id,xyz:o1World(local),indoor:id!=='liftStreet'}]));
