@@ -1,3 +1,4 @@
+import {startStreetsGround} from './harbor-start-streets.js?v=h39a';
 import {hamasenGround} from './hamasen-blocks.js?v=quays27';
 import {pierGround} from './pier-blocks.js?v=quays27';
 import {musicGround} from './music-blocks.js?v=quays27';
@@ -123,6 +124,15 @@ export function streetGround(parent,points,harbor=false,central=false){
   };
   finish('wood','wood_planks_grey.jpg',0xb4aaa0);
   finish('grass','aerial_grass_rock.jpg',0xbdc99d);
+  if(harbor){
+    finish('verge39','aerial_grass_rock.jpg',0xadd598);
+    materials.get('verge39').onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        float blades=dot(diffuseColor.rgb,vec3(.25,.68,.07));
+        float patches=sin(vUv.x*2.3+sin(vUv.y*5.1))*cos(vUv.y*1.75);
+        diffuseColor.rgb=vec3(.105,.163,.041)*(.53+blades*2.3+patches*.14);`);
+    };
+  }
   if(near.has(key(-129,-777)))musicApron(quad);
   if(near.has(key(-420,-830)))dayiApron(quad);
   if(near.has(key(-700,-990)))warehouseWalk(quad,finish);
@@ -656,6 +666,7 @@ export function streetGround(parent,points,harbor=false,central=false){
   siwei?.finish(quad);
   if(harbor){
     southGround({strip});
+    startStreetsGround({quad,strip});
     shidaiBlockPaving({quad,strip});
     hamasenGround({quad,strip});
     pierGround({quad,strip});

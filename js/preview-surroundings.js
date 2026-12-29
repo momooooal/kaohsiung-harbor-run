@@ -30,7 +30,7 @@ import {streetFrontages} from './street-frontages.js?v=transfer21';
 import streets from '../data/route-streets.js';
 import {bankKeys} from './c6-east-bank.js';
 import {antaiFootprint} from './heart-doorways.js?v=court9a';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=west31b';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=h39a';
 import {theatreKey} from './r9-park-features.js';
 import {addRouteArchitecture} from './route-architecture.js?v=jamb9b';
 import {courtShells} from './heart-run-court.js?v=rim4';

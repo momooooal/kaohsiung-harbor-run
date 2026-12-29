@@ -1,3 +1,4 @@
+import {startStreetsObjects} from './harbor-start-streets.js?v=h39a';
 import {o1Outside,o1ShelterKeys} from './o1-outside.js';
 import {hamasenBlocks} from './hamasen-blocks.js?v=quays27';
 import {pierBlocks} from './pier-blocks.js?v=quays27';
@@ -286,6 +287,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     if(harbor){
       const kit={nearby,key,group,panel,beam,P,tree,slab};
       southDetails(kit);
+      startStreetsObjects(kit);
       shidaiBlocks(kit);
       c5West(kit);
       o1Outside(kit);
