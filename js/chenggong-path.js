@@ -1,3 +1,4 @@
+import {pedestrianLanes} from './chenggong-lanes.js';
 // West of the tracks, in the same local east/south metres as route-streets.
 // The tread shares its endpoints with way 472258210. The tram and roadway
 // are separate decks. Chainage here is local to the *walk*, not the rails.
@@ -44,15 +45,21 @@ export function bindGreenway(points,lengths){
     chain.every((line,k)=>match(points[i+k+1],line(line.lengthM))));
   if(start<0)return null;
   const begin=lengths[start],finish=lengths[start+chain.length];
+  const lanes=pedestrianLanes(first,second,points,lengths,start);
   return {
+    lanes,
     surface(index,p){
+      if(lanes&&index>=start-6&&index<=start){
+        const h=lanes.contact(p);
+        if(h!=null)return h;
+      }
       const line=chain[index-start];
       return line&&levelAt(line,line.along(p.x,p.z));
     },
     // Leave space for the body on the outer paving, including the narrow
     // raised section and its two handrails. Ease out on adjacent streets.
-    limit(d){
-      return Math.min(1.04+.22*Math.max(0,begin-d,d-finish),
+    limit(d,bike=false){
+      return Math.min(lanes?.limit(d,bike)??Infinity,1.04+.22*Math.max(0,begin-d,d-finish),
         .85+.13*Math.max(0,lengths[start+2]-72-d,d-lengths[start+3]-51));
     }
   };

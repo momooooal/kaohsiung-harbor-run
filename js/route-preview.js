@@ -1,4 +1,4 @@
-import {bindGreenway} from './chenggong-path.js';
+import {bindGreenway} from './chenggong-path.js?v=west31a';
 import {approaches,outdoorStart} from './metro-approach.js?v=walk30a';
 import {loadAudit,edgeKey,advice,transitLinks} from './mobility.js';
 import {visionContactAdjustment} from './vision-bridge.js?v=heart27b';
@@ -195,7 +195,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=concourse27e'));({mappedSurroundings}=await import('./preview-surroundings.js?v=metro27c'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=metro27c'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=west31a'));({mappedSurroundings}=await import('./preview-surroundings.js?v=west31a'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=metro27c'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -298,9 +298,11 @@ export function mountPreview(data,route,sectionId){
   function build(index){
     const marks=[],end=Math.min(points.length-1,(index+1)*16);
     for(let i=index*16;i<end;i++){
-      const a=points[i],b=points[i+1],dir=b.clone().sub(a).normalize(),angle=Math.atan2(dir.x,dir.z);
+      const a=points[i],axis=points[i+1].clone().sub(a).normalize();
       for(let t=Math.ceil(lengths[i]/9)*9;t<lengths[i+1];t+=9){
-        const p=a.clone().addScaledVector(dir,t-lengths[i]),mark=new THREE.Object3D();
+        const walk=greenway?.lanes&&!visit&&mode!=='bike'&&greenway.lanes.lane(spurEnabled?t:fullStation(t),false);
+        const {p,tangent:dir}=walk?poseAt(t,0):{p:a.clone().addScaledVector(axis,t-lengths[i]),tangent:axis};
+        const angle=Math.atan2(dir.x,dir.z),mark=new THREE.Object3D();
         const contact=groundContact(i,p,dir);
         const level=contact?THREE.MathUtils.lerp(.14,contact.level,contact.weight):.14+floorAt(i,p);
         mark.position.set(p.x,level+.014,p.z);mark.rotation.y=angle;mark.scale.set(.14,.012,.62);mark.updateMatrix();marks.push(mark.matrix);
@@ -612,9 +614,17 @@ export function mountPreview(data,route,sectionId){
     while(lo+1<hi){const mid=(lo+hi)>>1;if(lengths[mid]<=d)lo=mid;else hi=mid;}
     return {index:lo,p:points[lo].clone().lerp(points[hi],(d-lengths[lo])/(lengths[hi]-lengths[lo]))};
   }
+  function footing(d){
+    const hit=sample(d);
+    if(!visit&&greenway?.lanes){
+      const foot=greenway.lanes.lane(spurEnabled?d:fullStation(d),mode==='bike');
+      if(foot){hit.p.x=foot[0];hit.p.z=foot[1];}
+    }
+    return hit;
+  }
   function poseAt(d,side){
-    const {index,p}=sample(d);
-    const tangent=sample(d+1).p.sub(sample(d-1).p);
+    const {index,p}=footing(d);
+    const tangent=footing(d+1).p.sub(footing(d-1).p);
     if(tangent.lengthSq()<.01)tangent.subVectors(points[index+1],points[index]);
     tangent.normalize();p.x-=tangent.z*side;p.z+=tangent.x*side;
     p.y=floorAt(index,p);
@@ -626,6 +636,22 @@ export function mountPreview(data,route,sectionId){
   const extraLength=hasSpur?fullLengths[joinIndex]-forkDistance:0;
   const mainStation=d=>d<=forkDistance?d:Math.max(forkDistance,d-extraLength);
   const fullStation=d=>d===mainLengths.at(-1)?fullLengths.at(-1):d>forkDistance?d+extraLength:d;
+  // Keep the GPX stationing and full/main indices. Densify only the
+  // pedestrian bend on the 3D inset, once for each spur setting.
+  const footMaps=new Map();
+  function miniPath(){
+    if(!greenway?.lanes||visit||mode==='bike')return points;
+    if(!footMaps.has(points)){
+      const track=[],{entry,end}=greenway.lanes;
+      for(let i=0;i<points.length;i++){
+        const d=lengths[i],metres=spurEnabled?d:fullStation(d);
+        if(metres<entry||metres>=end){track.push(points[i]);continue;}
+        for(let t=d;t<lengths[i+1];t+=2)track.push(footing(t).p);
+      }
+      footMaps.set(points,track);
+    }
+    return footMaps.get(points);
+  }
   function add(id,label,d,bearing,branch=false){
     visits.push({id,label,d,bearing,branch,order:branch?d:fullStation(d)});
   }
@@ -831,6 +857,12 @@ export function mountPreview(data,route,sectionId){
     el('preview-mode').value=value;
     if(visit)el('preview-access').textContent=visit.advice(value);
     if(mode===value)return;
+    if(greenway?.lanes&&!visit&&(mode==='bike')!==(value==='bike')){
+      const d=spurEnabled?distance:fullStation(distance);
+      if(greenway.lanes.lane(d,false))offset=0;
+      for(const mesh of chunks.values()){scene.remove(mesh);mesh.dispose?.();}
+      chunks.clear();
+    }
     avatar.dispose();mode=value;access.hidden=!['wheelchair','cane'].includes(mode);
     avatar=routeActor(mode);avatar.root.userData.metroActor=true;scene.add(avatar.root);avatar.root.traverse(o=>{if(o.isMesh)o.castShadow=quality.value==='on';});dirty=true;
   }
@@ -945,8 +977,10 @@ export function mountPreview(data,route,sectionId){
     const move=input*MODES[pushing?'walk':mode].speed*dt;
     const turn=Number(keys.has('d'))-Number(keys.has('a')),free=!leadIn&&!trip&&el('preview-travel').selectedIndex===1;
     if(free)yaw+=turn*dt*MODES[mode].turn;
-    const next=leadIn?distance+Math.sign(move)*Math.min(Math.abs(move),Math.abs(leadIn.at-distance)):
-      clamp(distance+move*Math.cos(yaw),0,total);
+    const stride=move*Math.cos(yaw);
+    const travel=greenway?.lanes&&!visit?greenway.lanes.step(spurEnabled?distance:fullStation(distance),stride,mode==='bike'):stride;
+    const next=leadIn?distance+Math.sign(move)*Math.min(Math.abs(travel),Math.abs(leadIn.at-distance)):
+      clamp(distance+travel,0,total);
     const idx=sample(next).index,previousIndex=sample(distance).index;
     const restricted=s=>s?.modes[mode].status==='blocked'||s?.suggestedHoldModes.includes(mode);
     let seg=segments[toFull(idx)],hold=false;
@@ -986,7 +1020,7 @@ export function mountPreview(data,route,sectionId){
       const [first,last]=run.railEdges;
       const d=spurEnabled?next:fullStation(next);
       const gap=Math.max(0,fullLengths[first]-d,d-fullLengths[last]);
-      sideLimit=Math.min(sideLimit,.47+gap*.25,greenway?.limit(d)??Infinity);
+      sideLimit=Math.min(sideLimit,.47+gap*.25,greenway?.limit(d,mode==='bike')??Infinity);
     }
     const side=leadIn||trip?Math.sign(offset)*Math.max(0,Math.abs(offset)-Math.abs(move)):clamp(offset+(free?move*Math.sin(yaw):turn*dt*2),-sideLimit,sideLimit);
     let pose=poseAt(next,side),walked=next-distance;
@@ -1054,7 +1088,8 @@ export function mountPreview(data,route,sectionId){
     const streetOffset=streetFloor?(streetFloor.level-p.y-.14-sole)*streetFloor.weight:0;
     const groundOffset=visit?-sole:streetFloor?streetOffset:showcaseContact(p.x,p.z,sole);
     avatar.root.position.copy(p);avatar.root.position.y+=.14+visionContactAdjustment(p.x,p.z,mode,visionLandings[toFull(index)]?.(p))+groundOffset;avatar.root.rotation.y=lastHeading+Math.PI;avatar.root.visible=third;
-    const step=free?Math.sign(move)*Math.hypot(walked,offset-previousOffset):walked;
+    const step=free?Math.sign(move)*Math.hypot(walked,offset-previousOffset):
+      walked&&travel!==stride?stride:walked;
     const walkingBike=mode==='bike'&&(visit||segments[toFull(index)]?.modes.bike.status==='dismount');
     const walkingHeight=walkingBike&&streetFloor?(sole-restingContactY('walk'))*streetFloor.weight:0;
     phase+=Math.abs(step);if(!paused)inStride=Math.abs(step)>.0001;avatar.pose(phase,inStride,walkingBike,walkingHeight);
@@ -1082,7 +1117,9 @@ export function mountPreview(data,route,sectionId){
       const grove=heart&&!visit?clamp((p.x-210)/35,0,1)*clamp((650-p.x)/45,0,1):0;
       // Stay within the opening when crossing the double doors in either direction.
       const lobby=visit?.portal?clamp((14-p.distanceTo(visit.portal))/6,0,1):0;
-      const shoulder=1.65-1.48*Math.max(market,arcade,westWalk,corridor,forecourt,longde,grove,lobby);
+      const westAxis=greenway?.lanes&&!visit?clamp((1657-p.z)/18,0,1)*clamp((p.z-1295)/25,0,1)
+        *clamp((28-Math.abs(p.x-1514-(p.z-1620)*.363))/11,0,1):0;
+      const shoulder=1.65-1.48*Math.max(market,arcade,westWalk,westAxis,corridor,forecourt,longde,grove,lobby);
       camera.position.copy(target).addScaledVector(forward,-3.85).addScaledVector(right,shoulder);
       camera.position.y=target.y+1.18+pitch*2;
       let hit=obstruction(target,camera.position);
@@ -1105,7 +1142,7 @@ export function mountPreview(data,route,sectionId){
     }
     mini.clearRect(0,0,150,110);
     if(visit)drawPath(returnPath.points,'#a9b4b0');
-    drawPath(points,'#155a59');
+    drawPath(miniPath(),'#155a59');
     for(const point of mapStops){mini.beginPath();mini.arc(...toMap(point),2.3,0,Math.PI*2);mini.fillStyle='#fff';mini.fill();mini.stroke();}
     mini.save();mini.translate(...toMap(p));mini.rotate(Math.atan2(facing.z,facing.x));mini.beginPath();mini.moveTo(7,0);mini.lineTo(-4,-4);mini.lineTo(-4,4);mini.closePath();mini.fillStyle='#bd491c';mini.fill();mini.restore();
     const closest=nearest(p);

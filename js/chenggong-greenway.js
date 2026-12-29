@@ -1,4 +1,5 @@
 import blocks from '../data/walking-blocks.js';
+import {wells,merge,mergeStart,mergeEnd} from './chenggong-lanes.js';
 import {south,gate,bank,far,frame,first,second,canal,north,levelAt,breaks,bridgeLevel} from './chenggong-path.js';
 const at=(s,r=0)=>s<first.lengthM?first(s,r):second(s-first.lengthM,r);
 // The generic street layer has a round 'building' here. Its bounds
@@ -23,11 +24,32 @@ export function greenwayWalk(p,w,quad,strip){
   }
   if(start){
     strip(p.slice(0,-2),w,'path',.069);
-    section(first,0,19,'cycleCrossing');
-    section(first,19,first.lengthM-4.3,'greenway');
-    section(first,first.lengthM-4.3,first.lengthM,'quayApron');
-    section(second,0,4.6,'quayApron');
-    section(second,4.6,second.lengthM-1.65,'greenway');
+    // Through asphalt and a separate grey walking strip. The white paint
+    // breaks at the service driveway. Never carry it over the water.
+    const g=first.lengthM;
+    const height=line=>([x,z])=>levelAt(line,line.along(x,z));
+    const band=(line,a,b,l,r,mat,dy=0)=>quad(line(a,l),line(a,r),line(b,l),line(b,r),p=>height(line)(p)+dy,mat);
+    section(first,0,g-4.3,'cycleCrossing');
+    for(const [a,b] of [[0,3],[3,189.8]]){
+      for(const r of [-1.40,1.32])band(first,a,b,r,r+.095,'line',.009);
+    }
+    band(first,g-4.3,g,-1.54,1.53,'quayApron');
+    band(second,0,4.6,-1.54,1.53,'quayApron');
+    // Narrow beyond the driveway and blend out before the bridge cheeks.
+    const profile=s=>{
+      const taper=Math.min(1,Math.max(0,(s-199)/11)),u=merge(s);
+      return [-5.03+2.81*taper+.92*u,-1.54+.92*taper+1.92*u,1.53-.23*taper];
+    };
+    const edge=(s,r)=>at(s,profile(s)[r]);
+    const cuts=[192.9,g-4.3,g,199,g+4.6,210,mergeStart,300,306,312,318,mergeEnd];
+    for(let i=1;i<cuts.length;i++){
+      const a=cuts[i-1],b=cuts[i],drive=a<g+4.6;
+      const line=a<g?first:second;
+      const h=height(line);
+      quad(edge(a,0),edge(a,1),edge(b,0),edge(b,1),h,drive?'quayApron':'greenway');
+      if(!drive)quad(edge(a,1),edge(a,2),edge(b,1),edge(b,2),h,'cycleCrossing');
+    }
+    section(second,mergeEnd-g,second.lengthM-1.65,'greenway');
     section(second,second.lengthM-1.65,second.lengthM,'slabs');
   }else{
     section(north,0,10,'slabs');
@@ -73,10 +95,6 @@ export function greenwayGround(quad,strip,finish,materials){
     // The wide, hard strip west of the rails reaches the grass edge.
     // Beyond the junction a separate service road takes its place.
     if(a<190)band(at,28,b,-11.6,-9.66,.067,'chenggongTurf');
-    else{
-      band(at,a,b,-2.08,-1.30,.094,'greenway');
-      band(at,a,b,-2.22,-2.08,.086,'path');
-    }
     // Both sets of pavers drain toward the rail edge. The strip between
     // the tracks and the footway is grass, not another sidewalk.
     band(at,Math.max(a,19),b,1.30,1.65,.088,'path');
@@ -211,10 +229,8 @@ export function greenwayObjects({nearby,key,tree,beam,panel,P,slab}){
     for(const s of [34,72,111,150,218,249,317,351])lamp(at,s,13.48,8.16,1.67);
     // An open grassy site west of the track. Small staked trees sit back
     // from the running strip; the maintenance junction interrupts the row.
-    for(const [s,r,h] of [[9,-4.8,.54],[17,-4.9,.66],[27,-5,.53],[39,-5,.56],[53,-5.4,.67],
-      [67,-5.6,.49],[81,-5.8,.61],[96,-6,.56],[113,-6.1,.53],[132,-6.4,.54],[149,-6.6,.65],
-      [166,-6.5,.46],[182,-6.6,.58],[227,-14,.49],[269,-13,.58],[306,-14.1,.57],[350,-14.3,.52]]){
-      const edge=s<190?r-3.25:r,p=at(s,edge);
+    for(const [s,edge,h] of [...wells,[227,-14,.49],[269,-13,.58],[306,-14.1,.57],[350,-14.3,.52]]){
+      const p=at(s,edge);
       const young=s<190;
       const fork=young?2.32+.37*Math.cos(s):1.46;
       post(p,.04,fork+1.1,.069,0x77614b);

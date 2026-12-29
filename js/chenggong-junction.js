@@ -2,7 +2,8 @@
 // the railway. July 2026 BH0xoAq8sqRppV9i0CIqcQ / 0L7rCgAEuv4Yi9pOEfdweg,
 // June J2rvPLK7vW4qtAtn_Eu-lA / IXwOEimXXhZYcO4Xxw5sOg. Heights, materials
 // and tree spacing are visual estimates, independent of the route/GPX.
-import {first,second,north,south,levelAt} from './chenggong-path.js';
+import {first,second,north,south} from './chenggong-path.js';
+import {plazaLevel,wells} from './chenggong-lanes.js';
 import {streetPalms} from './street-palms.js';
 import {groundRails} from '../data/chenggong-south.js';
 
@@ -52,16 +53,33 @@ export function shidaiGround(quad,strip,finish,materials){
   // The cycle crossing and pedestrian plaza are separate. The dark
   // surface follows the existing ramp exactly, including its first 3 m.
   band(-11.45,0,-1.54,1.53,.073,'cycleCrossing');
-  for(const [a,b] of [[-11.45,0],[0,3],[3,19]]){
-    const h=([x,z])=>levelAt(first,first.along(x,z))+.009;
-    for(const r of [-1.4,1.32])band(a,b,r,r+.095,h,'line');
+  // Pale curb return follows the angled lip in HNl15vvB7TNPTqanZq6glA.
+  // The drive lane is not a landing. Leave its paint inside the asphalt.
+  for(const r of [-1.4,1.32])band(-11.45,0,r,r+.095,.082,'line');
+  const apron=([x,z])=>plazaLevel(first.along(x,z));
+  const outline=[[1.5,-13.9],[1.55,-11.4],[1.8,-8.52],[2.5,-5.68],[3.5,-3.34],[4.5,-2.29],[6.1,-1.54],[19,-1.54]];
+  for(let i=1;i<outline.length;i++){
+    const [a,l]=outline[i-1],[b,r]=outline[i];
+    quad(at(a,-33),at(a,l),at(b,-33),at(b,r),apron,'shidaiTile');
+    quad(at(a,l-.32),at(a,l),at(b,r-.32),at(b,r),p=>apron(p)+.002,'slabs');
   }
-  band(1.5,19,-13.9,-1.54,.091,'shidaiTile');
-  band(19,192.9,-9.45,-1.3,.091,'shidaiTile');
-  band(19,192.9,-9.68,-9.45,.093,'slabs');
-  band(19,192.9,-1.31,-1.12,.096,'slabs');
-  band(1.5,19,-33,-13.9,.071,'shidaiTile');
-  band(19,28,-33,-9.45,.074,'shidaiTile');
+  band(1.5,6.1,-13.9,-1.54,.074,'cycleCrossing');
+  band(19,192.9,-9.45,-1.54,apron,'shidaiTile');
+  band(19,192.9,-9.68,-9.45,.105,'slabs');
+  band(19,28,-33,-9.68,.104,'shidaiTile');
+  // Tree wells line the outdoor edge. The lamp and hydrant sit on the
+  // other side of the clear width. Keep the corridor between them open.
+  for(const [s,r] of wells){
+    band(s-.71,s+.71,r-.69,r+.69,.108,'slabs');
+    band(s-.60,s+.60,r-.58,r+.58,.111,'chenggongTurf');
+  }
+  band(6.1,192.9,-2.1,-1.54,.108,'slabs');
+  for(let s=6.8;s<191;s+=4.8){
+    band(s,s+.33,-2.07,-1.57,.111,'road');
+    for(let j=0;j<5;j++)band(s+.024+j*.063,s+.05+j*.063,-2.07,-1.57,.114,'slabs');
+  }
+  band(-5.4,-4.89,-1.19,-.7,.079,'road');
+  for(let j=0;j<7;j++)band(-5.38+j*.07,-5.35+j*.07,-1.19,-.7,.083,'slabs');
   // Taper back to the service drive west of the running line.
   quad(at(182,-9.68),at(182,-11.7),at(193,-9.68),at(193,-14),.082,'shidaiTile');
   band(194,201.45,-14.12,-3.2,.076,'road');
@@ -100,7 +118,6 @@ export function shidaiGround(quad,strip,finish,materials){
   band(18,62,13,15.75,.055,'road',north);
   band(-10.9,23,9.3,16,.059,'road');
   band(-11.1,1.5,-13.9,-1.54,.061,'road');
-  band(1.5,19,-1.65,-1.54,.098,'slabs');
   // Zebra facing the Dream Mall lot. Keep it off the rails.
   for(let r=13.7;r<34.6;r+=1.06)band(12.9,17.2,r,r+.49,.081,'line');
   band(18.9,19.27,14.5,23.83,.077,'line');
@@ -197,8 +214,7 @@ export function shidaiObjects({nearby,key,group,tree,beam,panel,P}){
     run(s-.27,s-.08,r,3.46,1.13,.29,black);
     for(let k=0;k<3;k++)beam(P(at(s-.24,r),3.1+.32*k),P(at(s-.37,r),3.1+.32*k),.105,k===2?0xce7533:0x233534);
   }
-  // Stationary props, outside the travelling lanes. The forklift and
-  // canvas-covered compound are details of the July view, not route alerts.
+  // The marked lot is on the far side of the railway.
   function wheels(s,r,spacing,gauge,radius){
     for(const d of [-1,1])for(const side of [-1,1]){
       const x=s+spacing*d,z=r+gauge*side;
@@ -207,22 +223,7 @@ export function shidaiObjects({nearby,key,group,tree,beam,panel,P}){
       beam(axle(.12),axle(.14),radius*.53,0x94999b);
     }
   }
-  const orange=0xc97435;
-  wheels(6.1,-12.66,.84,.58,.35);
-  run(4.88,7.35,-12.66,.65,.51,1.09,0x283032);
-  run(4.75,7.18,-12.66,.921,.45,1.27,orange);
-  run(4.72,5.33,-12.66,1.24,.27,1.16,0x314a50);
-  run(5.6,6.17,-12.66,1.22,.21,.79,black);
-  run(5.58,5.77,-12.66,1.52,.52,.75,black);
-  run(5.24,6.84,-12.66,2.39,.11,1.38,orange);
-  for(const sign of [-1,1]){
-    const r=-12.66+sign*.56;
-    for(const s of [5.32,6.73])post(s,r,1.09,2.39,.043,iron);
-    run(7.19,7.32,r,.95,1.48,.16,black);
-    run(7.24,7.41,r,2.08,1.15,.16,black);
-    run(7.31,8.42,r,.2,.087,.13,iron);
-  }
-  across(7.31,-13.29,-12.03,2.57,.14,.21,black);
+  // Do not turn July works vehicles on the landing into fixed obstacles.
   // Sparse parked vehicles set back in the two marked rows, aligned
   // with the bay stripes. Leave the gate and bus shelters clear.
   for(const [s,start,count] of [[95.4,49,4],[107.5,52.2,3],[124.8,45.8,5]]){
@@ -243,8 +244,7 @@ export function shidaiObjects({nearby,key,group,tree,beam,panel,P}){
   }
   // Low planted edges and the frontage across the tram. The east lot
   // remains open behind the first row, including the gate at the north.
-  // Tent roofs in the July view: a ridged white canopy west of the
-  // footway, three peaked bays on the opposite frontage. No path blockers.
+  // Three peaked bays on the opposite frontage.
   function canopy(s,r,span,depth,h,top,ridge=0){
     const a=span/2,b=depth/2;
     const v=(u,x,y)=>P(at(s+u,r+x),y).toArray();
@@ -259,24 +259,7 @@ export function shidaiObjects({nearby,key,group,tree,beam,panel,P}){
     const roof=new THREE.Mesh(shape,mat);roof.castShadow=true;
     group(...at(s,r)).add(roof);
   }
-  canopy(13.6,-17,12,11,2.57,4.35,5.3);
-  for(const r of [-22.3,-11.7]){
-    run(7.6,19.6,r,2.47,.23,.094,0xe8dfcf);
-    for(const s of [7.85,13.6,19.35])post(s,r,.08,2.62,.051,silver);
-  }
-  run(8.1,19,-12.4,.98,1.8,.21,0x793e34);
-  across(21,-12.6,-10.4,2.48,.85,.2,black);
-  for(const r of [-12.3,-10.7])post(21,r,.09,2.3,.06,iron);
-  signFace(20.87,-11.5,2.48,2.16,.78,'#243544','205');
-  for(let i=0;i<8;i++){
-    const s=7.6+2.05*i;
-    run(s,s+2,-10.55,.44,.65,.065,i%2?0x277aa3:0x326895);
-    post(s,-10.55,.09,1.39,.03,silver);
-    if(i<7)run(s,s+2.05,-10.55,1.39,.05,.05,silver);
-    const r=-9.95;
-    run(s-.19,s+.19,r,.125,.077,.41,0x4e4c48);
-    for(let k=0;k<5;k++)post(s,r,.16+.118*k,.278+.118*k,.163-.029*k,k===3?0xd9ddd6:0xd34b2a);
-  }
+  // Retain only the opposite frontage canopy bays beside the car park.
   const palms=streetPalms({key,group,beam,P},'時代大道北側棕櫚');
   for(const [s,r,h] of [[43,40.2,4.25],[48,42,5.9],[54,42,5.2],[86,42,4.62]])palms.add(at(s,r),h);
   palms.finish();

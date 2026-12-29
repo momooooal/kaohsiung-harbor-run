@@ -231,6 +231,8 @@ console.log('Harbor recording, open path, surface references and optional walks 
 
 import {bindGreenway,first,second,canal,north,bridgeLevel} from '../js/chenggong-path.js';
 import {greenwayWalk} from '../js/chenggong-greenway.js';
+import {shidaiGround} from '../js/chenggong-junction.js';
+import {wells,mergeEnd} from '../js/chenggong-lanes.js';
 import {chenggongC6} from '../js/chenggong-c6.js';
 
 // West of Chenggong Road, from the C5 crossing through the C6 approach.
@@ -240,10 +242,14 @@ import {chenggongC6} from '../js/chenggong-c6.js';
   assert.ok(walk);
   assert.equal(bindGreenway([...full].reverse(),run.fullLengths),null);
   const triangles=[];
+  const finishes=new Map();
   const v=([x,z],y=0)=>new THREE.Vector3(x,y,z);
-  const quad=(a,b,c,d,h)=>{
-    const [A,B,C,D]=[a,b,c,d].map(p=>v(p,h(p)));
-    triangles.push(new THREE.Triangle(A,C,B),new THREE.Triangle(B,C,D));
+  const quad=(a,b,c,d,h,mat)=>{
+    const [A,B,C,D]=[a,b,c,d].map(p=>v(p,typeof h==='function'?h(p):h));
+    const face=[new THREE.Triangle(A,C,B),new THREE.Triangle(B,C,D)];
+    triangles.push(...face);
+    if(!finishes.has(mat))finishes.set(mat,[]);
+    finishes.get(mat).push(...face);
   };
   for(const path of [[[1513.9],[1446.5],[1376.6]],[[1346.2],[1304.1]]])
     assert.ok(greenwayWalk(path,2.6,quad,()=>{}));
@@ -268,6 +274,41 @@ import {chenggongC6} from '../js/chenggong-c6.js';
       }
     }
   }
+  // Compare the runner and cycle lanes with the *drawn* surfaces, both
+  // sides of the old s=19 seam, the driveway and the approach taper.
+  const mats=new Map();
+  shidaiGround(quad,()=>{},key=>mats.set(key,{}),mats);
+  const {origin,entry,lane,step}=walk.lanes;
+  const start=run.fullLengths.indexOf(origin);
+  assert.ok(v(lane(entry,false)).distanceTo(full[start-6])<.001);
+  assert.ok(v(lane(origin-8.69,false)).distanceTo(v(first(-8.69,-14.98)))<.001);
+  const under=(p,mat)=>finishes.get(mat).some(t=>t.closestPointToPoint(p,new THREE.Vector3()).distanceTo(p)<.0001);
+  let prev=v(lane(entry,false));
+  for(let d=entry;d<origin+mergeEnd;d+=.1){
+    const delta=step(d,.23,false);
+    assert.ok(delta>0&&Math.abs(step(d+delta,-.23,false)+delta)<1e-7);
+    assert.equal(lane(d,true),undefined);
+    const p=v(lane(d,false));
+    assert.ok(p.distanceTo(prev)<.21,'no corner or merge jumps');
+    prev=p;
+    const s=d-origin;
+    if(s<10)continue;
+    const i=start+Number(s>=first.lengthM);
+    const line=i===start?first:second;
+    const axis=v(line(d-run.fullLengths[i]));
+    const foot=p.clone().setY(walk.surface(i,p));
+    axis.y=walk.surface(i,axis);
+    const crossing=s>=192.9&&s<first.lengthM+4.6;
+    assert.ok(under(foot,crossing?'quayApron':i===start?'shidaiTile':'greenway'),'walking surface '+s);
+    if(s<294){
+      assert.ok(under(axis,Math.abs(s-first.lengthM)<(i===start?4.3:4.6)?'quayApron':'cycleCrossing'),'bike surface '+s);
+      assert.ok(axis.distanceTo(foot)>walk.limit(d)+walk.limit(d,true)+.15);
+    }
+    if(s<193)for(const [t,r] of wells)assert.ok(p.distanceTo(v(first(t,r)))>walk.limit(d)+1);
+  }
+  assert.ok(prev.distanceTo(v(second(mergeEnd-first.lengthM)))<.11);
+  assert.equal(lane(origin+mergeEnd,false),undefined);
+  assert.equal(lane(run.fullLengths[start+2],false),undefined);
   const rails=[];
   chenggongC6({nearby:new Set([1380]),key:x=>x,slab(){},beam(){},P:v,
     panel(a,b,y,h){if(h===.028)rails.push(v(a).distanceTo(v(b)));}});
