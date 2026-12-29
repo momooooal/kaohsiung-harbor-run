@@ -27,7 +27,7 @@ function pieces(a,b,draw){
   draw(a,b);
 }
 
-export function terminalPavingBend(quad,strip){
+export function terminalPavingBend(quad,strip,harbor=false){
   // CIHM0ogKEICAgIC91p6f2wE, ...p7O0wE, ...p7qPA (2024-03).
   // Route and port visit meet at the southeast landing. Leave both
   // ramp ends and the marked access through the garden exposed.
@@ -54,7 +54,7 @@ export function terminalPavingBend(quad,strip){
   const end=distance.at(-1);
   row(0,end,-4.69,-1.06,.097,'road');
   for(const r of [-4.5,-1.33])row(1,end-2,r,r+.097,.102,'line');
-  row(0,end,-1.06,1.12,.105,'slabs');
+  row(0,end,-1.06,1.12,.105,harbor?'c9Grey':'slabs');
   // i-FrgFAPx40Wpx6anR3OoA to wIr9MQ_YVa5KY7bgieEGzw (2025-11).
   // The coloured blocks stop at both drive openings. Keep a continuous
   // footway distinct from the uncoloured asphalt on the port side.
@@ -62,7 +62,13 @@ export function terminalPavingBend(quad,strip){
     row(a,b,1.12,2.59,.092,'grass');
     row(a,b,1.12,1.26,.10,'quayApron');
     for(let i=0;a+i*.72<b;i++)for(let k=i%2;k<3;k+=2)
-      row(a+i*.72,Math.min(b,a+i*.72+.71),-1.05+k*.72,-.34+k*.72,.108,'brick');
+      row(a+i*.72,Math.min(b,a+i*.72+.71),-1.05+k*.72,-.34+k*.72,.108,harbor?'c9Rose':'brick');
+    if(harbor){
+      // The narrow black/yellow curb faces the parking apron. Don't run
+      // it through either of the two driveways or over the footway.
+      for(let j=0;a+j*1.36<b;j++)
+        row(a+j*1.36,Math.min(b,a+j*1.36+1.36),-4.79,-4.56,.109,j%2?'road':'yellow');
+    }
   }
   for(const [a,b] of [[13.9,25.6],[112,132]]){
     row(a,b,-4.75,2.6,.111,'brick');

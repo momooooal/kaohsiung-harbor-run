@@ -11,6 +11,11 @@ export function marinaBerths({nearby,key,group,panel,beam,P},lines=berths,includ
   }
   function strip(a,b,c,d,ink){face(a,b,c,ink);face(a,c,d,ink);}
   for(const [i,line] of lines.entries()){
+    // This short GIS line lies entirely on the coral plaza. Both ends
+    // are landward of coralBank (c. 7 m and 3 m); the February 2026
+    // view shows uninterrupted paving. It isn't a pile or a floating pier.
+    // Keep the source and indices intact, including adjacent occupied slips.
+    if(lines===berths&&line[0][0]===173.72&&line[0][1]===-886.25)continue;
     const a=line[0],b=line.at(-1),len=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/len,dz=(b[1]-a[1])/len;
     if(includePier)panel(a,b,.21,.29,1.24,0x8b8276);
     beam(P(a,.02),P(a,1.96),.13,0x465055);beam(P(a,1.94),P(a,2.12),.135,0xe1ded0);

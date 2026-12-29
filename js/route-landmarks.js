@@ -1,3 +1,4 @@
+import {starEdgeObjects} from './harbor-star-edge.js?v=h39c';
 import {bayStreetsObjects} from './harbor-bay-streets.js?v=h39b';
 import {startStreetsObjects} from './harbor-start-streets.js?v=h39b';
 import {o1Outside,o1ShelterKeys} from './o1-outside.js';
@@ -48,7 +49,7 @@ import {boulevardObjects,zhongshanBlocks} from './zhongshan-boulevard.js?v=lingy
 import {portStreetFurniture,yongtaiSignal} from './port-east-walk.js?v=haibian16';
 import {isLibraryFrontageRow,libraryTreePosition} from './library-boulevard.js?v=port-1';
 import {xinguangTreeRow,xinguangTreePosition,xinguangSignalControl} from './xinguang-frontage.js';
-import {waterfrontBuildings} from './exhibition-quay-buildings.js?v=arcades23';
+import {waterfrontBuildings} from './exhibition-quay-buildings.js?v=h39c';
 import {expoWestMarina} from './expo-west-marina.js';
 import {guoyanTowers,whaleHalls} from '../data/exhibition-quay.js';
 import {coralFrontage,terminalEnvelope} from './harbor-frontages.js?v=whales20';
@@ -288,6 +289,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     if(harbor){
       const kit={nearby,key,group,panel,beam,P,tree,slab};
       southDetails(kit);
+      starEdgeObjects(kit);
       bayStreetsObjects(kit);
       startStreetsObjects(kit);
       shidaiBlocks(kit);

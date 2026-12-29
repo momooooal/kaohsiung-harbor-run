@@ -1,4 +1,4 @@
-import {marinaBerths} from './marina-berths.js';
+import {marinaBerths} from './marina-berths.js?v=h39c';
 import {steppedWhaleRoof} from './whale-roof-steps.js';
 import {hallOutline,westDoor,whaleHalls} from '../data/exhibition-quay.js';
 

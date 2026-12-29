@@ -1,3 +1,4 @@
+import {starEdgeGround} from './harbor-star-edge.js?v=h39c';
 import {bayStreetsGround} from './harbor-bay-streets.js?v=h39b';
 import {startStreetsGround} from './harbor-start-streets.js?v=h39b';
 import {hamasenGround} from './hamasen-blocks.js?v=quays27';
@@ -21,7 +22,7 @@ import {clipHarborStationTerrain} from './station-entrance.js?v=r7-1';
 import {paintedCrossing,parkCrossing,curbInset,edgeLine} from './r9-park-features.js?v=r9-8';
 import {surfaceTexture} from './daylight.js';
 import {whaleCourtGround} from './whale-aprons.js';
-import {terminalPavingBend} from './terminal-bend.js';
+import {terminalPavingBend} from './terminal-bend.js?v=h39c';
 import {trackside,isWhaleWalk} from './whale-trackside.js';
 import {whaleReserveGround,whaleWalkVerge} from './whale-light-rail.js';
 import {whaleParkingGround} from './whale-parking-landing.js';
@@ -126,6 +127,8 @@ export function streetGround(parent,points,harbor=false,central=false){
   finish('wood','wood_planks_grey.jpg',0xb4aaa0);
   finish('grass','aerial_grass_rock.jpg',0xbdc99d);
   if(harbor){
+    finish('c9Rose','concrete_pavement_02.jpg',0xc29487);
+    finish('c9Grey','concrete_pavement_02.jpg',0xcacac3);
     finish('verge39','aerial_grass_rock.jpg',0xadd598);
     materials.get('verge39').onBeforeCompile=shader=>{
       shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
@@ -332,7 +335,10 @@ export function streetGround(parent,points,harbor=false,central=false){
       float edge=max(cell.x,dot(cell,vec2(.5,.866025)));
       float grain=dot(diffuseColor.rgb,vec3(.21,.72,.07));
       diffuseColor.rgb=vec3(.42,.43,.42)*(.76+.65*grain);
-      diffuseColor.rgb*=1.-.23*smoothstep(.45,.49,edge)*(1.-smoothstep(.14,.5,max(fwidth(p.x),fwidth(p.y))));`);
+      float closeup=1.-smoothstep(.14,.5,max(fwidth(p.x),fwidth(p.y)));
+      vec2 centre=floor((p-(dot(a,a)<dot(b,b)?a:b))*4.+.5);
+      float tileTone=fract(sin(dot(centre,vec2(23.43,12.77)))*831.7);
+      diffuseColor.rgb*=1.+closeup*((tileTone-.5)*.16-.38*smoothstep(.425,.49,edge));`);
   };
   if(near.has(key(-71,-978))){
     // Walk off the end onto the continuous hexagonal plaza.
@@ -461,7 +467,7 @@ export function streetGround(parent,points,harbor=false,central=false){
     strip([[687.8,-25.2],[691,-23.7],[695.3,-21.7],[749.5,3.5],[766.5,2.9],[792,-9.6]],2.62,'slabs',.097);
   }
 
-  if(near.has(key(312,-192)))terminalPavingBend(quad,strip);
+  if(near.has(key(312,-192)))terminalPavingBend(quad,strip,harbor);
   if(near.has(key(198,-624)))whaleCourtGround(quad);
   if(near.has(key(224,-532)))whaleReserveGround(quad);
   if(near.has(key(2445,1300))||near.has(key(1936,1481)))kaixuanLinkGround(quad,strip);
@@ -667,6 +673,7 @@ export function streetGround(parent,points,harbor=false,central=false){
   siwei?.finish(quad);
   if(harbor){
     southGround({strip});
+    starEdgeGround({quad,strip});
     bayStreetsGround({quad,strip});
     startStreetsGround({quad,strip});
     shidaiBlockPaving({quad,strip});
