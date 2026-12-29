@@ -1,4 +1,5 @@
 import {bindGreenway} from './chenggong-path.js';
+import {approaches,outdoorStart} from './metro-approach.js?v=walk30a';
 import {loadAudit,edgeKey,advice,transitLinks} from './mobility.js';
 import {visionContactAdjustment} from './vision-bridge.js?v=heart27b';
 import {bindVisionLandings} from './vision-landing-surface.js';
@@ -128,6 +129,7 @@ export function mountPreview(data,route,sectionId){
  const el=id=>document.getElementById(id);
  el('preview-route').onchange=e=>location.hash='/explore/run/'+e.target.value;
  const home=route.variantId;
+ const originChoice=!sectionId&&outdoorStart(home,el('preview-start'));
  const nearbyScene=route.variantId==='central-52'&&sectionId==='central-park-lake';
  if(route.variantId==='central-52'){
    const links=document.createElement('p');
@@ -210,6 +212,7 @@ export function mountPreview(data,route,sectionId){
   let renderer;
   try{renderer=new THREE.WebGLRenderer({antialias:true});}catch{retry();return;}
   button.hidden=true;el('preview-controls').hidden=false;
+  if(originChoice)originChoice.parentElement.hidden=true;
   const stage=el('preview-stage'),scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(62,1,.12,home==='harbor-108'?2380:1580);
   stage.prepend(renderer.domElement);stage.focus({preventScroll:true});stage.scrollIntoView({block:'center'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMappingExposure=.85;const skyDome=daylightSky(scene);skyDome.scale.multiplyScalar(.45);const sky=0xcadfe6;scene.background=new THREE.Color(sky);scene.fog=route.variantId==='heart-5'?new THREE.Fog(sky,132,330):new THREE.Fog(sky,100,280);
@@ -1158,7 +1161,7 @@ export function mountPreview(data,route,sectionId){
   if(!nearbyScene){
     try{
       const {connection,stationReturn}=await import('./metro-plan.js?v=kai27k');
-      const {metroController}=await import('./metro-visit.js?v=ride29p');
+      const {metroController}=await import('./metro-visit.js?v=walk30a');
       if(!active)return;
       // Measure proximity on this traversal of the recorded route, not
       // across a road. A detour walks back over the same GPX bends and
@@ -1188,6 +1191,7 @@ export function mountPreview(data,route,sectionId){
         street(p){
           station?.updateStreetModel(p);shihjia?.updateStreetModel(p);mapped.update(p);structures.update(p);city?.center(p.x,p.z);skyDome.position.copy(p);
           ground.position.x=p.x;ground.position.z=p.z;grass.offset.set(p.x*90/620,-p.z*90/620);
+          updateSun(p);
         },
         begin(base,n,fromRoad){
           if(visit||trip||station?.active||leadIn){
@@ -1227,7 +1231,16 @@ export function mountPreview(data,route,sectionId){
           el('preview-position').dataset.distance=(heartRun?heartRun.progress(at):at).toFixed(2);
           return {plan,join:prev.id};
         }});
-      metro?.openDirect();
+      if(originChoice?.value&&metro){
+        const code=originChoice.value,base=metro.plans.find(p=>p.code===code);
+        const {exit,park}=approaches[home][code];
+        const {d}=stationLink(base,exit,false);
+        // Outdoor park approaches already exceed 10 metres. At a roadside
+        // portal include the actual approach bends of the preceding run.
+        distance=park?d:Math.max(origin,d-12);
+        setMode('walk');
+        metro.walkIn(code,true);
+      }else metro?.openDirect();
     }catch(error){console.error(error);el('preview-error').textContent='站內場景載入失敗，請重新整理。';}
   }
   if(o1Entry)startO1(o1Entry);

@@ -1,3 +1,5 @@
+.metro-origin:not([hidden]){display:flex;align-items:center;gap:.6rem;margin:0 0 .85rem;font-weight:700}
+.metro-origin select{max-width:calc(100% - 5em);min-width:0;border-radius:9px;padding:.55rem;border:1px solid #92b9b4;background:white;color:#0a514c;font:inherit}
 .metro-panel{margin:.45rem 0 .6rem;line-height:1.45;color:#103955}
 .metro-panel [hidden],.metro-hud[hidden],.metro-hud [hidden],.metro-details[hidden]{display:none!important}
 .metro-panel>div{display:flex;align-items:center;gap:7px;flex-wrap:wrap}

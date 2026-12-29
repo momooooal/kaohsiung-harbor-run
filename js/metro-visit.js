@@ -1,5 +1,6 @@
 import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=kai27k';
-import {navigator,stepFree,floorName} from './metro-motion.js?v=ride29k';
+import {navigator,stepFree,floorName,directions} from './metro-motion.js?v=ride29k';
+import {approaches,outsideFooting} from './metro-approach.js?v=walk30a';
 import {buildRoom} from './metro-room.js?v=ride29p';
 import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=ride29k';
 import {liftModels} from './metro-lifts.js?v=ride29k';
@@ -10,6 +11,7 @@ import {MODES} from './explore.js';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const el=id=>document.getElementById(id);
 function label(id,plan){
+  if(id===plan.publicHall)return 'B1 穿堂';
   if(plan.nodes[id].type==='lift')return plan.nodes[id].name+'・'+floorName(plan.nodes[id]);
   if(plan.code==='R13'&&plan.nodes[id].type==='toilet')return plan.nodes[id].name;
   if(id==='wc')return '廁所與無障礙廁所・'+({R13:1,R8:3,R9:1,R7:4,R6:1})[plan.code]+' 號口側';
@@ -46,7 +48,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   const plans=codes.map(makePlan);
   const panel=document.createElement('section');panel.className='metro-panel';
   panel.hidden=true;
-  panel.innerHTML='<div class="metro-start"><button type="button" class="metro-near" hidden></button></div>'+
+  panel.innerHTML='<div class="metro-start"><button type="button" id="metro-walk" hidden></button><button type="button" class="metro-near" hidden></button></div>'+
     '<div class="metro-pick" hidden><label>前往<select id="metro-target"></select></label><button type="button" id="metro-guide">帶我過去</button><button type="button" id="metro-free">自由走動</button><button type="button" id="metro-back">回主線</button></div>';
   const shell=stage.closest('.run-screen')||stage;
   if(shell===stage)stage.before(panel);else shell.prepend(panel);
@@ -77,6 +79,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   const places=el('metro-destination'),note=el('metro-note');
   const output=el('preview-position'),access=el('preview-access'),entry=el('metro-entry'),target=el('metro-target');
   const near=panel.querySelector('.metro-near'),pick=panel.querySelector('.metro-pick'),action=el('metro-act');
+  const enter=el('metro-walk'),walks=approaches[home];
   let tip;const offered=new Set();
   let walk,plan,player,heading,elapsed=0,step=0,lastInfo='',nearby,returnTarget;
   const exteriors=plans.map(p=>{
@@ -116,9 +119,9 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   function stop(){
     if(!walk)return;
     if(player){scene.add(player);player.visible=true;}
-    panel.hidden=near.hidden=true;panel.firstElementChild.hidden=false;pick.hidden=hud.hidden=details.hidden=true;stage.classList.remove('in-metro');
+    panel.hidden=enter.hidden=near.hidden=true;panel.firstElementChild.hidden=false;pick.hidden=hud.hidden=details.hidden=true;stage.classList.remove('in-metro');
     controls.forEach(b=>b.disabled=disabledBefore.get(b));
-    for(const k of ['station','metroAt','metroGoal','metroStep','metroMeters','level','metroPose'])delete output.dataset[k];
+    for(const k of ['station','outside','metroAt','metroGoal','metroStep','metroMeters','level','metroPose','ridePhase'])delete output.dataset[k];
     mini.canvas.setAttribute('aria-label','路徑與面向');
     walk=plan=player=null;lastInfo='';heading=undefined;
   }
@@ -200,7 +203,13 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     };
     choose('toilet');picker.showModal();return true;
   }
-  function start(code,n,fromRoad=false,goal='wc'){
+  function walkIn(code,initial=false){
+    const route=walks[code];
+    if(!route||stepFree(modeOf())||modeOf()==='bike')return;
+    return start(code,route.exit,true,route.hall,initial);
+  }
+  enter.onclick=()=>{if(nearby)walkIn(nearby[0]);};
+  function start(code,n,fromRoad=false,goal='wc',initial=false){
     if(walk)return;
     const source=plans.find(p=>p.code===code);if(!source?.info[n])return;
     const mode=modeOf(),wheel=stepFree(mode);
@@ -211,15 +220,19 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     const route=begin(source,n,fromRoad);
     if(!route){entry.value='';return;}
     plan=route.plan;returnTarget=route.join;
-    const start=fromRoad?returnTarget:entrance(plan,n,wheel);
+    const foot=walks[code];
+    if(!wheel&&foot?.exit===n&&goal===foot.hall)plan.publicHall=goal;
+    const start=initial?outsideFooting(plan,returnTarget,n,directions):fromRoad?returnTarget:entrance(plan,n,wheel);
     offered.clear();tip=null;
     walk=navigator(plan,start,modeOf());
     street(walk.point());expose(plan,walk.point(),walk);
-    panel.hidden=false;panel.firstElementChild.hidden=true;pick.hidden=hud.hidden=false;stage.classList.add('in-metro');
+    panel.hidden=false;panel.firstElementChild.hidden=true;pick.hidden=hud.hidden=false;
     controls.forEach(b=>{disabledBefore.set(b,b.disabled);b.disabled=true;});
-    output.dataset.station=code;mini.canvas.setAttribute('aria-label',plan.name+'站當層動線');
+    if(!plan.publicHall){output.dataset.station=code;stage.classList.add('in-metro');}
+    mini.canvas.setAttribute('aria-label',plan.name+'站當層動線');
     target.replaceChildren();
     const serviceTargets=plan.targets.filter(t=>!t.startsWith('street'));
+    if(plan.publicHall)serviceTargets.unshift(plan.publicHall);
     const streetTargets=plan.targets.filter(t=>t.startsWith('street'));
     // The outdoor and B1 landing of each lift are distinct destinations.
     const landings=Object.values(plan.lifts).flatMap(l=>[l.d.id,l.u.id]);
@@ -239,6 +252,9 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   action.onclick=()=>{
     if(!walk)return;
     if(walk.action)walk.activate();
+    else if(walk.arrived&&walk.at?.id===plan.publicHall){
+      guide('street'+walks[plan.code].exit);return;
+    }
     else if(walk.at?.id===returnTarget){stop();finish();return;}
     else if(walk.arrived&&!walk.free&&walk.at?.type==='lift'){
       const car=walk.cars[walk.at.lift];
@@ -267,8 +283,13 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     // The route may already be showing a service card for this station.
     const shown=stage.querySelector('.service-note:not([hidden])');
     const hiddenPrompt=!nearby||el('preview-reminders')?.checked===false||shown?.dataset.station===nearby[0];
-    if(panel.hidden!==hiddenPrompt)panel.hidden=near.hidden=hiddenPrompt;
+    const turn=nearby&&!stepFree(mode)&&mode!=='bike'&&walks[nearby[0]]?.exit===nearby[1];
+    enter.hidden=!turn;near.hidden=hiddenPrompt;panel.hidden=hiddenPrompt&&!turn;
     if(nearby){
+      if(turn){
+        const name=stations[nearby[0]]+'站 '+nearby[1]+' 號口・步行進站';
+        if(enter.textContent!==name)enter.textContent=name;
+      }
       const text=stations[nearby[0]]+'站・查看站內服務';
       if(near.textContent!==text)near.textContent=text;
     }
@@ -280,13 +301,19 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     output.dataset.metroAt=id;output.dataset.metroGoal=goal.id;output.dataset.metroStep=e?e.a.id+'-'+e.b.id:'';
     output.dataset.metroMeters=walk.travel.toFixed(2);output.dataset.level=String(floor);
     output.dataset.metroPose=[p.x,p.y,p.z].map(x=>x.toFixed(2)).join(',');
-    const name=plan.code+' '+plan.name+'站・'+floors[floor]+(floor?(walk.paid?'・付費區':'・非付費區'):'');
+    const outside=plan.publicHall&&floor===0&&(!e||e.kind==='street');
+    if(outside){output.dataset.outside=plan.code;delete output.dataset.station;}
+    else{output.dataset.station=plan.code;delete output.dataset.outside;}
+    stage.classList.toggle('in-metro',!outside);
+    output.dataset.ridePhase=walk.phase;
+    const name=plan.code+' '+plan.name+'站・'+(outside?walks[plan.code].exit+' 號出口外':floors[floor])+(floor?(walk.paid?'・付費區':'・非付費區'):'');
     const destination=goal.id===returnTarget?'跑步路線':label(goal.id,plan);
     let hint=walk.free?'← → 轉身，↑ ↓ 前進或後退':'按 ↑ 前往'+destination;
     let button='';
     if(here){
       hint='已到達 '+destination;
       if(goal.type==='street')button='引導回跑步路線';
+      if(id===plan.publicHall)button='搭上行電扶梯';
     }
     if(n?.type==='lift'&&!a&&!c&&!here&&walk.cars[n.lift].open===1)hint='門已開，按 ↑ 進入電梯';
     if(n?.type==='cab'&&!a&&!c)hint='已到站，按 ↑ 走出電梯';
@@ -383,7 +410,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     renderer.render(scene,camera);
   }
   const direct=/^metro-(r\d+)-(\d)$/.exec(sectionId||'');
-  return {get active(){return !!walk;},get choosing(){return picker.open;},start,update,render,stop,plans,stationChoice,
+  return {get active(){return !!walk;},get choosing(){return picker.open;},start,walkIn,update,render,stop,plans,stationChoice,
     openDirect(){if(direct)start(direct[1].toUpperCase(),direct[2]);},
     release,dispose(){stop();release();for(const e of exteriors){scene.remove(e.group);e.dispose();}hud.remove();picker.remove();panel.remove();details.remove();}};
 }

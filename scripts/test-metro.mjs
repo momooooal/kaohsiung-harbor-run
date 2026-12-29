@@ -1,6 +1,43 @@
 import assert from 'node:assert/strict';
 import {stations,makePlan,lockerInfo,entrance} from '../js/metro-plan.js';
-import {navigator,stepFree} from '../js/metro-motion.js';
+import {navigator,stepFree,directions} from '../js/metro-motion.js';
+import {approaches,outsideFooting} from '../js/metro-approach.js';
+
+// Join the same route graph as an approaching pedestrian. Hold forward
+// on the street and on stairs, release immediately on the ascending belt.
+for(const choices of Object.values(approaches))for(const [code,{exit,hall,park}] of Object.entries(choices)){
+  const p=makePlan(code),front=p.nodes[p.junctions?.[exit]||'street'+exit];
+  const join=park?front:{...front,id:'road',x:front.x-15};
+  if(!park){
+    p.nodes.road=join;
+    p.edges.push({a:front,b:join,width:3,kind:'street',length:15});
+  }
+  const start=outsideFooting(p,join.id,exit,directions);
+  const door=p.nodes['apron'+exit]||p.nodes[code==='R9'?'street1':'out'+exit];
+  assert(Math.abs(directions(p,door,'walk').get(p.nodes[start]).cost-10)<.02);
+  const actor=navigator(p,start,'walk');
+  assert(actor.choose(hall));
+  const advanceUntil=(condition,input)=>{
+    for(let i=0;i<2800&&!condition();i++){
+      const last=actor.point();
+      actor.move(1/40,input,0);
+      const q=actor.point();
+      assert(Math.hypot(q.x-last.x,q.z-last.z)<.3&&Math.abs(q.y-last.y)<.32,code+' threshold '+actor.step?.a.id);
+      assert(!actor.paid);
+    }
+    assert(condition(),code+' '+actor.goal.id+' '+actor.phase);
+  };
+  advanceUntil(()=>actor.arrived,1);
+  assert(actor.point().y< -6);
+  actor.move(.02,0,0);
+  assert(actor.choose('street'+exit));
+  advanceUntil(()=>actor.phase==='board',1);
+  const lower=actor.point().y;
+  advanceUntil(()=>!actor.phase,0);
+  assert(actor.point().y-lower>6&&actor.point().y>0);
+  advanceUntil(()=>actor.arrived,1);
+  assert.equal(actor.at.id,'street'+exit);
+}
 
 for(const code of Object.keys(stations)){
   const plan=makePlan(code);
