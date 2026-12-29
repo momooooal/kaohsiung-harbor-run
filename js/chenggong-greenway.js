@@ -131,6 +131,14 @@ export function greenwayGround(quad,strip,finish,materials){
     band(at,s-8,s+8,35.35,49.5,.069,'road');
     for(let j=-7;j<=7;j++)band(at,s+j-.21,s+j+.21,36.1,39.8,.081,'line');
   }
+  // Landward apron in front of the recessed arcade. Stop at the side
+  // lane instead of continuing the tiled pavement into the junction.
+  band(north,83,122,39.4,46.9,.078,'greenway');
+  band(north,83,121,39.12,39.39,.082,'slabs');
+  for(let u=85;u<121;u+=4.4)band(north,u,u+.11,39.38,46.4,.082,'slabs');
+  // Western grass edge, dropped for the maintenance junction.
+  for(const [a,b] of [[29,90],[93,129],[135,146],[152,164],[168,179]])
+    band(at,a,b,-9.75,-9.55,.108,'slabs');
   // Keep the raised shoulders and the run on one surface. The maintenance
   // drive and the ballast stay lower, even where their outlines overlap.
   for(const [line,a,b] of [[second,second.lengthM-74,second.lengthM],[north,0,51]]){
@@ -242,6 +250,24 @@ export function greenwayObjects({nearby,key,tree,beam,panel,P,slab}){
       beam(P(at(s,edge-.52),.075),P(p,1.62),.041,0x94714d);
       post(p,1.55,1.72,.09,0x465440);
     }
+    // West parcel seen behind the low railing. Cross braces and
+    // straw bindings sit in the wells, not over the runner's shoulder.
+    for(const [s,r] of wells){
+      for(const d of [-1,1]){
+        beam(P(at(s-.43,r+.24*d),.37),P(at(s+.43,r+.24*d),.37),.029,0x95795a);
+        beam(P(at(s+.43*d,r+.27),.37),P(at(s+.43*d,r-.27),.37),.032,0x755d43);
+      }
+      for(const y of [.64,.88,1.14])post(at(s,r),y,y+.093,.078,0xa59265);
+    }
+    // Open edge of the transit reserve beside the lower turnaround.
+    // No fence over the cross-drive or either branch of the turning head.
+    for(const [a,b] of [[211,248],[253,316]]){
+      for(let s=a;s+3.5<=b;s+=3.5){
+        post(at(s,-11.45),.03,.62,.042,0x747c6c);
+        beam(P(at(s,-11.45),.54),P(at(s+3.5,-11.45),.54),.027,0x7b8674);
+      }
+      post(at(a+Math.floor((b-a)/3.5)*3.5,-11.45),.03,.62,.042,0x747c6c);
+    }
     // Dual arms on the frontage, separate short standards on the
     // maintenance drive. Red and white edge posts stop before the turn.
     for(const s of [217,257,296,336])lamp(at,s,-9.8,6.7,1.51);
@@ -274,6 +300,14 @@ export function greenwayObjects({nearby,key,tree,beam,panel,P,slab}){
       run(s-.60,s+.6,36.8,.69,1.17,.78,0xbfc4bd);
       run(s-.65,s+.65,36.8,1.31,.08,.90,0x8e948c);
       run(s-.64,s+.64,36.8,.19,.25,.91,0x454642);
+      for(const d of [-.28,.28]){
+        run(s+d-.24,s+d+.24,36.39,.78,.86,.044,0xadb3ad);
+        for(const h of [.55,.62,.69])run(s+d-.15,s+d+.15,36.36,h,.025,.027,0x616b67);
+      }
+      for(let j=0;j<4;j++){
+        const u=s-.58+.32*j;
+        beam(P(at(u,36.33),.103),P(at(u+.16,36.33),.304),.048,0xe1ba46);
+      }
     }
     // Two-sided arched standards on the open side of the track.
     // The hydrant is alongside the paving, not a barrier in the lane.

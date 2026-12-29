@@ -25,6 +25,16 @@ export function bridgeDetails({nearby,key,group,tree,beam,panel,P,slab}){
     run(south,s-.17,s+.17,-1.444,y*.36,y*.64,.023,0x75756b);
     run(south,s+.14,s+.23,-1.447,y*.43,y*.77,.024,0x858477);
   }
+  // Vertical joints and small reflectors on the outside of the wall.
+  // Use the ramp profile here too so none protrude above the walkway.
+  for(let s=-46;s<=-4;s+=3.7){
+    const y=levelAt(second,second.lengthM+s);
+    run(south,s,s+.036,-1.54,y*.46,y*.82,.018,0x65635d);
+    if(s>=-34){
+      run(south,s+.08,s+.29,-1.55,y-.21,.13,.033,cap);
+      run(south,s+.11,s+.23,-1.57,y-.21,.072,.018,0xd88c32);
+    }
+  }
   // Warning triangle and studded arrow panel face the lower quay, not
   // the running path. Leave the existing black/yellow bend signs intact.
   const sign=(s,h)=>P(south(-16.62+s,-2.86),h);

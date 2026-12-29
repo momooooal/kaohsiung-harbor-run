@@ -66,6 +66,23 @@ export function chenggongFrontage({nearby,key,group,slab,panel,beam,P,tree}){
       beam(P(q,.13),P(q,3.9),.055,0x3e7058);
     }
     for(const h of [.34,1.64,3.82])beam(P(a,h),P(b,h),.035,0x5b8162);
+    // Turn the field enclosure east, away from the landing of the
+    // Chenggong crossing. Continue the low wall and open mesh, not a
+    // solid facade across the corner. June '26 Sv3zxmVKNmz1r-YJSlzvhg.
+    panel(a,b,.2,.32,.24,0x888e80);
+    for(let i=2;i<=3;i++){
+      const from=field[i],to=field[i+1];
+      const pos=t=>P([from[0]+t*(to[0]-from[0]),from[1]+t*(to[1]-from[1])]);
+      panel(from,to,.2,.32,.24,0x888e80);
+      for(const h of [.34,1.64,3.82])beam(P(from,h),P(to,h),.04,0x45664d);
+      for(let j=0;j<18;j++){
+        const u=pos(j/18),v=pos((j+1)/18);
+        beam(u.clone().setY(.31),v.clone().setY(3.82),.016,0x5b8162);
+        beam(u.clone().setY(3.82),v.clone().setY(.31),.016,0x5b8162);
+        if(j%6===0)beam(u.clone().setY(.26),u.setY(3.88),.061,0x365945);
+      }
+      beam(P(to,.26),P(to,3.88),.06,0x365945);
+    }
     // Narrow diagonal mesh, clipped to the two ends of the surveyed edge.
     for(let i=-3;i<len;i+=.68)for(const direction of [-1,1]){
       const lo=Math.max(0,i),hi=Math.min(len,i+2.2);

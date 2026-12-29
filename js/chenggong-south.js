@@ -206,6 +206,21 @@ export function chenggongSouthGround(strip,quad){
     for(const r of [-4.8,4.8])for(let d=from;d<to;d+=8.5)
       strip([road(d,r),road(Math.min(d+3.2,to),r)],.12,'line',.068);
   }
+  // June 2026 xeMOsudem7Vn2BF4NYL-PA. The signal crossing ends at
+  // the western waiting strip, not on the far side of the tracks.
+  for(let r=14.65;r<34.9;r+=1.04)
+    quad(yard(287,r),yard(287,r+.47),yard(291,r),yard(291,r+.47),.082,'line');
+  for(const [s,dir,a,b] of [[283,1,26.6,34.71],[294,-1,15,24]]){
+    strip([yard(s,a),yard(s,b)],.39,'line',.081);
+    for(const x of [a+1.59,b-1.56]){
+      const head=yard(s-3*dir,x);
+      strip([head,yard(s-8.21*dir,x)],.18,'line',.081);
+      for(const side of [-1,1])strip([head,yard(s-4.86*dir,x+.51*side)],.19,'line',.081);
+    }
+  }
+  // Complete the shoulder at the north gate and the recessed bus stop.
+  for(const [a,b,r,t] of [[291,316,35.4,38.98],[316,330,35.28,39.75],[330,385,35.35,39.1],[292,306,12.28,14.44]])
+    quad(yard(a,r),yard(a,t),yard(b,r),yard(b,t),.088,'slabs');
   // The highway junction crosses the rail at d≈198. Carry the two rails
   // through the inset road pavement but leave that opening free of hedges.
 }
@@ -236,20 +251,34 @@ export function chenggongSouth({key,nearby,group,beam,panel,P,slab,tree}){
   }
   // Low planted strip between the carriageway and the two tracks,
   // interrupted by both paved crossings seen in the 2026-06 sequence.
-  for(const [from,to] of [[19,179],[211,386]]){
-    for(let s=from;s<to;s+=6){
-      const end=Math.min(s+6,to);
-      panel(corridor(s,5.12),corridor(end,5.12),.24,.32,.95,0x85897d);
-      panel(corridor(s,5.12),corridor(end,5.12),.52,.43,.91,s%3?0x75834f:0x7c8953);
+  for(const [from,to] of [[19,159],[166,179],[211,286],[292,386]]){
+    // The clipped crown sits over the masonry curb. Break it at the
+    // pedestrian crossings instead of extending it through the openings.
+    panel(corridor(from,5.12),corridor(to,5.12),.21,.29,1.18,0x878a7d);
+    for(let s=from;s<to;s+=2.8){
+      const end=Math.min(s+2.8,to),h=.49+.045*Math.cos(s*.48);
+      panel(corridor(s,5.12),corridor(end,5.12),.33+h/2,h,1.09,0x455635);
+      panel(corridor(s,5.12),corridor(end,5.12),.32+h,.16,.98,Math.sin(s)>.16?0x6a8246:0x5b753d);
     }
   }
-  // Two bus shelters flank the logistics campus, north of its first gate.
-  for(const [x,z] of [[1422.7,1336.7],[1434.2,1305.5]]){
-    const at=axis([x,z],[x-7,z-20]);
-    panel(at(-2.1),at(2.1),2.7,.16,1.74,0xb9aa78);
-    for(const s of [-1.82,1.82])beam(P(at(s,.65),.10),P(at(s,.65),2.64),.068,0x747e76);
-    panel(at(-1.7,.65),at(1.7,.65),1.46,1.48,.075,0xa7b3a6);
-    panel(at(-1.41,.37),at(1.41,.37),.50,.11,.42,0x7a8074);
+  // Offset from the mapped bus stop points to the paved shoulders. Both
+  // seats face traffic. Back panels and roof trims are visible from the path.
+  for(const [s,r,back] of [[297.8,13.47,-1],[323.1,36.54,1]]){
+    const at=(u,d=0)=>yard(s+u,r+d*back);
+    panel(at(-2.46),at(2.46),2.69,.17,1.71,0x94a29d);
+    for(const d of [-.83,.83])panel(at(-2.44,d),at(2.44,d),2.75,.15,.086,0xb9bbb4);
+    panel(at(-2.36,.65),at(2.36,.65),1.42,1.95,.07,0x75918c);
+    for(const i of [-2.31,-.69,2.31]){
+      beam(P(at(i,.65),.09),P(at(i,.65),2.64),.072,0x576866);
+      beam(P(at(i,.65),2.28),P(at(i,-.54),2.65),.048,0x7b8886);
+    }
+    for(const d of [.58,.72]){
+      panel(at(-2.22,d),at(-.78,d),1.46,1.81,.05,0xf3f1e0);
+      panel(at(-2.22,d),at(-.78,d),2.16,.4,.065,0xac413a);
+      for(let j=0;j<4;j++)panel(at(-2.02,d),at(-1,d),.93+.23*j,.052,.069,0x63747b);
+    }
+    panel(at(-.55,.29),at(2.16,.29),.51,.11,.42,0x707a78);
+    for(const u of [-.33,1.94])beam(P(at(u,.32),.08),P(at(u,.32),.49),.056,0x4d575d);
   }
   // Taiwan Sugar logistics campus, west elevation and entrance details:
   // www.taisugar.com.tw/Ks/CP2.aspx?n=10290 and CP2/19/637908133877024524.jpg.
@@ -372,6 +401,17 @@ export function chenggongSouth({key,nearby,group,beam,panel,P,slab,tree}){
       panel(ringPoint(i,16.7),ringPoint(i+1,16.7),y-.58,.36,5.8,0x757b7c);
     }
   }
+  // Open crown of the helical ramp seen beyond the north gate (SunOOZr…).
+  // Follow the rise of the last turn, leaving the centre transparent.
+  for(let i=0;i<32;i+=8){
+    const foot=ringPoint(i,12.6),base=11.59+5.27*i/32;
+    const tip=P(foot,base+9.3);
+    beam(P(foot,.08),tip,.19,0xa8b8b8);
+    for(let j=-3;j<=4;j++){
+      const k=(i+j+32)%32;
+      beam(tip,P(ringPoint(k,19.7),12.46+5.27*k/32),.04,0xd7dcd7);
+    }
+  }
   // White gateway walls lie behind the sidewalk on either side of the
   // security booth. Leave both mapped campus vehicle approaches open.
   const boundary=axis([1442.6,1304.0],[1494.5,1442.8]);
@@ -385,6 +425,12 @@ export function chenggongSouth({key,nearby,group,beam,panel,P,slab,tree}){
   for(const head of [14,93]){
     const at=(d,r)=>boundary(head+d,r);
     panel(at(0,.31),at(12,.31),1.64,3.18,.59,0x9b9e9f);
+    // Bevel the sign into its pale frame; the two drives stay clear.
+    for(const h of [.43,3.21])panel(at(.54,.73),at(11.51,.73),h,.17,.30,0xe3e0d3);
+    for(const side of [-1,1]){
+      const u=side<0?.62:11.39;
+      beam(P(at(u-.45*side,.82),.46),P(at(u,.82),3.18),.108,0xd8d9d3);
+    }
     panel(at(.87,.64),at(11.19,.64),1.78,2.72,.09,0xb7b9b9);
     beam(P(at(2.24,.68),1.95),P(at(2.24,.81),1.95),.66,0xefe3db);
     beam(P(at(2.24,.81),1.95),P(at(2.24,.85),1.95),.44,0xae584c);

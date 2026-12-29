@@ -1,4 +1,4 @@
-import {quayTankKey} from './chenggong-greenway.js?v=west31a';
+import {quayTankKey} from './chenggong-greenway.js?v=west31b';
 import {isEastSpan} from './east-lake.js';
 import {whaleHalls,marinaWater,quayEdge,guoyanTowers} from '../data/exhibition-quay.js';
 import {minshengTowerKey} from './minsheng-park-corner.js';
@@ -20,16 +20,17 @@ import {shihjiaTowerKey} from './shihjia-alignment.js';
 import {parkGalleryKey} from './wang-park-frontage.js';
 import {shihjiaSchoolFootprints} from './shihjia-school.js';
 import {kaixuanRoofKeys} from './kaixuan-link-scene.js';
-import {steelTowerKey} from './chenggong-frontage.js?v=curb25';
+import {steelTowerKey} from './chenggong-frontage.js?v=west31b';
 import {officeKey} from './exhibition-edge.js?v=curb25';
 import {c7Canopies} from './west-tram.js?v=curb25';
 import {c6RoofKeys} from './chenggong-c6.js?v=wharf24';
-import {chenggongSouthFootprints} from './chenggong-south.js?v=c5street26';
+import {chenggongSouthFootprints} from './chenggong-south.js?v=west31b';
 import {surfaceTexture} from './daylight.js';
 import {streetFrontages} from './street-frontages.js?v=transfer21';
 import streets from '../data/route-streets.js';
+import {bankKeys} from './c6-east-bank.js';
 import {antaiFootprint} from './heart-doorways.js?v=court9a';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=west31a';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=west31b';
 import {theatreKey} from './r9-park-features.js';
 import {addRouteArchitecture} from './route-architecture.js?v=jamb9b';
 import {courtShells} from './heart-run-court.js?v=rim4';
@@ -124,6 +125,7 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false,ha
  // The fallback shop walls otherwise seal the staircase behind the nameplate.
  const covered=new Set(city ? stationFootprints : []);
  if(harbor){covered.add(quayTankKey);covered.add('1308,1104');}
+ if(harbor)for(const k of bankKeys)covered.add(k);
  covered.add(sanduoStationFootprint);
  if(hasR9Model)for(const key of centralCanopies)covered.add(key);
  if(hasR9Model&&theatreKey)covered.add(theatreKey); // tiered outdoor seating in r9-garden
