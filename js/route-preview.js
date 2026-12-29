@@ -1160,8 +1160,8 @@ export function mountPreview(data,route,sectionId){
   }
   if(!nearbyScene){
     try{
-      const {connection,stationReturn}=await import('./metro-plan.js?v=kai27k');
-      const {metroController}=await import('./metro-visit.js?v=walk30a');
+      const {connection,stationReturn}=await import('./metro-plan.js?v=walk30b');
+      const {metroController}=await import('./metro-visit.js?v=walk30b');
       if(!active)return;
       // Measure proximity on this traversal of the recorded route, not
       // across a road. A detour walks back over the same GPX bends and

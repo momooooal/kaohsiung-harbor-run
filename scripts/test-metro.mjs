@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {stations,makePlan,lockerInfo,entrance} from '../js/metro-plan.js';
-import {navigator,stepFree,directions} from '../js/metro-motion.js';
+import {navigator,stepFree,directions,beforeDescent} from '../js/metro-motion.js';
 import {approaches,outsideFooting} from '../js/metro-approach.js';
 
 // Join the same route graph as an approaching pedestrian. Hold forward
@@ -27,6 +27,14 @@ for(const choices of Object.values(approaches))for(const [code,{exit,hall,park}]
     }
     assert(condition(),code+' '+actor.goal.id+' '+actor.phase);
   };
+  const sill=()=>beforeDescent(actor.step,actor.point());
+  advanceUntil(()=>sill()>=.3&&sill()<.55,1);
+  const outside=actor.point();
+  assert(outside.y>0);
+  assert.equal(actor.move(.025,0,0),0);
+  advanceUntil(()=>sill()<-.2,1);
+  advanceUntil(()=>sill()>.28,-1);
+  assert(Math.abs(actor.point().y-outside.y)<.01);
   advanceUntil(()=>actor.arrived,1);
   assert(actor.point().y< -6);
   actor.move(.02,0,0);
@@ -35,6 +43,9 @@ for(const choices of Object.values(approaches))for(const [code,{exit,hall,park}]
   const lower=actor.point().y;
   advanceUntil(()=>!actor.phase,0);
   assert(actor.point().y-lower>6&&actor.point().y>0);
+  const landed=actor.point();
+  for(let i=0;i<20;i++)actor.move(.025,0,0);
+  assert.deepEqual(actor.point(),landed);
   advanceUntil(()=>actor.arrived,1);
   assert.equal(actor.at.id,'street'+exit);
 }

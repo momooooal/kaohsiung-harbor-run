@@ -1,7 +1,7 @@
-import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=kai27k';
-import {navigator,stepFree,floorName,directions} from './metro-motion.js?v=ride29k';
+import {makePlan,entrance,connection,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=walk30b';
+import {navigator,stepFree,floorName,directions,beforeDescent} from './metro-motion.js?v=walk30b';
 import {approaches,outsideFooting} from './metro-approach.js?v=walk30a';
-import {buildRoom} from './metro-room.js?v=ride29p';
+import {buildRoom} from './metro-room.js?v=walk30b';
 import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=ride29k';
 import {liftModels} from './metro-lifts.js?v=ride29k';
 import {restingContactY} from './route-actor.js?v=r9-3';
@@ -82,6 +82,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   const enter=el('metro-walk'),walks=approaches[home];
   let tip;const offered=new Set();
   let walk,plan,player,heading,elapsed=0,step=0,lastInfo='',nearby,returnTarget;
+  let ridingView=0,tilt=0;
   const exteriors=plans.map(p=>{
     const ext=metroExterior(p,THREE);scene.add(ext.group);
     return ext;
@@ -123,7 +124,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     controls.forEach(b=>b.disabled=disabledBefore.get(b));
     for(const k of ['station','outside','metroAt','metroGoal','metroStep','metroMeters','level','metroPose','ridePhase'])delete output.dataset[k];
     mini.canvas.setAttribute('aria-label','路徑與面向');
-    walk=plan=player=null;lastInfo='';heading=undefined;
+    walk=plan=player=null;lastInfo='';heading=undefined;ridingView=tilt=0;
   }
   function guide(id){
     if(!walk)return;
@@ -301,7 +302,8 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     output.dataset.metroAt=id;output.dataset.metroGoal=goal.id;output.dataset.metroStep=e?e.a.id+'-'+e.b.id:'';
     output.dataset.metroMeters=walk.travel.toFixed(2);output.dataset.level=String(floor);
     output.dataset.metroPose=[p.x,p.y,p.z].map(x=>x.toFixed(2)).join(',');
-    const outside=plan.publicHall&&floor===0&&(!e||e.kind==='street');
+    const ledge=beforeDescent(e,p);
+    const outside=plan.publicHall&&floor===0&&(!e||e.kind==='street'||ledge>=0);
     if(outside){output.dataset.outside=plan.code;delete output.dataset.station;}
     else{output.dataset.station=plan.code;delete output.dataset.outside;}
     stage.classList.toggle('in-metro',!outside);
@@ -344,7 +346,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
       hint='已到達 '+label(id,plan);
       button=car.y===n.y&&car.open===1?'引導進入電梯':'呼叫電梯';
     }
-    if(e?.kind==='stair'&&!here&&!walk.phase)hint=(e.escalator==='only'||e.shihjia&&e.ascending?'電扶梯':'樓梯')+'・'+hint;
+    if(e?.kind==='stair'&&!here&&!walk.phase&&!outside)hint=(e.escalator==='only'||e.shihjia&&e.ascending?'電扶梯':'樓梯')+'・'+hint;
     const key=[name,hint,button,id,walk.free].join('/');
     if(lastInfo===key)return;lastInfo=key;
     hud.firstElementChild.textContent=name;hud.children[1].textContent=hint;
@@ -374,7 +376,8 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     const target=walk.heading;
     if(heading==null)heading=target;
     const diff=target-heading;
-    heading+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-Math.max(0,elapsed-step)*10));step=elapsed;
+    const smoothing=1-Math.exp(-Math.max(0,elapsed-step)*10);
+    heading+=Math.atan2(Math.sin(diff),Math.cos(diff))*smoothing;step=elapsed;
     player.position.set(p.x,p.y-restingContactY(mode),p.z);
     player.rotation.y=heading+Math.PI;
     const stepping=delta>.00001&&(!walk.phase||walk.phase==='leave');
@@ -388,15 +391,24 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     const eye=mode==='wheelchair'?1.23:MODES[mode].eye;
     const centre=new THREE.Vector3(p.x,p.y+eye,p.z);
     const slope=e?.kind==='stair'?(e.b.y-e.a.y)/e.length*Math.cos(Math.atan2(e.b.x-e.a.x,e.b.z-e.a.z)-yaw):0;
+    // Start looking down from the landing, before taking the first step.
+    // Blend into and out of the incline without moving the actor or the lip.
+    const ledge=beforeDescent(e,p);
+    const grade=ledge>0?slope*Math.min(1,Math.max(0,(3.1-ledge)/1.75)):slope;
+    tilt+=(grade-tilt)*smoothing;
+    ridingView+=((walk.phase?1:0)-ridingView)*smoothing;
     const close=walk.at?.type==='locker'||walk.at?.type==='toilet';
-    const boom=cabin?.68:walk.phase?1.97:e?.kind==='stair'?1.65:2.24;
+    const boom=cabin?.68:e?.kind==='stair'?1.65+ridingView*.59:2.24;
     if(third&&!(cabin&&plan.code==='R9')){
       camera.position.copy(centre).addScaledVector(aim,-boom);
-      camera.position.y+=.58+pitch-slope*boom;
-      camera.lookAt(centre.clone().addScaledVector(aim,.85));player.visible=true;
+      camera.position.y+=.58+pitch-tilt*boom;
+      const focus=centre.clone().addScaledVector(aim,.85);
+      // Keep both shoes and the tread visible while the belt carries the rider.
+      focus.y-=cabin?0:.46+.44*ridingView;
+      camera.lookAt(focus);player.visible=true;
     }else{
       camera.position.copy(centre);if(close&&!walk.free&&Math.abs(look)<.5)camera.position.addScaledVector(aim,-1.15);const plaza=plan.code==='R9'&&['court','gardenHall','threshold'].includes(e?.a.id);
-      aim.y=Math.tan(pitch+(plaza ? .12 : e?.upOnly ? .09 : -.105))+slope*.82;camera.lookAt(centre.clone().add(aim));player.visible=false;
+      aim.y=Math.tan(pitch+(plaza ? .12 : e?.upOnly ? .09 : -.105))+tilt*.91;camera.lookAt(centre.clone().add(aim));player.visible=false;
     }
     // Keep the entire lift doorway in a narrow view without moving the rider.
     if(!third&&walk.at?.type==='lift'){

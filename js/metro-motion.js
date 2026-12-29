@@ -1,9 +1,11 @@
 import {passage,onFlight,kaixuanPose} from './metro-flight.js?v=ride29k';
 import {shihjiaStairPose,shihjiaApronPose} from './r7-entrance.js?v=ride29k';
-import {local as shihjiaLocal,comb,lower,base,pitch as shihjiaPitch} from '../data/r7-concourse.js';
+import {local as shihjiaLocal,comb,lower,base,lip,footing,pitch as shihjiaPitch} from '../data/r7-concourse.js';
+import {kaixuanFlights} from './r6-treads.js';
+import {parkWalk} from '../data/r9-park-walk.js?v=r9-5';
 import {stairPose} from './r9-stair-pose.js';
 import {landing,inclineLength,treadY} from '../data/r9-concourse.js?v=r9-7';
-import {level,floors} from './metro-plan.js?v=kai27k';
+import {level,floors} from './metro-plan.js?v=walk30b';
 
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -11,6 +13,16 @@ export const stepFree=mode=>['wheelchair','cane'].includes(mode);
 export const floorName=n=>floors[level(n.y)];
 const other=(e,n)=>e.a===n?e.b:e.a;
 const toll=e=>e.kind==='gate'?1000:e.kind==='lift'?25:0;
+// The external doors, the top of the shallow steps and the first descending
+// tread are three distinct places. Positive values are still on the landing.
+export function beforeDescent(e,p){
+  if(!e?.exit||e.kind!=='stair'||e.motor||e.upOnly||e.ascending)return;
+  if(e.shihjia)return lip-shihjiaLocal(p)[1];
+  const x=e.a.x-e.b.x,z=e.a.z-e.b.z;
+  const depth=((p.x-e.b.x)*x+(p.z-e.b.z)*z)/Math.hypot(x,z);
+  const ledge=e.stairHeight?kaixuanFlights[e.exit][2].s:e.garden?landing-inclineLength:e.apron;
+  return ledge-depth;
+}
 // Leave paid space via an acknowledged gate. It can never win as a shortcut.
 export function directions(plan,goal,mode){
   const table=new Map([[goal,{cost:0}]]),queue=[goal];
@@ -33,7 +45,40 @@ function pose(e,t,side=0){
   if(e.stairHeight)return kaixuanPose(e,t);
   if(e.grade)return onFlight(e,t);
   if(e.shihjia)return shihjiaStairPose(e,u);
-  if(e.shihjiaApron)return shihjiaApronPose(e,u);
+  if(e.shihjiaApron){
+    const q=shihjiaApronPose(e,u),s=shihjiaLocal(q)[1],stance=footing(s,e.b.y);
+    if(stance.foot){
+      q.s=-s;q.stair={h:stance.h,foot(side,moving){
+        const plant=stance.foot(side,moving);
+        return {s:-plant.s,h:plant.h};
+      }};
+    }
+    return q;
+  }
+  if(e.steps){
+    // Both feet use the outdoor step nosings, not an invisible ramp.
+    // R9 has the same five park treads as the full park walk.
+    const s=u*l,park=e.a.id==='street1',q={x:a.x+u*dx,z:a.z+u*dz,s};
+    if(park){
+      const pose=parkWalk.pose(parkWalk.stations[1]+s);
+      q.y=a.y+pose.h-parkWalk.stepTops[0].h;
+      if(pose.foot)q.stair={h:pose.h,foot(side,moving){
+        const f=pose.foot(side,moving);
+        return {s:f.s-parkWalk.points[1][1],h:f.h};
+      }};
+    }else{
+      const {count,run,rise}=e.risers;
+      const k=Math.min(count-1,Math.floor(s/run));
+      const centre=(k+.5)*run,f=s/run-k;
+      q.y=a.y+(b.y-a.y)*u;
+      q.stair={h:q.y,foot(side,moving){
+        const swing=moving&&(side===1)!==(k%2===0);
+        const d=swing?2*f*f*(3-2*f)-1:0;
+        return {s:centre+d*run,h:a.y-clamp(k+d,0,count)*rise+(swing?.12*Math.sin(Math.PI*f):0)};
+      }};
+    }
+    return q;
+  }
   if(e.garden&&e.upOnly)return {x:a.x+u*dx,z:a.z+u*dz,y:a.y+treadY(u*landing)};
   if(e.garden){
     const stair=stairPose(u*landing);

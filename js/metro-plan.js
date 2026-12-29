@@ -84,7 +84,7 @@ export function makePlan(code){
       pt('landing'+n,x-dx*count*run,z-dz*count*run,'','street',head);
       pt('out'+n,x-dx*top,z-dz*top,name,'exit',head);
       edge('out'+n,'landing'+n,3.32,'street');
-      edge('landing'+n,'apron'+n,3.32,'street',{steps:true});
+      edge('landing'+n,'apron'+n,3.32,'street',{steps:true,risers:ext.risers});
       edge('apron'+n,'street'+n,3.32,'street');
     }else{
       pt('out'+n,x,z,name,'exit',.2);
