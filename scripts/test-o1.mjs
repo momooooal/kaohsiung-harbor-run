@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import '../assets/three.min.js';
-import {o1Stops as stops,o1Path,o1Approach} from '../js/o1-path.js?v=o1belt1';
+import {o1Stops as stops,o1Path,o1Approach} from '../js/o1-path.js?v=dock1';
 import {o1Approaches,o1Transfer,o1Portals,o1LevelTransfer} from '../js/o1-outside.js?v=o1belt1';
-import {o1Local,o1World,o1TreadCount,o1Belts} from '../js/o1-layout.js?v=o1belt1';
-import {hamasenVisit,o1Footing} from '../js/o1-visit.js?v=o1belt2';
+import {o1Local,o1World,o1TreadCount,o1Belts} from '../js/o1-layout.js?v=dock1';
+import {hamasenVisit,o1Footing} from '../js/o1-visit.js?v=dock1';
 import {stationEntrance} from '../js/station-entrance.js?v=orange31';
 import {restingContactY} from '../js/route-actor.js?v=r9-3';
 import {stationLockers} from '../data/station-lockers.js';
@@ -98,8 +98,8 @@ const noop=()=>{},ctx=new Proxy({},{get:(t,k)=>t[k]??noop});
 let tools;
 function element(){
   const children=new Map();
-  return {dataset:{},options:[],append:noop,after(o){tools=o;},add(o){this.options.push(o);},
-    setAttribute:noop,replaceChildren:noop,remove:noop,getContext:()=>ctx,
+  return {dataset:{},options:[],append(o){this.options.push(...(o.options??[o]));},after(o){tools=o;},add(o){this.options.push(o);},
+    setAttribute:noop,replaceChildren(...rows){this.options=rows;},remove:noop,getContext:()=>ctx,
     querySelector(s){if(!children.has(s))children.set(s,element());return children.get(s);}};
 }
 globalThis.document={createElement:element};
@@ -113,6 +113,7 @@ const visitor=hamasenVisit({stage:element(),scene,mini,status,access:element(),u
 const renderer={render(world){assert.equal(world,scene);}};
 const choose=tools.querySelector('select');
 const stairs=tools.querySelector('.o1-stairs');
+const act=tools.querySelector('.o1-act'),details=tools.querySelector('details');
 const select=value=>{choose.value=value;choose.onchange();};
 function tick(input=1,third=false,mode='walk',dt=.05){
   visitor.render({input,third,mode,dt,avatar,camera,renderer,turn:0,pitch:.07});
@@ -128,6 +129,7 @@ function walkTo(goal,mode='walk'){
   for(let k=0;k<5000;k++){
     tick(1,false,mode);
     if(status.dataset.stationAt===goal)return;
+    if(status.dataset.metroAction)act.onclick();
   }
   assert.fail('did not reach '+goal+' at '+JSON.stringify(status.dataset));
 }
@@ -324,7 +326,10 @@ while(status.dataset.ridePhase)tick(0);
 visitor.stop();
 visitor.begin('run1',{mode:'wheelchair',goal:'platform'});
 assert.equal(stairs.hidden,true);
-for(let k=0;k<520&&!status.dataset.ridePhase;k++)tick(1,false,'wheelchair');
+for(let k=0;k<620&&!status.dataset.ridePhase;k++){
+  tick(1,false,'wheelchair');
+  if(status.dataset.metroAction)act.onclick();
+}
 assert.equal(status.dataset.ridePhase,'west');
 const car=tick(0,false,'wheelchair');
 visitor.turnBy(Math.PI/2);

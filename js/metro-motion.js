@@ -1,11 +1,11 @@
-import {passage,onFlight,kaixuanPose} from './metro-flight.js?v=doors31';
+import {passage,onFlight,kaixuanPose} from './metro-flight.js?v=dock1';
 import {shihjiaStairPose,shihjiaApronPose} from './r7-entrance.js?v=ride29k';
 import {local as shihjiaLocal,comb,lower,base,lip,footing,pitch as shihjiaPitch} from '../data/r7-concourse.js';
 import {kaixuanFlights} from './r6-treads.js';
 import {parkWalk} from '../data/r9-park-walk.js?v=r9-5';
 import {stairPose} from './r9-stair-pose.js';
 import {landing,inclineLength,treadY} from '../data/r9-concourse.js?v=r9-7';
-import {level,floors} from './metro-plan.js?v=doors31';
+import {level,floors} from './metro-plan.js?v=dock1';
 
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -154,7 +154,7 @@ export function navigator(plan,start,mode){
     action=null;
     if(at){
       const link=route?.get(at);
-      if(at===goal)arrived=true;
+      if(at===goal){arrived=true;face(at.facing);}
       if(link?.edge&&!free)face(edgeAngle(link.edge,link.next===link.edge.b?1:-1));
       if(at.type==='cab'||at.type==='lift'){
         const car=cars[at.lift];

@@ -326,12 +326,6 @@ export function concourse(m,linked=false){
   // R9-406: both sides of the paid island have two gate banks.
   const park=fareGates(m,true),city=fareGates(m,true,-56.575);
   for(const side of [-1,1]){
-    // The staff desk and banks stop short of the glazed corridor.
-    for(const z of [-37,-56.575]){
-      const x=side*15.11;
-      box(x,z,.58,3.34,.073,1.15,glass,'glass',true);
-      beam([x-1.67,z,1.15],[x+1.67,z,1.15],.044,steel);
-    }
     for(const x of [16.76,25.5]){
       box(x*side,-41.6,.59,.06,9.2,1.17,glass,'glass',true);
       beam([x*side,-37,1.18],[x*side,-46.2,1.18],.046,steel);
@@ -345,15 +339,20 @@ export function concourse(m,linked=false){
       box(x,-36.46,.95,.96,.24,.11,0x8d9296);
     }
     sign(side*20.8,-36.82,2.83,5.51,.51,'售票・加值','Tickets   /   Add Value',Math.PI);
-    for(const s of [-55.85,-54.58,-53.31]){
+    // The glazed return ends before the paid cross-aisle to both
+    // platform stairheads. The old third panel ran across the guide.
+    for(const s of [-55.85]){
       box(16.76*side,s,.57,.064,1.26,1.14,glass,'glass',true);
       beam([16.76*side,s-.63,1.14],[16.76*side,s+.63,1.14],.036,steel);
     }
     sign(side*19.5,-61.96,2.75,5.55,.53,'←  3 出口    2 出口  →','Exits   3  /  2',Math.PI);
   }
-  box(0,-56.58,1.35,5.62,1.86,2.7,0x748487,'metal',true);
+  box(0,-56.58,.555,5.62,1.86,1.11,0x748487,'metal',true);
+  box(0,-56.58,1.155,5.82,2.04,.09,steel,'metal');
+  for(const x of [-2.78,0,2.78])box(x,-57.54,1.93,.065,.065,1.49,steel,'metal');
+  box(0,-56.58,2.69,5.82,2,.13,0x536463);
   box(0,-56.58,1.96,5.66,1.91,1.34,glass,'glass');
-  sign(0,-57.54,2.47,3.45,.43,'詢問處','Information');
+  sign(0,-57.59,2.47,3.45,.43,'服務台','Information');
   // The original tiled pier is visible throughout the approach and return.
   for(const s of [-44.98,-43.74,-42.50,-41.26])
     box(-5.029,s,1.94,.016,.009,2.42,0x858788,'metal');
@@ -385,7 +384,7 @@ function platformRailings({box,beam,sign}){
     sign(side*21,-46.32,2.86,3.2,.49,'↓  往月台','Platforms',Math.PI);
   }
 }
-function fareGates({box,mesh,sign,texture,poster},linked=false,gateS=-37){
+function fareGates({box,mesh,sign,texture,poster,beam},linked=false,gateS=-37){
   const display=texture('reader',384,224,(c,w,h)=>{
     c.fillStyle='#123777';c.fillRect(0,0,w,h);
     c.fillStyle='#ffe379';c.textAlign='center';c.font='bold 43px sans-serif';
@@ -393,7 +392,19 @@ function fareGates({box,mesh,sign,texture,poster},linked=false,gateS=-37){
   });
   const flaps=[];
   for(const side of [-1,1]){
-    for(let i=-3;i<=3;i++){
+    // The park-side banks have different lengths. Seen from Exit 1 the
+    // single wider lane is on the left and the group of three on the right.
+    const [first,last]=!linked?[-3,3]:gateS!==-37?[-2,2]:side>0?[-1,0]:[-2,1];
+    if(linked){
+      const rail=(a,b)=>{
+        box(side*(a+b)*.5,gateS,.58,b-a,.073,1.15,glass,'glass',true);
+        beam([side*a,gateS,1.15],[side*b,gateS,1.15],.044,steel);
+        for(let x=a+.14;x<b;x+=1.65)box(side*x,gateS,.58,.052,.08,1.16,steel,'metal');
+      };
+      rail(2.93,-gateX+.8+first*1.6-.238);
+      rail(-gateX+.8+last*1.6+.238,16.73);
+    }
+    for(let i=first;i<=last;i++){
       const x=side*(-gateX+.8+i*1.6);
       box(x,gateS,.52,.44,1.96,1.04,0x858e93,'metal',true);
       box(x,gateS,.065,.45,1.975,.13,0x38434b,'metal');
@@ -423,7 +434,7 @@ function fareGates({box,mesh,sign,texture,poster},linked=false,gateS=-37){
       sign(x,gateS-1.002,.7,.28,.188,openLane?'→':'×','',0,'#11201d',openLane?'#52ff99':'#fa4139');
       box(x,gateS+.99,.82,.32,.033,.128,0x414847);
       sign(x,gateS+1.009,.82,.31,.121,openLane?'←':'×','',Math.PI,'#122020',openLane?'#52ff99':'#fa4139');
-      if(i===3)continue;
+      if(i===last)continue;
       const mid=x+side*.8;
       box(mid,gateS-1.18,.008,1.04,.102,.014,0xf6bd2a);
       if(Math.abs(mid-(linked?side*7.6:gateX))<.01){

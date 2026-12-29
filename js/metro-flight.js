@@ -31,7 +31,8 @@ export function passage(link,code,up,free,downBelt=false){
   if(link.shihjia)return {...link,ascending:up&&!free};
   if(link.stairHeight)return !free&&(up||link.exit===1&&downBelt)?kaixuanTrip(link,!up):link;
   const only=link.escalator==='only',side=crossSection(link,code);
-  const motor=only?up?1:-1:up&&!free&&link.escalator!=='none'?1:0;
+  const motor=only?up?1:-1:up&&!free&&link.escalator!=='none'?1:
+    !up&&!free&&downBelt&&link.escalator==='both'?-1:0;
   const shape=dimensions(link);
   return {...link,motor,lane:motor===1?side.up:motor===-1?side.down:0,...shape,
     enter:shape.apron-.17,crest:shape.run-shape.apron,leave:shape.run};

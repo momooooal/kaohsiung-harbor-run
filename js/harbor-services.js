@@ -185,6 +185,14 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
         }
         if(guide&&s.type==='storage'&&s.fee&&!s.visitorAdvice&&!s.publicNote)
           reply.textContent=[s.restrictions,s.fee].filter(Boolean).join(' · ');
+        if(choice&&['storage','toilet'].includes(s.type)){
+          const dest=s.type==='storage'?'locker':'toilet';
+          const walk=document.createElement('button');
+          walk.type='button';walk.className='btn dark metro-option';
+          walk.textContent=dest==='locker'?'找置物櫃':'找廁所';
+          walk.onclick=()=>{if(choice.open(dest))dialog.close();};
+          reply.append(document.createElement('br'),walk);
+        }
         if(!choice&&p.poiId==='kaixuan'&&s.type==='toilet'&&enterStation){
           if(currentMode==='bike'){
             reply.append(' 請先在站外停車。');

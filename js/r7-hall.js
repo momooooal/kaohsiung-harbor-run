@@ -365,7 +365,12 @@ export function shihjiaHall(scene,plan=null){
   for(const [s,chart] of (plan?[[30,true],[33.35,false],[64,true],[75,false]]:[[30,true],[46,false],[64,true],[75,false]]))
     lightBox(14.15,s,3.08,right,chart);
   for(const s of [40,57,93])fire(14.19,s);
-  rail(20.32,25,101.3);
+  if(plan){
+    // The filmed booths interrupt the glass balustrade. The public sill
+    // must be reachable from the gallery without crossing the rail.
+    const [,south]=local(plan.nodes.deskS),[,north]=local(plan.nodes.deskN);
+    rail(20.32,25,south-2.03);rail(20.32,south+2.03,north-2.03);rail(20.32,north+2.03,101.3);
+  }else rail(20.32,25,101.3);
   const gates=plan?.edges.filter(e=>e.kind==='gate');
   if(plan){
     // Dark tile and warm ceiling wash along the non-paid wall.
@@ -392,7 +397,7 @@ export function shihjiaHall(scene,plan=null){
       const x=plan?24.2+Math.sign(k-2.5)*(.91+Math.floor(Math.abs(k-2.5))*1.10):21.05+1.22*k;
       box(x,s,.475,.33,1.82,.95,steel,metal,true);
       box(x,s,1.01,.32,1.84,.13,0x434951,metal);
-      box(x,s-.56*signDir,1.09,.19,.39,.029,0x4eabc0,lit);
+      if(!plan)box(x,s-.56*signDir,1.09,.19,.39,.029,0x4eabc0,lit);
       if(plan){
         for(const d of [1,-1]){
           box(x,s+d*.929,.76,.175,.028,.164,0x3cc6a7,lit);
@@ -407,7 +412,7 @@ export function shihjiaHall(scene,plan=null){
       }else if(k<5)box(x+.62,s,.56,.88,.055,.64,0x459c94,'glass',true);
     }
     hanging(24,s,'↑　月台','Platform',3,signDir>0?0:back);
-    const desk=s+signDir*5.7,cx=plan?21.77:22.32,w=plan?2.45:3.55;
+    const desk=plan?local(plan.nodes[s<60?'deskS':'deskN'])[1]:s+signDir*5.7,cx=plan?21.77:22.32,w=plan?2.45:3.55;
     box(cx,desk,.52,w,4,1.04,0x788487,metal,true);
     box(cx,desk,1.09,w+.17,4.18,.1,steel,metal);
     box(cx,desk,1.91,w-.09,3.94,1.7,0x5d969c,'glass');
@@ -416,6 +421,9 @@ export function shihjiaHall(scene,plan=null){
     for(const dx of [-1,1])box(cx+dx*(w/2-.61),desk,1.36,.14,.68,.46,0x23373b);
     sign(20.45,desk,2.91,2.35,.31,'服務台','',left);
     if(plan){
+      box(20.36,desk,1.105,.44,4.04,.075,steel,metal);
+      box(20.46,desk,.51,.20,4.04,1.02,0x788487,metal,true);
+      for(const end of [-1,1])box(20.43,desk+end*1.86,1.96,.06,.09,1.65,steel,metal);
       for(const h of [.08,.47,.88,2.72])box(cx,desk,h,w+.018,4.022,.04,steel,metal);
       for(const n of [-1,1])box(cx,desk+n*1.6,2.75,w-.25,.145,.05,0xd6f5fa,lit);
       box(cx,desk,.63,w,4.02,.35,0xabb3b7,metal);
@@ -424,11 +432,14 @@ export function shihjiaHall(scene,plan=null){
         box(cx,desk+d,.28,w+.028,.037,.57,0x727e84,metal);
       }
     }
+    const bank=plan?(s<60?18.24:108.53):s,face=plan?signDir:-signDir;
     for(let i=0;i<2;i++){
       const x=30.7-i*1.32;
-      box(x,s,1.03,1.22,.87,2.06,0xf3f0e8,'stone',true);
-      box(x,s-signDir*.45,1.34,.55,.09,.47,0x356d98);
+      box(x,bank,1.03,1.22,.87,2.06,0xf3f0e8,'stone',true);
+      box(x,bank+face*.45,1.34,.55,.09,.47,0x356d98);
+      if(plan)box(x,bank+face*.50,.96,.79,.16,.084,steel,metal);
     }
+    if(plan)sign(30.04,bank+face*.46,1.88,2.46,.26,'售票及加值','Tickets',face>0?back:0);
   }
   if(!plan)for(const s of [19,105]){
     const x=24;
@@ -623,10 +634,12 @@ export function shihjiaHall(scene,plan=null){
   if(plan)box(10.49,102.318,1.23,1.45,.013,1.194,0xffebcf,lit);
   for(let i=0;i<5;i++)for(let j=0;j<6;j++)
     box(9.93+.224*j,102.35,.82+i*.206,.156,.044,.164,[0xf2dba9,0xc44a42,0x246982][(i+j)%3],lit);
-  for(const x of [10.1,10.59]){
+    // Projecting round bin rims at the WC corner used to catch a
+    // wheelchair steering towards Exit 4. Keep both beside the return.
+    for(const [i,x] of (plan?[9.8,10.29]:[10.1,10.59]).entries()){
     beam([x,108.82,0],[x,108.82,.86],.212,steel);
     beam([x,108.82,.85],[x,108.82,.869],.182,0x282c2d);
-    box(x,108.609,.67,.187,.014,.196,x===10.1?red:0x57905a);
+      box(x,108.609,.67,.187,.014,.196,i?0x57905a:red);
   }
   // A relief panel and the edge of the exit sign by the turn.
   sign(plan?14.98:12.68,109.1,1.83,.82,.68,'出口 4','Exit',0,'#efdfc9','#1b3046');

@@ -428,7 +428,9 @@ export function kaixuanFit({plan,THREE,staticGroup,motors,solid,canvas,sign,cube
     counter(66.43,-10.89,1);counter(151.36,-1.05,-1);
     // Continue the paid boundary on either side of the live shutters.
     rail(72.25,144.275,-.55);
-    for(const s of [72.25,144.275])for(const [a,b] of [[-5.02,-.55],[-17.2,-10.98]]){
+    // The desk and short glazed return on the far side are part of the
+    // bank. On the near side the rail turns into the long unpaid walk.
+    for(const s of [72.25,144.275])for(const [a,b] of [[-5.02,-.55]]){
       for(let z=a;z<b;z+=1.74)box(s,z,.51,.078,.078,1.02,steel);
       quad(glass,[[s,.14,a],[s,.14,b],[s,.949,b],[s,.949,a]],unit);
       box(s,(a+b)/2,.12,.092,b-a,.132,steel);

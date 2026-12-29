@@ -21,13 +21,16 @@ export const o1Nodes = {
   escalator2:[-11,-6,0], top2:[-23,0,0], landing2:[-25,0,0],
   escalator1:[11,-6,0], top1:[23,0,0], landing1:[25,0,0],
   paid:[0,0,2.55], paidWest:[25,0,2.55], paidEast:[-25,0,2.55],
-  paid2:[-35,0,2.55], approach2:[-37,0,0], gate2:[-39,0,0],
-  hall2:[-43,0,0], locker2:[-43,0,-1.02], turn2:[-43,0,5.85],
+  paid2:[-35,0,2.55], approach2:[-37,0,-.15], gate2:[-39,0,-.15],
+  hall2:[-43,0,-.15], locker2:[-44.9,0,-3.03], turn2:[-43,0,5.85],
+  counter2:[-41.6,0,-3.83], ticket2:[-46.45,0,-1.1],
   foyer2:[-47.5,0,5.85], stairs2:[-47.5,0,9], street2:[-47.5,6,21], exit2:[-47.5,6,22],
-  arcade2:[-57.05,0,5.85], access2:[-57.05,0,11.8], locker3:[-56.2,0,11.8],
+  lockerTurn:[-54.02,0,5.85], arcade2:[-57.05,0,5.85], access2:[-57.05,0,11.8],
+  locker3:[-54.02,0,4.26],
   passage2:[-57.05,0,23], wc:[-50,0,23],
   paid1:[51,0,2.55], approach1:[53,0,-1.75], gate1:[55,0,-1.75],
-  hallTurn:[58.6,0,5.85], hall1:[58.6,0,-1.75], corner1:[62,0,-1.75], locker1:[61.6,0,-3.65],
+  hallTurn:[58.95,0,5.85], hall1:[58.95,0,-1.75], corner1:[62,0,-1.75], locker1:[60.39,0,-3.54],
+  counter1:[57.6,0,1.97], ticket1:[60.85,0,1.02],
   side1:[62,0,-8], westHall:[62,0,-14], westTurn:[west-2.6,0,-14],
   liftTurn:[west-2.6,0,lz], foyer1:[west-2.6,0,south], stairs1:[west,0,south],
   street1:[west+12,6,south], exit1:[west+13,6,south],
@@ -36,6 +39,14 @@ export const o1Nodes = {
   stairTop2:[-26,0,0], stairBottom2:[-35,-6,0], stairClear2:[-37,-6,0], stairBypass2:[-37,-6,2.45],
   stairTop1:[36,0,0], stairUpper1:[35,0,0], stairApproach1:[35,0,2.55],
   stairBottom1:[47,-6,0], stairClear1:[49,-6,0], stairBypass1:[49,-6,2.45]
+};
+
+// In station-local coordinates, measured from +Z towards +X. Service
+// stops are on the customer side of the counter, off the through route.
+const H=Math.PI/2;
+export const o1Faces={
+  locker1:-H,locker2:Math.PI,locker3:Math.PI,wc:0,counter1:-H,counter2:H,
+  ticket1:H/2,ticket2:-H,liftLobby:H,liftApron:-H,paid:Math.PI,liftLower:Math.PI
 };
 
 // Street-facing banks are opposite handed. Looking up from B1 the
@@ -60,9 +71,10 @@ export const o1Edges = [
   ...chain('paidWest','stairApproach1','stairUpper1','stairTop1','stairBottom1','stairClear1','stairBypass1','bypass'),
   ...chain('paidEast','paid','paidWest'),
   ...chain('paidEast','paid2','approach2','gate2','hall2','locker2'),
+  ['hall1','counter1'],['corner1','ticket1'],['hall2','counter2'],['hall2','ticket2'],
   ...chain('hall1','hallTurn','turn2'),
   ...chain('hall2','turn2','foyer2','stairs2','street2','exit2'),
-  ...chain('foyer2','arcade2','access2','locker3'),
+  ...chain('foyer2','lockerTurn','arcade2','access2'),['lockerTurn','locker3'],
   ...chain('access2','passage2','wc'),
   ...chain('paidWest','paid1','approach1','gate1','hall1','corner1','locker1'),
   ...chain('corner1','side1','westHall','westTurn','liftTurn','foyer1','stairs1','street1','exit1'),

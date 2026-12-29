@@ -14,8 +14,8 @@ export const stations={R13:'凹子底',R8:'三多商圈',R9:'中央公園',R7:'�
 export const stationRoutes={'heart-5':['R13'],'central-52':['R8','R9'],'harbor-108':['R7','R6']};
 const lockers={R13:stationLockers.aozihdi,R7:stationLockers.shihjia,
   R6:stationLockers.kaixuan,R9:stationLockers.r9,
-  R8:[['4 號出口電子櫃',{M2:32,L2:16}],
-      ['5 號出口兩櫃組合計',{S1:10,S2:4,S3:2,S4:24,L3:12}],
+  R8:[['4 號出口・電子櫃',{M2:32,L2:16}],
+      ['5 號出口・公共區兩櫃組合計',{S1:10,S2:4,S3:2,S4:24,L3:12}],
       ['5、6 號出口間店內（依店家營業時間）',{S4:16,L3:8},true]]};
 export function entrance(plan,n,accessible){
   return accessible&&(plan.streetLift?.[n]||plan.lifts[n]?.u.id)||'street'+n;
@@ -58,7 +58,8 @@ export function makePlan(code){
   function edge(i,j,width=6,kind='hall',extra={}){
     const a=nodes[i],b=nodes[j],length=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);
     if(length<.01)throw Error(code+' '+i+'-'+j);
-    edges.push({a,b,width,kind,length,...extra});
+    const segment={a,b,width,kind,length,...extra};
+    edges.push(segment);return segment;
   }
   function row(path,width){
     let prev;
@@ -72,7 +73,30 @@ export function makePlan(code){
     const bank=k==null?null:lockers[code][k];
     const node=pt(id,x,z,bank?'置物櫃・'+bank[0]:'廁所・無障礙廁所',bank?'locker':'toilet');
     node.bank=bank;
-    edge(at,id,3.4);targets.push(id);
+    node.facing=Math.atan2(x-nodes[at].x,z-nodes[at].z);
+    if(bank&&code!=='R7'){
+      // The destination is the visitor's stance, with the face of the
+      // cabinet set further back in the recess.
+      node.recess=.25;
+      node.x-=Math.sin(node.facing)*node.recess;
+      node.z-=Math.cos(node.facing)*node.recess;
+    }
+    const aisle=edge(at,id,code==='R8'&&bank?[7.35,6.55,5][k]:3.4);
+    if(bank?.[2])aisle.clearHalf=.78; // between the two shop door posts
+    targets.push(id);
+  }
+  // A counter is reached from the public side. These short paths use the
+  // existing hall slab. Extruding them as corridors would cut the counter.
+  function desk(key,side,from,via,end){
+    if(via){
+      const turn=pt('deskTurn'+key,...via);
+      edge(from,turn.id,2.4,'hall',{insideHall:true});
+      from=turn.id;
+    }
+    const target=pt('desk'+key,...end,'服務台・'+side,'desk');
+    target.facing=Math.atan2(target.x-nodes[from].x,target.z-nodes[from].z);
+    edge(from,target.id,2.4,'hall',{insideHall:true});
+    targets.push(target.id);
   }
   const xy=([lat,lng])=>[(lng-120.29)*102820,(22.61-lat)*110750];
   function lift(key,x,z,bearing,upper,lower){
@@ -137,16 +161,45 @@ export function makePlan(code){
     for(const sign of [-1,1]){
       const k=sign<0?'S':'N';
       const add=(id,s,r,y=b1)=>pt(k+id,...loc(s*sign,r),y===b2?'月台':'付費區','hall',y);
-      add('bend',half,6); add('top',half,0);
-      add('foot',half-15,0,b2);add('track',half-15,6,b2);
-      row(['aisleu',k+'bend',k+'top'],5.5);
-      row(['aisled',k+'track',k+'foot'],5);
+      add('bend',half+1.45,6); add('top',half,0);
+      add('lip',half+1.45,0);add('landing',half-16.45,0,b2);
+      add('foot',half-15,0,b2);add('track',half-16.45,6,b2);
+      row(['aisleu',k+'bend',k+'lip',k+'top'],5.5);
+      // The landing takes a right-angle turn beside the stair cheek.
+      // Keep lateral steering inside the flat part of the turning pad.
+      edges.at(-2).clearHalf=code==='R7'?.42:.78;
+      if(code==='R7')edges.at(-3).clearHalf=.92;
+      row(['aisled',k+'track',k+'landing',k+'foot'],5);
+      if(code==='R13')edges.at(-2).clearHalf=.80;
       edge(k+'top',k+'foot',6,'stair',{escalator:'both'});
       for(const id of links[k]){
-        const n=nodes[id];
-        const approach=pt('paid'+id,(n.x+nodes[k+'top'].x)/2,(n.z+nodes[k+'top'].z)/2,'驗票閘門');
-        edge(id,approach.id,6,'gate');
-        edge(approach.id,k+'top',6);
+        const n=nodes[id],top=nodes[k+'top'],len=Math.hypot(top.x-n.x,top.z-n.z);
+        const ux=(top.x-n.x)/len,uz=(top.z-n.z)/len;
+        const at=(x,t)=>[n.x+ux*t+uz*x,n.z+uz*t-ux*x];
+        const broad=code==='R13'||code==='R8';
+        const depth=broad?Math.min(10,len-2.1):len/2;
+        const approach=pt('paid'+id,...at(0,depth),'驗票閘門');
+        const gate={};
+        if(code!=='R7'){
+          // R13-406 and R8-406: tickets face the bank from the opposite
+          // wall. R6-406 has its own ticket alcoves in the filmed hall.
+          const x=code==='R8'&&sign<0?-3.75:(code==='R6'?sign:-sign)*4.95;
+          const front=depth*.5;
+          gate.booth={x,t:front};
+          const names=code==='R6'?['1、2 號出口側','3 號出口側']:
+            code==='R8'?['1 至 4 號出口側','5 至 7 號出口側']:['1、2 號出口側','3、4 號出口側'];
+          desk(k,names[Number(sign>0)],id,at(x,-.9),at(x,front-1.94));
+        }
+        const split=code==='R8'&&sign<0;
+        const bank=edge(id,approach.id,split?16:broad?13.6:6,'gate',gate);
+        if(split){
+          // The other opening around the same booth leads into the paid
+          // cross-aisle. Both banks use their own reader and fare action.
+          const side=pt('paidSide',...at(-6.55,depth),'驗票閘門');
+          bank.second=edge('sideGate',side.id,2.1,'gate',{insideHall:true});
+          edge(side.id,approach.id,3.4,'hall',{insideHall:true});
+        }
+        edge(approach.id,k+'lip',6);
       }
     }
     pt('platform',...loc(0,10),'月台','platform',b2);
@@ -188,14 +241,14 @@ export function makePlan(code){
     edges.at(-1).width=1.49;
     edge('toe4','top4',1.49,'street');edge('top4','wait4u',1.49,'street');
     for(const edge of edges)edge.length=Math.hypot(edge.a.x-edge.b.x,edge.a.y-edge.b.y,edge.a.z-edge.b.z);
-    paid(1342,-5261,0,25,{S:['south'],N:['north']});
+    paid(1342,-5261,0,23,{S:['south'],N:['north']});
   }
   if(code==='R8'){
     // Local s along Zhongshan towards R7, r towards the west. The open
     // eastern arcade connects both ticket halls outside the paid island.
     const t=161*Math.PI/180;
     const at=(s,r)=>[1490+s*Math.sin(t)+r*Math.cos(t),-444-s*Math.cos(t)+r*Math.sin(t)];
-    row([['south',...at(43,0)],['se',...at(43,-15)],['arcade',...at(0,-15)],
+    row([['south',...at(43,0)],['sideGate',...at(43,-6.55)],['se',...at(43,-15)],['arcade',...at(0,-15)],
       ['ne',...at(-48,-15)],['north',...at(-48,0)]],8);
     row(['south',['base1',...at(43,21)],['west',...at(61,21)],['base2',...at(74,24)]],6);
     row(['west',['alcove2',...at(61,30)],'wait2d'],4.2);
@@ -216,7 +269,7 @@ export function makePlan(code){
     stair(7,'base7');
     street('street2',['front2',1504.95,-344.22],['side2',1495.55,-371.7],['fore2',1483.49,-371.88],'wait2u');
     street('street4',['fore4',1557.4,-428.95],'wait4u');
-    paid(1490,-444,-19,34,{S:['south'],N:['north']});
+    paid(1490,-444,-19,30,{S:['south'],N:['north']});
   }
 
   if(code==='R6'){
@@ -258,14 +311,17 @@ export function makePlan(code){
     const q=(id,r,s)=>[id,...xy(r,s)];
     row([q('base1',.71,17.4),q('sw',.71,20.58),q('west',17.08,20.58),
       q('south',24.2,20.58),q('se',56.08,20.58),q('base2',56.08,15.58)],5.1);
-    row(['west',q('middle',17.08,87),q('nw',16.85,105.26)],5.1);
+    row(['west',q('windowS',17.08,30.385),q('middle',17.28,87),
+      q('windowN',17.08,96.24),q('nw',16.85,105.26)],5.1);
+    desk('S','1、2 號出口側','windowS',null,xy(19.12,30.385));
+    desk('N','3、4 號出口側','windowN',null,xy(19.12,96.24));
     row([q('cabinets',4.04,105.37),q('rest',8,105.37),q('turn4',11.6,105.37),'nw',
       q('north',24.2,106.92),q('ne',62.15,105.26),q('base3',66.09,107.31)],5.8);
     row(['turn4',q('base4',12.1,120.59)],4.2);
     row(['rest',q('wcHall',8,120)],3.12);
     service('wcHall','wc',...xy(7.68,125.5));
-    service('cabinets','store4',...xy(4.04,102.98),0);
-    service('middle','store1',...xy(15.79,87),1);
+    service('cabinets','store4',...xy(4.04,103.22),0);
+    service('middle','store1',...xy(15.94,87),1);
     for(let i=1;i<=4;i++)stair(i,'base'+i);
     // The forecourt has four shallow steps before the interior flights.
     nodes.out1.y=.32;nodes.street1.y=.096;
@@ -275,6 +331,8 @@ export function makePlan(code){
       if(e.shihjia||e.shihjiaApron)
         e.length=Math.hypot(e.b.x-e.a.x,e.b.y-e.a.y,e.b.z-e.a.z);
       if(e.b.id==='wc'||e.b.id==='wcHall')e.clearHalf=.48;
+      if(e.b.id==='base4')e.clearHalf=.62;
+      if(e.a.id==='south'||e.a.id==='north')e.clearHalf=.67;
     }
     paid(...xy(24.2,62),320,25,{S:['south'],N:['north']});
     // R7-3 has a through car. The upper door faces the north landing;
@@ -316,8 +374,10 @@ export function makePlan(code){
     service('NwestPublic','store1',...xy(10.1,-28.4),0);
     row(['sw',q('vend',-26.93,-39),q('south',-27.8,-43),q('se',-27.8,-59.15)],3.65);
     row(['nw',q('north',27.8,-43),q('ne',27.8,-59.15)],3.65);
-    row(['se',q('SeastPublic',gateX,-59.15),q('east',0,-59.15),
+    row(['se',q('SeastPublic',gateX,-59.15),q('east',0,-60.15),
       q('NeastPublic',-gateX,-59.15),'ne'],4.5);
+    desk('S','1 號出口・下沉廣場側','west',null,xy(1.75,-33.46));
+    desk('N','2、3 號出口側','east',null,xy(0,-58.65));
     row(['se',q('pass2',-30,-59.15),['turn2',1139,-1550],['base2',1149,-1529]],5.8);
     row(['ne',q('pass3',30,-59.15),q('lockerBend',42.7,-59.15),
       ['turn3',1160,-1740],['base3',1174.4,-1749.3]],5.8);
@@ -336,12 +396,12 @@ export function makePlan(code){
       const add=(id,x,s,y=b1)=>pt(k+id,...xy(side*x,s),y===b2?'月台':'付費區','hall',y);
       add('west',-gateX,2*gateS+32.4);
       add('east',-gateX,-54);
-      add('bend',26,-54);add('top',26,-49.5);
-      add('foot',11,-49.5,b2);add('track',11,-55.5,b2);
-      row(['aisleu',k+'east',k+'bend',k+'top'],3.8);
+      add('bend',27.3,-54);add('lip',27.3,-49.5);add('top',26,-49.5);
+      add('foot',11,-49.5,b2);add('track',9.55,-55.5,b2);add('landing',9.55,-49.5,b2);
+      row(['aisleu',k+'east',k+'bend',k+'lip',k+'top'],3.8);
       row([k+'west',k+'east'],4);
       for(const a of ['east','west'])edge(k+a+'Public',k+a,5.2,'gate');
-      row(['aisled',k+'track',k+'foot'],4.5);
+      row(['aisled',k+'track',k+'landing',k+'foot'],4.5);
       edge(k+'top',k+'foot',6,'stair',{escalator:'both'});
     }
     pt('platform',...xy(0,-59.5),'月台','platform',b2);

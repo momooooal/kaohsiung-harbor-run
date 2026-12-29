@@ -1,4 +1,4 @@
-import {o1Nodes as N,o1World,o1Yaw,o1TreadCount,o1Belts} from './o1-layout.js?v=o1belt1';
+import {o1Nodes as N,o1World,o1Yaw,o1TreadCount,o1Belts} from './o1-layout.js?v=dock1';
 import {stationLockers} from '../data/station-lockers.js';
 
 // Public spaces only. The O1 station plan gives the gates, platform and exits;
@@ -8,7 +8,9 @@ import {stationLockers} from '../data/station-lockers.js';
 // entrance + platform in TclxXp9cGlI, Taiwan66 panorama 30, the O1-2 gate
 // photo "Ticket barriers to Exit 2, Sizihwan Station 20090831", the public
 // passage on mobile01.com/topicdetail.php?f=37&t=2445633 and KRTC O1 stores.
-// Unsurveyed offsets (in particular the second bank near exit 2) are indicative.
+// See also KRTC station plan 71b56722a4654c95ad24e82e35754492, the July
+// 2024 reverse views at terence0105.pixnet.net/blog/posts/4041024482 and
+// gv47M9LhFcU (07:03–07:31). Unsurveyed offsets are indicative.
 const PI=Math.PI, H=PI/2, white=0xeae8e0, steel=0xa8afb0, dark=0x505658;
 const black=0x21282d, amber=0xf4c334, light=0xfffbed, blue=0x1e5671;
 
@@ -41,11 +43,13 @@ export function createO1Interior(scene){
   }
   matte.onBeforeCompile=stationLight;
   const parts=new Map(),textures=new Map(),obj=new THREE.Object3D(),up=new THREE.Vector3(0,1,0);
+  // Retain component identity through batching for the equipment audit.
+  let owner='';
   function record(geometry,color,block=false,material=matte){
     obj.updateMatrix();
     const key=[geometry.id,material.id,block].join('/');
     if(!parts.has(key))parts.set(key,{geometry,material,block,items:[]});
-    parts.get(key).items.push([obj.matrix.clone(),new THREE.Color(color).convertSRGBToLinear()]);
+    parts.get(key).items.push([obj.matrix.clone(),new THREE.Color(color).convertSRGBToLinear(),owner]);
   }
   function box(x,y,z,w,h,d,c,block=false,material=matte,yaw=0){
     obj.position.set(x,y,z);obj.rotation.set(0,yaw,0);obj.scale.set(w,h,d);
@@ -95,6 +99,7 @@ export function createO1Interior(scene){
       }
     });
     const mesh=new THREE.Mesh(plane,mat);
+    mesh.userData.o1Owner=owner;
     mesh.position.set(x,y,z);mesh.scale.set(w,h,1);mesh.rotation.y=yaw;group.add(mesh);
   }
   function local(x0,y0,z0,yaw){
@@ -156,6 +161,7 @@ export function createO1Interior(scene){
     mesh.position.set((x0+x1)/2,y,(z0+z1)/2);mesh.rotation.x=ceiling?H:-H;group.add(mesh);
   }
   function wall(x0,z0,x1,z1,y=0,h=3.86,colour=0xd6d8d6){
+    owner='wall';
     const w=Math.hypot(x1-x0,z1-z0),f=local((x0+x1)/2,y,(z0+z1)/2,Math.atan2(z0-z1,x1-x0));
     f.box(0,h/2,0,w,h,.18,colour,true);
     f.box(0,.28,0,w,.56,.208,0x676b6d);
@@ -165,6 +171,7 @@ export function createO1Interior(scene){
     f.box(0,1.65,0,w,.013,.189,0xb9b9b9);
     f.box(0,2.76,0,w,.013,.189,0xb9b9b9);
     f.box(0,.024,0,w,.048,.226,0x41484c);
+    owner='';
   }
   function lamps(x0,x1,y,z){
     for(let x=x0+1.5;x<x1-.6;x+=3.6){
@@ -185,6 +192,7 @@ export function createO1Interior(scene){
   // The two real shafts are independent. The western car is through-entry,
   // the paid-side car opens towards the same aisle on both levels.
   function elevator(key,lower,upper,yaw){
+    owner=key+'Lift';
     const [x,y,z]=lower,travel=upper[1]-y;
     const f=local(x,y,z,yaw),width=2.64;
     const car=new THREE.Group();car.position.set(x,y,z);car.rotation.y=yaw;group.add(car);
@@ -192,7 +200,7 @@ export function createO1Interior(scene){
     function part(parent,x,y,z,w,h,d,colour,material=matte){
       const m=new THREE.Mesh(cube,material.clone());
       m.material.color.set(colour).convertSRGBToLinear();m.position.set(x,y,z);m.scale.set(w,h,d);
-      parent.add(m);return m;
+      m.userData.o1Owner=owner;parent.add(m);return m;
     }
     part(car,0,-.059,0,width,.12,2.46,0x838d92);
     part(car,0,2.53,0,width,.11,2.46,0xf6f1d9,glow);
@@ -209,9 +217,14 @@ export function createO1Interior(scene){
       door.sign(0,2.58,.08,2.5,.35,key==='west'?'1 號出口電梯':'月台電梯',level?'Down':'Up','#214c64','#fff');
       for(const dir of [-1,1]){
         door.box(dir*1.12,1.18,0,.35,2.38,.14,steel,true);
-        const leaf=part(group,...door.pos(dir*.47,1.18,0),.94,2.36,.045,0x83bac2,glazing);
-        leaf.rotation.y=yaw;
-        doors.push({leaf,level,dir,door});
+        // Two staggered panels per side telescope within the shaft.
+        // A single wide sheet would travel through the side jamb.
+        for(const i of [0,1]){
+          const start=.235+.47*i,track=-.109-.065*i;
+          const leaf=part(group,...door.pos(dir*start,1.18,track),.47,2.36,.045,0x83bac2,glazing);
+          leaf.rotation.y=yaw;leaf.userData.o1Owner=owner+'Door';
+          doors.push({leaf,level,dir,door,start,track});
+        }
       }
     }
     if(key==='paid')f.box(0,(travel+2.8)/2,-1.26,width,travel+2.8,.12,steel,true);
@@ -222,12 +235,13 @@ export function createO1Interior(scene){
     f.box(0,travel+2.85,0,width+.18,.13,2.79,steel,true);
     cars[key]=(height,open)=>{
       car.position.y=height;
-      for(const {leaf,level,dir,door} of doors){
+      for(const {leaf,level,dir,door,start,track} of doors){
         const slide=Math.abs(height-(y+travel*level))<.01?open:0;
-        leaf.position.set(...door.pos(dir*(.47+.68*slide),1.18,0));
+        leaf.position.set(...door.pos(dir*(start+(.92-start)*slide),1.18,track));
       }
     };
     cars[key](upper[1],1);
+    owner='';
   }
   // One instanced draw for all four public escalators. The safety strips
   // replace parts of the top surface, so there is no second coplanar skin.
@@ -309,10 +323,12 @@ export function createO1Interior(scene){
         for(const k of [-.4,.4])sign.box(k,3.22,0,.026,1.05,.026,steel);
       }
     }else for(let i=0;i<count;i++){
+      owner='tread';
       const level=lift*(i+.5);
       f.box(offset,level-.19,(i+.5)*step,width,.38,step+.003,moving?0x50575d:0xc7c7c3);
       f.box(offset,level+.002,i*step+.025,width,.009,.042,moving?amber:dark);
       if(moving)for(const edge of [-1,1])f.box(offset+edge*(width/2-.034),level+.004,(i+.5)*step,.034,.008,step,amber);
+      owner='';
     }
     for(const edge of [-1,1]){
       const at=offset+edge*(width/2+.045);
@@ -435,11 +451,30 @@ export function createO1Interior(scene){
   wing.moveTo(0,0);wing.lineTo(.065,0);wing.lineTo(.385,.52);
   wing.lineTo(.385,.67);wing.lineTo(0,.67);wing.closePath();
   const flap=new THREE.ExtrudeGeometry(wing,{depth:.068,bevelEnabled:false});
+  const gates={},leafMat=new THREE.MeshLambertMaterial({color:new THREE.Color(0xb52635).convertSRGBToLinear()});
+  leafMat.onBeforeCompile=stationLight;
+  // One pair of swinging leaves per wide lane. The end positions hold
+  // the closed seam and the entire open swing clear of the posts.
+  function updateGates(dt,openId){
+    for(const [id,g] of Object.entries(gates)){
+      const next=Math.max(0,Math.min(1,g.open+(id===openId?1:-1)*dt/.36));
+      if(next===g.open&&g.ready)continue;
+      const yaw=H*(1-next*next*(3-2*next));
+      for(const [leaf,side] of g.leaves){
+        leaf.rotation.y=side*yaw;
+        leaf.position.set(g.x-.034*Math.sin(side*yaw),.31,g.z+side*.601-.034*Math.cos(yaw));
+        leaf.updateMatrixWorld(true);
+      }
+      g.signal.color.setHex(next>=.99?0x2adb9c:0xf7ae31).convertSRGBToLinear();
+      g.open=next;g.ready=true;
+    }
+    return gates[openId]?.open??0;
+  }
   function gate(id){
+    owner='gate'+id;
     const [x,,z]=N['gate'+id],n=id===1?1:-1;
-    // Leave one central passage clear for the avatar. Flaps in other lanes
-    // sit at the same height as the fare readers and never block this path.
-    const lanes=id===1?[-1.8,-.6,.6,1.8]:[-1.68,-.56,.56,1.68,2.8,3.92];
+    const g=gates[owner]={x,z,leaves:[],open:0,signal:glow.clone()};
+    const lanes=id===1?[-1.94,-.79,.79,1.94]:[-1.90,-.79,.79,1.91,3.03,4.15];
     for(const step of lanes){
       shadow(x,z+step,2,.56);
       box(x,.5,z+step,1.76,1,.28,steel,true);
@@ -451,27 +486,41 @@ export function createO1Interior(scene){
         f.box(0,.831,.046,.24,.2,.016,0x447a98,false,glow);
         f.box(0,.85,.057,.16,.032,.01,light,false,glow);
         f.box(0,.53,.043,.18,.16,.02,black);
-        f.box(0,.53,.06,.116,.082,.02,Math.abs(step)<1?0x2adb9c:0xeb4b48,false,glow);
+        if(Math.abs(step)<1)f.box(0,.53,.06,.116,.082,.02,0xffffff,false,g.signal);
+        else f.box(0,.53,.06,.116,.082,.02,0xeb4b48,false,glow);
         f.box(0,1.036,-.36,.217,.035,.252,0x286084);
         f.box(0,1.057,-.36,.14,.014,.126,0x91d5eb);
       }
     }
-    // Dark red tapered gate leaves, with an open centre aisle.
+    for(const side of [-1,1]){
+      const leaf=new THREE.Mesh(flap,leafMat);
+      leaf.scale.x=.591/.385;
+      leaf.userData.o1Owner=owner+'Wing';
+      g.leaves.push([leaf,side]);group.add(leaf);cameraObstacles.push(leaf);
+      // Short stop bars leave the centre free for route arrows.
+      for(const zSide of [-1,1])box(x+side*1.55,.016,z+zSide*.386,.084,.012,.342,amber);
+    }
     lanes.slice(1).forEach((next,i)=>{
-      const mid=(lanes[i]+next)/2;
+      const mid=(lanes[i]+next)/2,reach=(next-lanes[i])/2-.16;
       if(Math.abs(mid)<.1)return;
       for(const side of [-1,1]){
-        obj.position.set(x-side*.034,.31,z+mid+side*.42);
-        obj.rotation.set(0,side*H,0);obj.scale.set(1,1,1);
+        obj.position.set(x-side*.034,.31,z+mid+side*reach);
+        obj.rotation.set(0,side*H,0);obj.scale.set((reach-.01)/.385,1,1);
         record(flap,0x912a35);
       }
     });
-    const boothZ=id===1?1.57:-3.18;
+    owner='counter'+id;
+    const boothZ=N[owner][2];
     shadow(x,boothZ,3.4,2.79);
     box(x,1.32,boothZ,2.64,2.64,2.26,0x567070,true);
     box(x,.52,boothZ,2.79,1.04,2.35,steel);
     box(x,1.08,boothZ,3.05,.115,2.59,0x3c494f);
     box(x,2.64,boothZ,2.76,.09,2.36,steel);
+    // Gate-facing glazing and the blind visible on the exit 2 approach.
+    const flank=local(x,0,boothZ-1.135*n,id===2?0:PI);
+    flank.box(0,1.87,.026,2.6,1.37,.044,0x7b9095);
+    if(id===2)for(let k=0;k<19;k++)flank.box(0,2.51-.064*k,.054,2.49,.055,.015,0xc5c4bc);
+    for(const s of [-1,0,1])flank.box(1.28*s,1.87,.073,.063,1.49,.072,steel);
     for(const a of [-1,1]){
       const f=local(x+1.33*a,0,boothZ,H*a);
       f.box(0,1.91,0,2.17,1.43,.02,0x8fa3a3);
@@ -481,19 +530,24 @@ export function createO1Interior(scene){
       f.sign(-.49,2.21,.09,.92,.29,'服務台','Information','#eae8dd','#204866');
       f.sign(.53,1.39,.091,.59,.39,'O1','Hamasen','#eb7b22','#fff');
     }
-    if(id===1)box(x,.63,3.485,.062,1.26,1.37,steel,true);
+    owner='';
+    if(id===1){
+      box(x,.63,3.73,.062,1.26,.83,steel,true);
+      box(x,.63,-4.13,.062,1.26,.52,steel,true);
+    }
     overhead(x,0,z,-n*H,3.23,id===1?'↑  1 出口　鼓山輪渡站':'↰  2 出口　輕軌哈瑪星站',
       id===1?'Gushan Ferry Station':'Transfer to Light Rail C14','#1b252d','#ffe065');
     panel(x+n*.06,2.93,z,3.23,.47,n*H,'↑  月台  ↑','Platform  •  Daliao','#161d25','#fff');
   }
-  function ticketBank(x,z,yaw,count=3){
+  function ticketBank(id,x,z,yaw,count=3){
+    owner='ticket'+id;
     const f=local(x,0,z,yaw);
     shadow(x,z,5.57,1.4,yaw);
     f.box(0,1.82,0,5.3,3.64,.48,0xb6b8b6,true);
     f.box(0,.13,.27,5.31,.26,.12,dark);
     f.sign(.96,2.75,.256,2.93,.38,'加值售票機','Add Value / Tickets','#e5e9e3','#185974');
     for(let i=0;i<count;i++){
-      const u=.03+(i+3-count)*.93;
+      const u=(count===4?-.62:.03)+i*.93;
       f.box(u,1.04,.285,.903,1.78,.26,dark);
       f.box(u,1.04,.433,.87,1.72,.06,steel);
       f.box(u,1.39,.471,.81,.69,.055,0x29486a);
@@ -505,18 +559,20 @@ export function createO1Interior(scene){
       f.box(u,1.802,.478,.83,.135,.03,0x4a8ebb);
     }
     // Metal public phone alcove alongside the bank.
-    for(const u of (count===3?[-2.14,-1.56,-.98]:[-2.14,-1.56])){
+    for(const u of (count===3?[-2.14,-1.56,-.98]:[-2.17,-1.58])){
       f.box(u,1.38,.30,.48,.67,.15,0x406277);
       f.box(u,1.48,.395,.29,.16,.07,0xa4b0b6);
       f.box(u-.182,1.39,.43,.075,.47,.12,black);
       f.box(u,1.227,.402,.159,.169,.06,steel);
     }
-    f.box(-1.56,.88,.435,1.76,.083,.595,steel);
+    f.box(count===3?-1.56:-1.88,.88,.435,count===3?1.76:1.32,.083,.595,steel);
+    owner='';
   }
   // Cabinet widths follow the O1 inventories. At the gates the October
   // activity photo shows a dark cabinet with large white labels, a centre
   // terminal and a separate four-high block numbered 019 through 034.
   function lockers(id,x,z,yaw){
+    owner='locker'+id;
     const sizes=stationLockers.hamasen[id-1][1];
     const f=local(x,0,z,yaw),electronic=id!==1;
     const large=sizes.L2||sizes.L3,small=sizes.S4||sizes.M2;
@@ -568,13 +624,18 @@ export function createO1Interior(scene){
     const w=Math.max(1.44,Math.min(width,2.52));
     f.box(0,2.14,.152,w+.08,.406,.42,0x1e3b54);
     f.sign(0,2.14,.367,w,.385,'置物櫃','Lockers','#174c6c','#fff');
+    owner='';
   }
   function passage(){
     surface(-60,74,-4.5,-1.18,0);
     surface(-60,74,1.18,7.27,0);
     for(const [a,b] of [[-60,-56],...solidRuns,[69,74]])surface(a,b,-1.18,1.18,0);
     surface(-60,74,-4.5,7.27,3.84,true);
-    wall(-60,-4.5,59,-4.5); wall(-60,-4.5,-60,27);
+    // Recess the wall behind the exit 2 booth and the 34-door cabinet.
+    // The KRTC plan establishes their sides, not surveyed dimensions.
+    surface(-60,-37,-5.45,-4.5,0);surface(-60,-37,-5.45,-4.5,3.84,true);
+    wall(-60,-5.45,-37,-5.45);wall(-37,-5.45,-37,-4.5);
+    wall(-37,-4.5,59,-4.5);wall(-60,-5.45,-60,27);
     wall(N.stairs2[0]+1.8,7.27,74,7.27);wall(74,7.27,74,-4.5);
     lamps(-57,74,0,2.73); lamps(-57,74,0,-2.71);lamps(-57,74,0,5.88);
 
@@ -589,11 +650,13 @@ export function createO1Interior(scene){
       box(i*10.13,.56,0,.1,1.12,2.32,steel,true);
     }
     // Paid-side divider and the long public circulation corridor.
+    owner='divider';
     for(const h of [.12,.84,1.05])rod([-39,h,4.24],[55,h,4.24],.048,steel);
     for(let x=-39;x<55;x+=2){
       box(x,.54,4.24,.08,1.08,.09,steel);
       box(x+1,.5,4.24,1.94,.74,.03,0x8bb3ba,false,glazing);
     }
+    owner='';
     for(const x of [-31,-7,17,41]){
       overhead(x,0,5.82,H,2.33,'↑  2 出口','Exit 2  •  C14');
       panel(x-.06,2.93,5.82,2.33,.47,-H,'↑  1 出口','Exit 1  •  Ferry');
@@ -615,20 +678,26 @@ export function createO1Interior(scene){
       }
     }
     band(-39,55,4.02);band(-39,55,4.49);
-    tactile(-43,5.85,58.6,5.85);
+    tactile(-43,5.85,N.hallTurn[0],5.85);
     gate(1);gate(2);
   }
   function bins(x,z){
+    owner='bins';
     for(const k of [-.24,.24]){
       rod([x,.02,z+k],[x,.86,z+k],.205,steel);
       rod([x,.85,z+k],[x,.87,z+k],.147,dark);
       rod([x,.58,z+k],[x,.67,z+k],.213,k<0?0x438f82:0x336c92);
     }
+    owner='';
   }
-  function vending(x,z,yaw){
+  function vending(id,x,z,yaw){
+    owner='vending'+id;
     const f=local(x,0,z,yaw);
     shadow(x,z,1.34,1.06);
     f.box(0,.95,0,1.07,1.9,.74,white,true);
+    for(const [i,colour] of [0xe47031,0xd34b35,0x26745c].entries()){
+      f.box(0,1.878-i*.033,.384,1.04,.028,.02,colour);
+    }
     f.box(0,1.33,.375,.97,.98,.025,0xbbd0cf);
     for(const h of [1.06,1.35,1.64]){
       for(let i=0;i<6;i++)f.box(-.38+.15*i,h,.41,.108,.188,.104,[blue,amber,white,0x318c61,0xb7524a,white][i]);
@@ -636,19 +705,21 @@ export function createO1Interior(scene){
     }
     f.box(-.12,.31,.38,.74,.24,.1,black);
     f.box(.354,.61,.424,.224,.34,.065,dark);
+    owner='';
   }
   function lobbyOne(){
     surface(59,74,-16.5,-4.5,0);
     surface(59,74,-16.5,-4.5,3.84,true);
     wall(59,-4.5,59,-16.5);wall(74,-4.5,74,-11.5);
-    ticketBank(61.66,2.16,-PI*.75,4);lockers(1,58.62,-3.64,H);
+    ticketBank(1,62.45,2.4,-PI*.75,4);lockers(1,58.62,N.locker1[2],H);
     overhead(61.9,0,-4.36,0,3.51,'↑  1 出口　鼓山輪渡站','Exit 1   Gushan Ferry Station');
-    tactile(58.6,-1.75,62,-1.75);tactile(62,-1.75,62,-14);
+    tactile(N.hall1[0],-1.75,62,-1.75);tactile(62,-1.75,62,-14);
     for(let z=-6;z>-13;z-=3.5){
       box(61.9,3.72,z,.42,.12,1.71,dark);
       box(61.9,3.65,z,.27,.047,1.62,light,false,glow);
     }
     // Shop frontage by the west circulation passage.
+    owner='shop1';
     const f=local(64.8,0,-7.1,-H);
     f.box(0,1.88,0,8.65,3.76,1.32,0xbcb8ac,true);
     f.box(.76,1.61,.67,5.22,2.65,.04,0x705851);
@@ -661,6 +732,7 @@ export function createO1Interior(scene){
       }
     }
     f.box(.76,2.37,1,5.38,.06,.25,0xffdc9b,false,glow);
+    owner='';
     panel(61.9,2.93,-4.426,3.5,.47,PI,'↱  2 出口  /  輕軌','Exit 2   •   Light Rail','#235571','#fff');
     // Fit a level public passage between the mapped portals. Keep the
     // original gate, shop and locker distances at the paid boundary.
@@ -673,7 +745,7 @@ export function createO1Interior(scene){
     wall(x,z+1.86,x,lz-2.1);wall(x,lz+2.1,x,-11.5);
     span(x,lx-1.31,lz-2.1,lz+2.1);
     for(const k of [-1,1])wall(x,lz+2.1*k,lx+1.31,lz+2.1*k);
-    wall(lx-1.31,lz-2.1,lx-1.31,lz-1.29);wall(lx-1.31,lz+1.29,lx-1.31,lz+2.1);
+    wall(lx-1.31,lz-2.1,lx-1.31,lz-1.36);wall(lx-1.31,lz+1.36,lx-1.31,lz+2.1);
     surface(x,x+12,z-5,z+1.86,0);
     wall(x+12,z-5,x+12,z+1.86,0,6);
     lamps(61,x,0,-14);
@@ -690,8 +762,10 @@ export function createO1Interior(scene){
     tactile(62,-14,u,-14);tactile(u,-14,u,z);tactile(u,z,x,z);tactile(u,lz,lx-1.45,lz);
     elevator('west',N.liftBase,N.liftStreet,H);
 
+    owner='aed';
     panel(57.19,1.95,-4.35,.73,.4,0,'AED','','#ac243a','#fff');
-    box(57.19,1.29,-4.29,.52,.76,.32,0xc44441);
+    box(57.19,1.29,-4.20,.52,.76,.32,0xc44441);
+    owner='';
     upperPassage(1);
   }
   function lobbyTwo(){
@@ -706,8 +780,26 @@ export function createO1Interior(scene){
     wall(-60,27,-46,27);wall(-46,21,-46,27);
     wall(east,7.27,east,9);wall(east,21,-46,21);
     gateSigns();
-    ticketBank(-46.33,-1.19,H);
-    lockers(2,-43,-4,0);lockers(3,-53.22,11.8,-H);
+    ticketBank(2,-48.10,-.98,H);
+    lockers(2,N.locker2[0],-4.78,0);
+    // On the descent, the higher-numbered lockers are to the left of
+    // the double doors, facing the stair landing. The orange display is
+    // at the turn. The 001–034 bank is only visible from the gate hall.
+    wall(-56.24,2.18,-48.29,2.18);
+    lockers(3,N.locker3[0],2.69,0);
+    owner='serviceDoors';
+    box(-50.93,1.25,2.35,2.05,2.5,.11,dark);
+    for(const sign of [-1,1]){
+      box(-50.93+sign*.497,1.22,2.42,.976,2.42,.048,steel);
+      box(-50.93+sign*.091,1.09,2.488,.029,.31,.072,dark);
+      box(-50.93+sign*.497,1.81,2.464,.51,.49,.032,0x475866);
+    }
+    owner='display';
+    box(-49.09,1.49,2.38,1.42,1.97,.15,steel,true);
+    box(-49.09,1.49,2.46,1.33,1.88,.036,0xda6925);
+    panel(-49.09,1.73,2.49,1.25,.57,0,'O1  哈瑪星','Hamasen','#c3571d','#fff');
+    panel(-49.09,1.14,2.49,1.25,.47,0,'捷運乘車 →','Platform','#183c57','#fff');
+    owner='';
     for(const h of [-2.88,-1.92,-.96]){
       band(-45.69,-40.52,h,0,.47);
       box(-43.09,.006,h,5.17,.009,.435,0x8c969b);
@@ -723,12 +815,13 @@ export function createO1Interior(scene){
         rod([x,3.62,z],[x,3.694,z],.104,light,glow);
       }
     }
-    tactile(-43,0,-43,5.85);tactile(-43,5.85,-57.05,5.85);
+    tactile(-43,N.hall2[2],-43,5.85);tactile(-43,5.85,-57.05,5.85);
     tactile(N.foyer2[0],N.foyer2[2],N.stairs2[0],N.stairs2[2]);
     tactile(-57.05,5.85,-57.05,23);tactile(-57.05,23,-50,23);
     bins(-59.5,8.99);
     // Craft store at B1 on the Exit 2 side. Keep the aisle and the
     // passage to the washrooms open alongside the shop.
+    owner='shop2';
     const stall=local(-59.45,0,5.38,H);
     stall.box(0,1.83,0,5.27,3.66,.87,0xb09066,true);
     stall.box(0,1.5,.434,5.04,2.44,.08,0x583c29);
@@ -742,15 +835,18 @@ export function createO1Interior(scene){
       stall.box(u,1.88,.68,.012,1.36,.012,0xf0dcbe);
       for(let j=0;j<5;j++)stall.box(u,1.27+j*.26+(i%3)*.045,.73,.106,.122,.09,[0xe4c697,0xeee3d1,0xc8b699][(i+j)%3]);
     }
-    vending(-46.09,3.34,H);
-    vending(-53.95,8.43,PI);
+    owner='';
+    wall(-45.56,2.34,-45.56,4.99);
+    vending(1,-46.09,3.09,-H);
+    vending(2,-46.09,4.24,-H);
     for(let z=9;z<=26;z+=3.6){
       box(-56,3.72,z,.42,.12,1.71,dark);
       box(-56,3.65,z,.27,.047,1.62,0xf1fbff,false,glow);
     }
     upperPassage(2);
     // Restroom vestibule behind the exit stairwell. Stop before the doors.
-    wall(-53.55,25.6,-46,25.6);
+    wall(-53.55,25.68,-46,25.68);
+    owner='wc';
     for(const i of [-1,1]){
       const x=-50+i*1.4;
       box(x,1.23,25.45,1.64,2.46,.21,dark);
@@ -758,30 +854,33 @@ export function createO1Interior(scene){
       panel(x,1.72,25.19,.58,.58,PI,i>0?'男':'女',i>0?'Men':'Women',i>0?'#21507f':'#a43c61','#fff');
     }
     panel(-50,2.87,25.42,3.24,.52,PI,'洗手間  WC','Restrooms','#225675','#fff');
+    owner='';
     overhead(-55.9,0,15.38,PI,2.38,'↑   洗手間  WC','Restrooms','#225675','#fff');
   }
   function gateSigns(){
     overhead(-43,0,3.97,PI,2.86,'→  2 出口　輕軌 C14','Exit 2   Light Rail','#212b2f','#ffe269');
     overhead(-49.91,0,5.86,H,2.55,'↑  置物櫃  ·  WC','Lockers  /  Restrooms','#235571','#fff');
     panel(-49.97,2.93,5.86,2.55,.47,-H,'↑  捷運乘車','Metro','#235571','#fff');
-    panel(-45.96,2.38,2.6,1.47,.87,H,'輕軌  C14','←  2 號出口','#ffdf58','#2d3538');
+    panel(-45.44,2.38,3.66,2.15,.76,H,'輕軌  C14','←  2 號出口','#ffdf58','#2d3538');
 
   }
   platform();passage();lobbyOne();lobbyTwo();
-  updateBelts(0);
+  updateBelts(0);updateGates(0,null);
   for(const {geometry,material,block,items} of parts.values()){
     const mesh=new THREE.InstancedMesh(geometry,material,items.length);
+    mesh.userData.o1Owners=items.map(([, ,id])=>id);
     items.forEach(([matrix,colour],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,colour);});
     mesh.frustumCulled=false;
     group.add(mesh);
     if(block)cameraObstacles.push(mesh);
   }
   group.updateMatrixWorld(true);
-  return {group,cameraObstacles,cars,updateBelts,dispose(){
+  return {group,cameraObstacles,cars,updateBelts,updateGates,dispose(){
     group.parent?.remove(group);
     for(const mesh of group.children)if(mesh.isInstancedMesh)mesh.dispose?.();
     for(const geometry of [plane,bar,cube,flap,tread,...slabs])geometry.dispose();
-    treadMat.dispose();
+    treadMat.dispose();leafMat.dispose();
+    for(const {signal} of Object.values(gates))signal.dispose();
     for(const material of textures.values()){material.map.dispose();material.dispose();}
     group.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry===cube)o.material.dispose();});
     matte.dispose();glow.dispose();glazing.dispose();

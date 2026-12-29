@@ -1,30 +1,44 @@
-import {o1Stops,o1Path,o1Approach} from './o1-path.js?v=o1belt1';
-import {createO1Interior} from './o1-interior.js?v=o1belt2';
-import {o1Local,o1Yaw,o1TreadCount} from './o1-layout.js?v=o1belt1';
+import {o1Stops,o1Path,o1Approach} from './o1-path.js?v=dock1';
+import {createO1Interior} from './o1-interior.js?v=dock1';
+import {o1Local,o1Yaw,o1TreadCount,o1Faces as faces} from './o1-layout.js?v=dock1';
 import {o1Portals,o1WestLift} from './o1-outside.js?v=o1belt1';
 import {streetOpening} from './metro-mouth.js?v=orange31';
 import {stationLockers,lockerSizes} from '../data/station-lockers.js';
 import {restingContactY} from './route-actor.js?v=r9-3';
 
+import {stationDock} from './station-dock.js?v=dock1';
+
 const destinations={
-  locker2:'2 號出口・驗票口旁置物櫃',locker3:'2 號出口・另一組置物櫃',locker1:'1 號出口・置物櫃',
-  wc:'2 號出口・洗手間',c14:'C14 輕軌哈瑪星站',run2:'2 號出口外・跑步終點',run1:'1 號出口外・臨海二路',
-  hall1:'1 號出口・穿堂',hall2:'2 號出口・穿堂',platform:'O1 捷運月台（需進站）'
+  hall1:'穿堂｜1 號口',hall2:'穿堂｜2 號口',wc:'洗手間｜2 號口',
+  counter1:'服務台｜1 號口',counter2:'服務台｜2 號口',
+  ticket1:'售票加值機｜1 號口',ticket2:'售票加值機｜2 號口',
+  locker1:'置物櫃｜1 號口',locker2:'置物櫃｜2 號口・驗票口旁',locker3:'置物櫃｜2 號口・下樓後左側',
+  liftLobby:'電梯｜1 號口・B1',liftApron:'電梯｜1 號口・地面',
+  paid:'電梯｜B1 付費區',liftLower:'電梯｜B2 月台',
+  platform:'捷運月台｜需刷卡',c14:'輕軌 C14｜2 號口外步道',
+  run1:'1 號出口｜臨海二路',run2:'2 號出口｜跑步終點'
 };
-const defaultGoal={platform:'c14',run1:'locker1',run2:'locker2',c14:'locker2'};
-const faces={locker1:-Math.PI/2,locker2:Math.PI,locker3:Math.PI/2,wc:0};
+const groups=[
+  ['穿堂與服務',['hall1','hall2','wc','counter1','counter2','ticket1','ticket2']],
+  ['置物櫃',['locker1','locker2','locker3']],
+  ['無障礙電梯',['liftLobby','liftApron']],
+  ['付費區・進出需刷卡',['platform','paid','liftLower']],
+  ['經站內通道出站',['run1','run2']],['站外步道轉乘',['c14']]
+];
+const connects={liftLobby:'liftApron',liftApron:'liftLobby',paid:'liftLower',liftLower:'paid'};
+const defaultGoal={platform:'c14',run1:'hall1',run2:'hall2',c14:'hall2'};
 const steps=['top1','top2','street1','street2','stairTop1','stairTop2'];
 const lockerHints={
-  locker1:'1 號出口下樓，往驗票口方向找置物櫃。櫃位為示意。',
-  locker2:'從 2 號出口進站，面向驗票口，置物櫃在左手邊。',
-  locker3:'往 2 號出口穿堂找另一組置物櫃。櫃位為示意。'
+  locker1:'從 1 號口下樓，往驗票口方向找置物櫃。',
+  locker2:'面向 2 號口的驗票閘門，置物櫃在左手邊。',
+  locker3:'從 2 號口下樓，往左看，置物櫃在雙扇門旁。'
 };
 function lockerInfo(id){
-  const [label,groups]=stationLockers.hamasen[Number(id.at(-1))-1];
-  return label+(id==='locker2'?'':'（位置示意）')+'　'+Object.entries(groups).map(([code,count])=>{
-    const [size,,,,price,hours]=lockerSizes[code];
-    return size+'櫃 '+count+' 格・'+price+' 元／'+hours+' 小時';
-  }).join('　');
+  const [,sizes]=stationLockers.hamasen[Number(id.at(-1))-1];
+  return Object.entries(sizes).map(([code,count])=>{
+    const [size,h,w,d,price,hours]=lockerSizes[code];
+    return size+'櫃 '+count+' 格・高寬深 '+h+' × '+w+' × '+d+' 公分・'+hours+' 小時 '+price+' 元';
+  });
 }
 const coord=({xyz})=>new THREE.Vector3(...xyz);
 const direction=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
@@ -49,6 +63,12 @@ function drawPlan(ctx,route,current,yaw,d){
     const [u,v]=xy(o1Stops[id].xyz);
     if(u<8||u>142||v<6||v>105)continue;
     ctx.fillStyle='#123755';ctx.fillText(label,u,v+(id.startsWith('locker')?-6:5));
+  }
+  const target=route.to;
+  if(indoor&&/^(ticket|counter|lift|paid|platform)/.test(target)){
+    const [u,v]=xy(o1Stops[target].xyz);
+    ctx.fillStyle='#923a10';
+    if(u>6&&u<144&&v>12&&v<103)ctx.fillText(target.startsWith('counter')?'服':target.startsWith('ticket')?'票':target==='platform'?'台':'梯',u,v-7);
   }
   ctx.translate(...xy([x,0,z]));ctx.rotate(-yaw);
   ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(-5,-5);ctx.lineTo(5,-5);ctx.closePath();
@@ -102,76 +122,199 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     model.updateBelts(seconds,ride?.name,ride?.name?clamp(o1Local(where.xyz)[1]/6,0,1):0);
     opening.open(scene,p,'O1',fresh);
   }
-  const tools=document.createElement('div'),badge=document.createElement('div');
-  tools.className='o1-dock';badge.className='o1-level';
-  tools.hidden=badge.hidden=true;
-  tools.innerHTML='<label>前往 <select aria-label="哈瑪星站內目的地"></select></label><button class="o1-stairs">改走樓梯</button><button class="o1-go">自動前進</button><button class="o1-return">回跑線</button><div role="status"></div>';
-  stage.after(tools);stage.append(badge);
-  const choose=tools.querySelector('select'),go=tools.querySelector('.o1-go'),note=tools.querySelector('[role=status]');
-  const stairs=tools.querySelector('.o1-stairs');
+  const dock=stationDock(stage,true),{badge,select:choose,go,stairs,back,act,enter,note}=dock;
+  let offerKey,feeFor,pending,openGate,called,closing,returnTo,paid,stepOption;
+  const cabins={west:{h:o1Local(o1Stops.liftStreet.xyz)[1],open:1},paid:{h:0,open:1}};
+  function choices(start,accessible,road=false){
+    const options=groups.map(([name,ids])=>[name,ids.map(id=>{
+      const blocked=accessible&&!o1Path(o1Stops[start],id,true);
+      const viaLift=road&&blocked&&start==='run2';
+      const text=destinations[id]+(viaLift?'・繞至 1 號口':blocked?'・無階不通':'');
+      return [id,text,blocked&&!viaLift];
+    })]);
+    dock.options(options,road?'選擇站內服務':null);
+  }
+  // Offers share the same dock as the walk. Repeated frame updates must
+  // not recreate an open menu or consume a previously requested service.
+  function offer(start,hidden,mode){
+    if(route)return;
+    if(hidden||!start){
+      if(offerKey)dock.hide();
+      offerKey=null;return;
+    }
+    const accessible=mode==='wheelchair'||mode==='cane';
+    const key=start+'-'+accessible;
+    if(offerKey===key)return;
+    offerKey=key;enter.dataset.start=start;delete enter.dataset.goal;
+    enter.hidden=false;choices(start,accessible,true);
+    dock.show('哈瑪星站・'+start.at(-1)+' 號出口');
+    if(start==='run2'&&accessible)note.textContent='無階進站請沿跑線前往 1 號口電梯。';
+  }
   stairs.onclick=()=>{
-    if(ride||stepFree)return;
+    if(!route||ride||stepFree||pending||closing||!stepOption)return;
     useBelts=!useBelts;
-    stairs.textContent=useBelts?'改走樓梯':'搭電扶梯';
-    plan(route.to);focus();
+    plan(route.to,auto,returnTo);focus();
   };
-  for(const [id,name] of Object.entries(destinations))choose.add(new Option(name,id));
   function automate(on){
-    auto=on;
+    auto=!!on&&d!==route.length;
     go.textContent=auto?'停止前進':d!==route.length?'自動前進':destinations[route.path[0].id]&&route.length?'原路返回':'回出發點';
   }
-  function plan(to){
-    if(ride){queued=to;return;}
-    const next=o1Path(where,to,stepFree,useBelts);
-    if(!next)return;
+  function plan(to,resume=false,leave=null,viaLift=false){
+    if(!destinations[to])return;
+    if(ride||closing){
+      queued={to,resume,leave};choose.value=to;return;
+    }
+    const next=o1Path(where,to,stepFree||viaLift,useBelts);
+    if(!next){choose.value=route?.to??'';return;}
     route=next;choose.value=to;
-    d=0;sign=forwardSign=1;oldMessage='';automate(false);
+    returnTo=leave;pending=null;called=null;feeFor=null;dock.fees();
+    d=0;sign=forwardSign=1;oldMessage='';automate(resume);
     manual=false;
+    stepOption=!stepFree&&route.path.some(n=>/^(stairs|street)[12]$/.test(n.id)||/^(up|down)[12](Foot|Head)$/.test(n.id));
+    stairs.hidden=!stepOption;stairs.textContent=useBelts?'改走樓梯':'搭電扶梯';
+    act.hidden=true;go.hidden=false;
   }
-  choose.onchange=()=>{plan(choose.value);focus();};
+  choose.onchange=()=>{
+    if(!choose.value)return;
+    if(!route){
+      enter.dataset.goal=choose.value;
+      enter.onclick?.();
+      delete enter.dataset.goal;
+    }else{plan(choose.value);focus();}
+  };
   go.onclick=()=>{
+    if(!route||pending||closing)return;
     if(!auto&&d===route.length){
-      const back=route.path[0].id||source;
-      plan(destinations[back]&&back!==where.id?back:defaultGoal[source]===where.id?source:defaultGoal[source]);
+      const previous=route.path[0].id||source;
+      plan(destinations[previous]&&previous!==where.id?previous:defaultGoal[source]===where.id?source:defaultGoal[source]);
     }
     automate(!auto);focus();
   };
-  // The return control is a walk from the current foot. Only relinquish
-  // the station once the walker reaches the matching main-route join.
-  tools.querySelector('.o1-return').onclick=()=>{
+  // Rejoin the running route at the end of the walk, not at the moment
+  // the return button is pressed inside the station.
+  back.onclick=()=>{
+    if(!route)return;
     const n=stepFree&&!['run2','c14'].includes(source)?1:exit;
     const target='run'+n;
     if(where.id===target)finish(n,{heading,gait});
-    else{plan(target);automate(true);focus();}
+    else{plan(target,true,n);focus();}
   };
   function begin(start,options={}){
     const {p,approach=[],mode,goal}=options;
     stepFree=mode==='wheelchair'||mode==='cane';
     useBelts=!stepFree;
-    stairs.hidden=stepFree;stairs.disabled=false;stairs.textContent='改走樓梯';
+    stairs.disabled=false;
     route=null;source=start;where=p?o1Approach(start,p,approach):o1Stops[start];exit=start==='run1'?1:2;
     heading=options.heading??null;gait=options.gait??0;
     reveal=0;joining=p?1:0;boom=Infinity;slope=0;ride=queued=null;turnInput=rideLook=steering=0;
+    pending=openGate=called=closing=offerKey=null;paid=!!where.paid;
+    choices(start,stepFree);
     const outsideOnly=stepFree&&['run2','c14'].includes(start);
     const target=outsideOnly?start==='run2'?'c14':'run2':
       goal??(stepFree&&start==='platform'?'hall2':defaultGoal[start]);
-    for(const option of choose.options)option.disabled=!o1Path(where,option.value,stepFree);
     plan(target);
-    if(!route)plan(outsideOnly?'run2':stepFree?'hall1':defaultGoal[start]);
-    expose(coord(where));
-    tools.hidden=badge.hidden=false;
+    if(!route)plan(outsideOnly?'run2':stepFree?'hall1':defaultGoal[start]??'hall2');
+    expose(coord(where));model.updateGates(1,null);
+    dock.show();
     mini.canvas.setAttribute('aria-label','哈瑪星站導引方向與所在位置');
     access.textContent='↑ 前進、↓ 倒退，左右拖曳轉身。'+(stepFree?
       '2 號出口沒有地面電梯，無階進出請走 1 號出口。':'無障礙電梯在 1 號出口。')+
       '站內動線及櫃位為示意，請依現場指示。';
   }
   function stop(){
+    dock.hide();offerKey=null;
     if(!route)return;
     if(player)scene.add(player);
-    route=player=null;arrows.hide();tools.hidden=badge.hidden=true;
+    route=player=ride=queued=pending=closing=called=openGate=returnTo=null;arrows.hide();
+    model.updateGates(1,null);
     mini.canvas.setAttribute('aria-label','路徑與面向');
-    for(const name of ['level','stationDistance','stationTarget','stationAt','station','outside','metroAt','metroGoal','metroStep','metroMeters','metroPose','metroHeading','metroCamera','metroDoor','ridePhase','beltName'])delete status.dataset[name];
+    for(const name of ['level','stationDistance','stationTarget','stationAt','station','outside','metroAt','metroGoal','metroStep','metroMeters','metroPose','metroHeading','metroCamera','metroDoor','ridePhase','beltName','metroAction','metroPaid','metroGate'])delete status.dataset[name];
     access.textContent='';
+  }
+  const levelOf=node=>o1Local(node.xyz)[1];
+  const entrance=(r,dir)=>dir>0?r.a:r.b;
+  function callLift(r,dir){
+    called={r,dir,h:levelOf(entrance(r,dir)),ready:false};
+  }
+  act.onclick=()=>{
+    if(!route||closing||ride||act.hidden)return;
+    act.hidden=true;
+    if(pending){
+      const {kind,gate,r,dir}=pending;
+      if(kind==='gate')openGate={id:gate.id,p:coord(o1Stops[gate.id])};
+      else if(kind==='call')callLift(r,dir);
+      else{closing={...r,dir};called=null;}
+      pending=null;
+    }else if(d===route.length&&connects[where.id]){
+      // A lift chosen as a destination can continue straight to its other
+      // floor. Use the shaft itself even when stairs would be preferred.
+      plan(connects[where.id],true,null,true);
+      callLift(route.rides[0],1);
+    }
+    focus();
+  };
+  // Check the whole proposed step so a long frame cannot skip a reader.
+  // Travelling backwards must use the reader on the other side.
+  function checkpoint(next,dir){
+    if(!dir||next===d)return next;
+    for(const gate of route.gates){
+      if(openGate?.id===gate.id)continue;
+      const stop=dir>0?gate.start:gate.end;
+      if(dir*(d-gate.center)<0&&dir*(next-stop)>=0){
+        pending={kind:'gate',gate,dir};
+        return dir*(stop-d)<0?d:stop;
+      }
+    }
+    for(const r of route.rides){
+      if(r.kind==='belt')continue;
+      const centre=dir>0?r.start:r.end;
+      if(dir*(centre-d)<0)continue;
+      const lobby=centre-dir*2.45;
+      if(dir*(next-lobby)<0)continue;
+      if(called?.r!==r||called.dir!==dir){
+        pending={kind:'call',r,dir};
+        return dir*(lobby-d)<0?d:lobby;
+      }
+      if(dir*(next-centre)>=0){
+        pending={kind:'floor',r,dir};return centre;
+      }
+    }
+    return next;
+  }
+  function actuate(dt){
+    // Latch the physical lane, not a path index that changes on replan.
+    if(openGate&&openGate.p.distanceTo(coord(where))>1.56)openGate=null;
+    const aperture=model.updateGates(dt,openGate?.id);
+    if(called){
+      const car=cabins[called.r.kind];
+      if(Math.abs(car.h-called.h)>.001){
+        car.open=Math.max(0,car.open-dt/.36);
+        if(!car.open)car.h+=clamp(called.h-car.h,-dt*1.8,dt*1.8);
+      }else{
+        car.h=called.h;car.open=Math.min(1,car.open+dt/.36);
+        called.ready=car.open===1;
+      }
+      model.cars[called.r.kind](car.h,car.open);
+    }
+    if(closing){
+      const car=cabins[closing.kind];
+      car.open=Math.max(0,car.open-dt/.36);
+      model.cars[closing.kind](car.h,car.open);
+      if(!car.open){ride=closing;closing=null;}
+    }
+    return closing||pending||(called&&!called.ready)||(openGate&&aperture<.99);
+  }
+  function action(){
+    if(pending?.kind==='gate'){
+      const entering=pending.dir>0?pending.gate.entering:!pending.gate.entering;
+      return ['gate',entering?'模擬刷卡進站':'模擬刷卡出站'];
+    }
+    if(pending?.kind==='floor'){
+      const h=levelOf(entrance(pending.r,-pending.dir));
+      return ['floor',h>1?'前往地面':h< -1?'前往 B2 月台':'前往 B1 穿堂'];
+    }
+    if(pending?.kind==='call'||d===route.length&&connects[where.id])return ['call','叫梯'];
+    return ['',''];
   }
   function describe(level){
     const arrived=d===route.length;
@@ -181,12 +324,25 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     const passage=remaining('hallTurn')&&remaining('turn2')||
       where.edge?.every(n=>['hallTurn','turn2'].includes(n.id));
     const upcoming=route.rides.find(r=>r.name&&d<r.start&&r.start-d<14&&sign>0);
-    stairs.disabled=!!ride||arrived;
+    const [actionId,title]=action();
+    act.hidden=!actionId;
+    if(title&&act.textContent!==title)act.textContent=title;
+    go.hidden=!!actionId||!!closing||!!called&&!called.ready;
+    stairs.disabled=!!ride||arrived||!!pending||!!closing;
+    const locker=arrived&&target.startsWith('locker')?target:null;
+    if(feeFor!==locker){feeFor=locker;dock.fees(locker?lockerInfo(locker):[]);}
     let msg;
-    if(ride){
-      msg=(ride.kind==='belt'?(ride.side==='down'?'電扶梯下行中':'電扶梯上行中'):'電梯運行中')+'，可放開前進並拖曳環顧。'+(queued?'下梯後轉往'+destinations[queued]+'。':'');
+    if(actionId==='gate')msg='請在寬閘門前模擬刷卡。';
+    else if(actionId==='call')msg='按叫梯，等門開後再進入。';
+    else if(actionId==='floor')msg='已進入電梯，請選擇停靠樓層。';
+    else if(closing)msg='電梯關門中。';
+    else if(called&&!called.ready)msg='已叫梯，請等候開門。';
+    else if(called)msg='電梯已開門，請前進到車廂內。';
+    else if(openGate)msg='已驗票，等候綠燈後通過寬閘門。';
+    else if(ride){
+      msg=(ride.kind==='belt'?(ride.side==='down'?'電扶梯下行中':'電扶梯上行中'):'電梯運行中')+'，可放開前進並拖曳環顧。'+(queued?'下梯後轉往'+destinations[queued.to]+'。':'');
     }else if(arrived){
-      msg=target.startsWith('locker')?lockerInfo(target):'已到'+destinations[target]+'。可再選下一站。';
+      msg='已到'+destinations[target]+'。'+(locker?'可展開尺寸與費用。':'可再選目的地。');
     }else if(sign<0){
       msg=d===0?'已回到這段起點。可轉身或改選目的地。':'正在原路退回。可隨時轉身或改選目的地。';
     }else if(upcoming){
@@ -194,7 +350,7 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     }else if(remaining('liftBase')||remaining('liftStreet')){
       msg='沿無階通道前往 1 號出口電梯。';
     }else if(remaining('gate2')||remaining('gate1')){
-      msg=target==='platform'?'往捷運月台需刷卡進站。':
+      msg=o1Stops[target]?.paid?'前往付費區，請在閘門前刷卡。':
         remaining('gate2')?'往 2 號出口上穿堂，出閘後右手邊有置物櫃。':'往 1 號出口上穿堂，刷卡出站後可寄物。';
     }else if(passage){
       msg='沿閘門外的通道走，不用進入付費區。';
@@ -209,9 +365,9 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
         const span=document.createElement('span');span.textContent=label;return span;
       }));
     }
-    const label=ride?.name?exit+' 號口・'+(ride.side==='up'?'上行':'下行')+'中，可放手':level+(arrived?'・已抵達':auto?'・導引中':'');
+    const label='哈瑪星站・'+level+(where.indoor?(paid?'・付費區':'・未付費區'):'');
     if(badge.textContent!==label)badge.textContent=label;
-    Object.assign(status.dataset,{stationDistance:d.toFixed(2),level,stationTarget:target,stationAt:arrived?target:''});
+    Object.assign(status.dataset,{metroAction:actionId,metroGate:openGate?.id??pending?.gate?.id??'',metroPaid:String(paid),stationDistance:d.toFixed(2),level,stationTarget:target,stationAt:arrived?target:''});
     const i=Math.max(0,route.cuts.findLastIndex(c=>c<=d));
     const at=where.id??route.path[i]?.id??'approach';
     const step=route.path[i+1]?[at,route.path[i+1].id??'approach'].join('-'):'';
@@ -243,11 +399,14 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
       if(Math.abs(dot)>.38)forwardSign=Math.sign(dot);
     }else steering=Math.max(0,steering-dt);
     const prev=d;
-    let travel=auto?1:input*forwardSign;
-    if(!ride){
+    const travel=auto?1:input*forwardSign;
+    if(pending&&travel*pending.dir<0)pending=null;
+    if(called&&travel*called.dir<0)called=null;
+    const hold=actuate(dt);
+    if(!ride&&!hold){
       const speed=auto?2.65:1.95;
-      const next=clamp(d+travel*speed*dt,0,route.length);
-      const entering=route.rides.find(r=>travel>0?d<=r.start&&next>r.start:d>=r.end&&next<r.end);
+      const next=checkpoint(clamp(d+travel*speed*dt,0,route.length),travel);
+      const entering=route.rides.find(r=>r.kind==='belt'&&(travel>0?d<=r.start&&next>r.start:d>=r.end&&next<r.end));
       if(entering?.kind==='belt'&&travel<0){
         const back=route.path[0].id||source;
         plan(back);forwardSign=input||1;
@@ -262,18 +421,19 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
       const end=ride.dir>0?ride.end:ride.start;
       d+=ride.dir*Math.min(Math.abs(end-d),dt*(ride.kind==='belt'?1.12:1.8));
     }
-    where=route.sample(d);
+    where=route.sample(d);paid=where.paid??(where.indoor?paid:false);
     const moving=d!==prev;
     if(moving){
       sign=Math.sign(d-prev);
       if(!ride)gait+=Math.abs(d-prev);
       if(d===route.length||prev===route.length)automate(false);
     }
-    for(const r of route.rides){
-      if(r.kind==='belt')continue;
-      const h=route.sample(clamp(d,r.start,r.end)).xyz[1]+5.36;
-      const open=clamp(Math.max(r.start-d,d-r.end)*2,0,1);
-      model.cars[r.kind](h,open);
+    const landed=ride&&d===(ride.dir>0?ride.end:ride.start);
+    if(ride&&ride.kind!=='belt'){
+      const car=cabins[ride.kind];
+      car.h=levelOf(where);
+      if(landed)car.open=Math.min(1,car.open+dt/.36);
+      model.cars[ride.kind](car.h,car.open);
     }
     const {yaw,grade}=tangent(d);
     if(moving&&!ride&&!steering){
@@ -284,9 +444,9 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     if(!manual&&d===route.length&&faces[where.id]!=null){
       heading+=deltaAngle(heading,faces[where.id]+o1Yaw)*(1-Math.exp(-dt*9));
     }
-    if(ride&&d===(ride.dir>0?ride.end:ride.start)){
+    if(landed&&(ride.kind==='belt'||cabins[ride.kind].open===1)){
       heading+=rideLook;rideLook=0;ride=null;
-      if(queued){const to=queued;queued=null;plan(to);}
+      if(queued){const {to,resume,leave}=queued;queued=null;plan(to,resume,leave);}
     }
     const incline=ride&&ride.kind!=='belt'?0:grade*Math.cos(heading+rideLook-yaw);
     slope+=(incline-slope)*(1-Math.exp(-dt*8));
@@ -357,8 +517,11 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     drawPlan(mini,route,where,gaze,d);describe(level);
     status.dataset.metroCamera=camera.position.toArray().map(v=>v.toFixed(3)).join(',');
     renderer.render(scene,camera);
+    if(returnTo&&where.id==='run'+returnTo){
+      const n=returnTo;returnTo=null;finish(n,{heading,gait});
+    }
   }
-  return {begin,stop,render,turnBy,expose,get active(){return !!route;},dispose(){
-    stop();opening.close();model?.dispose();tools.remove();badge.remove();
+  return {begin,stop,render,turnBy,expose,enter,offer,get active(){return !!route;},dispose(){
+    stop();opening.close();model?.dispose();dock.dispose();
   }};
 }

@@ -1,51 +1,50 @@
 .metro-origin:not([hidden]){display:flex;align-items:center;gap:.6rem;margin:0 0 .85rem;font-weight:700}
 .metro-origin select{max-width:calc(100% - 5em);min-width:0;border-radius:9px;padding:.55rem;border:1px solid #92b9b4;background:white;color:#0a514c;font:inherit}
-.metro-panel{margin:.45rem 0 .6rem;line-height:1.45;color:#103955}
-.metro-panel [hidden],.metro-hud[hidden],.metro-hud [hidden],.metro-details[hidden]{display:none!important}
-.metro-panel>div{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.metro-panel label{display:flex;align-items:center;min-width:0;gap:8px;font-size:.93rem;font-weight:700;white-space:nowrap}
-.metro-panel select,.metro-panel button,.metro-hud button{border-radius:9px;border:1px solid #92b9b4;font:inherit;color:#0a514c;background:white;padding:7px 11px;cursor:pointer;min-width:0}
-.metro-panel select{max-width:min(26rem,60vw);text-overflow:ellipsis}
-.metro-panel #metro-guide,.metro-panel .metro-near,.metro-hud button{background:#09665f;color:white;font-weight:700;border:0}
-.metro-hud{position:absolute;left:10px;top:10px;display:grid;justify-items:start;gap:3px;color:#16394c;background:#fffffff2;box-shadow:0 3px 15px #112c3725;border-radius:12px;padding:9px 12px;font-size:14px;line-height:1.45;max-width:calc(100% - 155px);pointer-events:none}
-.metro-hud b{color:#076458}.metro-hud button{pointer-events:auto;margin-top:3px;touch-action:manipulation}
-.metro-details{padding:.8rem 1rem;margin:.45rem 0;background:#e7f5f0;border-left:4px solid #117468;font-size:.95rem;line-height:1.55}
-.metro-details div:first-child{font-weight:bold;color:#095d56}
 #preview-stage.in-metro .service-layer{display:none}
-.run-screen:is(:fullscreen,.expanded) .metro-panel{padding:0 8px}
-@media(max-width:660px){
- .metro-panel label{flex:1;min-width:125px}
- .metro-panel select{flex:1;width:100%;font-size:16px;max-width:100%}
- .metro-panel button{padding:6px 8px;font-size:14px}
- .metro-panel>div{gap:5px}
- .metro-hud{left:6px;top:6px;max-width:calc(100% - 101px);font-size:13px;padding:7px 9px}
- #preview-stage.in-metro #preview-mini{top:6px;right:6px;width:83px}
-}
-@media(max-height:480px){.metro-panel{margin:2px 0}.metro-hud{font-size:12px;padding:5px}.metro-details{max-height:64px;overflow:auto}}
 .metro-option{margin:.4rem 0 .65rem}
-.metro-panel[hidden],.o1-entry[hidden]{display:none!important}
+.station-dock[hidden],.station-dock [hidden],.o1-entry[hidden],.station-level[hidden]{display:none!important}
 #service-visit .o1-entry{padding:.6rem;background:#edf7f5;border-radius:12px}
 #service-visit .o1-entry select{max-width:100%}
-.metro-chooser{width:min(400px,94vw);max-height:90dvh;border:none;padding:0;border-radius:18px;color:#103955;box-shadow:0 20px 80px #08233755}
-.metro-chooser::backdrop{background:#071f36a8}
-.metro-chooser form{display:grid;gap:14px;margin:0;padding:clamp(14px,4vw,22px)}
-.metro-chooser header{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.metro-chooser h3,.metro-chooser p{margin:0}
-.metro-chooser h3{font-size:1.14rem;line-height:1.5}
-.metro-chooser fieldset{min-width:0;padding:0;border:0;margin:0}
-.metro-chooser label,.metro-chooser legend{font-size:.91rem;font-weight:700;min-width:0;padding:0}
-.metro-chooser .metro-purposes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}
-.metro-chooser button,.metro-chooser select{border:1px solid #abc4cc;background:white;border-radius:10px;color:#123a4d;padding:7px 9px;font:inherit;font-size:1rem;min-height:44px;cursor:pointer}
-.metro-chooser select{display:block;width:100%;margin-top:5px;font-weight:400}
-.metro-chooser button[aria-pressed=true]{background:#e0f6ed;color:#005449;border:2px solid #09786d;font-weight:700}
-.metro-chooser p{font-size:.91rem;line-height:1.55}
-.metro-chooser #metro-enter{background:#09665f;border-color:#09665f;color:white;font-weight:700}
-.metro-chooser :focus-visible{outline:3px solid #de8222;outline-offset:2px}
-@media(max-width:660px){
- .metro-pick label{flex-basis:100%}
- .metro-pick button{flex:auto;min-height:40px}
+#preview-controls .station-dock:not([hidden]){
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;
+  flex:none;margin:6px 0;padding:8px 10px;border-radius:12px;
+  background:#e1f3ef;color:#0b3850;line-height:1.4;
 }
-
-.metro-chooser .metro-rates{font-size:.9rem;line-height:1.6;color:#164456}
-.metro-chooser .metro-rates summary{color:#00665b;font-weight:700;cursor:pointer}
-.metro-chooser .metro-rates div div{margin-top:.35rem}
+.station-entry,.station-actions,.station-dock label{display:flex;align-items:center;gap:6px}
+.station-entry,.station-actions{flex-wrap:wrap}
+.station-dock label{font-weight:700;min-width:0}
+#preview-controls .station-dock select{
+  border:1px solid #60918e;border-radius:9px;color:#103952;background:white;
+  font:inherit;font-size:.95rem;min-height:42px;max-width:min(26em,42cqw);padding:5px 6px
+}
+#preview-controls .station-dock button{
+  border:0;min-height:42px;border-radius:10px;background:#006b62;color:#fff;
+  font-size:.95rem;font-weight:700;padding:6px 11px;cursor:pointer
+}
+#preview-controls .station-dock :is(.o1-return,#metro-back){background:#123b52}
+#preview-controls .station-dock :is(#metro-free,.station-entry button+button){background:white;color:#07594e}
+.station-dock :focus-visible{outline:3px solid #d57410;outline-offset:2px}
+.station-dock [role=status]{font-size:.9rem;flex:1 1 17rem}
+.station-dock [role=status]:empty{display:none}
+.station-dock details{font-size:.9rem}
+.station-dock details[open]{width:100%}
+.station-dock summary{font-weight:bold;color:#00665b;cursor:pointer}
+.station-dock details>div{max-height:16vh;overflow:auto;line-height:1.6}
+.station-level{max-width:calc(100% - 183px);z-index:3}
+@container(max-width:660px){
+  #preview-controls .station-dock:not([hidden]){padding:6px 7px;gap:5px;margin:4px 0}
+  .station-level{max-width:calc(100% - 108px);font-size:13px}
+  #preview-stage.in-metro #preview-mini{top:6px;right:6px;width:83px}
+  .station-dock label,.station-actions,.station-entry{width:100%}
+  #preview-controls .station-dock select{flex:1;min-width:0;max-width:100%;font-size:16px!important}
+  #preview-controls .station-dock button{font-size:14px;padding:5px 7px;flex:auto}
+  .station-dock [role=status]{font-size:13px;flex-basis:100%}
+}
+#preview-controls .run-screen:is(:fullscreen,.expanded) .station-dock:not([hidden]){
+  max-height:32dvh;overflow:auto;margin:0;padding:5px 7px;border-radius:0
+}
+@media(max-height:510px){
+  #preview-controls .run-screen:is(:fullscreen,.expanded) .station-dock:not([hidden]){gap:4px 8px;max-height:36dvh}
+  #preview-controls .station-dock :is(select,button){min-height:34px;font-size:14px;padding:4px 7px}
+  .station-dock [role=status]{font-size:13px}
+}

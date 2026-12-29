@@ -1,12 +1,12 @@
 import {movingSteps} from './metro-drives.js?v=ride29k';
-import {crossSection,dimensions,wellDepth} from './metro-flight.js?v=doors31';
-import {kaixuanFit} from './metro-kaixuan.js?v=ride29k';
-import {shihjiaRoom} from './metro-shihjia.js?v=ride29k';
-import {directions} from './metro-motion.js?v=doors31';
+import {crossSection,dimensions,wellDepth} from './metro-flight.js?v=dock1';
+import {kaixuanFit} from './metro-kaixuan.js?v=dock1';
+import {shihjiaRoom} from './metro-shihjia.js?v=dock1';
+import {directions} from './metro-motion.js?v=dock1';
 import {stationModel} from './r9-model.js?v=metro27b';
 import {canopy,exitCourt} from './r9-exit.js?v=ride29k';
 import {upperSquare} from './r9-square.js?v=r9-7';
-import {concourse} from './r9-hall.js?v=park28d';
+import {concourse} from './r9-hall.js?v=dock1';
 import {passengerLift,liftApron} from './r9-lift.js?v=r9-7';
 import {b1 as parkB1} from '../data/r9-concourse.js?v=r9-7';
 // Concourse coordinates come from the walking network. All positions are in
@@ -158,14 +158,15 @@ export function buildRoom(plan,THREE){
   const publicFloor={edges:indoor.filter(e=>!['gate','board'].includes(e.kind))};
   // Direction plates are generated from the same unpaid paths as guidance.
   // Keep the nearest WC, locker bank and street lift in each corridor.
-  const arrows=Object.values(plan.nodes).filter(n=>['exit','toilet','locker'].includes(n.type)||
+  const arrows=Object.values(plan.nodes).filter(n=>['exit','toilet','locker','desk'].includes(n.type)||
     (n.type==='lift'&&n.y===b1&&n.lift!=='P')).map(n=>({
       type:n.type,label:n.type==='exit'?n.id.slice(3):
-        n.type==='locker'?'寄物':n.type==='lift'?n.lift+' 電梯':'廁所',
+        n.type==='desk'?'服務台':n.type==='locker'?'寄物':n.type==='lift'?n.lift+' 電梯':'廁所',
       paths:directions(publicFloor,n,'walk')
     }));
   const ends=new Set(indoor.filter(e=>e.kind==='stair'||e.kind==='board').flatMap(e=>[e.a.id,e.b.id]));
   for(const e of indoor){
+    if(e.insideHall)continue;
     let {a,b}=e;
     if(e.kind==='stair'&&b.y<a.y)[a,b]=[b,a];
     if(a.y===b2&&b.y===b2)continue;
@@ -193,7 +194,10 @@ export function buildRoom(plan,THREE){
         f.from=0;
         openings.push({...f,from:-1.5,end:.35,r:3});
       }
-      f.end=f.d+(ends.has(b.id)?0:['locker','toilet'].includes(b.type)?1.29:Math.min(1.3,f.r));
+      f.end=f.d+(ends.has(b.id)?0:['locker','toilet'].includes(b.type)?1.29+(b.recess||0):Math.min(1.3,f.r));
+      if(e.kind==='gate'&&e.booth&&code!=='R6'){
+        f.from=-5.9;f.end=f.d;
+      }
       // A side-facing cabin needs a full turning area beyond the wait
       // marker. Otherwise half the landing ends in the open as its door
       // slides apart (R13/1 and R8/2,4). Leave head-on approaches alone.
@@ -230,7 +234,7 @@ export function buildRoom(plan,THREE){
         }
         for(let j=l+1.21;j<h;j+=1.21)panel(j,H*.5,.074,.013,H-1,.016,0xb7b7b1);
         for(const y of [1.41,2.3])panel(m,y,.073,len,.014,.013,0xb5b4b0);
-        if(len>5.2&&!(code==='R7'&&(b.id==='wcHall'||b.id==='wc')))interior(code,{panel,m,len,l,h,position,rot,H,a,angle,f,at});
+        if(len>5.2&&e.kind!=='gate'&&b.type!=='locker'&&!(code==='R7'&&(b.id==='wcHall'||b.id==='wc')))interior(code,{panel,m,len,l,h,position,rot,H,a,angle,f,at});
       }
     }
     for(const s of [-1,1]){
@@ -257,10 +261,10 @@ export function buildRoom(plan,THREE){
         box(0,.004,t,r*2,.008,.21,0x534e49);
         box(0,.004,t+.19,r*2,.008,.058,0x726a66);
       }
-      if(r>3.3 && t>3.5 && t<d-3.5 && e.kind!=='gate'){
+      if(r>3.3 && t>3.5 && t<d-3.5 && e.kind!=='gate'&&b.type!=='locker'){
         for(const s of [-1,1]){
           const x=(r-.56)*s;
-          if(horizontal.some(g=>g!==f&&near(at(x,t),g,1.3)))continue;
+          if(horizontal.some(g=>g!==f&&near(at(x,t),g,g.e.kind==='gate'?g.r+.6:1.3)))continue;
           column(box,x,t,H);
         }
       }
@@ -600,14 +604,15 @@ export function buildRoom(plan,THREE){
       }
       // R9's shorter B2 cross-aisle meets the stair at ±11 metres.
       // Keep the turning radius clear of the edge of the column sleeve.
-      const pair=code==='R9'?14.5:12;
+      const pair=code==='R9'?14.5:code==='R6'?17:code==='R8'?16:12;
       for(const z of [-52,-42,-32,-22,-pair,-4.8,4.8,pair,22,32,42,52]){
         const x=side*3.75;
         column(box,x,z,H);
         box(x,1.57,z,.762,1.22,.73,F.band);
         sign(at(x+side*.39,1.58,z),face+PI,.71,1.16,code,titles[code],'#ac263f');
       }
-      for(const z of [-38,-6.6,6.6,38]){
+      const seat=code==='R13'||code==='R7'?2.4:6.6;
+      for(const z of [-38,-seat,seat,38]){
         const x=side*3.78;
         for(const n of [-1,1])box(x,.222,z+n*.73,.51,.44,.083,steel);
         for(let i=-1;i<=1;i++){
@@ -696,7 +701,7 @@ export function buildRoom(plan,THREE){
     }
   }
   function service(f,box){
-    const {d,b,angle,at}=f,locker=b.type==='locker',end=d+1.14;
+    const {d,b,angle,at}=f,locker=b.type==='locker',end=d+1.14+(b.recess||0);
     const facing=angle+PI;
     box(0,2.55,end,3.23,.61,.18,dark);
     const side={R13:1,R8:3,R9:1,R7:4,R6:1}[code];
@@ -708,8 +713,9 @@ export function buildRoom(plan,THREE){
     }
     // Thin recessed threshold and an illuminated reveal on the approach.
     for(const s of [-1,1]){
-      box(s*1.58,1.13,end-.296,.044,2.26,.167,trim);
-      box(s*1.574,1.53,end-.389,.033,1.46,.018,0xf5f4c9,true);
+      const jamb=locker&&code==='R8'?f.r-.19:1.58;
+      box(s*jamb,1.13,end-.296,.044,2.26,.167,trim);
+      box(s*(jamb-.006),1.53,end-.389,.033,1.46,.018,0xf5f4c9,true);
       // A tiny recess (R7's electronic bank) has no side wall of its
       // own. Never float a plaque in the intersecting passage.
       if(d>5.8){
@@ -720,6 +726,19 @@ export function buildRoom(plan,THREE){
     box(0,.005,d+.365,3.14,.01,.202,0x807e74);
     box(0,2.225,end-.185,3.14,.046,.368,0xfff4db,true);
     if(locker){
+      if(code==='R8'&&b.bank[2]){
+        // Shop threshold behind the arcade. The public aisle, customer
+        // turning area and lockers inside the shop remain distinct.
+        box(0,2.71,3.66,4.76,.71,.27,0x825032);
+        sign(at(0,3.51,2.71),facing,4.65,.61,'店內置物櫃','依店家營業時間開放','#78492c');
+        for(const s of [-1,1]){
+          box(s*1.91,1.18,3.66,1.01,2.36,.104,0x84a9a6);
+          box(s*1.37,1.18,3.66,.075,2.36,.186,trim);
+          box(s*1.91,.21,3.66,1.02,.42,.193,0x71472d);
+          box(s*1.91,1.52,3.6,1,.084,.025,cream);
+        }
+        box(0,.008,5.8,4.71,.016,4.27,0xe2cfb4);
+      }
       if(code==='R8'&&b.id==='store2'){
         // A single shared location and stock figure, with both bank IDs.
         for(const s of [-1,1]){
@@ -735,11 +754,12 @@ export function buildRoom(plan,THREE){
         const capacity={S1:10,S2:6,S3:5,S4:4,M2:4,L2:2,L3:2}[key]||4;
         for(let n=count;n>0;n-=capacity)slots.push([key,Math.min(capacity,n)]);
       }
-      const w=(electronic?2.59:3.05)/slots.length;
-      box(0,1.06,end-.13,3.14,2.12,.42,0x414949);
+      const width=code==='R8'?slots.length*.37+(electronic?.54:.08):3.14;
+      const w=(width-(electronic?.55:.09))/slots.length;
+      box(0,1.06,end-.13,width,2.12,.42,0x414949);
       let index=0;
       for(const [k,n] of slots){
-        const x=-1.52+(index+.5)*w;index++;
+        const x=-width/2+.05+(index+.5)*w;index++;
         const h=Math.min(1.93/n,{S1:.171,S2:.261,S3:.37,S4:.46,M2:.479,L2:.952,L3:.966}[k]||.4);
         for(let i=0;i<n;i++){
           const y=2.019-h*(i+.5);
@@ -752,10 +772,11 @@ export function buildRoom(plan,THREE){
         }
       }
       if(electronic){
-        box(1.28,1.06,end-.342,.422,1.99,.10,0x617781);
-        box(1.28,1.43,end-.413,.342,.43,.061,dark);
-        box(1.28,1.43,end-.453,.292,.32,.018,0x92d1f2,true);
-        box(1.28,1.03,end-.438,.22,.085,.079,0x283233);
+        const x=width/2-.29;
+        box(x,1.06,end-.342,.422,1.99,.10,0x617781);
+        box(x,1.43,end-.413,.342,.43,.061,dark);
+        box(x,1.43,end-.453,.292,.32,.018,0x92d1f2,true);
+        box(x,1.03,end-.438,.22,.085,.079,0x283233);
       }
     }else{
       // Stop at the signed public vestibule. The plans do not specify
@@ -774,8 +795,9 @@ export function buildRoom(plan,THREE){
   const shutters=[];
   function gates(f,box,H){
     const {at,angle,d,r}=f,t=d/2;
+    const short=code==='R8'&&f.a.id==='south';
     for(const s of [-1,1]){
-      for(const k of [.87,1.86,2.77]){
+      for(const k of short?[.87,1.86]:[.87,1.86,2.77]){
         const x=s*k;
         if(k>r-.16)continue;
         box(x,.49,t,.32,.98,1.49,steel);
@@ -805,41 +827,89 @@ export function buildRoom(plan,THREE){
     box(0,2.72,t,3.06,.56,.18,dark);
     sign(at(0,t-.097,2.72),angle+PI,3,.53,'進站   月台','Paid area · Platform');
     sign(at(0,t+.097,2.72),angle,3,.53,'出站   出口','Way out');
-    // Concourse fixtures placed on the shoulder outside the walking centre.
-    const park=code==='R9';
-    const parkSide=(f.a.id.startsWith('S')?-1:1)*(f.a.id.includes('west')?1:-1);
-    const side=park?parkSide:code==='R7'?1:-1;
+    // The kiosk sits beside the row rather than in the queue. Its opening
+    // faces the public cross-aisle. Window, sill and floor are measured
+    // from the same datum as the desk goal in metro-plan.
+    const {x}=f.e.booth;
+    box(x,.49,t,2.68,.98,1.68,F.base);
+    box(x,1.01,t,2.83,.083,1.84,steel);
+    box(x,1.61,t+.035,2.58,1.12,1.56,0x678e91);
+    for(const u of [-1.29,0,1.29])box(x+u,1.62,t-.76,.052,1.14,.056,steel);
+    box(x,1.199,t-.783,2.62,.071,.053,0xcedbd8);
+    box(x,1.116,t-.862,2.74,.042,.334,cream);
+    box(x,.43,t-.852,2.39,.746,.045,0xbfc5c1);
+    box(x,2.28,t,2.86,.295,1.85,trim);
+    sign(at(x,t-.931,2.28),angle+PI,2.66,.279,'服務台　 Information');
     for(const s of [-1,1]){
-      const x=side*2.05+s*.423;
-      box(x,1.03,.97,.83,2.06,.58,0x89959c);
-      box(x,1.33,.67,.65,.57,.041,dark);
-      box(x,1.36,.636,.56,.394,.028,0x2863a1,true);
-      for(let i=0;i<4;i++){
-        box(x+.115,1.245+i*.073,.614,.239,.049,.02,0xcde3ec,true);
-        box(x-.148,1.245+i*.073,.614,.178,.049,.02,i%2?0xe1c57f:0x78bed4,true);
+      const door=s===Math.sign(x),limit=code==='R6'?9.2:r;
+      const rail=(a,b)=>{
+        const cx=s*(a+b)*.5;
+        box(cx,.57,t,b-a,1.05,.056,0x9bb6bc);
+        for(const h of [.12,1.115])box(cx,h,t,b-a,.074,.073,steel);
+        for(let j=a+.08;j<b;j+=1.6)box(s*j,.59,t,.063,1.11,.075,steel);
+      };
+      if(code!=='R6'||door){
+        rail(short?2.035:2.945,door?Math.abs(x)-1.35:limit);
+        if(door&&short){
+          rail(Math.abs(x)+1.35,5.50);rail(7.60,limit);
+        }else if(door)rail(Math.abs(x)+1.35,limit);
       }
-      box(x,1.659,.622,.661,.089,.049,0xe7e4d8);
-      box(x,.996,.645,.22,.096,.067,0x323d40);
-      box(x,.993,.601,.149,.019,.029,steel);
-      box(x,.174,.668,.71,.348,.02,0x647074);
-      for(let i=-2;i<=2;i++)box(x,.169+i*.047,.65,.35,.018,.027,dark);
-      box(x,.776,.62,.57,.11,.13,0x2d383c);
-      sign(at(x,.649,1.86),angle+PI,.793,.245,'售票加值');
     }
-    // R9 shows ONE service desk on each face between the two gate banks.
-    if(park&&f.a.id.startsWith('N'))return;
-    const x=-side*1.93;
-    // Leave a clear transverse lane where a diagonal approach meets a gate.
-    const shift=(code==='R7'&&f.a.id==='north')||park?1.17:0;
-    box(x,.49,.927+shift,1.69,.98,.896,F.base);
-    box(x,1.01,.93+shift,1.83,.083,1.02,steel);
-    box(x,1.62,.998+shift,1.67,1.14,.76,0x72878b);
-    for(const u of [-.797,0,.797])box(x+u,1.62,.585+shift,.042,1.14,.056,steel);
-    box(x,1.199,.557+shift,1.618,.071,.053,0xcedbd8);
-    box(x,1.116,.425+shift,1.735,.042,.334,cream);
-    box(x,.43,.457+shift,1.46,.746,.045,0xbfc5c1);
-    box(x,2.208,.97+shift,1.78,.098,.862,trim);
-    sign(at(x,.6+shift,1.96),angle+PI,1.68,.374,'服務台','Information');
+    if(short){
+      for(const s of [-1,1]){
+        const rx=-6.55+s*.87;
+        box(rx,.49,t,.32,.98,1.49,steel);
+        box(rx,1.01,t,.339,.088,1.523,dark);
+        for(const z of [-1,1]){
+          box(rx,1.066,t+z*.49,.219,.045,.245,0x3e8479);
+          box(rx,.71,t+z*.752,.191,.21,.041,0x279457,true);
+        }
+        const m=new THREE.Mesh(cube,barrier);
+        m.scale.set(.717,.596,.11);
+        m.position.copy(at(-6.55+s*.3565,t,.675));m.rotation.y=angle;
+        staticGroup.add(m);shutters.push({mesh:m,edge:f.e.second});
+      }
+      box(-6.55,2.72,t,2.52,.56,.18,dark);
+      sign(at(-6.55,t-.097,2.72),angle+PI,2.45,.53,'進站　♿','Platform');
+      sign(at(-6.55,t+.097,2.72),angle,2.45,.53,'出站　♿','Exit');
+    }
+    // Kaisyuan has two filmed banks at the far walls, supplied by counter().
+    if(code==='R6')return;
+    // Across the R8 public hall the pair on each side faces the gates.
+    // Keep the double service doors and the map between the terminals.
+    if(short){
+      for(const s of [-1,1]){
+        box(s*.545,1.19,-5.70,1.076,2.38,.116,trim);
+        box(s*.122,1.06,-5.619,.042,.5,.062,steel);
+      }
+      sign(at(0,-5.602,2.58),angle,1.86,.34,'站務專用','','#575b60');
+    }
+    const centers=short?[-3.3,-2.41,2.41,3.3]:[-2.735,-1.845,-.955,-.065];
+    for(const x of centers){
+      function ticket(x,h,z,w,height,depth,color,lit){
+        box(x,h,-4.95-z+.97,w,height,depth,color,lit);
+      }
+      ticket(x,1.03,.97,.83,2.06,.58,0x89959c);
+      ticket(x,1.33,.67,.65,.57,.041,dark);
+      ticket(x,1.36,.636,.56,.394,.028,0x2863a1,true);
+      for(let i=0;i<4;i++){
+        ticket(x+.115,1.245+i*.073,.614,.239,.049,.02,0xcde3ec,true);
+        ticket(x-.148,1.245+i*.073,.614,.178,.049,.02,i%2?0xe1c57f:0x78bed4,true);
+      }
+      ticket(x,1.659,.622,.661,.089,.049,0xe7e4d8);
+      ticket(x,.996,.645,.22,.096,.067,0x323d40);
+      ticket(x,.993,.601,.149,.019,.029,steel);
+      ticket(x,.174,.668,.71,.348,.02,0x647074);
+      for(let i=-2;i<=2;i++)ticket(x,.169+i*.047,.65,.35,.018,.027,dark);
+      ticket(x,.776,.62,.57,.11,.13,0x2d383c);
+      sign(at(x,-4.629,1.86),angle,.793,.245,'售票加值');
+    }
+    const mapX=short?2.85:2.67;
+    box(mapX,2.7,-5.68,3.15,.99,.10,steel);
+    box(mapX,2.7,-5.61,3.04,.91,.06,cream);
+    box(mapX,2.7,-5.567,2.79,.042,.022,0xad3040);
+    for(let i=-5;i<=5;i++)box(mapX+i*.259,2.7,-5.55,.065,.092,.025,dark);
+    sign(at(mapX,-5.56,2.97),angle,2.14,.21,'高雄捷運　路線圖','','#eee9df','#42484d');
   }
   const barrier=new THREE.MeshLambertMaterial({color:0xb44543});
   materials.add(barrier);
@@ -928,9 +998,11 @@ export function buildRoom(plan,THREE){
       }
     }
     for(const s of [-1,1]){
-      const count=Math.ceil(d/.78),depth=d/count;
+      // Open the common stair cheeks on lateral approaches. The rail
+      // returns start at the sloping section, not across the level apron.
+      const inset=Math.min(apron,1.56),count=Math.ceil((d-inset)/.78),depth=(d-inset)/count;
       for(let i=0;i<count;i++){
-        const t=depth*(i+.5);
+        const t=inset+depth*(i+.5);
         box(s*r,1.49,t,.147,4.28,depth+.006,F.wall);
         box(s*(r-.08),1.65,t,.024,3.15,.018,0xb4b5b3);
       }

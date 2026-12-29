@@ -69,7 +69,7 @@ function observe(fast){
     const frames=test.frames,last=frames.at(-1);
     if(last&&last.metres===row.metres&&last.at===row.at&&last.step===row.step)return;
     frames.push(row);
-    if(/需持票通過閘門|・付費區/.test(status.textContent)||row.level===2){
+    if(d.metroAction==='gate'||/需持票通過閘門|・付費區/.test(status.textContent)||row.level===2){
       test.error='Entered paid area or encountered gate';return;
     }
     function photo(name){
@@ -159,12 +159,17 @@ async function visit(page,code,service,numbers,selected,rejoin,results){
   const plan=makePlan(code),first=selected[0];
   const loc=s=>page.locator(s);
   await loc('select[aria-label="沿途服務資訊"]').selectOption(service);
-  if(!await loc('dialog.metro-chooser').isVisible())await loc('#service-visit .metro-option').click();
-  await loc('#metro-entry').selectOption(code+'-'+first);
-  assert.equal(await loc('#metro-destination').inputValue(),hallAt(plan,first));
-  await loc('#metro-enter').click();
+  if(await loc('#service-visit').isVisible())
+    await loc('#service-visit .metro-option').filter({hasText:'查看站內服務'}).click();
   const target=loc('#metro-target');
   await target.waitFor();
+  const entry=loc('.metro-panel .station-entry b');
+  assert((await entry.innerText()).includes(plan.name+'站'));
+  assert.equal(await target.locator('option[value^="preview-"]').count(),numbers.length);
+  await target.selectOption('preview-'+first);
+  await loc('#metro-guide').waitFor();
+  assert.equal(await target.inputValue(),hallAt(plan,first));
+  assert.equal(await target.locator('option[value^="preview-"]').count(),0);
   for(const [i,n] of selected.entries()){
     const id=code+'-'+n,hall=hallAt(plan,n),street='street'+n;
     const next=selected.length>1?selected[(i+1)%selected.length]:numbers[(numbers.indexOf(n)+1)%numbers.length];
@@ -191,7 +196,10 @@ async function visit(page,code,service,numbers,selected,rejoin,results){
     assert.equal(frames.at(-1).at,join);
     assert.ok(frames.every(f=>f.level===0),'Return to route left the street');
     await loc('#metro-act').click();
-    await target.waitFor({state:'hidden'});
+    // A nearby entrance can present its entry prompt on this very frame.
+    await page.waitForFunction(()=>!document.querySelector('#preview-position').dataset.metroGoal&&
+      !document.querySelector('select[aria-label="沿途服務資訊"]').disabled);
+    await loc('#metro-back').waitFor({state:'hidden'});
   }
 }
 
@@ -216,7 +224,7 @@ async function visit(page,code,service,numbers,selected,rejoin,results){
       try{
         await page.goto(url.href,{waitUntil:'domcontentloaded'});
         await page.locator('#preview-start').click();
-        await page.locator('#metro-entry').waitFor({state:'attached'});
+        await page.locator('#metro-target').waitFor({state:'attached'});
         await page.locator('#preview-mode').selectOption('walk');
         const screen=await page.evaluate(observe,fast);
         results.routes.push({route,url:url.href,screen,files:[...files]});

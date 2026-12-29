@@ -37,6 +37,7 @@ function observe(ms){
 
 async function run(page){
   const loc=s=>page.locator(s),stage=loc('#preview-stage'),target=loc('#metro-target'),act=loc('#metro-act');
+  const entry=loc('.metro-panel .station-entry b'),stepsButton=loc('#metro-steps');
   const state=()=>loc('#preview-position').evaluate(o=>({...o.dataset,text:o.textContent}));
   const trace=()=>page.evaluate(()=>window.r6Trace);
   const mark=()=>page.evaluate(()=>window.r6Trace.length);
@@ -65,12 +66,15 @@ async function run(page){
     await loc('#metro-back').click();
     await advance('finish');
     await act.click();
-    await target.waitFor({state:'hidden'});
+    await page.waitForFunction(()=>!document.querySelector('#preview-position').dataset.metroGoal&&
+      !document.querySelector('#preview-mode').disabled);
+    await loc('#metro-back').waitFor({state:'hidden'});
   }
   async function mainStop(mode){
     await loc('#preview-mode').selectOption(mode);
     await loc('#preview-stop').selectOption('kaixuan');
-    await loc('#metro-walk').filter({hasText:mode==='wheelchair'?'凱旋站 1 號口':'凱旋站 3 號口'}).waitFor();
+    await entry.filter({hasText:mode==='wheelchair'?'凱旋站・1 號出口':'凱旋站・3 號出口'}).waitFor();
+    assert.equal(await loc('#metro-walk').innerText(),mode==='wheelchair'?'從這裡搭電梯進站':'從這裡進站');
   }
   async function ride(){
     const on=await advance('ride');
@@ -83,8 +87,11 @@ async function run(page){
   }
   async function service(){
     await loc('select[aria-label="沿途服務資訊"]').selectOption('kaixuan');
-    if(!await loc('dialog.metro-chooser').isVisible())await loc('#service-visit .metro-option').click();
-    await loc('#metro-entry').waitFor();
+    if(await loc('#service-visit').isVisible())
+      await loc('#service-visit .metro-option').filter({hasText:'查看站內服務'}).click();
+    await entry.filter({hasText:'凱旋站'}).waitFor();
+    assert.equal(await target.locator('option[value^="preview-"]').count(),3);
+    assert.equal(await target.inputValue(),'');
   }
   await page.goto(url.href,{waitUntil:'domcontentloaded'});
   await loc('#preview-origin').selectOption('R6');
@@ -126,13 +133,15 @@ async function run(page){
         [at,side],{timeout:20000});
     }finally{await page.keyboard.up(key);}
     assert.equal((await state()).metroAt,undefined);
-    assert.match(await loc('#metro-walk').innerText(),/凱旋站 3 號口/);
+    assert.match(await entry.innerText(),/凱旋站・3 號出口/);
   }
   await loc('#preview-travel').selectOption({index:1});
   await loc('#metro-walk').click();
   await until('metroGoal','base3');
   await reach('base3');
-  await loc('#metro-steps').click();
+  await target.selectOption('street3');
+  await stepsButton.filter({hasText:'改走樓梯'}).click();
+  await stepsButton.filter({hasText:'搭電扶梯'}).waitFor();
   const stepStart=await mark();
   await reach('street3');
   assert(!(await frames(stepStart)).some(f=>f.ridePhase));
@@ -151,16 +160,17 @@ async function run(page){
     await page.waitForFunction(()=>document.querySelector('#preview-position').dataset.metroAt==='base3',null,{timeout:45000});
   }finally{await page.keyboard.up('w');}
   await pass('Street 3 turn and held reentry without pressing W again');
-  await act.click();await ride();
+  await target.selectOption('street3');
+  await stepsButton.waitFor();
+  if(await stepsButton.innerText()==='搭電扶梯')await stepsButton.click();
+  await ride();
   await rejoin();await loc('#preview-travel').selectOption({index:0});
 
   await mainStop('walk');
   await service();
-  assert.equal(await loc('#metro-entry').inputValue(),'here');
-  assert.equal(await loc('#metro-destination').inputValue(),'base3');
-  await loc('[data-purpose="toilet"]').click();
+  assert.match(await entry.innerText(),/凱旋站・3 號出口/);
   const start=await mark();
-  await loc('#metro-enter').click();
+  await target.selectOption('wc');
   await until('metroGoal','wc');
   await reach('wc');
   await screenshot('wc');
@@ -174,11 +184,10 @@ async function run(page){
   await pass('Return from WC via 3 and resume run');
 
   await service();
-  await loc('#metro-entry').selectOption('R6-1');
-  assert.equal(await loc('#metro-destination').inputValue(),'base1');
-  await loc('#metro-enter').click();
+  await target.selectOption('preview-1');
   await until('metroAt','street1');
-  await loc('#metro-steps').click();
+  assert.equal(await target.inputValue(),'base1');
+  await stepsButton.filter({hasText:'搭電扶梯'}).click();
   await advance('ride');await until('ridePhase','');
   await reach('base1');
   await pass('Explicit entrance 1 preview and descending escalator');

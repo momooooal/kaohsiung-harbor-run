@@ -1,4 +1,4 @@
-import {o1Nodes,o1Edges,o1World,o1Belts} from './o1-layout.js?v=o1belt1';
+import {o1Nodes,o1Edges,o1World,o1Belts} from './o1-layout.js?v=dock1';
 import {o1Approaches,o1Transfer,o1LiftWalk,o1LevelTransfer} from './o1-outside.js?v=o1belt1';
 
 const nodes=Object.fromEntries(Object.entries(o1Nodes).map(([id,local])=>[id,{id,xyz:o1World(local),indoor:id!=='liftStreet'}]));
@@ -39,7 +39,7 @@ for(const [i,inner,outer] of [[1,'up1','down1'],[2,'down2','up2']]){
   edges.push(['door'+i,inner+'Apron'],[inner+'Apron',outer+'Apron'],
     ['foyer'+i,inner+'Lobby'],[inner+'Lobby',outer+'Lobby']);
 }
-edges.push(['up2Lobby','arcade2']);
+edges.push(['up2Lobby','lockerTurn']);
 export const o1Stops=nodes;
 const gap=(a,b)=>Math.hypot(...a.xyz.map((v,i)=>v-b.xyz[i]));
 const isLift=(a,b)=>a.id.startsWith('lift')&&b.id.startsWith('lift')&&Math.abs(a.xyz[1]-b.xyz[1])>4;
@@ -69,6 +69,12 @@ for(const [a,b] of edges)for(const [from,to] of [[a,b],[b,a]]){
   if(!graph.has(from))graph.set(from,new Set());
   graph.get(from).add(to);
 }
+// Flood from the platform up to each gate. Gate centres themselves
+// belong to neither zone, so a reverse walk can use the same nodes.
+const gate=id=>/^gate[12]$/.test(id);
+const paid=new Set(['platform']);
+for(const id of paid)for(const next of graph.get(id))if(!gate(next))paid.add(next);
+for(const n of Object.values(nodes))if(!gate(n.id))n.paid=paid.has(n.id);
 
 // Plan backwards so a destination change midway through a flight of stairs
 // can continue to either landing. Prefer the public corridor over gates.
@@ -124,9 +130,15 @@ function itinerary(path,to){
     // Keep original endpoint identities across repeated replans.
     const xyz=a.xyz.map((v,j)=>v+(b.xyz[j]-v)*t);
     if(a.lead)return {...a,xyz,edge:[a,b]};
-    return {xyz,indoor:a.indoor,edge:a.edge??[a,b]};
+    return {xyz,indoor:a.indoor,paid:a.paid??b.paid,edge:a.edge??[a,b]};
   }
-  const rides=[];
+  const rides=[],gates=[];
+  path.forEach(({id},i)=>{
+    if(!gate(id))return;
+    const center=cuts[i],entering=path[i+1]?.paid??!path[i-1]?.paid;
+    gates.push({id,n:Number(id.at(-1)),center,start:Math.max(0,center-1.55),
+      end:Math.min(length,center+1.55),entering});
+  });
   for(let i=1;i<path.length;i++){
     const a=path[i-1],b=path[i];
     if(!a.id||!b.id)continue;
@@ -142,5 +154,5 @@ function itinerary(path,to){
       a.id.startsWith('escalator')&&b.id.startsWith('top')?'belt':null;
     if(kind)rides.push({kind,a,b,start:cuts[i-1],end:cuts[i]});
   }
-  return {path,cuts,length,sample,to,rides};
+  return {path,cuts,length,sample,to,rides,gates};
 }

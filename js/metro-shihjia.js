@@ -2,7 +2,7 @@
 // Keep the original horizontal datum. Only reconcile the vertical distance
 // between the original entrance treads and the B1 graph.
 import {entrance} from './r7-entrance.js?v=ride29k';
-import {shihjiaHall} from './r7-hall.js?v=shih28k';
+import {shihjiaHall} from './r7-hall.js?v=dock1';
 import {floor,top} from '../data/r7-concourse.js';
 
 export function shihjiaRoom(room,plan){

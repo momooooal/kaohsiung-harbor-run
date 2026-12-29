@@ -12,7 +12,7 @@ import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from '.
 import {nearbyWalks} from './nearby-walks.js';
 import {heartApproaches,harborApproaches,addStationGates,serviceGates,gatesInReach} from './service-paths.js?v=doors31';
 import {serviceArrows} from './service-overlay.js?v=concourse27e';
-import {harborServices, endpointActions} from './harbor-services.js?v=doors31';
+import {harborServices, endpointActions} from './harbor-services.js?v=dock1';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=r13dec16';
@@ -170,7 +170,7 @@ export function mountPreview(data,route,sectionId){
       const run=await import('./recorded-harbor.js?v=west29');
       recordedLane=run.recordedLane;
       [stationModule,shihjiaModule,o1,exterior,recording]=await Promise.all([
-      import('./r6-station-visit.js?v=ride29k'),import('./r7-visit.js?v=turn32'),import('./o1-visit.js?v=o1belt2'),import('./o1-outside.js?v=o1belt1'),run.recordedRun()
+      import('./r6-station-visit.js?v=ride29k'),import('./r7-visit.js?v=turn32'),import('./o1-visit.js?v=dock1'),import('./o1-outside.js?v=o1belt1'),run.recordedRun()
       ]);
     }
     if(home==='central-52'){
@@ -837,10 +837,6 @@ export function mountPreview(data,route,sectionId){
     const first=exterior.o1Approaches[1][0];
     joinOne=nearestDistance(main,mainLengths,new THREE.Vector3(first[0],0,first[2]));
     const starts=el('o1-start');
-    nearO1=document.createElement('button');
-    nearO1.hidden=true;nearO1.className='o1-near';
-    stage.parentElement.querySelector('[data-move]').parentElement.append(nearO1);
-    controller.signal.addEventListener('abort',()=>nearO1.remove());
     const resume=(n,{heading,gait})=>{
       const held=[...keys],sight=pitch;
       restoreStreet();distance=n===1?joinOne:total;offset=yaw=look=0;pitch=sight;
@@ -858,6 +854,7 @@ export function mountPreview(data,route,sectionId){
         updateSun(p);
       }
     });
+    nearO1=hamasen.enter;
     startO1=(start,fromStreet=false,service=null)=>{
       const stepFree=mode==='wheelchair'||mode==='cane';
       const held=fromStreet?[...keys]:[],options={mode};
@@ -866,7 +863,7 @@ export function mountPreview(data,route,sectionId){
         clearTrip();
         // The east doorway has no surface lift. Walk the existing main
         // path back to the western lift, never a chord across the block.
-        if(stepFree&&start==='run2'){
+        if(stepFree&&start==='run2'&&service!=='c14'){
           el('preview-access').textContent='2 號口沒有地面電梯，按 ↑ 沿臨海路回到 1 號口搭電梯。';
           leadIn={at:joinOne,dir:-1,enter:()=>startO1('run1',true,service)};
           steering.reset();yaw=0;focusStage();for(const k of held)keys.add(k);return;
@@ -882,7 +879,7 @@ export function mountPreview(data,route,sectionId){
           const q=poseAt(lengths[i+(b>a?1:0)],0).p;
           options.approach.push(q.setY(q.y+h));
         }
-        options.goal=(service==='locker'?'locker':'hall')+start.at(-1);
+        options.goal=service==='locker'?'locker'+start.at(-1):service||'hall'+start.at(-1);
       }else{
         // Only a requested location preview can select a different start.
         restoreStreet();useSpur(false);
@@ -894,12 +891,12 @@ export function mountPreview(data,route,sectionId){
       el('preview-mode').disabled=el('preview-travel').disabled=guides.disabled=true;
       for(const mesh of chunks.values())mesh.visible=false;
       streetView={look,pitch,paused:false};services.setVisiting(true);arrows.hide();
-      nearO1.hidden=true;hamasen.begin(start,options);paused=false;dirty=true;focusStage();
+      hamasen.offer(null,true);hamasen.begin(start,options);paused=false;dirty=true;focusStage();
       for(const k of held)keys.add(k);
       if(!fromStreet)stage.parentElement.scrollIntoView({block:'center',behavior:'instant'});
     };
     starts.onchange=()=>{if(starts.value){el('service-visit').close();startO1(starts.value);}starts.value='';};
-    nearO1.onclick=()=>startO1(nearO1.dataset.start,true);
+    nearO1.onclick=()=>startO1(nearO1.dataset.start,true,nearO1.dataset.goal||null);
   }
   function setMode(value){
     if(visit&&(visit.wheel||visit.pin)&&visit.modes&&!visit.modes.includes(value)){
@@ -1045,7 +1042,7 @@ export function mountPreview(data,route,sectionId){
     }
     if(leadIn)input*=leadIn.dir;
     if(station?.active){
-      if(nearO1)nearO1.hidden=true;
+      if(nearO1)hamasen.offer(null,true);
       if(trip&&station===kaixuan&&!returning)
         services.overlay.journey(trip.id,'r6',station.instruction||'按 ↑ 進站，沿指標往廁所',mode);
       station.render({dt,input,returning,dragging:!!drag?.moved,turn:Number(keys.has('d'))-Number(keys.has('a')),look,pitch,third,avatar,camera,renderer,mode});return;
@@ -1154,12 +1151,7 @@ export function mountPreview(data,route,sectionId){
     updateSun(p);
     if(nearO1){
       const one=Math.abs(distance-joinOne)<29,two=total-distance<29;
-      nearO1.hidden=!!(trip||visit||leadIn)||!(one||two);
-      const id=one?'run1':'run2';
-      if(!nearO1.hidden){
-        const label=two&&['wheelchair','cane'].includes(mode)?'沿主線回哈瑪星 1 號口搭電梯':'哈瑪星 '+id.at(-1)+' 號口・進站';
-        nearO1.dataset.start=id;if(nearO1.textContent!==label)nearO1.textContent=label;
-      }
+      hamasen.offer(one?'run1':'run2',!!(trip||visit||leadIn)||!(one||two),mode);
     }
     if(move&&(walked||offset!==previousOffset)){
       facingSign=Math.sign(move);
@@ -1331,8 +1323,8 @@ export function mountPreview(data,route,sectionId){
   }
   if(!nearbyScene){
     try{
-      const {connection,stationReturn,routeJoin}=await import('./metro-plan.js?v=doors31');
-      const {metroController}=await import('./metro-visit.js?v=hold31');
+      const {connection,stationReturn,routeJoin}=await import('./metro-plan.js?v=dock1');
+      const {metroController}=await import('./metro-visit.js?v=dock1');
       if(!active)return;
       // Measure proximity on this traversal of the recorded route, not
       // across a road. A detour walks back over the same GPX bends and
@@ -1407,11 +1399,11 @@ export function mountPreview(data,route,sectionId){
           const join=attach(street,trace,'join'),returns=new Map();
           savedMetro={look,pitch,yaw,facingSign,mode};look=pitch=0;
           if(mode==='bike')setMode('walk');
-          services?.setVisiting(true);arrows?.hide();if(nearO1)nearO1.hidden=true;
+          services?.setVisiting(true);arrows?.hide();if(nearO1)hamasen.offer(null,true);
           for(const m of chunks.values())m.visible=false;
           const at=recorded&&spurEnabled?mainStation(distance):distance;
           el('preview-position').dataset.distance=(heartRun?heartRun.progress(at):at).toFixed(2);
-          return {plan,join,rejoin(exit){
+          return {plan,join,heading:fromRoad?lastHeading:undefined,rejoin(exit){
             const other=routeJoin(base,exit,wheel);
             if(!other||other===joinN||wheel&&base.accessibleJoin?.[joinN]===exit)return;
             if(!returns.has(other)){
@@ -1437,7 +1429,7 @@ export function mountPreview(data,route,sectionId){
     }catch(error){console.error(error);el('preview-error').textContent='站內場景載入失敗，請重新整理。';}
   }
   if(o1Entry)startO1(o1Entry);
-  else if(requestGuide==='kaixuan-exit-3'&&station)enterStation();
+  else if(requestGuide==='kaixuan-exit-3'&&metro)metro.start('R6','3',false,'wc');
   else if(requestGuide)beginWalk(requestGuide);
   tick(performance.now());
  };
