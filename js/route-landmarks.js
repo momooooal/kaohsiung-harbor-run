@@ -1,4 +1,5 @@
-import {startStreetsObjects} from './harbor-start-streets.js?v=h39a';
+import {bayStreetsObjects} from './harbor-bay-streets.js?v=h39b';
+import {startStreetsObjects} from './harbor-start-streets.js?v=h39b';
 import {o1Outside,o1ShelterKeys} from './o1-outside.js';
 import {hamasenBlocks} from './hamasen-blocks.js?v=quays27';
 import {pierBlocks} from './pier-blocks.js?v=quays27';
@@ -51,7 +52,7 @@ import {waterfrontBuildings} from './exhibition-quay-buildings.js?v=arcades23';
 import {expoWestMarina} from './expo-west-marina.js';
 import {guoyanTowers,whaleHalls} from '../data/exhibition-quay.js';
 import {coralFrontage,terminalEnvelope} from './harbor-frontages.js?v=whales20';
-import {waterfrontWalks} from './waterfront-walks.js?v=whales20';
+import {waterfrontWalks} from './waterfront-walks.js?v=h39b';
 import {libraryPlaza} from './library-plaza.js?v=arcades23';
 import {surfaceTexture} from './daylight.js';
 import streets from '../data/route-streets.js';
@@ -96,7 +97,7 @@ import {xintianCornerScreen} from './xintian-corner.js';
 import {kaixuanLinkStructures,kaixuanRoofKeys} from './kaixuan-link-scene.js';
 import {shidaiSouthTwoControl} from './shidai-west-frontage.js';
 import {dreamTimesStructures} from './dream-times-walk.js?v=run-mall';
-import {shihjiaStreetDetails} from './shihjia-zhongshan-scene.js';
+import {shihjiaStreetDetails} from './shihjia-zhongshan-scene.js?v=h39b';
 import {harborDoorModels} from './harbor-doorways.js?v=concourse27e';
 import {heartDoorModels,antaiFootprint} from './heart-doorways.js?v=court9a';
 import {parkDoorModels} from './wang-park-doors.js?v=jamb9b';
@@ -287,6 +288,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     if(harbor){
       const kit={nearby,key,group,panel,beam,P,tree,slab};
       southDetails(kit);
+      bayStreetsObjects(kit);
       startStreetsObjects(kit);
       shidaiBlocks(kit);
       c5West(kit);

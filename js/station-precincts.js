@@ -29,14 +29,16 @@ export function stationPrecincts({nearby,key,quad,crown,group,panel,beam,P,mater
       if(d+1<b)crown(frame(d+.9,side),height*.68,width*1.08,height*1.21,d*.4,0xacbf91);
     }
   }
-  function canopy(frame,d,s,h,r){
+  function canopy(frame,d,s,h,r,clearance=0){
     const p=frame(d,s),base=frame(d+.30,s+.14),bend=frame(d+.65,s-.15);
     stem(p,[base,h*.24],h*.031,0x665944);beam(P(base,h*.23),P(bend,h*.48),h*.024,0x766a54);
     for(let j=0;j<7;j++){
       const a=d*.61+j*2.39996,k=r*(.48+.22*Math.sin(j*1.7+d));
       const tip=frame(d+Math.cos(a)*k,s+Math.sin(a)*k);
       const y=h*(.58+.1*Math.sin(j*1.7));
-      beam(P(j%2?base:bend,h*(j%2?.24:.44)),P(tip,y),h*.012,0x756a54);
+      // Start the school-side boughs higher on the same trunk, clear of the path.
+      const high=clearance>h*.24;
+      beam(P(j%2&&!high?base:bend,Math.max(clearance,h*(j%2?.24:.44))),P(tip,y),h*.012,0x756a54);
       crown(tip,y+h*.10,r*(1.08+.21*Math.sin(a)),h*.42,a,[0xc7d4b4,0xb2c8a0,0xcad59e][j%3]);
     }
     crown(bend,h*.82,r*1.2,h*.37,d,0xd8e0b4);
@@ -133,7 +135,7 @@ export function stationPrecincts({nearby,key,quad,crown,group,panel,beam,P,mater
     for(const [s,r,h] of [[56,11.9,6.1],[76,12.5,5.7],[97,12.1,6.8],[121,12.0,6.5],
       [32,65,7],[50,71,8],[61,72,8],[73,74,7],[97,73,8],[119,54,7],[126,46,7]])
       canopy(f,s,r,h,r<15?2.25:4.2);
-    for(const d of [43,62,84,106,131])canopy(f,d,3.05,5.4+.6*Math.cos(d),2.75);
+    for(const d of [43,62,84,106,131])canopy(f,d,3.05,5.4+.6*Math.cos(d),2.75,2.30);
     for(const [a,b] of [[39,53],[59,74],[81,97],[103,121],[126,141]])hedge(f,a,b,2.34,1.25,.73);
     // Alternating tree/hedge groups on the divided boulevard clear both the
     // junction and the footway crossings. The median changes width to the south.

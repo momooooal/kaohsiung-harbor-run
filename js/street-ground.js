@@ -1,4 +1,5 @@
-import {startStreetsGround} from './harbor-start-streets.js?v=h39a';
+import {bayStreetsGround} from './harbor-bay-streets.js?v=h39b';
+import {startStreetsGround} from './harbor-start-streets.js?v=h39b';
 import {hamasenGround} from './hamasen-blocks.js?v=quays27';
 import {pierGround} from './pier-blocks.js?v=quays27';
 import {musicGround} from './music-blocks.js?v=quays27';
@@ -78,7 +79,7 @@ import {shidaiWestPavement} from './shidai-west-frontage.js';
 import {dreamAvenuePaving,dreamBusWalk,mallForecourtPaving} from '../data/dream-times-walk.js';
 import {dreamTimesGround,dreamTimesFootway,dreamMallFootway,dreamCrossing,dreamChenggongRoad,dreamPavementMaterial} from './dream-times-walk.js';
 import {shihjiaPaving} from '../data/shihjia-zhongshan-aprons.js';
-import {lawnPaverMaterial,shihjiaStreetGround,shihjiaCrosswalk} from './shihjia-zhongshan-scene.js';
+import {lawnPaverMaterial,shihjiaStreetGround,shihjiaCrosswalk} from './shihjia-zhongshan-scene.js?v=h39b';
 import {zhengqinParkingGround} from './zhengqin-school-corner.js';
 import {campusTrackGround,campusTrackMaterial} from './shihjia-school-track.js';
 import {oppositeGround} from './shihjia-opposite-frontage.js';
@@ -666,6 +667,7 @@ export function streetGround(parent,points,harbor=false,central=false){
   siwei?.finish(quad);
   if(harbor){
     southGround({strip});
+    bayStreetsGround({quad,strip});
     startStreetsGround({quad,strip});
     shidaiBlockPaving({quad,strip});
     hamasenGround({quad,strip});

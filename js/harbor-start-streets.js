@@ -2,8 +2,8 @@
 // camera in the scooter lane. No changes to R7 doorways or the C3 detour.
 import {zhongshanPoint as Z} from '../data/shihjia-zhongshan-walk.js';
 
-const islands=[[-235,-196,-10.6],[-159,-51,-10.9],[-44,-12,-10.95],
-  [28,127,-10.35],[579,701,-36.8],[714,835,-37.8],[841,909,-38.6]];
+const islands=[[-235,-196,-10.6],[-159,-85,-10.9],
+  [31,127,-10.35],[579,701,-36.8],[714,835,-37.8],[841,909,-38.6]];
 const beds=[[-130,-114,10.8],[-111,-90,10.9],[-85,-71,11.6],
   [48,66,1.1],[70,91,.93],[95,108,.72],[113,123,.57]];
 const meadow=[[566,-1.12,44],[610,-.94,45],[655,-.59,46],[704,-.27,46],
@@ -37,7 +37,7 @@ export function startStreetsGround({quad,strip}){
   const walk=[[36,2.8,8.15],[66,2.39,8.05],[91,2.17,8.19],[117,1.84,8.3],[126,2.1,8.32],[132,5.1,8.32]];
   for(let i=1;i<walk.length;i++){
     const [s,r,w]=walk[i-1],[t,v,d]=walk[i];
-    quad(Z(s,r),Z(s,w),Z(t,v),Z(t,d),.099,'zhongshanPavers');
+    quad(Z(s,r),Z(s,w),Z(t,v),Z(t,d),.104,'zhongshanPavers');
   }
   // Remove the duplicate path through the grass. Carry the two existing
   // transverse park paths across the corrected lawn, preserving their bends.
