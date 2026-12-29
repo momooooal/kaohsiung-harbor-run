@@ -1,3 +1,4 @@
+import {quayLinkGround} from './harbor-quay-link.js?v=h39d';
 import {starEdgeGround} from './harbor-star-edge.js?v=h39c';
 import {bayStreetsGround} from './harbor-bay-streets.js?v=h39b';
 import {startStreetsGround} from './harbor-start-streets.js?v=h39b';
@@ -673,6 +674,7 @@ export function streetGround(parent,points,harbor=false,central=false){
   siwei?.finish(quad);
   if(harbor){
     southGround({strip});
+    quayLinkGround({quad,strip});
     starEdgeGround({quad,strip});
     bayStreetsGround({quad,strip});
     startStreetsGround({quad,strip});

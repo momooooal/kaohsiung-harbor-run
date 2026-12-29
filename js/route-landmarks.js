@@ -1,3 +1,4 @@
+import {quayLinkObjects} from './harbor-quay-link.js?v=h39d';
 import {starEdgeObjects} from './harbor-star-edge.js?v=h39c';
 import {bayStreetsObjects} from './harbor-bay-streets.js?v=h39b';
 import {startStreetsObjects} from './harbor-start-streets.js?v=h39b';
@@ -289,6 +290,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     if(harbor){
       const kit={nearby,key,group,panel,beam,P,tree,slab};
       southDetails(kit);
+      quayLinkObjects(kit);
       starEdgeObjects(kit);
       bayStreetsObjects(kit);
       startStreetsObjects(kit);
