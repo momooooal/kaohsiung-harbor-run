@@ -79,7 +79,7 @@
 | 29–30 | 捷興一街西行到漁港 | [2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=HkqKS9MaacU4SpecltpGBA&heading=270) | 兩處黃網、棕櫚帶與魚市場百葉。另比對 2026-03 港側。 |
 | 30–31 | 濱海一路 57 巷 3 弄西行到市場 | [2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=m4GX1U4b49o6YJCEt84v0w&heading=265) | 44–78 號窄段混色磚、凸窗回面及臨市場側牆。 |
 | 30–31 | 魚市場前南繞回北 | [2025-11](https://www.google.com/maps/@?api=1&map_action=pano&pano=Fxr8ho0lZ3b9Y4oBCF5Qrg&heading=38) | 車架區與停車島、屋簷收邊。2026-03 轉角近景只用於固定外牆。 |
-| 30–32 | 拱廊往福泉與輪渡站 | [2025-03](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhAIN0uGXQjTsGf9NqcABG2Z&heading=350) | 弧頂通道下方至行穿線。既有進出口不改動。 |
+| 30–32 | 拱廊往福泉與輪渡站 | [2025-03](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhAIN0uGXQjTsGf9NqcABG2Z&heading=350) | 弧頂通道下方至行穿線。10,349 m 逆向時鏡頭偏出綠帶，從通道前提前收回第三人稱側移。人物、拱柱、車阻與進出口不動。 |
 | 32–33 | 濱海二路東側往鼓波街 | [2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=6BsHudoMpIDJsGvc4Dd5mQ&heading=355) | 對側候船廊架收邊，保留地面線。 |
 | 33–34 | 反向看鼓南至鼓波，東側 | [2025-11](https://www.google.com/maps/@?api=1&map_action=pano&pano=3dsefvv150cK4ZoUcVOb3Q&heading=172) | 立面、樹幹固定於樹穴與鋪面分隔。天橋影像不作地面。 |
 | 34–35 | 鼓南轉西岸，回望港邊 | [2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=MsGLHHrh1lFU3EHP-ksr-Q&heading=180) | 保留灰色車行開口，區隔磚面與碼頭收邊。南方部分街景轉為 2024-08。 |

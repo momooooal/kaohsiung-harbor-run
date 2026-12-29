@@ -1100,8 +1100,11 @@ export function mountPreview(data,route,sectionId){
       const right=new THREE.Vector3(-forward.z,0,forward.x);
       // Centre the chase view over the narrow east-side paint. A
       // full shoulder offset peers through the colonnade or the trees.
-      const onQuay=run?.nearFerry(toFull(index))&&!visit;
-      const market=onQuay?clamp((-p.z-1085)/11,0,1)*clamp((1264+p.z)/10,0,1):0;
+      // The green path under the Xinbin arch starts before the ferry
+      // junction. Ease in on the straight apron, so the reverse camera
+      // stays inside the illuminated ribs as it leaves the tunnel.
+      const onQuay=run&&!visit&&(run.nearFerry(toFull(index))||Math.abs(p.x+2029)<8);
+      const market=onQuay?clamp((-p.z-1015)/18,0,1)*clamp((1264+p.z)/10,0,1):0;
       // Ease the camera back over the walker in both directions. The
       // side view at the Linhai shops would otherwise enter the pillars.
       const arcade=run&&!visit?clamp(((spurEnabled?mainStation(distance):distance)-run.linhaiAt+15)/15,0,1):0;
