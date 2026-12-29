@@ -1,7 +1,7 @@
-import {o1Stops,o1Path,o1Approach} from './o1-path.js?v=orange31';
-import {createO1Interior} from './o1-interior.js?v=orange31';
-import {o1Local,o1Yaw,o1TreadCount} from './o1-layout.js?v=orange31';
-import {o1Portals,o1WestLift} from './o1-outside.js?v=orange31';
+import {o1Stops,o1Path,o1Approach} from './o1-path.js?v=o1belt1';
+import {createO1Interior} from './o1-interior.js?v=o1belt1';
+import {o1Local,o1Yaw,o1TreadCount} from './o1-layout.js?v=o1belt1';
+import {o1Portals,o1WestLift} from './o1-outside.js?v=o1belt1';
 import {streetOpening} from './metro-mouth.js?v=orange31';
 import {stationLockers,lockerSizes} from '../data/station-lockers.js';
 import {restingContactY} from './route-actor.js?v=r9-3';
@@ -87,7 +87,8 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
   const ray=new THREE.Raycaster(),opening=apertures();
   let model,player,route,d,gait,heading,auto,sign,where,source,exit,oldMessage;
   let stepFree,forwardSign,turnInput=0,ride,queued,rideLook,manual,boom,slope,joining,steering;
-  function expose(p){
+  let useBelts,seconds=0;
+  function expose(p,dt=0){
     const near=o1Portals.some(({exit:{center:[x,z]}})=>Math.hypot(p.x-x,p.z-z)<(model?.group.visible?170:145));
     if(!route&&!near){
       if(model?.group.visible){model.group.visible=false;opening.close();}
@@ -96,14 +97,24 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     const fresh=!model?.group.visible;
     model??=createO1Interior(scene);
     model.group.visible=true;
+    seconds+=dt;
+    // Height fraction matches the same moving tread in either direction.
+    model.updateBelts(seconds,ride?.name,ride?.name?clamp(o1Local(where.xyz)[1]/6,0,1):0);
     opening.open(scene,p,'O1',fresh);
   }
   const tools=document.createElement('div'),badge=document.createElement('div');
   tools.className='o1-dock';badge.className='o1-level';
   tools.hidden=badge.hidden=true;
-  tools.innerHTML='<label>前往 <select aria-label="哈瑪星站內目的地"></select></label><button class="o1-go">自動前進</button><button class="o1-return">回跑線</button><div role="status"></div>';
+  tools.innerHTML='<label>前往 <select aria-label="哈瑪星站內目的地"></select></label><button class="o1-stairs">改走樓梯</button><button class="o1-go">自動前進</button><button class="o1-return">回跑線</button><div role="status"></div>';
   stage.after(tools);stage.append(badge);
   const choose=tools.querySelector('select'),go=tools.querySelector('.o1-go'),note=tools.querySelector('[role=status]');
+  const stairs=tools.querySelector('.o1-stairs');
+  stairs.onclick=()=>{
+    if(ride||stepFree)return;
+    useBelts=!useBelts;
+    stairs.textContent=useBelts?'改走樓梯':'搭電扶梯';
+    plan(route.to);focus();
+  };
   for(const [id,name] of Object.entries(destinations))choose.add(new Option(name,id));
   function automate(on){
     auto=on;
@@ -111,7 +122,7 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
   }
   function plan(to){
     if(ride){queued=to;return;}
-    const next=o1Path(where,to,stepFree);
+    const next=o1Path(where,to,stepFree,useBelts);
     if(!next)return;
     route=next;choose.value=to;
     d=0;sign=forwardSign=1;oldMessage='';automate(false);
@@ -136,6 +147,8 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
   function begin(start,options={}){
     const {p,approach=[],mode,goal}=options;
     stepFree=mode==='wheelchair'||mode==='cane';
+    useBelts=!stepFree;
+    stairs.hidden=stepFree;stairs.disabled=false;stairs.textContent='改走樓梯';
     route=null;source=start;where=p?o1Approach(start,p,approach):o1Stops[start];exit=start==='run1'?1:2;
     heading=options.heading??null;gait=options.gait??0;
     joining=p?1:0;boom=Infinity;slope=0;ride=queued=null;turnInput=rideLook=steering=0;
@@ -157,7 +170,7 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     if(player)scene.add(player);
     route=player=null;arrows.hide();tools.hidden=badge.hidden=true;
     mini.canvas.setAttribute('aria-label','路徑與面向');
-    for(const name of ['level','stationDistance','stationTarget','stationAt','station','outside','metroAt','metroGoal','metroStep','metroMeters','metroPose','metroHeading','metroCamera','metroDoor','ridePhase'])delete status.dataset[name];
+    for(const name of ['level','stationDistance','stationTarget','stationAt','station','outside','metroAt','metroGoal','metroStep','metroMeters','metroPose','metroHeading','metroCamera','metroDoor','ridePhase','beltName'])delete status.dataset[name];
     access.textContent='';
   }
   function describe(level){
@@ -167,13 +180,17 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     const fromPlatform=route.path.some(n=>n.id==='gate2');
     const passage=remaining('hallTurn')&&remaining('turn2')||
       where.edge?.every(n=>['hallTurn','turn2'].includes(n.id));
+    const upcoming=route.rides.find(r=>r.name&&d<r.start&&r.start-d<14&&sign>0);
+    stairs.disabled=!!ride||arrived;
     let msg;
     if(ride){
-      msg=(ride.kind==='belt'?'電扶梯上行中':'電梯運行中')+'，可放開前進並拖曳環顧。'+(queued?'下梯後轉往'+destinations[queued]+'。':'');
+      msg=(ride.kind==='belt'?(ride.side==='down'?'電扶梯下行中':'電扶梯上行中'):'電梯運行中')+'，可放開前進並拖曳環顧。'+(queued?'下梯後轉往'+destinations[queued]+'。':'');
     }else if(arrived){
       msg=target.startsWith('locker')?lockerInfo(target):'已到'+destinations[target]+'。可再選下一站。';
     }else if(sign<0){
       msg=d===0?'已回到這段起點。可轉身或改選目的地。':'正在原路退回。可隨時轉身或改選目的地。';
+    }else if(upcoming){
+      msg='沿箭頭踏上'+(upcoming.side==='up'?'上行':'下行')+'電扶梯，放開前進即可搭到另一端。';
     }else if(remaining('liftBase')||remaining('liftStreet')){
       msg='沿無階通道前往 1 號出口電梯。';
     }else if(remaining('gate2')||remaining('gate1')){
@@ -199,7 +216,7 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     const at=where.id??route.path[i]?.id??'approach';
     const step=route.path[i+1]?[at,route.path[i+1].id??'approach'].join('-'):'';
     Object.assign(status.dataset,{metroAt:at,metroGoal:target,metroStep:step,metroMeters:d.toFixed(2),metroDoor:String(exit),
-      metroPose:where.xyz.map(v=>v.toFixed(3)).join(','),metroHeading:heading.toFixed(4),ridePhase:ride?.kind??''});
+      metroPose:where.xyz.map(v=>v.toFixed(3)).join(','),metroHeading:heading.toFixed(4),ridePhase:ride?.kind??'',beltName:ride?.name??''});
     if(where.indoor){status.dataset.station='O1';delete status.dataset.outside;}
     else{status.dataset.outside='O1';delete status.dataset.station;}
     const desc='哈瑪星站 · '+level+'　'+(arrived?'已到':'前往')+destinations[target];
@@ -283,7 +300,7 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     const p=coord(where),[x,y]=o1Local(where.xyz);
     if(!where.indoor)exit=p.x< -1610?1:2;
     else if(x>55)exit=1;else if(x< -39)exit=2;
-    updateStreet(p);expose(p);
+    updateStreet(p);expose(p,dt);
     player=avatar.root;
     if(player.parent!==scene)scene.add(player);
     player.position.copy(p);player.position.y-=restingContactY(mode);
@@ -324,7 +341,7 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     const bound=d+dir*Math.min(25,Math.abs(end-d));
     if(!ride&&Math.abs(bound-d)>1)arrows.draw(d,bound,t=>{
       const point=route.sample(t),v=coord(point);
-      if(point.edge?.some(n=>steps.includes(n.id)))v.y+=.12;
+      if(point.edge?.some(n=>steps.includes(n.id)||/^(up|down)[12](Foot|Head)$/.test(n.id)))v.y+=.12;
       return v;
     },scene);
     else arrows.hide();

@@ -170,7 +170,7 @@ export function mountPreview(data,route,sectionId){
       const run=await import('./recorded-harbor.js?v=west29');
       recordedLane=run.recordedLane;
       [stationModule,shihjiaModule,o1,exterior,recording]=await Promise.all([
-      import('./r6-station-visit.js?v=ride29k'),import('./r7-visit.js?v=turn32'),import('./o1-visit.js?v=orange31'),import('./o1-outside.js?v=orange31'),run.recordedRun()
+      import('./r6-station-visit.js?v=ride29k'),import('./r7-visit.js?v=turn32'),import('./o1-visit.js?v=o1belt1'),import('./o1-outside.js?v=o1belt1'),run.recordedRun()
       ]);
     }
     if(home==='central-52'){
@@ -1284,7 +1284,7 @@ export function mountPreview(data,route,sectionId){
     if(trip){drawTrip();if(trip.docked)services.atEntrance(trip.id,mode);}
     else if(!visit)services?.update(p,mode,closest,camera,reminders?
       gatesInReach(gates.get(points),distance,facingSign,mode,accessible):[]);
-    hamasen?.expose(p);
+    hamasen?.expose(p,dt);
     if(station)station.updateStreetModel(p);
     metro?.update(p,mode,visit||trip||station?.active||leadIn,dt);
     shihjia?.updateStreetModel(p);

@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import '../assets/three.min.js';
-import {o1Stops as stops,o1Path,o1Approach} from '../js/o1-path.js?v=orange31';
-import {o1Approaches,o1Transfer,o1Portals,o1LevelTransfer} from '../js/o1-outside.js?v=orange31';
-import {o1Local,o1World,o1TreadCount} from '../js/o1-layout.js?v=orange31';
-import {hamasenVisit,o1Footing} from '../js/o1-visit.js?v=orange31';
+import {o1Stops as stops,o1Path,o1Approach} from '../js/o1-path.js?v=o1belt1';
+import {o1Approaches,o1Transfer,o1Portals,o1LevelTransfer} from '../js/o1-outside.js?v=o1belt1';
+import {o1Local,o1World,o1TreadCount,o1Belts} from '../js/o1-layout.js?v=o1belt1';
+import {hamasenVisit,o1Footing} from '../js/o1-visit.js?v=o1belt1';
 import {stationEntrance} from '../js/station-entrance.js?v=orange31';
 import {restingContactY} from '../js/route-actor.js?v=r9-3';
 import {stationLockers} from '../data/station-lockers.js';
 
 const ids=['platform','run1','run2','c14','hall1','hall2','locker1','locker2','locker3','wc'];
+const streetExit={run1:1,run2:2,c14:2};
 for(const a of ids)for(const b of ids){
   const route=o1Path(stops[a],b);
   const {length,sample,path}=route;
@@ -32,6 +33,16 @@ for(const a of ids)for(const b of ids){
     const q=r.sample(Math.min(.02,r.length));
     assert.equal(o1Path(q,'locker3').sample(0),q);
   }
+  // Every crossing uses the correct one-way machine. Walking between
+  // exit 2 and C14 stays on the street, and B2 has its own up-only belt.
+  const via=o1Path(stops[a],b,false,true),entry=streetExit[a],exit=streetExit[b];
+  const expected=entry===exit?[]:[entry&&'down'+entry,exit&&'up'+exit].filter(Boolean);
+  assert.deepEqual(via.rides.map(r=>r.name).filter(Boolean),expected,a+' to '+b);
+  assert.equal(via.path.some(n=>/^stairs[12]$/.test(n.id)),false);
+  assert.equal(via.path.filter(n=>/^gate/.test(n.id)).length,Number((a==='platform')!==(b==='platform')));
+  const level=o1Path(stops[a],b,true,true);
+  assert.deepEqual(level?.path,o1Path(stops[a],b,true)?.path);
+  assert(!level?.rides.some(r=>r.kind==='belt'));
 }
 const idsBetween=(a,b)=>o1Path(stops[a],b).path.map(n=>n.id).filter(id=>!id.startsWith('link'));
 assert.deepEqual(idsBetween('platform','c14'),['platform','platform2','escalator2','top2','landing2','paidEast','paid2','approach2','gate2','hall2','turn2','foyer2','stairs2','street2','exit2','door2','c14']);
@@ -40,6 +51,16 @@ assert.deepEqual(idsBetween('run2','c14'),['run2','c14']);
 assert.deepEqual(o1Approaches[2].at(-1),o1Transfer[0]);
 assert.deepEqual(stationLockers.hamasen.map(([,g])=>Object.values(g).reduce((a,b)=>a+b)),[6,34,28]);
 const world=p=>new THREE.Vector3(...p);
+assert.deepEqual(o1Belts.map(b=>b.name).sort(),['down1','down2','up1','up2']);
+for(const {id,side,name,offset} of o1Belts){
+  assert.equal(name,side+id);
+  assert.equal(Math.sign(offset),id===1?1:-1);
+  for(const [end,anchor] of [['Foot','stairs'],['Head','street']]){
+    const p=world(stops[name+end].xyz),q=world(stops[anchor+id].xyz);
+    assert(Math.abs(p.distanceTo(q)-Math.abs(offset))<1e-7);
+    assert.equal(p.y,q.y);
+  }
+}
 for(const n of [1,2]){
   const portal=o1Portals[n-1];
   for(const [name,point] of [['exit',portal.threshold],['street',portal.crest],['stairs',portal.base]]){
@@ -91,6 +112,7 @@ const visitor=hamasenVisit({stage:element(),scene,mini,status,access:element(),u
   arrows:{draw:noop,hide:noop},focus:noop,finish:noop,obstruction:()=>Infinity});
 const renderer={render(world){assert.equal(world,scene);}};
 const choose=tools.querySelector('select');
+const stairs=tools.querySelector('.o1-stairs');
 const select=value=>{choose.value=value;choose.onchange();};
 function tick(input=1,third=false,mode='walk',dt=.05){
   visitor.render({input,third,mode,dt,avatar,camera,renderer,turn:0,pitch:.07});
@@ -125,8 +147,11 @@ for(const n of [1,2]){
   assert.equal(line.intersectObjects([building,canopy],true).length,0,'obstructed stair '+n);
   for(const third of [false,true]){
     visitor.begin(start,{goal});
+    stairs.onclick();
+    assert.equal(stairs.textContent,'搭電扶梯');
     let prev=tick(0,third);
-    while(prev.d<cut('street')+5){
+    for(let i=0;prev.d<cut('street')+5;i++){
+      assert(i<1000,'stalled on stair approach '+n);
       const now=tick(1,third);
       if(now.d>cut('door')-.6){
         assert(now.foot.distanceTo(prev.foot)<.099);
@@ -161,8 +186,8 @@ for(const n of [1,2]){
 // including gate readers, the curved approach and the public divider.
 const checked=new Set();
 for(const [start,end] of [['run1','c14'],['platform','run2'],['platform','run1'],['run1','platform'],
-    ['run2','platform'],['locker1','wc'],['locker2','locker3']]){
-  const {path}=o1Path(stops[start],end);
+    ['run2','platform'],['locker1','wc'],['locker2','locker3']])for(const belts of [false,true]){
+  const {path}=o1Path(stops[start],end,false,belts);
   for(let i=1;i<path.length;i++){
     const a=path[i-1],b=path[i],key=[a.id,b.id].sort().join('/');
     if(checked.has(key))continue;
@@ -175,6 +200,108 @@ for(const [start,end] of [['run1','c14'],['platform','run2'],['platform','run1']
   }
 }
 assert(checked.size>80);
+// Ride each street bank without holding a movement key. Test the actual
+// animated treads under the avatar, including while looking around.
+const treads=scene.getObjectByName('O1 出入口電扶梯踏階');
+assert(treads?.isInstancedMesh);
+function board(name,third,input=1){
+  for(let i=0;i<3000;i++){
+    const frame=tick(input,third);
+    if(!status.dataset.ridePhase)continue;
+    assert.equal(status.dataset.ridePhase,'belt');
+    assert.equal(status.dataset.beltName,name);
+    assert.equal(stairs.disabled,true);
+    return frame;
+  }
+  assert.fail('never boarded '+name);
+}
+for(const {id,side,name} of o1Belts){
+  const up=side==='up',third=id===2;
+  const [start,goal]=up?['hall'+id,'run'+id]:['run'+id,'hall'+id];
+  const path=o1Path(stops[start],goal,false,true),[ride]=path.rides;
+  const a=world(stops[name+(up?'Foot':'Head')].xyz);
+  const b=world(stops[name+(up?'Head':'Foot')].xyz);
+  const yaw=Math.atan2(b.x-a.x,b.z-a.z);
+  visitor.begin(start,{goal});
+  assert.equal(stairs.hidden,false);
+  assert.equal(stairs.textContent,'改走樓梯');
+  const automatic=id===2,go=tools.querySelector('.o1-go');
+  if(automatic)go.onclick();
+  let prev=board(name,third,automatic?0:1);
+  if(automatic){
+    assert.equal(go.textContent,'停止前進');
+    go.onclick();
+    assert.equal(go.textContent,'自動前進');
+  }
+  assert(prev.foot.distanceTo(a)<.06);
+  // A paused frame may rotate the view, but never moves the rider.
+  assert(tick(0,third,'walk',0).foot.distanceTo(prev.foot)<1e-8);
+  for(let k=0;status.dataset.ridePhase;k++){
+    assert(k<300,'stalled on '+name);
+    assert.equal(status.dataset.beltName,name);
+    assert.equal(status.dataset.metroGoal,goal);
+    if(k===50)visitor.turnBy(Math.PI/2);
+    if(k===90)visitor.turnBy(-Math.PI/2);
+    if(k===220)visitor.turnBy(Math.PI/2);
+    // A new target cannot interrupt an occupied belt. The fixed-stair
+    // toggle and reverse input cannot displace the rider either.
+    if(up&&k===120)select(start);
+    if(k===140)stairs.onclick();
+    const now=tick(k===141?-1:0,third);
+    const step=now.foot.distanceTo(prev.foot);
+    assert(step>0&&step<=.056001,name+' discontinuity '+step);
+    assert((now.foot.y-prev.foot.y)*(up?1:-1)>=0);
+    if(k>=20&&k<=210){
+      assert(Math.cos(now.heading-yaw)>.99999,name+' rider heading');
+      const look=yaw+(k>=50&&k<90?Math.PI/2:0);
+      assert(Math.cos(mini.yaw-look)>.99999);
+      const view=camera.getWorldDirection(new THREE.Vector3());
+      assert(Math.cos(Math.atan2(view.x,view.z)-look)>.99999);
+      if(k%17===0){
+        const ray=new THREE.Raycaster(now.foot.clone().add(new THREE.Vector3(0,.15,0)),
+          new THREE.Vector3(0,-1,0),0,.3);
+        const hit=ray.intersectObject(treads)[0];
+        assert(hit&&Math.abs(hit.distance-.15)<.0001,name+' tread contact at '+k);
+      }
+    }
+    prev=now;
+  }
+  assert.equal(status.dataset.beltName,'');
+  assert(prev.foot.distanceTo(world(path.sample(ride.end).xyz))<1e-7);
+  assert.equal(prev.foot.y,b.y);
+  assert(prev.foot.distanceTo(b)>.8,'stopped within comb '+name);
+  assert.equal(status.dataset.metroGoal,up?start:goal);
+  assert.equal(stairs.disabled,false);
+  const stopped=tick(0,third);
+  assert(stopped.foot.distanceTo(prev.foot)<1e-8);
+  // On the short upper apron the tangent already anticipates the turn.
+  assert(Math.cos(stopped.heading-yaw-Math.PI/2)>.995,'lost look angle on '+name);
+  assert.equal(stopped.heading,prev.heading);
+  // Downbound: turn around on the landing and walk forward. Upbound:
+  // continue to the queued destination. Both must use the other machine.
+  if(!up)visitor.turnBy(Math.PI/2);
+  board((up?'down':'up')+id,third);
+  assert.equal(status.dataset.metroGoal,start);
+  visitor.stop();
+  assert.equal(visitor.active,false);
+  assert.equal(status.dataset.beltName,undefined);
+  assert.equal(status.dataset.ridePhase,undefined);
+}
+// Retain the chosen stairs during this visit, including a change of goal.
+visitor.begin('run2');
+stairs.onclick();
+for(const goal of ['wc','run2']){
+  select(goal);
+  let onStairs=false;
+  for(let i=0;i<1500;i++){
+    tick();
+    assert.equal(status.dataset.ridePhase,'');
+    if(['street2-stairs2','stairs2-street2'].includes(status.dataset.metroStep))onStairs=true;
+    if(status.dataset.stationAt===goal)break;
+  }
+  assert(onStairs&&status.dataset.stationAt===goal);
+}
+visitor.stop();
 const p=world(stops.run1.xyz).add(new THREE.Vector3(1.1,.08,-.62));
 const originalEye=camera.position.clone(),originalHeading=Math.PI-.01;
 visitor.begin('run1',{p,heading:originalHeading,gait:17});
@@ -189,12 +316,14 @@ for(const goal of ['c14','run1','locker1','locker2','locker3','wc','platform'])w
 select('c14');
 for(let k=0;k<120&&!status.dataset.ridePhase;k++)tick();
 assert.equal(status.dataset.ridePhase,'belt');
+assert.equal(status.dataset.beltName,'');
 visitor.turnBy(Math.PI);
 const belt=tick(0);
 assert(tick(-1).d>belt.d);
 while(status.dataset.ridePhase)tick(0);
 visitor.stop();
 visitor.begin('run1',{mode:'wheelchair',goal:'platform'});
+assert.equal(stairs.hidden,true);
 for(let k=0;k<520&&!status.dataset.ridePhase;k++)tick(1,false,'wheelchair');
 assert.equal(status.dataset.ridePhase,'west');
 const car=tick(0,false,'wheelchair');
@@ -204,5 +333,11 @@ assert.equal(car.foot.x,next.foot.x);assert.equal(car.foot.z,next.foot.z);
 assert(next.foot.y<car.foot.y);
 while(status.dataset.ridePhase)tick(0,false,'wheelchair');
 walkTo('platform','wheelchair');walkTo('run1','wheelchair');
+visitor.stop();
+visitor.begin('run2',{mode:'cane',goal:'hall2'});
+assert.equal(stairs.hidden,true);
+assert.equal(choose.value,'c14');
+assert.equal(choose.options.find(o=>o.value==='hall2').disabled,true);
+walkTo('c14','cane');walkTo('run2','cane');
 visitor.dispose();
-console.log('O1 passed 100 walking pairs, both thresholds and cameras, turnarounds, re-entry, lifts, platform, unpaid corridor, C14 and lockers.');
+console.log('O1 passed 100 pairs each by stairs and escalators, four hands-free street belts, tread contact, both cameras, reversal, queued targets, lifts, platform, unpaid corridor, C14 and lockers.');

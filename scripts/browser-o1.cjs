@@ -92,6 +92,9 @@ async function drag(page,touch){
 async function walk(page,stops,results,label,from,goal,{turn=false,auto=false,touch=null}={}){
   const stage=page.locator('#preview-stage'),name='O1-'+label;
   await page.locator('.o1-dock select').selectOption(goal);
+  // This suite exercises the fixed stairs, including a mid-flight turn.
+  const stairs=page.locator('.o1-stairs');
+  if(await stairs.textContent()==='改走樓梯')await stairs.click();
   await stage.focus();
   await page.evaluate(({goal,turn})=>{window.o1Test={goal,turn,frames:[],photos:{}};},{goal,turn});
   await page.waitForFunction(()=>window.o1Test.frames.length||window.o1Test.error);

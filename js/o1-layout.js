@@ -1,4 +1,4 @@
-import {o1Portals,o1WestLift} from './o1-outside.js?v=orange31';
+import {o1Portals,o1WestLift} from './o1-outside.js?v=o1belt1';
 
 // The two street openings are perpendicular. Use their actual axes, with
 // the origin fixed by the foot of the eastern flight. The station drawing
@@ -7,7 +7,8 @@ import {o1Portals,o1WestLift} from './o1-outside.js?v=orange31';
 const [one,two]=o1Portals;
 export const o1Yaw=Math.PI-one.exit.front*Math.PI/180-Math.PI/2;
 const c=Math.cos(o1Yaw),s=Math.sin(o1Yaw);
-const [x2,base,z2]=two.base;
+// Keep the building origin fixed when the east flight changes side.
+const [x2,base,z2]=two.foot(-1.75,14,-5.36);
 export const o1World=([x,y,z])=>[x2+(x+51)*c+(z-9)*s,base+y,z2-(x+51)*s+(z-9)*c];
 export const o1Local=([x,y,z])=>[-51+(x-x2)*c-(z-z2)*s,y-base,9+(x-x2)*s+(z-z2)*c];
 const [west,,south]=o1Local(one.base);
@@ -22,7 +23,7 @@ export const o1Nodes = {
   paid:[0,0,2.55], paidWest:[25,0,2.55], paidEast:[-25,0,2.55],
   paid2:[-35,0,2.55], approach2:[-37,0,0], gate2:[-39,0,0],
   hall2:[-43,0,0], locker2:[-43,0,-1.02], turn2:[-43,0,5.85],
-  foyer2:[-51,0,5.85], stairs2:[-51,0,9], street2:[-51,6,21], exit2:[-51,6,22],
+  foyer2:[-47.5,0,5.85], stairs2:[-47.5,0,9], street2:[-47.5,6,21], exit2:[-47.5,6,22],
   arcade2:[-57.05,0,5.85], access2:[-57.05,0,11.8], locker3:[-56.2,0,11.8],
   passage2:[-57.05,0,23], wc:[-50,0,23],
   paid1:[51,0,2.55], approach1:[53,0,-1.75], gate1:[55,0,-1.75],
@@ -36,6 +37,19 @@ export const o1Nodes = {
   stairTop1:[36,0,0], stairUpper1:[35,0,0], stairApproach1:[35,0,2.55],
   stairBottom1:[47,-6,0], stairClear1:[49,-6,0], stairBypass1:[49,-6,2.45]
 };
+
+// Street-facing banks are opposite handed. Looking up from B1 the
+// right-hand machine runs up. Keep these offsets shared with the mesh.
+export const o1Belts=[1,2].flatMap(id=>['up','down'].map((side,i)=>{
+  const offset=id===1?[2.4,3.91][i]:[-3.91,-2.4][i];
+  const name=side+id,[x,,z]=o1Nodes['stairs'+id];
+  const at=(run,y)=>id===1?[x+run,y,z-offset]:[x+offset,y,z+run];
+  o1Nodes[name+'Lobby']=at(id===1?-2.6:-3.15,0);
+  o1Nodes[name+'Foot']=at(0,0);
+  o1Nodes[name+'Head']=at(12,6);
+  o1Nodes[name+'Apron']=at(13.4,6);
+  return {id,side,offset,name};
+}));
 
 const chain=(...names)=>names.slice(1).map((n,i)=>[names[i],n]);
 export const o1Edges = [

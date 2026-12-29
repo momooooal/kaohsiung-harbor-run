@@ -24,7 +24,8 @@ const xyz=([x,z],y)=>[x,y,z];
 export const o1Portals=[one,two].map(e=>{
   const top=e.length/2;
   const foot=(s,f,y=.64)=>xyz(exitPoint(e,s,top-f),y);
-  return {exit:e,foot,threshold:foot(-1.75,1),crest:foot(-1.75,2),base:foot(-1.75,14,-5.36)};
+  const stair=e===one?-1.75:1.75;
+  return {exit:e,foot,threshold:foot(stair,1),crest:foot(stair,2),base:foot(stair,14,-5.36)};
 });
 export const o1WestLift=xyz(exitPoint(one,-12,1),.1);
 export const o1LiftWalk=[xyz(exitPoint(one,-12,3.6),.1),o1WestLift];
@@ -34,14 +35,14 @@ export const o1LiftWalk=[xyz(exitPoint(one,-12,3.6),.1),o1WestLift];
 function landing(e){
   const top=e.length/2;
   return [[2.5,.10],[2.11,.16],[1.78,.32],[1.45,.48],[1.12,.64],[-.6,.64]]
-    .map(([rise,y])=>xyz(exitPoint(e,-1.75,top+rise),y));
+    .map(([rise,y])=>xyz(exitPoint(e,e===one?-1.75:1.75,top+rise),y));
 }
 const stair2=landing(two);
 export const o1Approaches={
   1:[...[[399.5,-9.94],[399.5,5.76],[399.5,13.5],[401.08,18.6],[401.18,22.7]]
     .map(p=>xyz(lh(...p),.10)),...landing(one)],
   2:[[-1503.9087923851514,.16,-1288.4682786452563],
-     xyz(exitPoint(two,4.1,13.48),.1),xyz(exitPoint(two,.22,13.53),.1),...stair2]
+     xyz(exitPoint(two,4.1,13.48),.1),xyz(exitPoint(two,1.75,13.53),.1),...stair2]
 };
 
 // Local 3D metres only. Follow the curved right-hand step nosing, clear

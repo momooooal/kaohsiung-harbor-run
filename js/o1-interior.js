@@ -1,4 +1,4 @@
-import {o1Nodes as N,o1World,o1Yaw,o1TreadCount} from './o1-layout.js?v=orange31';
+import {o1Nodes as N,o1World,o1Yaw,o1TreadCount,o1Belts} from './o1-layout.js?v=o1belt1';
 import {stationLockers} from '../data/station-lockers.js';
 
 // Public spaces only. The O1 station plan gives the gates, platform and exits;
@@ -229,11 +229,82 @@ export function createO1Interior(scene){
     };
     cars[key](upper[1],1);
   }
-  function flight(start,end,width,moving=false,offset=0){
+  // One instanced draw for all four public escalators. The safety strips
+  // replace parts of the top surface, so there is no second coplanar skin.
+  const countBelt=32,beltWidth=1.28;
+  function treadGeometry(){
+    const xyz=[],rgb=[],index=[],half=beltWidth/2;
+    function quad(colour,...points){
+      const i=xyz.length/3,c=new THREE.Color(colour).convertSRGBToLinear();
+      for(const p of points){xyz.push(...p);rgb.push(c.r,c.g,c.b);}
+      index.push(i,i+1,i+2,i,i+2,i+3);
+    }
+    const top=(a,b,z0,z1,colour)=>quad(colour,[a,0,z0],[a,0,z1],[b,0,z1],[b,0,z0]);
+    top(-half,half,0,.105,amber);
+    top(-half,-half+.034,.105,1,amber);
+    top(half-.034,half,.105,1,amber);
+    top(-half+.034,half-.034,.105,.98,0x596166);
+    top(-half+.034,half-.034,.98,1,0x33393d);
+    quad(0x353a3e,[-half,-1,0],[-half,0,0],[half,0,0],[half,-1,0]);
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));
+    geo.setIndex(index);geo.computeVertexNormals();
+    return geo;
+  }
+  const tread=treadGeometry(),treadMat=new THREE.MeshLambertMaterial({vertexColors:true});
+  treadMat.onBeforeCompile=stationLight;
+  const tracks=[],treads=new THREE.InstancedMesh(tread,treadMat,o1Belts.length*(countBelt+1));
+  treads.name='O1 出入口電扶梯踏階';treads.frustumCulled=false;
+  treads.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  group.add(treads);
+  function updateBelts(seconds,activeName,progressFromBottom){
+    let instance=0;
+    for(const track of tracks){
+      const {name,rate,x,y,z,dx,dz,pitch,lift,yaw}=track;
+      const free=seconds*rate;
+      // Retain the boarding phase on release. While occupied, use the
+      // passenger's physical position even for pauses or long frame times.
+      const occupied=name===activeName&&Number.isFinite(progressFromBottom);
+      // Navigation carries the rider past the comb on the flat landing.
+      // Once off the slope, do not hold the entire belt at its endpoint.
+      const landing=rate>0?progressFromBottom>=1:progressFromBottom<=0;
+      const sync=occupied&&(!track.occupied||!landing);
+      const turns=sync?progressFromBottom*countBelt:free+track.phase;
+      if(sync)track.phase=turns-free;
+      track.occupied=occupied;
+      const phase=turns-Math.floor(turns);
+      obj.rotation.set(0,yaw,0);
+      for(let i=-1;i<=countBelt;i++){
+        const center=i+phase,lo=Math.max(0,center-.5),hi=Math.min(countBelt,center+.5);
+        // Trim partial treads at both combs. No zero-size instances and
+        // no moving tops showing through the stationary landing plates.
+        if(hi-lo<.00001)continue;
+        const at=lo*pitch,h=Math.min(countBelt,Math.max(0,center))*lift;
+        obj.position.set(x+dx*at,y+h,z+dz*at);
+        obj.scale.set(1,lift,(hi-lo)*pitch);
+        obj.updateMatrix();treads.setMatrixAt(instance++,obj.matrix);
+      }
+    }
+    treads.count=instance;treads.instanceMatrix.needsUpdate=true;
+  }
+  function flight(start,end,width,moving=false,belt=null){
     const [x,y,z]=start,[x1,y1,z1]=end,run=Math.hypot(x1-x,z1-z),rise=y1-y;
-    const f=local(x,y,z,Math.atan2(x1-x,z1-z));
-    const count=moving?32:o1TreadCount,step=run/count,lift=rise/count;
-    for(let i=0;i<count;i++){
+    const yaw=Math.atan2(x1-x,z1-z),f=local(x,y,z,yaw),offset=belt?.offset??0;
+    const count=moving?countBelt:o1TreadCount,step=run/count,lift=rise/count;
+    if(belt){
+      const [cx,,cz]=f.pos(offset,0,0);
+      tracks.push({name:belt.name,phase:0,rate:(belt.side==='up'?1:-1)*1.12*count/Math.hypot(run,rise),
+        x:cx,y,z:cz,dx:Math.sin(yaw),dz:Math.cos(yaw),pitch:step,lift,yaw});
+      for(const upper of [false,true]){
+        const allowed=upper===(belt.side==='down');
+        const sign=local(...f.pos(offset,upper?rise:0,upper?run+.58:-.58),yaw+(upper?0:PI));
+        sign.box(0,2.52,0,1.08,.36,.088,black);
+        sign.sign(0,2.52,.048,1.03,.32,allowed?(upper?'↓ 下行':'↑ 上行'):'禁止進入','',
+          allowed?'#16624d':'#a5312b','#ffffff');
+        for(const k of [-.4,.4])sign.box(k,3.22,0,.026,1.05,.026,steel);
+      }
+    }else for(let i=0;i<count;i++){
       const level=lift*(i+.5);
       f.box(offset,level-.19,(i+.5)*step,width,.38,step+.003,moving?0x50575d:0xc7c7c3);
       f.box(offset,level+.002,i*step+.025,width,.009,.042,moving?amber:dark);
@@ -255,7 +326,8 @@ export function createO1Interior(scene){
         for(const [h,d,sign] of [[0,0,-1],[rise,run,1]]){
           f.box(at,h+.4,d+sign*.38,.2,.8,.8,steel);
           f.box(at,h+.83,d+sign*.38,.18,.1,.8,black);
-          f.box(at,h+.51,d+sign*.79,.094,.12,.04,0x79ffa6,false,glow);
+          const allowed=!belt||(sign>0)===(belt.side==='down');
+          f.box(at,h+.51,d+sign*.79,.094,.12,.04,allowed?0x79ffa6:0xff5244,false,glow);
           f.rail([at,h+.87,d+sign*.74],[at,h+.2,d+sign*.85],.065,black);
         }
       }
@@ -268,26 +340,30 @@ export function createO1Interior(scene){
   function upperPassage(id){
     const start=N['stairs'+id],end=N['street'+id];
     const f=local(...start,id===1?H:0);
+    // Looking uphill, the pair of belts is on the opposite side at Exit 2.
+    // Mirror the cheeks and lintel about the fixed stair, keeping the
+    // aperture centred at x=-49.25 under the existing street canopy.
+    const side=id===1?1:-1;
     flight(start,end,3.14);
-    for(const n of [2.4,3.91])flight(start,end,1.28,true,n);
+    for(const belt of o1Belts)if(belt.id===id)flight(start,end,beltWidth,true,belt);
     // Match the whole 8.5 m aperture in station-entrance.js. Its granite
     // tread stops at z=13. The existing canopy and road are the only skyline.
-    for(const off of [-1.8,4.85]){
+    for(const off of [-1.8*side,4.85*side]){
       f.box(off,3.12,6,.17,6.24,12.1,0xd1d2cf,true);
       for(let i=0;i<13;i++)f.box(off,3.1,i,.19,6.2,.021,0x868989);
       f.box(off,6.14,6,.24,.13,12.03,steel);
       for(let i=0;i<=12;i+=2)f.box(off,6.53,i,.08,1.09,.08,steel);
       f.rail([off,7.06,0],[off,7.06,12],.047,steel);
     }
-    f.box(-2.15,5.89,6,.7,.22,12,steel);
-    f.box(5.425,5.89,6,1.15,.22,12,steel);
-    f.box(1.75,5.89,12.5,8.5,.22,1,steel);
+    f.box(-2.15*side,5.89,6,.7,.22,12,steel);
+    f.box(5.425*side,5.89,6,1.15,.22,12,steel);
+    f.box(1.75*side,5.89,12.5,8.5,.22,1,steel);
     const rear=id===1?1:5.8;
-    f.box(1.75,5.89,-rear/2,8.5,.22,rear,steel);
-    f.box(1.51,4.94,-.05,6.86,2.25,.13,0xbabbba,true);
-    f.box(1.51,4.06,0,6.84,.20,.24,0x858b8e);
-    f.box(1.51,6.55,0,6.8,1.1,.12,0x96b6bd,true);
-    f.rail([-1.8,7.14,0],[4.85,7.14,0],.054,steel);
+    f.box(1.75*side,5.89,-rear/2,8.5,.22,rear,steel);
+    f.box(1.51*side,4.94,-.05,6.86,2.25,.13,0xbabbba,true);
+    f.box(1.51*side,4.06,0,6.84,.20,.24,0x858b8e);
+    f.box(1.51*side,6.55,0,6.8,1.1,.12,0x96b6bd,true);
+    f.rail([-1.8*side,7.14,0],[4.85*side,7.14,0],.054,steel);
     const aim=id===1?'鼓山輪渡站':'輕軌哈瑪星站  C14';
     overhead(...start,id===1?-H:PI,3.72,'↑  '+id+' 出口   '+aim,id===1?'Exit 1   Gushan Ferry Station':'Exit 2   Light Rail','#20282e','#ffe069');
     f.sign(0,2.93,.06,3.72,.47,'↑   捷運乘車  ·  置物櫃','Metro   /   Lockers','#21485b','#fff');
@@ -495,7 +571,7 @@ export function createO1Interior(scene){
     for(const [a,b] of [[-60,-56],...solidRuns,[69,74]])surface(a,b,-1.18,1.18,0);
     surface(-60,74,-4.5,7.27,3.84,true);
     wall(-60,-4.5,59,-4.5); wall(-60,-4.5,-60,27);
-    wall(-46,7.27,74,7.27);wall(74,7.27,74,-4.5);
+    wall(N.stairs2[0]+1.8,7.27,74,7.27);wall(74,7.27,74,-4.5);
     lamps(-57,74,0,2.73); lamps(-57,74,0,-2.71);lamps(-57,74,0,5.88);
 
     for(const i of [-1,1]){
@@ -615,11 +691,16 @@ export function createO1Interior(scene){
     upperPassage(1);
   }
   function lobbyTwo(){
-    surface(-60,-46,7.27,27,0);
-    surface(-60,-46,7.27,9,3.84,true);
-    surface(-60,-52.86,9,21,3.84,true);
+    // Close the ceiling against the mirrored well. The cheek itself is
+    // the wall along the stairs, leaving the full fixed rail unobstructed.
+    const east=N.stairs2[0]+1.8,west=N.stairs2[0]-4.85;
+    surface(-60,east,7.27,21,0);
+    surface(-60,-46,21,27,0);
+    surface(-60,east,7.27,9,3.84,true);
+    surface(-60,west,9,21,3.84,true);
     surface(-60,-46,21,27,3.84,true);
-    wall(-60,27,-46,27);wall(-46,7.27,-46,27);
+    wall(-60,27,-46,27);wall(-46,21,-46,27);
+    wall(east,7.27,east,9);wall(east,21,-46,21);
     gateSigns();
     ticketBank(-46.33,-1.19,H);
     lockers(2,-43,-4,0);lockers(3,-53.22,11.8,-H);
@@ -639,7 +720,8 @@ export function createO1Interior(scene){
       }
     }
     tactile(-43,0,-43,5.85);tactile(-43,5.85,-57.05,5.85);
-    tactile(-51,5.85,-51,9);tactile(-57.05,5.85,-57.05,23);tactile(-57.05,23,-50,23);
+    tactile(N.foyer2[0],N.foyer2[2],N.stairs2[0],N.stairs2[2]);
+    tactile(-57.05,5.85,-57.05,23);tactile(-57.05,23,-50,23);
     bins(-59.5,8.99);
     // Craft store at B1 on the Exit 2 side. Keep the aisle and the
     // passage to the washrooms open alongside the shop.
@@ -682,6 +764,7 @@ export function createO1Interior(scene){
 
   }
   platform();passage();lobbyOne();lobbyTwo();
+  updateBelts(0);
   for(const {geometry,material,block,items} of parts.values()){
     const mesh=new THREE.InstancedMesh(geometry,material,items.length);
     items.forEach(([matrix,colour],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,colour);});
@@ -690,10 +773,11 @@ export function createO1Interior(scene){
     if(block)cameraObstacles.push(mesh);
   }
   group.updateMatrixWorld(true);
-  return {group,cameraObstacles,cars,dispose(){
+  return {group,cameraObstacles,cars,updateBelts,dispose(){
     group.parent?.remove(group);
     for(const mesh of group.children)if(mesh.isInstancedMesh)mesh.dispose?.();
-    for(const geometry of [plane,bar,cube,flap,...slabs])geometry.dispose();
+    for(const geometry of [plane,bar,cube,flap,tread,...slabs])geometry.dispose();
+    treadMat.dispose();
     for(const material of textures.values()){material.map.dispose();material.dispose();}
     group.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry===cube)o.material.dispose();});
     matte.dispose();glow.dispose();glazing.dispose();
