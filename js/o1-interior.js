@@ -302,6 +302,10 @@ export function createO1Interior(scene){
         sign.box(0,2.52,0,1.08,.36,.088,black);
         sign.sign(0,2.52,.048,1.03,.32,allowed?(upper?'↓ 下行':'↑ 上行'):'禁止進入','',
           allowed?'#16624d':'#a5312b','#ffffff');
+        // The reverse side is visible from below / above during a ride.
+        // Identify the landing, without showing an opposing entry arrow.
+        panel(...sign.pos(0,2.52,-.048),1.03,.32,yaw+(upper?PI:0),
+          upper?belt.id+' 號出口':'B1 穿堂','','#153b52','#ffdf73');
         for(const k of [-.4,.4])sign.box(k,3.22,0,.026,1.05,.026,steel);
       }
     }else for(let i=0;i<count;i++){

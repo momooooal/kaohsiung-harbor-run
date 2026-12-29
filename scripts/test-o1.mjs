@@ -3,7 +3,7 @@ import '../assets/three.min.js';
 import {o1Stops as stops,o1Path,o1Approach} from '../js/o1-path.js?v=o1belt1';
 import {o1Approaches,o1Transfer,o1Portals,o1LevelTransfer} from '../js/o1-outside.js?v=o1belt1';
 import {o1Local,o1World,o1TreadCount,o1Belts} from '../js/o1-layout.js?v=o1belt1';
-import {hamasenVisit,o1Footing} from '../js/o1-visit.js?v=o1belt1';
+import {hamasenVisit,o1Footing} from '../js/o1-visit.js?v=o1belt2';
 import {stationEntrance} from '../js/station-entrance.js?v=orange31';
 import {restingContactY} from '../js/route-actor.js?v=r9-3';
 import {stationLockers} from '../data/station-lockers.js';

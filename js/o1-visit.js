@@ -1,5 +1,5 @@
 import {o1Stops,o1Path,o1Approach} from './o1-path.js?v=o1belt1';
-import {createO1Interior} from './o1-interior.js?v=o1belt1';
+import {createO1Interior} from './o1-interior.js?v=o1belt2';
 import {o1Local,o1Yaw,o1TreadCount} from './o1-layout.js?v=o1belt1';
 import {o1Portals,o1WestLift} from './o1-outside.js?v=o1belt1';
 import {streetOpening} from './metro-mouth.js?v=orange31';
@@ -87,7 +87,7 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
   const ray=new THREE.Raycaster(),opening=apertures();
   let model,player,route,d,gait,heading,auto,sign,where,source,exit,oldMessage;
   let stepFree,forwardSign,turnInput=0,ride,queued,rideLook,manual,boom,slope,joining,steering;
-  let useBelts,seconds=0;
+  let useBelts,seconds=0,reveal=0;
   function expose(p,dt=0){
     const near=o1Portals.some(({exit:{center:[x,z]}})=>Math.hypot(p.x-x,p.z-z)<(model?.group.visible?170:145));
     if(!route&&!near){
@@ -151,7 +151,7 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     stairs.hidden=stepFree;stairs.disabled=false;stairs.textContent='改走樓梯';
     route=null;source=start;where=p?o1Approach(start,p,approach):o1Stops[start];exit=start==='run1'?1:2;
     heading=options.heading??null;gait=options.gait??0;
-    joining=p?1:0;boom=Infinity;slope=0;ride=queued=null;turnInput=rideLook=steering=0;
+    reveal=0;joining=p?1:0;boom=Infinity;slope=0;ride=queued=null;turnInput=rideLook=steering=0;
     const outsideOnly=stepFree&&['run2','c14'].includes(start);
     const target=outsideOnly?start==='run2'?'c14':'run2':
       goal??(stepFree&&start==='platform'?'hall2':defaultGoal[start]);
@@ -209,7 +209,7 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
         const span=document.createElement('span');span.textContent=label;return span;
       }));
     }
-    const label=level+(arrived?'・已抵達':auto?'・導引中':'');
+    const label=ride?.name?exit+' 號口・'+(ride.side==='up'?'上行':'下行')+'中，可放手':level+(arrived?'・已抵達':auto?'・導引中':'');
     if(badge.textContent!==label)badge.textContent=label;
     Object.assign(status.dataset,{stationDistance:d.toFixed(2),level,stationTarget:target,stationAt:arrived?target:''});
     const i=Math.max(0,route.cuts.findLastIndex(c=>c<=d));
@@ -310,10 +310,19 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     const inside=clamp((.64-p.y)*.32,0,1),wheel=mode==='wheelchair';
     // On the live street keep the existing lens and shoulder distance.
     // Lower the boom gradually within the well, including on a reversal.
+    // A narrow phone otherwise frames the walker directly over the
+    // stair. Ease the shoulder toward the opening only on approach.
+    // Leave the body, hand-steered view and riding camera untouched.
+    const descent=route.rides.find(r=>r.side==='down'&&r.start>=d&&r.start-d<11);
+    const ahead=descent?descent.start-d:0;
+    const target=!manual&&sign>0&&!ride?clamp(Math.min((11-ahead)/4,(ahead-.65)/1.4),0,1):0;
+    reveal+=(target-reveal)*(1-Math.exp(-dt*10));
+    const offsetSide=(exit===1?1:-1)*reveal*(camera.aspect<1?.62:.33);
     if(third){
       const aim=p.clone();aim.y+=wheel?1.02:1.22;
+      aim.x-=forward.z*offsetSide;aim.z+=forward.x*offsetSide;aim.y-=.32*reveal;
       const offset=forward.clone().multiplyScalar(-3.85+1.4*inside);
-      offset.y=1.18+pitch*2-(.45+pitch)*inside-slope*1.8;
+      offset.y=1.18+.74*reveal+pitch*2-(.45+pitch)*inside-slope*1.8;
       let gap=offset.length();offset.normalize();
       ray.set(aim,offset);ray.far=gap+.2;
       const hit=ray.intersectObjects(model.cameraObstacles,false)[0];
@@ -331,7 +340,7 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
       const next=p.clone();next.y+=wheel?1.18:mode==='cane'?1.53:1.58;
       camera.position.lerp(next,1-joining);
       const aim=camera.position.clone().add(forward);
-      aim.y+=Math.tan(pitch+(where.id?.startsWith('locker')?-.11:-.055)+slope*.78);
+      aim.y+=Math.tan(pitch-.18*reveal+(where.id?.startsWith('locker')?-.11:-.055)+slope*.78);
       camera.lookAt(aim);
     }
     joining*=Math.exp(-dt*7);
