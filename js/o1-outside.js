@@ -13,11 +13,21 @@ export const o1ShelterKeys=['-1459,-1343','-1459,-1297','-1441,-1314'];
 // the station, not through the glazed wall facing Linhai Road. Rotate
 // just this 3D aperture about its centre; keep the same physical bounds.
 export const o1StationExits=stationExits.map(e=>e.id==='O1-1'?
-  {...e,front:(e.front+270)%360,length:e.width,width:e.length}:e);
+  {...e,front:(e.front+270)%360,length:e.width,width:e.length,o1Passage:true}:
+  e.id==='O1-2'?{...e,o1Passage:true}:e);
 const one=o1StationExits.find(e=>e.id==='O1-1'),two=o1StationExits.find(e=>e.id==='O1-2');
 const width=2.36;
 const rail=(s,r)=>[-1468.43424+.37595122*s+.92663946*r,-1268.17618-.92663946*s+.37595122*r];
 const xyz=([x,z],y)=>[x,y,z];
+// The fixed flight is on the pedestrian half of both street apertures.
+// Leave a real level landing between the curved granite and the descent.
+export const o1Portals=[one,two].map(e=>{
+  const top=e.length/2;
+  const foot=(s,f,y=.64)=>xyz(exitPoint(e,s,top-f),y);
+  return {exit:e,foot,threshold:foot(-1.75,1),crest:foot(-1.75,2),base:foot(-1.75,14,-5.36)};
+});
+export const o1WestLift=xyz(exitPoint(one,-12,1),.1);
+export const o1LiftWalk=[xyz(exitPoint(one,-12,3.6),.1),o1WestLift];
 
 // stationEntrance's four curved granite risers. Approach the pedestrian
 // half of the portal, clear of the centre handrail and escalator cheeks.
@@ -46,6 +56,11 @@ export const o1Transfer=[
     .map(([m,r,y])=>xyz(lh(m,r),y)),
   // End just past the threshold, leaving the C14 board in the mobile view.
   xyz(rail(.25,0),.37),xyz(rail(1.075,0),.37)
+];
+// Stay on the flat museum forecourt around the rear of the relief instead
+// of crossing two curved granite risers on the direct transfer walk.
+export const o1LevelTransfer=[
+  o1Approaches[2][2],xyz(lh(613,-57.68),.10),xyz(lh(623.25,-57.68),.10),o1Transfer[9]
 ];
 
 export function o1Outside(kit){

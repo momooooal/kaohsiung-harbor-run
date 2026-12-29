@@ -1,4 +1,4 @@
-import {o1Nodes as N} from './o1-layout.js';
+import {o1Nodes as N,o1World,o1Yaw,o1TreadCount} from './o1-layout.js?v=orange31';
 import {stationLockers} from '../data/station-lockers.js';
 
 // Public spaces only. The O1 station plan gives the gates, platform and exits;
@@ -15,10 +15,31 @@ const black=0x21282d, amber=0xf4c334, light=0xfffbed, blue=0x1e5671;
 export function createO1Interior(scene){
   const group=new THREE.Group(),cameraObstacles=[];
   group.name='O1 哈瑪星站 · 月台與穿堂';
+  group.userData.metroShell=true;
+  group.position.set(...o1World([0,0,0]));group.rotation.y=o1Yaw;
   scene.add(group);
   const cube=new THREE.BoxGeometry(),bar=new THREE.CylinderGeometry(1,1,1,10);
   const matte=new THREE.MeshLambertMaterial(), glow=new THREE.MeshBasicMaterial({toneMapped:false});
   const glazing=new THREE.MeshBasicMaterial({transparent:true,opacity:.28,depthWrite:false});
+  // The enclosed levels receive diffuse light from the ceiling fittings.
+  // Use fragment height, independent of the camera and the current route:
+  // the street, lower flight and concourse can all be in the same frame.
+  function stationLight(shader){
+    const varying='varying float o1Height;\n';
+    shader.vertexShader=varying+shader.vertexShader.replace('#include <project_vertex>',`
+      vec4 pointO1=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+        pointO1=instanceMatrix*pointO1;
+      #endif
+      o1Height=(modelMatrix*pointO1).y;
+      #include <project_vertex>`);
+    shader.fragmentShader=varying+shader.fragmentShader.replace('#include <aomap_fragment>',`
+      float enclosed=1.-smoothstep(-3.8,.6,o1Height);
+      reflectedLight.directDiffuse*=1.-.74*enclosed;
+      reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.12,.132,.14)*enclosed;
+      #include <aomap_fragment>`);
+  }
+  matte.onBeforeCompile=stationLight;
   const parts=new Map(),textures=new Map(),obj=new THREE.Object3D(),up=new THREE.Vector3(0,1,0);
   function record(geometry,color,block=false,material=matte){
     obj.updateMatrix();
@@ -45,6 +66,7 @@ export function createO1Interior(scene){
     map.encoding=THREE.sRGBEncoding;map.anisotropy=4;
     const mat=tiled?new THREE.MeshLambertMaterial({map}):
       new THREE.MeshBasicMaterial({map,toneMapped:false});
+    if(tiled)mat.onBeforeCompile=stationLight;
     textures.set(key,mat);
     return mat;
   }
@@ -159,30 +181,58 @@ export function createO1Interior(scene){
   function band(x0,x1,z,y=0,w=.23){
     box((x0+x1)/2,y+.005,z,x1-x0,.008,w,0x75777a);
   }
-  function door(x,z,yaw,caption,y=0){
-    const f=local(x,y,z,yaw);
-    f.box(0,1.22,0,2.05,2.44,.19,dark,true);
-    for(const j of [-1,1]){
-      f.box(j*.476,1.17,.10,.939,2.32,.14,steel);
-      f.box(j*.16,1.06,.235,.019,.46,.12,black);
+  const cars={};
+  // The two real shafts are independent. The western car is through-entry,
+  // the paid-side car opens towards the same aisle on both levels.
+  function elevator(key,lower,upper,yaw){
+    const [x,y,z]=lower,travel=upper[1]-y;
+    const f=local(x,y,z,yaw),width=2.64;
+    const car=new THREE.Group();car.position.set(x,y,z);car.rotation.y=yaw;group.add(car);
+    const doors=[];
+    function part(parent,x,y,z,w,h,d,colour,material=matte){
+      const m=new THREE.Mesh(cube,material.clone());
+      m.material.color.set(colour).convertSRGBToLinear();m.position.set(x,y,z);m.scale.set(w,h,d);
+      parent.add(m);return m;
     }
-    f.box(1.24,1.26,0,.2,.44,.1,black);
-    for(const h of [1.18,1.33])f.box(1.24,h,.062,.08,.08,.024,amber);
-    if(caption)f.sign(0,2.65,.12,2,.37,caption,'Elevator','#214c64','#fff');
-  }
-  function elevator(x,z,y,caption){
-    shadow(x,z,3.24,3.09,0,y);
-    box(x,y+1.9,z,2.66,3.8,2.52,0x888e91,true);
-    for(const i of [-1,1]){
-      door(x,z+1.26*i,i===1?0:PI,caption,y);
-      box(x+i*1.34,y+1.75,z,.04,3.5,1.92,0x607782);
-      for(let h=.2;h<3.7;h+=.76)box(x+i*1.37,y+h,z,.035,.048,2.45,steel);
+    part(car,0,-.059,0,width,.12,2.46,0x838d92);
+    part(car,0,2.53,0,width,.11,2.46,0xf6f1d9,glow);
+    for(const dir of [-1,1]){
+      f.box(dir*1.31,(travel+2.8)/2,0,.08,travel+2.8,2.62,0x7ba2a9,true,glazing);
+      for(const k of [-1,1])f.box(dir*1.27,(travel+2.8)/2,k*1.26,.11,travel+2.8,.11,steel);
+      part(car,dir*1.21,1,0,.052,.058,2.26,steel);
+      part(car,dir*1.21,2.36,0,.05,.08,2.31,dark);
     }
+    for(const [level,dy] of [[0,0],[1,travel]]){
+      const side=key==='west'&&!level?-1:1;
+      const door=local(...f.pos(0,dy,side*1.28),yaw+(side<0?PI:0));
+      door.box(0,2.58,0,width,.42,.14,blue,true);
+      door.sign(0,2.58,.08,2.5,.35,key==='west'?'1 號出口電梯':'月台電梯',level?'Down':'Up','#214c64','#fff');
+      for(const dir of [-1,1]){
+        door.box(dir*1.12,1.18,0,.35,2.38,.14,steel,true);
+        const leaf=part(group,...door.pos(dir*.47,1.18,0),.94,2.36,.045,0x83bac2,glazing);
+        leaf.rotation.y=yaw;
+        doors.push({leaf,level,dir,door});
+      }
+    }
+    if(key==='paid')f.box(0,(travel+2.8)/2,-1.26,width,travel+2.8,.12,steel,true);
+    else for(const dir of [-1,1]){
+      const height=dir<0?travel:travel-2.8;
+      f.box(0,(dir<0?2.8:0)+height/2,dir*1.26,width,height,.12,0x879ca2,true);
+    }
+    f.box(0,travel+2.85,0,width+.18,.13,2.79,steel,true);
+    cars[key]=(height,open)=>{
+      car.position.y=height;
+      for(const {leaf,level,dir,door} of doors){
+        const slide=Math.abs(height-(y+travel*level))<.01?open:0;
+        leaf.position.set(...door.pos(dir*(.47+.68*slide),1.18,0));
+      }
+    };
+    cars[key](upper[1],1);
   }
   function flight(start,end,width,moving=false,offset=0){
     const [x,y,z]=start,[x1,y1,z1]=end,run=Math.hypot(x1-x,z1-z),rise=y1-y;
     const f=local(x,y,z,Math.atan2(x1-x,z1-z));
-    const count=moving?32:36,step=run/count,lift=rise/count;
+    const count=moving?32:o1TreadCount,step=run/count,lift=rise/count;
     for(let i=0;i<count;i++){
       const level=lift*(i+.5);
       f.box(offset,level-.19,(i+.5)*step,width,.38,step+.003,moving?0x50575d:0xc7c7c3);
@@ -217,65 +267,34 @@ export function createO1Interior(scene){
   }
   function upperPassage(id){
     const start=N['stairs'+id],end=N['street'+id];
-    const side=id===1?1:-1, f=local(...start,id===1?H:0);
+    const f=local(...start,id===1?H:0);
     flight(start,end,3.14);
-    for(const n of [2.4,3.91])flight(start,end,1.28,true,side*n);
-    // Sloped entrance well, masonry cheek walls and daylight canopy. The
-    // broad stairs stay clear the entire way between both landings.
+    for(const n of [2.4,3.91])flight(start,end,1.28,true,n);
+    // Match the whole 8.5 m aperture in station-entrance.js. Its granite
+    // tread stops at z=13. The existing canopy and road are the only skyline.
     for(const off of [-1.8,4.85]){
-      const u=side*off;
-      f.box(u,3.12,6,.17,6.24,12.1,0xd1d2cf,true);
-      for(let i=0;i<6;i++){
-        f.box(u,7.6,i*2+1,.16,3.04,2.02,0xc2e4ec,false,glazing);
-        f.box(u,7.6,i*2,.18,3.55,.13,steel);
-      }
-      for(let i=0;i<13;i++)f.box(u,3.1,i,.19,6.2,.021,0x868989);
-      for(const h of [6.12,7.28,8.9])f.box(u,h,6,.24,.13,12.03,steel);
+      f.box(off,3.12,6,.17,6.24,12.1,0xd1d2cf,true);
+      for(let i=0;i<13;i++)f.box(off,3.1,i,.19,6.2,.021,0x868989);
+      f.box(off,6.14,6,.24,.13,12.03,steel);
+      for(let i=0;i<=12;i+=2)f.box(off,6.53,i,.08,1.09,.08,steel);
+      f.rail([off,7.06,0],[off,7.06,12],.047,steel);
     }
-    f.box(side*1.51,9.44,7.34,7,.17,15.48,id===1?0xca8271:0x9fbdc5);
-    // The cut-out is open to daylight; a solid street slab masks the ceiling
-    // mesh and room behind the glazed shaft when viewed from above.
-    f.box(side*1.51,5.89,-4.55,21,.22,9.1,steel);
-    for(const u of [-6.18,9.21]){
-      f.box(side*u,5.89,6,8.66,.22,12,steel);
-      for(let k=0;k<7;k++){
-        f.box(side*u,6.011,k*1.92+.13,8.66,.016,.046,0x7f898b);
-      }
-    }
-    f.box(side*1.51,7.66,0,6.8,3.3,.16,0x96b6bd);
-    for(let j=-1;j<5;j++)f.box(side*j,7.69,.13,.078,3.48,.1,white);
-    f.box(side*1.51,7.26,.14,6.8,.11,.15,white);
-    for(const k of [-1,1]){
-      f.box(side*1.51+3.37*k,7.68,13.35,.18,3.4,2.76,0xb4cad0);
-      f.box(side*1.51+3.37*k,7.68,13.3,.31,3.44,.33,white);
-    }
-    for(let i=0;i<15;i+=2){
-      f.box(side*1.51,9.2,i,6.86,.3,.2,0x999e9a);
-      f.box(side*1.51,9.01,i,3.6,.08,.1,light,false,glow);
-    }
-    f.box(side*1.51,5.87,14,6.86,.26,4,steel,true);
-    f.box(side*1.51,4.94,-.05,6.86,2.25,.13,0xbabbba);
-    f.box(side*1.51,4.06,0,6.84,.20,.24,0x858b8e);
-    f.box(side*1.51,8.51,11.94,6.76,.66,.13,white);
-    f.sign(side*1.51,8.52,12.018,5.8,.58,'O1     哈  瑪  星  站     '+id,'Hamasen Station','#ebedea','#344240');
+    f.box(-2.15,5.89,6,.7,.22,12,steel);
+    f.box(5.425,5.89,6,1.15,.22,12,steel);
+    f.box(1.75,5.89,12.5,8.5,.22,1,steel);
+    const rear=id===1?1:5.8;
+    f.box(1.75,5.89,-rear/2,8.5,.22,rear,steel);
+    f.box(1.51,4.94,-.05,6.86,2.25,.13,0xbabbba,true);
+    f.box(1.51,4.06,0,6.84,.20,.24,0x858b8e);
+    f.box(1.51,6.55,0,6.8,1.1,.12,0x96b6bd,true);
+    f.rail([-1.8,7.14,0],[4.85,7.14,0],.054,steel);
     const aim=id===1?'鼓山輪渡站':'輕軌哈瑪星站  C14';
     overhead(...start,id===1?-H:PI,3.72,'↑  '+id+' 出口   '+aim,id===1?'Exit 1   Gushan Ferry Station':'Exit 2   Light Rail','#20282e','#ffe069');
-    const back=local(...start,id===1?H:0);
-    back.sign(0,2.93,.06,3.72,.47,'↑   捷運乘車  ·  置物櫃','Metro   /   Lockers','#21485b','#fff');
-    // Partial street frontage beyond the transition to the outdoor scene.
-    f.box(0,5.86,19,30,.25,8,0xb0b0ae);
-    f.box(0,5.75,28,60,.4,12,0x74787c);
-    f.box(0,5.98,28,60,.03,.12,white);
-    for(let i=-3;i<=3;i++){
-      f.box(i*8,9.1,37,7.95,6.2,7,i%2?0xada797:0x9ba9a5);
-      f.box(i*8,10,33.4,7.6,.98,.26,0x3a4d54);
-      for(const k of [-1,1])f.box(i*8+2.1*k,7.7,33.4,3.28,3.12,.22,0x607175);
-      f.box(i*8,9.33,32.9,7.88,.23,1.6,0xe6e6d4);
-    }
+    f.sign(0,2.93,.06,3.72,.47,'↑   捷運乘車  ·  置物櫃','Metro   /   Lockers','#21485b','#fff');
   }
   // Both central escalators and the adjacent fixed stairs pierce the
   // platform ceiling and concourse floor. No floor spans a stair void.
-  const solidRuns=[[ -56,-35],[-26,-23],[-11,11],[23,36],[47,69]];
+  const solidRuns=[[ -56,-35],[-26,-23],[-11,-1.33],[1.33,11],[23,36],[47,69]];
   function secondaryStairs(a,b){
     const x=(a+b)/2,w=Math.abs(b-a);
     flight([a,-6,0],[b,0,0],1.82);
@@ -320,7 +339,7 @@ export function createO1Interior(scene){
     for(const x of [-56,69])wall(x,-5.2,x,5.2,-6);
     secondaryStairs(-35,-26);secondaryStairs(47,36);
     for(const [a,b] of solidRuns)surface(a,b,-1.18,1.18,-2.17,true);
-    elevator(0,0,-6,'穿堂層  B1');
+    elevator('paid',N.liftPlatform,N.liftPaid,0);
     for(const s of [1,2]){
       flight(N['escalator'+s],N['top'+s],1.32,true);
       const side=s===1?1:-1;
@@ -478,7 +497,7 @@ export function createO1Interior(scene){
     wall(-60,-4.5,59,-4.5); wall(-60,-4.5,-60,27);
     wall(-46,7.27,74,7.27);wall(74,7.27,74,-4.5);
     lamps(-57,74,0,2.73); lamps(-57,74,0,-2.71);lamps(-57,74,0,5.88);
-    elevator(0,0,0,'月台層  B2');
+
     for(const i of [-1,1]){
       for(const k of [-1,1]){
         const x=i*16.62,z=k*1.16;
@@ -539,20 +558,17 @@ export function createO1Interior(scene){
     f.box(.354,.61,.424,.224,.34,.065,dark);
   }
   function lobbyOne(){
-    surface(59,74,-19,-4.5,0);
-    surface(59,64,-19,-4.5,3.84,true);
-    surface(64,74,-12.2,-4.5,3.84,true);
-    wall(59,-4.5,59,-19);wall(59,-19,74,-19);
-    wall(74,-4.5,74,-19);
+    surface(59,74,-16.5,-4.5,0);
+    surface(59,74,-16.5,-4.5,3.84,true);
+    wall(59,-4.5,59,-16.5);wall(74,-4.5,74,-11.5);
     ticketBank(61.66,2.16,-PI*.75,4);lockers(1,58.62,-3.64,H);
     overhead(61.9,0,-4.36,0,3.51,'↑  1 出口　鼓山輪渡站','Exit 1   Gushan Ferry Station');
     tactile(58.6,-1.75,62,-1.75);tactile(62,-1.75,62,-14);
-    tactile(62,-14,64,-14);
-    for(let z=-6;z>-19;z-=3.5){
+    for(let z=-6;z>-13;z-=3.5){
       box(61.9,3.72,z,.42,.12,1.71,dark);
       box(61.9,3.65,z,.27,.047,1.62,light,false,glow);
     }
-    // Shop frontage and lift by the bend near the west exit.
+    // Shop frontage by the west circulation passage.
     const f=local(64.8,0,-7.1,-H);
     f.box(0,1.88,0,8.65,3.76,1.32,0xbcb8ac,true);
     f.box(.76,1.61,.67,5.22,2.65,.04,0x705851);
@@ -566,7 +582,33 @@ export function createO1Interior(scene){
     }
     f.box(.76,2.37,1,5.38,.06,.25,0xffdc9b,false,glow);
     panel(61.9,2.93,-4.426,3.5,.47,PI,'↱  2 出口  /  輕軌','Exit 2   •   Light Rail','#235571','#fff');
-    door(64.02,-10.1,-H,'1 號出口電梯');
+    // Fit a level public passage between the mapped portals. Keep the
+    // original gate, shop and locker distances at the paid boundary.
+    const [x,,z]=N.stairs1,[u]=N.westTurn,[lx,,lz]=N.liftBase;
+    const span=(a,b,c,d)=>{surface(a,b,c,d,0);surface(a,b,c,d,3.84,true);};
+    span(74,x,-16.5,-11.5);
+    wall(59,-16.5,u-2.5,-16.5);wall(74,-11.5,x,-11.5);
+    span(u-2.5,x,z-5,-16.5);
+    wall(u-2.5,z-5,u-2.5,-16.5);wall(u-2.5,z-5,x,z-5);
+    wall(x,z+1.86,x,lz-2.1);wall(x,lz+2.1,x,-11.5);
+    span(x,lx-1.31,lz-2.1,lz+2.1);
+    for(const k of [-1,1])wall(x,lz+2.1*k,lx+1.31,lz+2.1*k);
+    wall(lx-1.31,lz-2.1,lx-1.31,lz-1.29);wall(lx-1.31,lz+1.29,lx-1.31,lz+2.1);
+    surface(x,x+12,z-5,z+1.86,0);
+    wall(x+12,z-5,x+12,z+1.86,0,6);
+    lamps(61,x,0,-14);
+    for(let v=-18;v>z-4;v-=3.6){
+      box(u,3.72,v,.42,.12,1.71,dark);
+      box(u,3.65,v,.27,.047,1.62,light,false,glow);
+    }
+    for(let a=68;a<x;a+=22){
+      overhead(a,0,-14,-H,3.35,'↑  1 出口  ·  電梯','Exit 1   •   Elevator');
+      panel(a+.06,2.93,-14,3.34,.47,H,'↑  捷運乘車  ·  2 出口','Metro   •   Exit 2','#235571','#fff');
+    }
+    overhead(u,0,lz+2.4,0,3.27,'↑  1 出口   ←   電梯','Exit 1   •   Elevator');
+    panel(u,2.93,lz+2.34,3.26,.47,PI,'↑  捷運乘車  ·  2 出口','Metro   •   Exit 2','#235571','#fff');
+    tactile(62,-14,u,-14);tactile(u,-14,u,z);tactile(u,z,x,z);tactile(u,lz,lx-1.45,lz);
+    elevator('west',N.liftBase,N.liftStreet,H);
 
     panel(57.19,1.95,-4.35,.73,.4,0,'AED','','#ac243a','#fff');
     box(57.19,1.29,-4.29,.52,.76,.32,0xc44441);
@@ -597,7 +639,7 @@ export function createO1Interior(scene){
       }
     }
     tactile(-43,0,-43,5.85);tactile(-43,5.85,-57.05,5.85);
-    tactile(-48,5.85,-48,9);tactile(-57.05,5.85,-57.05,23);tactile(-57.05,23,-50,23);
+    tactile(-51,5.85,-51,9);tactile(-57.05,5.85,-57.05,23);tactile(-57.05,23,-50,23);
     bins(-59.5,8.99);
     // Craft store at B1 on the Exit 2 side. Keep the aisle and the
     // passage to the washrooms open alongside the shop.
@@ -615,7 +657,7 @@ export function createO1Interior(scene){
       for(let j=0;j<5;j++)stall.box(u,1.27+j*.26+(i%3)*.045,.73,.106,.122,.09,[0xe4c697,0xeee3d1,0xc8b699][(i+j)%3]);
     }
     vending(-46.09,3.34,H);
-    vending(-51.8,8.43,PI);
+    vending(-53.95,8.43,PI);
     for(let z=9;z<=26;z+=3.6){
       box(-56,3.72,z,.42,.12,1.71,dark);
       box(-56,3.65,z,.27,.047,1.62,0xf1fbff,false,glow);
@@ -648,11 +690,12 @@ export function createO1Interior(scene){
     if(block)cameraObstacles.push(mesh);
   }
   group.updateMatrixWorld(true);
-  return {group,cameraObstacles,dispose(){
+  return {group,cameraObstacles,cars,dispose(){
     group.parent?.remove(group);
     for(const mesh of group.children)if(mesh.isInstancedMesh)mesh.dispose?.();
     for(const geometry of [plane,bar,cube,flap,...slabs])geometry.dispose();
     for(const material of textures.values()){material.map.dispose();material.dispose();}
+    group.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry===cube)o.material.dispose();});
     matte.dispose();glow.dispose();glazing.dispose();
   }};
 }

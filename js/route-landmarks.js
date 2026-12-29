@@ -3,7 +3,7 @@ import {quayLinkObjects} from './harbor-quay-link.js?v=h39d';
 import {starEdgeObjects} from './harbor-star-edge.js?v=h39c';
 import {bayStreetsObjects} from './harbor-bay-streets.js?v=h39b';
 import {startStreetsObjects} from './harbor-start-streets.js?v=h39b';
-import {o1Outside,o1ShelterKeys} from './o1-outside.js';
+import {o1Outside,o1ShelterKeys} from './o1-outside.js?v=orange31';
 import {hamasenBlocks} from './hamasen-blocks.js?v=east29';
 import {pierBlocks} from './pier-blocks.js?v=quays27';
 import {musicBlocks} from './music-blocks.js?v=quays27';

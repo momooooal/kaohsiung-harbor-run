@@ -16,6 +16,7 @@ function garden(plan){
 }
 // All coordinates come from the exact upper flight (not the canopy or POI).
 export function mouths(plan){
+  if(plan.openings)return plan.openings;
   const cuts=[];
   for(const e of plan.edges){
     if(!e.exit||e.garden||e.kind!=='stair'||e.b.type!=='exit')continue;
@@ -64,6 +65,10 @@ export function streetOpening(plans){
   const enabled={value:0},seen=new WeakSet();
   const cut=plans.map(({code},i)=>`if(openStation==${i+1}.0){${well(plans[i])}}`).join('\n');
   const key=plans.map(p=>p.code).join('-');
+  // Independent visitors can share the same pavement material. Avoid
+  // duplicate varyings and uniforms when both shaders are installed.
+  const tag=plans.length===1&&plans[0].openings?plans[0].code:'';
+  const uniform='openStation'+tag;
   let last,checkedAt=-Infinity;
   // Some paving tiles are streamed in after the camera has stopped. A
   // position-only invalidation used to leave their slabs across the opening.
@@ -75,20 +80,21 @@ export function streetOpening(plans){
       compile(shader,renderer);
       if(!shader.vertexShader.includes('#include <project_vertex>')||
          !shader.fragmentShader.includes('#include <clipping_planes_fragment>'))return;
-      shader.uniforms.openStation=enabled;
-      shader.vertexShader='varying vec3 mouthSite;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+      shader.uniforms[uniform]=enabled;
+      const scope=s=>s.replaceAll('openStation',uniform).replaceAll('mouthSite','mouthSite'+tag).replaceAll('mouthLocal','mouthLocal'+tag);
+      shader.vertexShader=scope('varying vec3 mouthSite;\n')+shader.vertexShader.replace('#include <project_vertex>',scope(`
         vec4 mouthLocal=vec4(transformed,1.);
         #ifdef USE_INSTANCING
           mouthLocal=instanceMatrix*mouthLocal;
         #endif
         mouthSite=(modelMatrix*mouthLocal).xyz;
-        #include <project_vertex>`);
-      shader.fragmentShader='uniform float openStation; varying vec3 mouthSite;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+        #include <project_vertex>`));
+      shader.fragmentShader=scope('uniform float openStation; varying vec3 mouthSite;\n')+shader.fragmentShader.replace('#include <clipping_planes_fragment>',scope(`
         #include <clipping_planes_fragment>
         if(openStation>.5 && mouthSite.y < .96 && mouthSite.y > -1.4){
           vec3 site=mouthSite;
           ${cut}
-        }`);
+        }`));
     };
     material.customProgramCacheKey=()=>cache+'/well/'+key;
     material.needsUpdate=true;

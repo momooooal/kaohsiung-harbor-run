@@ -1,6 +1,19 @@
-// Approximate local metres, aligned to the O1 station plan (Exit 2 on left).
-// B2 = -6, B1 = 0, public entrance landings = 6. Each turn is an explicit
-// waypoint. The public passage along the edge bypasses the paid zone.
+import {o1Portals,o1WestLift} from './o1-outside.js?v=orange31';
+
+// The two street openings are perpendicular. Use their actual axes, with
+// the origin fixed by the foot of the eastern flight. The station drawing
+// is schematic: extend the B1 passage to fit the western opening, never
+// stretch the stair pitch, cabinets, doors or platform to fit the drawing.
+const [one,two]=o1Portals;
+export const o1Yaw=Math.PI-one.exit.front*Math.PI/180-Math.PI/2;
+const c=Math.cos(o1Yaw),s=Math.sin(o1Yaw);
+const [x2,base,z2]=two.base;
+export const o1World=([x,y,z])=>[x2+(x+51)*c+(z-9)*s,base+y,z2-(x+51)*s+(z-9)*c];
+export const o1Local=([x,y,z])=>[-51+(x-x2)*c-(z-z2)*s,y-base,9+(x-x2)*s+(z-z2)*c];
+const [west,,south]=o1Local(one.base);
+const [lx,ly,lz]=o1Local(o1WestLift);
+export const o1TreadCount=36;
+// B2 = -6, B1 = 0, entrance landings = 6 in local metres.
 export const o1Nodes = {
   platform:[-4,-6,0], platform2:[-9,-6,0], platform1:[-4,-6,2.45],
   bypass:[5,-6,2.45], lower1:[9,-6,0],
@@ -9,19 +22,28 @@ export const o1Nodes = {
   paid:[0,0,2.55], paidWest:[25,0,2.55], paidEast:[-25,0,2.55],
   paid2:[-35,0,2.55], approach2:[-37,0,0], gate2:[-39,0,0],
   hall2:[-43,0,0], locker2:[-43,0,-1.02], turn2:[-43,0,5.85],
-  foyer2:[-48,0,5.85], stairs2:[-48,0,9], street2:[-48,6,21], exit2:[-48,6,23],
+  foyer2:[-51,0,5.85], stairs2:[-51,0,9], street2:[-51,6,21], exit2:[-51,6,22],
   arcade2:[-57.05,0,5.85], access2:[-57.05,0,11.8], locker3:[-56.2,0,11.8],
   passage2:[-57.05,0,23], wc:[-50,0,23],
   paid1:[51,0,2.55], approach1:[53,0,-1.75], gate1:[55,0,-1.75],
   hallTurn:[58.6,0,5.85], hall1:[58.6,0,-1.75], corner1:[62,0,-1.75], locker1:[61.6,0,-3.65],
-  side1:[62,0,-8], foyer1:[62,0,-14], stairs1:[64,0,-14],
-  street1:[76,6,-14], exit1:[78,6,-14]
+  side1:[62,0,-8], westHall:[62,0,-14], westTurn:[west-2.6,0,-14],
+  liftTurn:[west-2.6,0,lz], foyer1:[west-2.6,0,south], stairs1:[west,0,south],
+  street1:[west+12,6,south], exit1:[west+13,6,south],
+  liftLobby:[lx-2.6,0,lz], liftBase:[lx,0,lz], liftStreet:[lx,ly,lz],
+  liftPaid:[0,0,0], liftPlatform:[0,-6,0], liftLower:[0,-6,2.45],
+  stairTop2:[-26,0,0], stairBottom2:[-35,-6,0], stairClear2:[-37,-6,0], stairBypass2:[-37,-6,2.45],
+  stairTop1:[36,0,0], stairUpper1:[35,0,0], stairApproach1:[35,0,2.55],
+  stairBottom1:[47,-6,0], stairClear1:[49,-6,0], stairBypass1:[49,-6,2.45]
 };
 
 const chain=(...names)=>names.slice(1).map((n,i)=>[names[i],n]);
 export const o1Edges = [
   ...chain('platform','platform2','escalator2','top2','landing2','paidEast'),
-  ...chain('platform','platform1','bypass','lower1','escalator1','top1','landing1','paidWest'),
+  ...chain('platform','platform1','liftLower','bypass','lower1','escalator1','top1','landing1','paidWest'),
+  ...chain('liftLower','liftPlatform','liftPaid','paid'),
+  ...chain('landing2','stairTop2','stairBottom2','stairClear2','stairBypass2','platform1'),
+  ...chain('paidWest','stairApproach1','stairUpper1','stairTop1','stairBottom1','stairClear1','stairBypass1','bypass'),
   ...chain('paidEast','paid','paidWest'),
   ...chain('paidEast','paid2','approach2','gate2','hall2','locker2'),
   ...chain('hall1','hallTurn','turn2'),
@@ -29,5 +51,6 @@ export const o1Edges = [
   ...chain('foyer2','arcade2','access2','locker3'),
   ...chain('access2','passage2','wc'),
   ...chain('paidWest','paid1','approach1','gate1','hall1','corner1','locker1'),
-  ...chain('corner1','side1','foyer1','stairs1','street1','exit1')
+  ...chain('corner1','side1','westHall','westTurn','liftTurn','foyer1','stairs1','street1','exit1'),
+  ...chain('liftTurn','liftLobby','liftBase','liftStreet')
 ];

@@ -85,7 +85,8 @@ export function clipStationGround(shader,exits,position){
   const holes=exits.map(exit=>{
     const a=exit.front*Math.PI/180,c=Math.cos(a).toFixed(6),s=Math.sin(a).toFixed(6);
     const [x,z]=exit.center;const w=(Math.min(exit.width-1.18,8.5)/2).toFixed(3),l=(exit.length/2-1).toFixed(3);
-    return '{vec2 p=site-vec2('+x.toFixed(1)+','+z.toFixed(1)+'); if(abs(dot(p,vec2('+c+','+s+')))<'+w+' && abs(dot(p,vec2('+s+','+(-Math.cos(a)).toFixed(6)+')))<'+l+') discard;}';
+    const shaft=exit.o1Passage&&exit.number===1?'if(abs(dot(p,vec2('+c+','+s+'))-12.)<1.32 && abs(dot(p,vec2('+s+','+(-Math.cos(a)).toFixed(6)+'))-1.)<1.29)discard;':'';
+    return '{vec2 p=site-vec2('+x.toFixed(1)+','+z.toFixed(1)+'); if(abs(dot(p,vec2('+c+','+s+')))<'+w+' && abs(dot(p,vec2('+s+','+(-Math.cos(a)).toFixed(6)+')))<'+l+') discard;'+shaft+'}';
   }).join('\n');
   shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n{vec2 site='+position+';'+holes+'}');
 }
@@ -150,21 +151,25 @@ export function stationEntrance(parent,exit,placed=true,finishes=stationFinishes
     box(side*(aperture/2+.12),-.68,0,.23,2.8,len,0x75786e);
   }
   matrices=stairParts;target=replaceable||root;
-  const count=26,run=(len-2)/count;
-  for(let i=0;i<count;i++){
-    const top=height-i*.16,z=mouth-(i+.5)*run;
-    box(0,top-.12,z,aperture,.24,run+.025,0x807e74);
-    box(0,top+.012,z+run*.38,aperture,.024,.052,0xc3bba3);
-  }
-  box(0,-1.96,-mouth-.10,aperture,5.1,.24,0x283732);
-  for(const x of [-aperture*.46,0,aperture*.46]){
-    beam([x,height+1,mouth+.2],[x,height-3.04,-mouth+.2],.055,ink.steel);
-    for(let i=0;i<5;i++){const z=mouth-i*(len-2)/5,y=height-i*.81;beam([x,y,z],[x,y+.94,z],.039,ink.steel)}
-  }
-  // A small bank of escalator sides beside the pedestrian treads.
-  for(const x of [aperture*.08,aperture*.44]){
-    shell([[[x,height+.70,mouth],[x,height-3.34,-mouth]],[[x,height-.02,mouth],[x,height-4.06,-mouth]]],0x698480);
-    beam([x,height+.75,mouth],[x,height-3.30,-mouth],.078,ink.black);
+  // The harbour run mounts both full O1 flights in the same scene. Keep
+  // the short, closed mock-up only in the standalone street previews.
+  if(!exit.o1Passage){
+    const count=26,run=(len-2)/count;
+    for(let i=0;i<count;i++){
+      const top=height-i*.16,z=mouth-(i+.5)*run;
+      box(0,top-.12,z,aperture,.24,run+.025,0x807e74);
+      box(0,top+.012,z+run*.38,aperture,.024,.052,0xc3bba3);
+    }
+    box(0,-1.96,-mouth-.10,aperture,5.1,.24,0x283732);
+    for(const x of [-aperture*.46,0,aperture*.46]){
+      beam([x,height+1,mouth+.2],[x,height-3.04,-mouth+.2],.055,ink.steel);
+      for(let i=0;i<5;i++){const z=mouth-i*(len-2)/5,y=height-i*.81;beam([x,y,z],[x,y+.94,z],.039,ink.steel)}
+    }
+    // A small bank of escalator sides beside the pedestrian treads.
+    for(const x of [aperture*.08,aperture*.44]){
+      shell([[[x,height+.70,mouth],[x,height-3.34,-mouth]],[[x,height-.02,mouth],[x,height-4.06,-mouth]]],0x698480);
+      beam([x,height+.75,mouth],[x,height-3.30,-mouth],.078,ink.black);
+    }
   }
   const redLine=exit.code!=='O1',shihjia=exit.code==='R7';
   // Four shallow, widening, curved granite treads in front of the landing.
@@ -228,8 +233,14 @@ export function stationEntrance(parent,exit,placed=true,finishes=stationFinishes
     const old=exit.number===1,cols=w/2-.58;
     if(old){
       for(const side of [-1,1]){
-        box(side*(w*.29),5.5,-2,w*.41,11,10.8,side<0?0xa69c8e:0xc1b5a4);
-        for(let y=1.1;y<11;y+=1.5)box(side*w*.29,y,3.42,w*.41,.038,.04,0x918b81);
+        const colour=side<0?0xa69c8e:0xc1b5a4;
+        if(exit.o1Passage){
+          // The ventilation building bridges the flight above headroom.
+          const edge=w*.495,span=edge-aperture/2;
+          box(side*(edge-span/2),2.04,-2,span,4.08,10.8,colour);
+          box(side*(w*.29),7.54,-2,w*.41,6.92,10.8,colour);
+        }else box(side*(w*.29),5.5,-2,w*.41,11,10.8,colour);
+        for(let y=exit.o1Passage?4.1:1.1;y<11;y+=1.5)box(side*w*.29,y,3.42,w*.41,.038,.04,0x918b81);
       }
     }
     const rows=[];

@@ -11,6 +11,7 @@ import {parkWalk,marks,parkJoin} from '../data/r9-park-walk.js?v=r9-5';
 import {upperSquare} from './r9-square.js?v=r9-5';
 import {parkGarden} from './r9-garden.js?v=r9-7';
 import {restingContactY} from './route-actor.js?v=r9-3';
+import {turnTowards} from './street-turn.js?v=turn31';
 
 const approach=walkLine([...hallPath,...walkToRide]);
 const lift=walkLine([...hallPath,...walkToLift]);
@@ -55,6 +56,19 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
   let model,gate,escalator,player,path,phase,at,offset,heading,sign,stride,shadow;
   let goingUp=true,streetScale,fromStreet=false,inbound=false;
   let enabled=false,open=0,requested=false,eye,manualLook=0,returningToGate=false;
+  let manual,tangent,direction=1;
+  function turnBy(delta){
+    if(!enabled||!delta)return;
+    manual=(manual??heading)-delta;manualLook=0;
+    if(phase==='ride'||phase==='elevator')return;
+    // Resolve the direction only on horizontal input. Path bends, the
+    // spring following the actor, and camera changes cannot switch it.
+    const along=Math.cos(manual-tangent);
+    if(Math.abs(along)>.28){
+      const guide=(inbound?-1:1)*(returningToGate?-1:1);
+      direction=guide*Math.sign(along);
+    }
+  }
   function stop(){
     if(!enabled)return;
     enabled=false;setCar();
@@ -66,7 +80,7 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     }
     player=streetScale=null;
     model.dispose();model=gate=escalator=shadow=loadedAt=null;
-    for(const key of ['stationDistance','level','r9','r9S','r9Height'])delete status.dataset[key];
+    for(const key of ['stationDistance','stationHeading','level','r9','r9S','r9Height'])delete status.dataset[key];
     ui.hidden=action.hidden=true;mini.canvas.setAttribute('aria-label','路徑與面向');
     access.textContent='';
   }
@@ -92,17 +106,20 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     enabled=true;camera.layers.set(1);
     path=wheelchair?lift:approach;
     phase='hall';at=offset=stride=open=0;requested=false;returningToGate=false;
-    sign=1;heading=0;manualLook=1.29;eye=0;
+    sign=1;tangent=0;heading=manualLook=1.29;eye=0;manual=undefined;direction=1;
     mini.canvas.setAttribute('aria-label','中央公園站穿堂、驗票口及 1 號出口');
     if(fromStreet){
       phase='promenade';at=stepFree.length;sign=-1;manualLook=0;
-      const p=stepFree.pose(at);heading=Math.atan2(-p.dx,-p.ds);eye=p.h;
+      const p=stepFree.pose(at);tangent=Math.atan2(p.dx,p.ds);heading=Math.atan2(-p.dx,-p.ds);eye=p.h;
       mini.canvas.setAttribute('aria-label','五福路口沿公園東緣至 1 號出口北側坡道');
     }
     ui.hidden=false;
   }
   function choose(){
     if(!enabled||action.hidden)return;
+    // Preserve a return through the same reader. Boarding a vehicle or
+    // explicitly choosing the next leg establishes its own forward path.
+    if(phase!=='hall'||at===toiletAt||at===path.length){manual=undefined;direction=1;}
     if(fromStreet&&phase==='hall'&&at===toiletAt){
       inbound=false;sign=1;
     }else if(phase==='promenade'&&at===stepFree.length){
@@ -210,7 +227,9 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
       const flat=THREE.MathUtils.smoothstep(Math.max(-s,s-inclineLength),0,1);
       const next=clip(at+input*dt*(.67+.75*flat),0,descent.length);
       motion=next-at;at=next;
-      if(at>=descent.length){
+      if(at===0&&input<0){
+        phase='top';at=landing;sign=-1;offset=0;direction=1;
+      }else if(at>=descent.length){
         phase='hall';at=hallEnd;sign=-1;offset=0;
         // On reaching the lower landing, guide the user back with ↑.
         returningToGate=true;
@@ -239,7 +258,7 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
       motion=next-at;at=next;
       // A held ↑ must stop at the mural after re-entry. Switch back to
       // outbound controls only after the user lets go.
-      if(at===0&&!input)returningToGate=false;
+      if(at===0&&!input&&returningToGate&&manual==null){returningToGate=false;direction=1;}
       if(at>=path.length&&path===approach)phase='board';
     }
     if(motion)sign=Math.sign(motion);
@@ -310,7 +329,7 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
       name='驗票口';button=at<fareAt?'模擬驗票出站':'模擬驗票進站';
       hint='點選模擬驗票或按 Enter 開閘，再繼續前進。';
     }else if(at<fareAt-1.4){
-      name='B1 · 付費區';hint=returningToGate?'按 ↑ 回到畫作旁，按 ↓ 轉向閘門。':'按 ↑ 前往驗票口，拖曳可環視。';
+      name='B1 · 付費區';hint=returningToGate?'按 ↑ 回到畫作旁，按 ↓ 轉向閘門。':'按 ↑ 前往驗票口，拖曳可轉身。';
     }else if(at<fareAt+1.4)name='驗票口';
     else if(p.x<-26.45&&p.s>-30.5){
       name='B1 · 廁所入口';hint='沿商店前方回到穿堂，再往 1 號出口。';
@@ -334,7 +353,8 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     if(label.textContent!==name)label.textContent=name;
     action.hidden=!button;
     if(button&&action.textContent!==button)action.textContent=button;
-    const note=hint||(returningToGate?'按 ↑ 往回走，按 ↓ 轉向出口。':'按 ↑ 前進、↓ 回走，可拖曳環視。');
+    const note=direction<0&&!button?'已轉身，按 ↑ 沿原路折返，↓ 反向移動。':
+      hint||(returningToGate?'按 ↑ 往回走，按 ↓ 轉向出口。':'按 ↑ 前進、↓ 回走，可拖曳轉身。');
     if(access.textContent!==note)access.textContent=note;
     const title=(phase==='park'||phase==='promenade'?'中央公園 · ':'中央公園站 · ')+name;
     if(status.textContent!==title)status.textContent=title;
@@ -342,12 +362,17 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     status.dataset.stationDistance=at.toFixed(2);status.dataset.r9=phase;
     status.dataset.r9S=p.s.toFixed(2);status.dataset.r9Height=(p.h+b1).toFixed(3);
   }
-  function render({dt,input,turn,look,pitch,third,avatar,renderer,mode}){
-    const motion=advance(dt,input,turn),p=pose();
+  function render({dt,input,turn,dragging,pitch,third,avatar,renderer,mode}){
+    if(input&&!dragging&&phase!=='ride'&&phase!=='elevator')manual=undefined;
+    const motion=advance(dt,input*direction,turn),p=pose();
     if(motion)manualLook*=Math.exp(-dt*3.6);
-    const targetAngle=Math.atan2(p.dx*sign,p.ds*sign);
-    const delta=targetAngle-heading;
-    heading+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*10));
+    tangent=Math.atan2(p.dx,p.ds);
+    // Include the mural and crossing views in the body turn as well.
+    const turnAtExit=phase==='park'&&sign>0?THREE.MathUtils.smoothstep(at,parkWalk.length-3.9,parkWalk.length):0;
+    const faceCrossing=phase==='promenade'&&sign>0?THREE.MathUtils.smoothstep(at,stepFree.length-4.4,stepFree.length):0;
+    const targetAngle=tangent+(sign<0?Math.PI:0)+manualLook+turnAtExit*1.61-faceCrossing*1.23;
+    heading=turnTowards(heading,manual??targetAngle,dt);
+    status.dataset.stationHeading=(r9Azimuth-heading+Math.PI).toFixed(4);
     if(!player){
       player=avatar.root;player.traverse(o=>o.layers.set(1));
       if(path===lift){
@@ -386,12 +411,7 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     const support=p.foot?.(1,false);
     shadow.position.set(support?.x??p.x,(support?.h??p.h)+.026,-(support?.s??p.s));
     shadow.scale.y=phase==='ride'||p.foot ? .28 : 1;
-    // At the very end the camera looks across the street while both feet
-    // stay on the park pavement. Looking back immediately releases this pan.
-    const turnAtExit=phase==='park'?THREE.MathUtils.smoothstep(at,parkWalk.length-3.9,parkWalk.length):0;
-    const faceCrossing=rolling&&sign>0?THREE.MathUtils.smoothstep(at,stepFree.length-4.4,stepFree.length):0;
-    const gaze=heading-look+manualLook+turnAtExit*1.61-faceCrossing*1.23;
-    const dx=Math.sin(gaze),ds=Math.cos(gaze);
+    const dx=Math.sin(heading),ds=Math.cos(heading);
     eye+= (p.h-eye)*(1-Math.exp(-dt*18));
     const stairView=phase==='stairs'?THREE.MathUtils.smoothstep(Math.min(p.s,inclineLength-p.s),-.4,1):0;
     if(follow){
@@ -437,7 +457,7 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     const outdoor=clip((p.s+28)/10,0,1);
     light.intensity=.75+.03*outdoor;sun.intensity=.18+.81*outdoor;
     sky.position.copy(player.position);
-    map(p,gaze);describe(p);
+    map(p,heading);describe(p);
     if(outside){
       if(!(model.group.layers.mask&1))model.group.traverse(o=>o.layers.enable(0));
       // Below-grade objects stay on their own layer. The walk and the
@@ -466,7 +486,7 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
     const d=Math.hypot(p.x-wufuJoin[0],p.z-wufuJoin[1]);
     if(d<4)return {level:cornerY,weight:1-THREE.MathUtils.smoothstep(d,.12,4)};
   }
-  return {begin,render,stop,streetContact,join:wufuJoin,get active(){return enabled;},
+  return {begin,render,stop,turnBy,streetContact,join:wufuJoin,get active(){return enabled;},
     updateStreetModel,
     dispose(){stop();ui.remove();garden?.dispose();shaft.dispose();roof.dispose();scene.remove(light,sun);sky.layers.disable(1);}
   };

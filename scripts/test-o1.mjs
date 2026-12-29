@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
-import {o1Stops as stops,o1Path} from '../js/o1-path.js';
-import {o1Approaches,o1Transfer} from '../js/o1-outside.js';
+import '../assets/three.min.js';
+import {o1Stops as stops,o1Path,o1Approach} from '../js/o1-path.js?v=orange31';
+import {o1Approaches,o1Transfer,o1Portals,o1LevelTransfer} from '../js/o1-outside.js?v=orange31';
+import {o1Local,o1World,o1TreadCount} from '../js/o1-layout.js?v=orange31';
+import {hamasenVisit,o1Footing} from '../js/o1-visit.js?v=orange31';
+import {stationEntrance} from '../js/station-entrance.js?v=orange31';
+import {restingContactY} from '../js/route-actor.js?v=r9-3';
 import {stationLockers} from '../data/station-lockers.js';
 
 const ids=['platform','run1','run2','c14','hall1','hall2','locker1','locker2','locker3','wc'];
@@ -10,11 +15,13 @@ for(const a of ids)for(const b of ids){
   assert.equal(sample(0),stops[a]);
   assert.equal(sample(length),stops[b]);
   assert.equal(path.filter(n=>/^gate/.test(n.id)).length,Number((a==='platform')!==(b==='platform')));
-  assert.ok(Math.abs(length-o1Path(stops[b],a).length)<1e-7);
+  if(a==='platform'&&b!==a)assert.ok(route.rides.some(r=>r.kind==='belt'));
+  else if(b==='platform'&&a!==b)assert.ok(path.some(n=>n.id.startsWith('stairTop'))&&!route.rides.length);
+  else assert.ok(Math.abs(length-o1Path(stops[b],a).length)<1e-7);
+  for(let i=1;i<route.cuts.length;i++)assert.ok(route.cuts[i]>route.cuts[i-1]);
   assert.equal(new Set(path).size,path.length);
   for(let d=.12;d<length;d+=.12){
     const p=sample(d),last=sample(d-.12);
-    if(p.indoor!==last.indoor)continue;
     assert(Math.hypot(...p.xyz.map((v,i)=>v-last.xyz[i]))<.121);
   }
   // Rerouting from a stair or corridor starts at the current foot, not
@@ -32,4 +39,170 @@ assert.deepEqual(idsBetween('hall1','hall2'),['hall1','hallTurn','turn2','hall2'
 assert.deepEqual(idsBetween('run2','c14'),['run2','c14']);
 assert.deepEqual(o1Approaches[2].at(-1),o1Transfer[0]);
 assert.deepEqual(stationLockers.hamasen.map(([,g])=>Object.values(g).reduce((a,b)=>a+b)),[6,34,28]);
-console.log('O1: 100 origin/destination pairs, B1 public corridor, C14 transfer, rerouting and locker inventory passed.');
+const world=p=>new THREE.Vector3(...p);
+for(const n of [1,2]){
+  const portal=o1Portals[n-1];
+  for(const [name,point] of [['exit',portal.threshold],['street',portal.crest],['stairs',portal.base]]){
+    assert(world(stops[name+n].xyz).distanceTo(world(point))<1e-8);
+    assert(world(o1World(o1Local(point))).distanceTo(world(point))<1e-8);
+  }
+  assert(Math.abs(world(stops['door'+n].xyz).distanceTo(world(portal.threshold))-.4)<1e-8);
+  const flight=o1Path(stops['street'+n],'stairs'+n);
+  for(let j=0;j<o1TreadCount;j++){
+    const sample=flight.sample((j+.24)*flight.length/o1TreadCount);
+    const foot=o1Footing(sample,0,false);
+    assert(Math.abs(sample.xyz[1]+foot(-1).height-(.64-6*(j+.5)/o1TreadCount))<1e-7);
+    assert.equal(foot(-1).height,foot(1).height);
+  }
+  const p=world(stops['run'+n].xyz).add(new THREE.Vector3(.35,0,.1));
+  const approach=o1Approach('run'+n,p,[p.clone().addScalar(.1)]);
+  const lead=o1Path(approach,'hall'+n);
+  assert.deepEqual(lead.sample(0).xyz,p.toArray());
+  assert.deepEqual(o1Path(lead.sample(.04),'wc').path[1].xyz,lead.path[1].xyz);
+}
+for(const a of ['run1','wc','platform','locker1','locker2','locker3','hall1','hall2']){
+  const r=o1Path(stops.run1,a,true);
+  assert.equal(r.rides.filter(t=>t.kind==='west').length,Number(a!=='run1'));
+  assert.equal(r.rides.filter(t=>t.kind==='paid').length,Number(a==='platform'));
+  assert.equal(r.path.some(p=>/^stairs|^stairTop|^escalator/.test(p.id)),false);
+  assert.ok(Math.abs(r.length-o1Path(stops[a],'run1',true).length)<1e-7);
+  assert.equal(o1Path(stops.run2,a,true),null);
+}
+const transfer=o1Path(stops.run2,'c14',true);
+assert(transfer.path.some(p=>p.xyz===o1LevelTransfer[1]));
+
+// Use the production Three.js transforms, raycaster, route sampling, camera
+// and flight geometry. Only the canvas drawing calls and UI are stubbed.
+const noop=()=>{},ctx=new Proxy({},{get:(t,k)=>t[k]??noop});
+let tools;
+function element(){
+  const children=new Map();
+  return {dataset:{},options:[],append:noop,after(o){tools=o;},add(o){this.options.push(o);},
+    setAttribute:noop,replaceChildren:noop,remove:noop,getContext:()=>ctx,
+    querySelector(s){if(!children.has(s))children.set(s,element());return children.get(s);}};
+}
+globalThis.document={createElement:element};
+globalThis.Option=class{constructor(label,value){Object.assign(this,{label,value});}};
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(62,1,.12,2380);
+const status=element(),avatar={root:new THREE.Group(),pose:noop};
+const mini={canvas:element(),clearRect:noop,save:noop,restore:noop,beginPath:noop,moveTo:noop,
+  lineTo:noop,stroke:noop,translate:noop,rotate(v){this.yaw=-v;},closePath:noop,fillText:noop,fill:noop};
+const visitor=hamasenVisit({stage:element(),scene,mini,status,access:element(),updateStreet:noop,
+  arrows:{draw:noop,hide:noop},focus:noop,finish:noop,obstruction:()=>Infinity});
+const renderer={render(world){assert.equal(world,scene);}};
+const choose=tools.querySelector('select');
+const select=value=>{choose.value=value;choose.onchange();};
+function tick(input=1,third=false,mode='walk',dt=.05){
+  visitor.render({input,third,mode,dt,avatar,camera,renderer,turn:0,pitch:.07});
+  const foot=avatar.root.position.clone();foot.y+=restingContactY(mode);
+  const heading=avatar.root.rotation.y-Math.PI;
+  assert(foot.distanceTo(world(status.dataset.metroPose.split(',').map(Number)))<.001);
+  if(!status.dataset.ridePhase)assert(Math.abs(heading-mini.yaw)<1e-8);
+  assert.ok(camera.position.toArray().every(Number.isFinite));
+  return {foot,heading,eye:camera.position.clone(),d:Number(status.dataset.metroMeters)};
+}
+function walkTo(goal,mode='walk'){
+  select(goal);
+  for(let k=0;k<5000;k++){
+    tick(1,false,mode);
+    if(status.dataset.stationAt===goal)return;
+  }
+  assert.fail('did not reach '+goal+' at '+JSON.stringify(status.dataset));
+}
+for(const n of [1,2]){
+  const start='run'+n,goal='hall'+n;
+  const r=o1Path(stops[start],goal);
+  const cut=name=>r.cuts[r.path.indexOf(stops[name+n])];
+  visitor.expose(world(stops[start].xyz));
+  const building=scene.children.find(m=>m.userData.metroShell);
+  assert(building?.visible);
+  const canopy=stationEntrance(scene,o1Portals[n-1].exit,true,{glass:new THREE.MeshBasicMaterial()});
+  scene.updateMatrixWorld(true);
+  // No old back wall between street and B1, even after loading the
+  // production entrance and both upper stair flights simultaneously.
+  const a=world(stops['street'+n].xyz),b=world(stops['stairs'+n].xyz);
+  const line=new THREE.Raycaster(a.clone().add(new THREE.Vector3(0,1.45,0)),b.clone().sub(a).normalize(),.01,a.distanceTo(b)+.5);
+  assert.equal(line.intersectObjects([building,canopy],true).length,0,'obstructed stair '+n);
+  for(const third of [false,true]){
+    visitor.begin(start,{goal});
+    let prev=tick(0,third);
+    while(prev.d<cut('street')+5){
+      const now=tick(1,third);
+      if(now.d>cut('door')-.6){
+        assert(now.foot.distanceTo(prev.foot)<.099);
+        assert(now.eye.distanceTo(prev.eye)<.28,'camera discontinuity '+n+' at '+now.d);
+        assert(Math.abs(now.heading-prev.heading)<.02);
+      }
+      prev=now;
+    }
+    visitor.turnBy(Math.PI/2);
+    const side=tick(0,third);
+    assert(Math.abs(side.heading-prev.heading-Math.PI/2)<1e-7);
+    visitor.turnBy(Math.PI/2);
+    const reverse=tick(0,third);
+    assert(Math.abs(reverse.heading-prev.heading-Math.PI)<1e-7);
+    assert.equal(tick(0,third).heading,reverse.heading);
+    assert(tick(1,third).d<prev.d);
+    for(let k=0;k<100;k++){
+      const now=tick(1,third);
+      if(now.d<cut('door')-.65)break;
+      assert(now.eye.distanceTo(prev.eye)<.28||k===0);
+      prev=now;
+    }
+    assert.equal(status.dataset.outside,'O1');
+    assert.equal(scene.children.find(m=>m.userData.metroShell),building);
+    visitor.stop();
+  }
+  visitor.begin(start);
+  walkTo(goal);walkTo(start);walkTo(goal);walkTo('run'+(3-n));walkTo('hall'+(3-n));
+  visitor.stop();
+}
+// Sweep the same visible meshes that were used by both camera tests,
+// including gate readers, the curved approach and the public divider.
+const checked=new Set();
+for(const [start,end] of [['run1','c14'],['platform','run2'],['platform','run1'],['run1','platform'],
+    ['run2','platform'],['locker1','wc'],['locker2','locker3']]){
+  const {path}=o1Path(stops[start],end);
+  for(let i=1;i<path.length;i++){
+    const a=path[i-1],b=path[i],key=[a.id,b.id].sort().join('/');
+    if(checked.has(key))continue;
+    checked.add(key);
+    const p=world(a.xyz),q=world(b.xyz),direction=q.clone().sub(p).normalize();
+    for(const height of [.55,1.62]){
+      const ray=new THREE.Raycaster(p.clone().setY(p.y+height),direction,.005,p.distanceTo(q)-.005);
+      assert.equal(ray.intersectObjects(scene.children,true).length,0,'blocked at '+key+' height '+height);
+    }
+  }
+}
+assert(checked.size>80);
+const p=world(stops.run1.xyz).add(new THREE.Vector3(1.1,.08,-.62));
+const originalEye=camera.position.clone(),originalHeading=Math.PI-.01;
+visitor.begin('run1',{p,heading:originalHeading,gait:17});
+const entry=tick(0,true);
+assert.equal(entry.heading,originalHeading);
+assert(entry.foot.distanceTo(p)<1e-7&&entry.eye.distanceTo(originalEye)<1e-7);
+visitor.turnBy(.02);
+assert(Math.abs(tick(0,true).heading-originalHeading-.02)<1e-6);
+visitor.stop();
+visitor.begin('run1');
+for(const goal of ['c14','run1','locker1','locker2','locker3','wc','platform'])walkTo(goal);
+select('c14');
+for(let k=0;k<120&&!status.dataset.ridePhase;k++)tick();
+assert.equal(status.dataset.ridePhase,'belt');
+visitor.turnBy(Math.PI);
+const belt=tick(0);
+assert(tick(-1).d>belt.d);
+while(status.dataset.ridePhase)tick(0);
+visitor.stop();
+visitor.begin('run1',{mode:'wheelchair',goal:'platform'});
+for(let k=0;k<520&&!status.dataset.ridePhase;k++)tick(1,false,'wheelchair');
+assert.equal(status.dataset.ridePhase,'west');
+const car=tick(0,false,'wheelchair');
+visitor.turnBy(Math.PI/2);
+const next=tick(-1,false,'wheelchair');
+assert.equal(car.foot.x,next.foot.x);assert.equal(car.foot.z,next.foot.z);
+assert(next.foot.y<car.foot.y);
+while(status.dataset.ridePhase)tick(0,false,'wheelchair');
+walkTo('platform','wheelchair');walkTo('run1','wheelchair');
+visitor.dispose();
+console.log('O1 passed 100 walking pairs, both thresholds and cameras, turnarounds, re-entry, lifts, platform, unpaid corridor, C14 and lockers.');
