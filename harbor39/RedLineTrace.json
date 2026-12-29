@@ -1,0 +1,2054 @@
+{
+ "url": "https://momooooal.github.io/kaohsiung-harbor-run/?qa=doors31",
+ "fast": 450,
+ "stations": [
+  {
+   "id": "R7-1",
+   "other": "R7-2",
+   "enter": {
+    "from": "street1",
+    "to": "base1",
+    "frames": 24,
+    "maxStep": 1.4571547618561895,
+    "steps": [
+     "out1-street1",
+     "base1-out1"
+    ],
+    "first": [
+     1883.72,
+     0.1,
+     516.82
+    ],
+    "last": [
+     1867.36,
+     -7,
+     496.21
+    ]
+   },
+   "same": {
+    "from": "base1",
+    "to": "street1",
+    "frames": 82,
+    "maxStep": 1.4352700094407966,
+    "steps": [
+     "base1-out1",
+     "out1-street1"
+    ],
+    "first": [
+     1867.36,
+     -7,
+     496.21
+    ],
+    "last": [
+     1883.72,
+     0.1,
+     516.82
+    ]
+   },
+   "reenter": {
+    "from": "street1",
+    "to": "base1",
+    "frames": 24,
+    "maxStep": 1.4571547618561895,
+    "steps": [
+     "out1-street1",
+     "base1-out1"
+    ],
+    "first": [
+     1883.72,
+     0.1,
+     516.82
+    ],
+    "last": [
+     1867.36,
+     -7,
+     496.21
+    ]
+   },
+   "otherExit": {
+    "from": "base1",
+    "to": "street2",
+    "frames": 119,
+    "maxStep": 1.4481022063377624,
+    "steps": [
+     "base1-sw",
+     "sw-west",
+     "west-south",
+     "south-se",
+     "se-base2",
+     "base2-out2",
+     "out2-street2"
+    ],
+    "first": [
+     1867.36,
+     -7,
+     496.21
+    ],
+    "last": [
+     1926.72,
+     0.2,
+     480.82
+    ]
+   }
+  },
+  {
+   "id": "R7-2",
+   "other": "R7-3",
+   "enter": {
+    "from": "street2",
+    "to": "base2",
+    "frames": 74,
+    "maxStep": 1.4417003849622028,
+    "steps": [
+     "out2-street2",
+     "base2-out2"
+    ],
+    "first": [
+     1926.72,
+     0.2,
+     480.82
+    ],
+    "last": [
+     1910.95,
+     -7,
+     462.02
+    ]
+   },
+   "same": {
+    "from": "base2",
+    "to": "street2",
+    "frames": 74,
+    "maxStep": 1.4404513181638745,
+    "steps": [
+     "base2-out2",
+     "out2-street2"
+    ],
+    "first": [
+     1910.95,
+     -7,
+     462.02
+    ],
+    "last": [
+     1926.72,
+     0.2,
+     480.82
+    ]
+   },
+   "reenter": {
+    "from": "street2",
+    "to": "base2",
+    "frames": 74,
+    "maxStep": 1.4417003849622028,
+    "steps": [
+     "out2-street2",
+     "base2-out2"
+    ],
+    "first": [
+     1926.72,
+     0.2,
+     480.82
+    ],
+    "last": [
+     1910.95,
+     -7,
+     462.02
+    ]
+   },
+   "otherExit": {
+    "from": "base2",
+    "to": "street3",
+    "frames": 196,
+    "maxStep": 1.4481022063377624,
+    "steps": [
+     "se-base2",
+     "south-se",
+     "west-south",
+     "west-middle",
+     "middle-nw",
+     "nw-north",
+     "north-ne",
+     "ne-base3",
+     "base3-out3",
+     "out3-street3"
+    ],
+    "first": [
+     1910.95,
+     -7,
+     462.02
+    ],
+    "last": [
+     1844.38,
+     0.2,
+     367.11
+    ]
+   }
+  },
+  {
+   "id": "R7-3",
+   "other": "R7-4",
+   "enter": {
+    "from": "street3",
+    "to": "base3",
+    "frames": 22,
+    "maxStep": 1.4417003849622028,
+    "steps": [
+     "out3-street3",
+     "base3-out3"
+    ],
+    "first": [
+     1844.38,
+     0.2,
+     367.11
+    ],
+    "last": [
+     1859.65,
+     -7,
+     385.31
+    ]
+   },
+   "same": {
+    "from": "base3",
+    "to": "street3",
+    "frames": 72,
+    "maxStep": 1.4404513181638745,
+    "steps": [
+     "base3-out3",
+     "out3-street3"
+    ],
+    "first": [
+     1859.65,
+     -7,
+     385.31
+    ],
+    "last": [
+     1844.38,
+     0.2,
+     367.11
+    ]
+   },
+   "reenter": {
+    "from": "street3",
+    "to": "base3",
+    "frames": 22,
+    "maxStep": 1.4417003849622028,
+    "steps": [
+     "out3-street3",
+     "base3-out3"
+    ],
+    "first": [
+     1844.38,
+     0.2,
+     367.11
+    ],
+    "last": [
+     1859.65,
+     -7,
+     385.31
+    ]
+   },
+   "otherExit": {
+    "from": "base3",
+    "to": "street4",
+    "frames": 120,
+    "maxStep": 1.448067677976482,
+    "steps": [
+     "ne-base3",
+     "north-ne",
+     "nw-north",
+     "turn4-nw",
+     "turn4-base4",
+     "base4-out4",
+     "out4-street4"
+    ],
+    "first": [
+     1859.65,
+     -7,
+     385.31
+    ],
+    "last": [
+     1794.28,
+     0.2,
+     392.18
+    ]
+   }
+  },
+  {
+   "id": "R7-4",
+   "other": "R7-1",
+   "enter": {
+    "from": "street4",
+    "to": "base4",
+    "frames": 22,
+    "maxStep": 1.4417003849622028,
+    "steps": [
+     "out4-street4",
+     "base4-out4"
+    ],
+    "first": [
+     1794.28,
+     0.2,
+     392.18
+    ],
+    "last": [
+     1809.76,
+     -7,
+     409.84
+    ]
+   },
+   "same": {
+    "from": "base4",
+    "to": "street4",
+    "frames": 71,
+    "maxStep": 1.4417003849622028,
+    "steps": [
+     "base4-out4",
+     "out4-street4"
+    ],
+    "first": [
+     1809.76,
+     -7,
+     409.84
+    ],
+    "last": [
+     1794.28,
+     0.2,
+     392.18
+    ]
+   },
+   "reenter": {
+    "from": "street4",
+    "to": "base4",
+    "frames": 22,
+    "maxStep": 1.4417003849622028,
+    "steps": [
+     "out4-street4",
+     "base4-out4"
+    ],
+    "first": [
+     1794.28,
+     0.2,
+     392.18
+    ],
+    "last": [
+     1809.76,
+     -7,
+     409.84
+    ]
+   },
+   "otherExit": {
+    "from": "base4",
+    "to": "street1",
+    "frames": 169,
+    "maxStep": 1.4571547618561895,
+    "steps": [
+     "turn4-base4",
+     "turn4-nw",
+     "middle-nw",
+     "west-middle",
+     "sw-west",
+     "base1-sw",
+     "base1-out1",
+     "out1-street1"
+    ],
+    "first": [
+     1809.76,
+     -7,
+     409.84
+    ],
+    "last": [
+     1883.72,
+     0.1,
+     516.82
+    ]
+   }
+  },
+  {
+   "id": "R6-3",
+   "other": "R6-1",
+   "enter": {
+    "from": "street3",
+    "to": "base3",
+    "frames": 26,
+    "maxStep": 1.446167348545625,
+    "steps": [
+     "out3-street3",
+     "base3-out3"
+    ],
+    "first": [
+     2497.53,
+     0.2,
+     1368.73
+    ],
+    "last": [
+     2514.26,
+     -7,
+     1392.73
+    ]
+   },
+   "same": {
+    "from": "base3",
+    "to": "street3",
+    "frames": 105,
+    "maxStep": 1.4403124660988154,
+    "steps": [
+     "base3-out3",
+     "out3-street3"
+    ],
+    "first": [
+     2514.26,
+     -7,
+     1392.73
+    ],
+    "last": [
+     2497.53,
+     0.2,
+     1368.73
+    ]
+   },
+   "reenter": {
+    "from": "street3",
+    "to": "base3",
+    "frames": 26,
+    "maxStep": 1.446167348545625,
+    "steps": [
+     "out3-street3",
+     "base3-out3"
+    ],
+    "first": [
+     2497.53,
+     0.2,
+     1368.73
+    ],
+    "last": [
+     2514.26,
+     -7,
+     1392.73
+    ]
+   },
+   "otherExit": {
+    "from": "base3",
+    "to": "street1",
+    "frames": 216,
+    "maxStep": 1.4475496537252277,
+    "steps": [
+     "base3-hall3",
+     "hall3-nw",
+     "nw-pass",
+     "pass-sw",
+     "sw-corner",
+     "corner-bend",
+     "bend-rest",
+     "rest-alcove",
+     "alcove-base1",
+     "base1-out1",
+     "out1-street1"
+    ],
+    "first": [
+     2514.26,
+     -7,
+     1392.73
+    ],
+    "last": [
+     2609.41,
+     0.2,
+     1546.19
+    ]
+   }
+  },
+  {
+   "id": "R6-1",
+   "other": "R6-2",
+   "enter": {
+    "from": "street1",
+    "to": "base1",
+    "frames": 26,
+    "maxStep": 1.446167348545809,
+    "steps": [
+     "out1-street1",
+     "base1-out1"
+    ],
+    "first": [
+     2609.41,
+     0.2,
+     1546.19
+    ],
+    "last": [
+     2592.68,
+     -7,
+     1522.19
+    ]
+   },
+   "same": {
+    "from": "base1",
+    "to": "street1",
+    "frames": 104,
+    "maxStep": 1.4461673485460762,
+    "steps": [
+     "base1-out1",
+     "out1-street1"
+    ],
+    "first": [
+     2592.68,
+     -7,
+     1522.19
+    ],
+    "last": [
+     2609.41,
+     0.2,
+     1546.19
+    ]
+   },
+   "reenter": {
+    "from": "street1",
+    "to": "base1",
+    "frames": 26,
+    "maxStep": 1.446167348545809,
+    "steps": [
+     "out1-street1",
+     "base1-out1"
+    ],
+    "first": [
+     2609.41,
+     0.2,
+     1546.19
+    ],
+    "last": [
+     2592.68,
+     -7,
+     1522.19
+    ]
+   },
+   "otherExit": {
+    "from": "base1",
+    "to": "street2",
+    "frames": 189,
+    "maxStep": 1.4461673485460762,
+    "steps": [
+     "alcove-base1",
+     "rest-alcove",
+     "bend-rest",
+     "corner-bend",
+     "corner-south",
+     "south-shop",
+     "shop-turn2",
+     "turn2-base2",
+     "base2-landA",
+     "landA-landB",
+     "landB-out2",
+     "out2-street2"
+    ],
+    "first": [
+     2592.68,
+     -7,
+     1522.19
+    ],
+    "last": [
+     2692.87,
+     0.2,
+     1492.01
+    ]
+   }
+  },
+  {
+   "id": "R6-2",
+   "other": "R6-3",
+   "enter": {
+    "from": "street2",
+    "to": "base2",
+    "frames": 42,
+    "maxStep": 1.4430869689660046,
+    "steps": [
+     "out2-street2",
+     "landB-out2",
+     "landA-landB",
+     "base2-landA"
+    ],
+    "first": [
+     2692.87,
+     0.2,
+     1492.01
+    ],
+    "last": [
+     2652.19,
+     -7,
+     1525.45
+    ]
+   },
+   "same": {
+    "from": "base2",
+    "to": "street2",
+    "frames": 102,
+    "maxStep": 1.4404513181641783,
+    "steps": [
+     "base2-landA",
+     "landA-landB",
+     "landB-out2",
+     "out2-street2"
+    ],
+    "first": [
+     2652.19,
+     -7,
+     1525.45
+    ],
+    "last": [
+     2692.87,
+     0.2,
+     1492.01
+    ]
+   },
+   "reenter": {
+    "from": "street2",
+    "to": "base2",
+    "frames": 42,
+    "maxStep": 1.4430869689660046,
+    "steps": [
+     "out2-street2",
+     "landB-out2",
+     "landA-landB",
+     "base2-landA"
+    ],
+    "first": [
+     2692.87,
+     0.2,
+     1492.01
+    ],
+    "last": [
+     2652.19,
+     -7,
+     1525.45
+    ]
+   },
+   "otherExit": {
+    "from": "base2",
+    "to": "street3",
+    "frames": 260,
+    "maxStep": 1.4475496537252277,
+    "steps": [
+     "turn2-base2",
+     "shop-turn2",
+     "south-shop",
+     "corner-south",
+     "sw-corner",
+     "pass-sw",
+     "nw-pass",
+     "hall3-nw",
+     "base3-hall3",
+     "base3-out3",
+     "out3-street3"
+    ],
+    "first": [
+     2652.19,
+     -7,
+     1525.45
+    ],
+    "last": [
+     2497.53,
+     0.2,
+     1368.73
+    ]
+   }
+  },
+  {
+   "id": "R8-2",
+   "other": "R8-3",
+   "enter": {
+    "from": "street2",
+    "to": "base2",
+    "frames": 22,
+    "maxStep": 1.4437451298619326,
+    "steps": [
+     "apron2-street2",
+     "landing2-apron2",
+     "out2-landing2",
+     "base2-out2"
+    ],
+    "first": [
+     1499.78,
+     0.2,
+     -343.08
+    ],
+    "last": [
+     1491.4,
+     -7,
+     -366.22
+    ]
+   },
+   "same": {
+    "from": "base2",
+    "to": "street2",
+    "frames": 22,
+    "maxStep": 1.4341896666759504,
+    "steps": [
+     "base2-out2",
+     "out2-landing2",
+     "landing2-apron2",
+     "apron2-street2"
+    ],
+    "first": [
+     1491.4,
+     -7,
+     -366.22
+    ],
+    "last": [
+     1499.78,
+     0.2,
+     -343.08
+    ]
+   },
+   "reenter": {
+    "from": "street2",
+    "to": "base2",
+    "frames": 22,
+    "maxStep": 1.4437451298619326,
+    "steps": [
+     "apron2-street2",
+     "landing2-apron2",
+     "out2-landing2",
+     "base2-out2"
+    ],
+    "first": [
+     1499.78,
+     0.2,
+     -343.08
+    ],
+    "last": [
+     1491.4,
+     -7,
+     -366.22
+    ]
+   },
+   "otherExit": {
+    "from": "base2",
+    "to": "street3",
+    "frames": 133,
+    "maxStep": 1.4483784035949638,
+    "steps": [
+     "west-base2",
+     "base1-west",
+     "south-base1",
+     "south-se",
+     "se-rest",
+     "rest-base3",
+     "base3-out3",
+     "out3-landing3",
+     "landing3-apron3",
+     "apron3-street3"
+    ],
+    "first": [
+     1491.4,
+     -7,
+     -366.22
+    ],
+    "last": [
+     1534.27,
+     0.2,
+     -354.47
+    ]
+   }
+  },
+  {
+   "id": "R8-3",
+   "other": "R8-4",
+   "enter": {
+    "from": "street3",
+    "to": "base3",
+    "frames": 22,
+    "maxStep": 1.4447145046686192,
+    "steps": [
+     "apron3-street3",
+     "landing3-apron3",
+     "out3-landing3",
+     "base3-out3"
+    ],
+    "first": [
+     1534.27,
+     0.2,
+     -354.47
+    ],
+    "last": [
+     1527.65,
+     -7,
+     -377.64
+    ]
+   },
+   "same": {
+    "from": "base3",
+    "to": "street3",
+    "frames": 63,
+    "maxStep": 1.4447145046686718,
+    "steps": [
+     "base3-out3",
+     "out3-landing3",
+     "landing3-apron3",
+     "apron3-street3"
+    ],
+    "first": [
+     1527.65,
+     -7,
+     -377.64
+    ],
+    "last": [
+     1534.27,
+     0.2,
+     -354.47
+    ]
+   },
+   "reenter": {
+    "from": "street3",
+    "to": "base3",
+    "frames": 22,
+    "maxStep": 1.4447145046686192,
+    "steps": [
+     "apron3-street3",
+     "landing3-apron3",
+     "out3-landing3",
+     "base3-out3"
+    ],
+    "first": [
+     1534.27,
+     0.2,
+     -354.47
+    ],
+    "last": [
+     1527.65,
+     -7,
+     -377.64
+    ]
+   },
+   "otherExit": {
+    "from": "base3",
+    "to": "street4",
+    "frames": 111,
+    "maxStep": 1.4483784035949825,
+    "steps": [
+     "rest-base3",
+     "se-rest",
+     "se-turn4",
+     "turn4-base4",
+     "base4-out4",
+     "out4-landing4",
+     "landing4-apron4",
+     "apron4-street4"
+    ],
+    "first": [
+     1527.65,
+     -7,
+     -377.64
+    ],
+    "last": [
+     1557.39,
+     0.2,
+     -434.86
+    ]
+   }
+  },
+  {
+   "id": "R8-4",
+   "other": "R8-5",
+   "enter": {
+    "from": "street4",
+    "to": "base4",
+    "frames": 22,
+    "maxStep": 1.44499134945513,
+    "steps": [
+     "apron4-street4",
+     "landing4-apron4",
+     "out4-landing4",
+     "base4-out4"
+    ],
+    "first": [
+     1557.39,
+     0.2,
+     -434.86
+    ],
+    "last": [
+     1533.12,
+     -7,
+     -432.41
+    ]
+   },
+   "same": {
+    "from": "base4",
+    "to": "street4",
+    "frames": 64,
+    "maxStep": 1.4458561477547327,
+    "steps": [
+     "base4-out4",
+     "out4-landing4",
+     "landing4-apron4",
+     "apron4-street4"
+    ],
+    "first": [
+     1533.12,
+     -7,
+     -432.41
+    ],
+    "last": [
+     1557.39,
+     0.2,
+     -434.86
+    ]
+   },
+   "reenter": {
+    "from": "street4",
+    "to": "base4",
+    "frames": 22,
+    "maxStep": 1.44499134945513,
+    "steps": [
+     "apron4-street4",
+     "landing4-apron4",
+     "out4-landing4",
+     "base4-out4"
+    ],
+    "first": [
+     1557.39,
+     0.2,
+     -434.86
+    ],
+    "last": [
+     1533.12,
+     -7,
+     -432.41
+    ]
+   },
+   "otherExit": {
+    "from": "base4",
+    "to": "street5",
+    "frames": 121,
+    "maxStep": 1.4483784035949825,
+    "steps": [
+     "turn4-base4",
+     "se-turn4",
+     "se-arcade",
+     "arcade-ne",
+     "ne-turn5",
+     "turn5-base5",
+     "base5-out5",
+     "out5-landing5",
+     "landing5-apron5",
+     "apron5-street5"
+    ],
+    "first": [
+     1533.12,
+     -7,
+     -432.41
+    ],
+    "last": [
+     1508.18,
+     0.2,
+     -467.75
+    ]
+   }
+  },
+  {
+   "id": "R8-5",
+   "other": "R8-6",
+   "enter": {
+    "from": "street5",
+    "to": "base5",
+    "frames": 22,
+    "maxStep": 1.4466858677681351,
+    "steps": [
+     "apron5-street5",
+     "landing5-apron5",
+     "out5-landing5",
+     "base5-out5"
+    ],
+    "first": [
+     1508.18,
+     0.2,
+     -467.75
+    ],
+    "last": [
+     1499.67,
+     -7,
+     -489.63
+    ]
+   },
+   "same": {
+    "from": "base5",
+    "to": "street5",
+    "frames": 22,
+    "maxStep": 1.4431216164967284,
+    "steps": [
+     "base5-out5",
+     "out5-landing5",
+     "landing5-apron5",
+     "apron5-street5"
+    ],
+    "first": [
+     1499.67,
+     -7,
+     -489.63
+    ],
+    "last": [
+     1508.18,
+     0.2,
+     -467.75
+    ]
+   },
+   "reenter": {
+    "from": "street5",
+    "to": "base5",
+    "frames": 22,
+    "maxStep": 1.4466858677681351,
+    "steps": [
+     "apron5-street5",
+     "landing5-apron5",
+     "out5-landing5",
+     "base5-out5"
+    ],
+    "first": [
+     1508.18,
+     0.2,
+     -467.75
+    ],
+    "last": [
+     1499.67,
+     -7,
+     -489.63
+    ]
+   },
+   "otherExit": {
+    "from": "base5",
+    "to": "street6",
+    "frames": 90,
+    "maxStep": 1.4483784035948748,
+    "steps": [
+     "turn5-base5",
+     "turn5-shops",
+     "shops-base6",
+     "base6-out6",
+     "out6-landing6",
+     "landing6-apron6",
+     "apron6-street6"
+    ],
+    "first": [
+     1499.67,
+     -7,
+     -489.63
+    ],
+    "last": [
+     1475.52,
+     0.2,
+     -543.4
+    ]
+   }
+  },
+  {
+   "id": "R8-6",
+   "other": "R8-7",
+   "enter": {
+    "from": "street6",
+    "to": "base6",
+    "frames": 23,
+    "maxStep": 1.442012482608959,
+    "steps": [
+     "apron6-street6",
+     "landing6-apron6",
+     "out6-landing6",
+     "base6-out6"
+    ],
+    "first": [
+     1475.52,
+     0.2,
+     -543.4
+    ],
+    "last": [
+     1483.87,
+     -7,
+     -520.15
+    ]
+   },
+   "same": {
+    "from": "base6",
+    "to": "street6",
+    "frames": 65,
+    "maxStep": 1.442012482608959,
+    "steps": [
+     "base6-out6",
+     "out6-landing6",
+     "landing6-apron6",
+     "apron6-street6"
+    ],
+    "first": [
+     1483.87,
+     -7,
+     -520.15
+    ],
+    "last": [
+     1475.52,
+     0.2,
+     -543.4
+    ]
+   },
+   "reenter": {
+    "from": "street6",
+    "to": "base6",
+    "frames": 23,
+    "maxStep": 1.442012482608959,
+    "steps": [
+     "apron6-street6",
+     "landing6-apron6",
+     "out6-landing6",
+     "base6-out6"
+    ],
+    "first": [
+     1475.52,
+     0.2,
+     -543.4
+    ],
+    "last": [
+     1483.87,
+     -7,
+     -520.15
+    ]
+   },
+   "otherExit": {
+    "from": "base6",
+    "to": "street7",
+    "frames": 127,
+    "maxStep": 1.4483784035949825,
+    "steps": [
+     "shops-base6",
+     "turn5-shops",
+     "ne-turn5",
+     "ne-north",
+     "north-turn7",
+     "turn7-base7",
+     "base7-out7",
+     "out7-landing7",
+     "landing7-apron7",
+     "apron7-street7"
+    ],
+    "first": [
+     1483.87,
+     -7,
+     -520.15
+    ],
+    "last": [
+     1440.52,
+     0.2,
+     -524.5
+    ]
+   }
+  },
+  {
+   "id": "R8-7",
+   "other": "R8-1",
+   "enter": {
+    "from": "street7",
+    "to": "base7",
+    "frames": 22,
+    "maxStep": 1.442012482608959,
+    "steps": [
+     "apron7-street7",
+     "landing7-apron7",
+     "out7-landing7",
+     "base7-out7"
+    ],
+    "first": [
+     1440.52,
+     0.2,
+     -524.5
+    ],
+    "last": [
+     1448.95,
+     -7,
+     -501.78
+    ]
+   },
+   "same": {
+    "from": "base7",
+    "to": "street7",
+    "frames": 64,
+    "maxStep": 1.442012482608959,
+    "steps": [
+     "base7-out7",
+     "out7-landing7",
+     "landing7-apron7",
+     "apron7-street7"
+    ],
+    "first": [
+     1448.95,
+     -7,
+     -501.78
+    ],
+    "last": [
+     1440.52,
+     0.2,
+     -524.5
+    ]
+   },
+   "reenter": {
+    "from": "street7",
+    "to": "base7",
+    "frames": 22,
+    "maxStep": 1.442012482608959,
+    "steps": [
+     "apron7-street7",
+     "landing7-apron7",
+     "out7-landing7",
+     "base7-out7"
+    ],
+    "first": [
+     1440.52,
+     0.2,
+     -524.5
+    ],
+    "last": [
+     1448.95,
+     -7,
+     -501.78
+    ]
+   },
+   "otherExit": {
+    "from": "base7",
+    "to": "street1",
+    "frames": 198,
+    "maxStep": 1.4483784035949825,
+    "steps": [
+     "turn7-base7",
+     "north-turn7",
+     "ne-north",
+     "arcade-ne",
+     "se-arcade",
+     "south-se",
+     "south-base1",
+     "base1-out1",
+     "out1-street1"
+    ],
+    "first": [
+     1448.95,
+     -7,
+     -501.78
+    ],
+    "last": [
+     1462.44,
+     0.2,
+     -387.03
+    ]
+   }
+  },
+  {
+   "id": "R8-1",
+   "other": "R8-2",
+   "enter": {
+    "from": "street1",
+    "to": "base1",
+    "frames": 22,
+    "maxStep": 1.4430869689661148,
+    "steps": [
+     "out1-street1",
+     "base1-out1"
+    ],
+    "first": [
+     1462.44,
+     0.2,
+     -387.03
+    ],
+    "last": [
+     1484.14,
+     -7,
+     -396.51
+    ]
+   },
+   "same": {
+    "from": "base1",
+    "to": "street1",
+    "frames": 71,
+    "maxStep": 1.4338758663147138,
+    "steps": [
+     "base1-out1",
+     "out1-street1"
+    ],
+    "first": [
+     1484.14,
+     -7,
+     -396.51
+    ],
+    "last": [
+     1462.44,
+     0.2,
+     -387.03
+    ]
+   },
+   "reenter": {
+    "from": "street1",
+    "to": "base1",
+    "frames": 22,
+    "maxStep": 1.4430869689661148,
+    "steps": [
+     "out1-street1",
+     "base1-out1"
+    ],
+    "first": [
+     1462.44,
+     0.2,
+     -387.03
+    ],
+    "last": [
+     1484.14,
+     -7,
+     -396.51
+    ]
+   },
+   "otherExit": {
+    "from": "base1",
+    "to": "street2",
+    "frames": 44,
+    "maxStep": 1.448378403594821,
+    "steps": [
+     "base1-west",
+     "west-base2",
+     "base2-out2",
+     "landing2-apron2",
+     "apron2-street2"
+    ],
+    "first": [
+     1484.14,
+     -7,
+     -396.51
+    ],
+    "last": [
+     1499.78,
+     0.2,
+     -343.08
+    ]
+   }
+  },
+  {
+   "id": "R9-1",
+   "other": "R9-2",
+   "enter": {
+    "from": "street1",
+    "to": "court",
+    "frames": 27,
+    "maxStep": 1.4439182802361774,
+    "steps": [
+     "rideTop-street1",
+     "out1-rideTop",
+     "base1-out1",
+     "stepFoot-base1",
+     "court-stepFoot"
+    ],
+    "first": [
+     1065.83,
+     0.77,
+     -1659.66
+    ],
+    "last": [
+     1092.09,
+     -9.12,
+     -1655.94
+    ]
+   },
+   "same": {
+    "from": "court",
+    "to": "street1",
+    "frames": 75,
+    "maxStep": 1.443918280236146,
+    "steps": [
+     "court-rideFoot",
+     "rideFoot-rideTop",
+     "rideTop-street1"
+    ],
+    "first": [
+     1092.09,
+     -9.12,
+     -1655.94
+    ],
+    "last": [
+     1065.83,
+     0.77,
+     -1659.66
+    ]
+   },
+   "reenter": {
+    "from": "street1",
+    "to": "court",
+    "frames": 27,
+    "maxStep": 1.4439182802361774,
+    "steps": [
+     "rideTop-street1",
+     "out1-rideTop",
+     "base1-out1",
+     "stepFoot-base1",
+     "court-stepFoot"
+    ],
+    "first": [
+     1065.83,
+     0.77,
+     -1659.66
+    ],
+    "last": [
+     1092.09,
+     -9.12,
+     -1655.94
+    ]
+   },
+   "otherExit": {
+    "from": "court",
+    "to": "street2",
+    "frames": 172,
+    "maxStep": 1.4483784035947027,
+    "steps": [
+     "gardenHall-court",
+     "threshold-gardenHall",
+     "west-threshold",
+     "SwestPublic-west",
+     "glass-SwestPublic",
+     "shop-glass",
+     "sw-shop",
+     "sw-vend",
+     "vend-south",
+     "south-se",
+     "se-pass2",
+     "pass2-turn2",
+     "turn2-base2",
+     "base2-out2",
+     "out2-landing2",
+     "landing2-apron2",
+     "apron2-street2"
+    ],
+    "first": [
+     1092.09,
+     -9.12,
+     -1655.94
+    ],
+    "last": [
+     1146.79,
+     0.2,
+     -1508.32
+    ]
+   }
+  },
+  {
+   "id": "R9-2",
+   "other": "R9-3",
+   "enter": {
+    "from": "street2",
+    "to": "base2",
+    "frames": 52,
+    "maxStep": 1.4378456106273056,
+    "steps": [
+     "apron2-street2",
+     "landing2-apron2",
+     "out2-landing2",
+     "base2-out2"
+    ],
+    "first": [
+     1146.79,
+     0.2,
+     -1508.32
+    ],
+    "last": [
+     1149,
+     -9.12,
+     -1529
+    ]
+   },
+   "same": {
+    "from": "base2",
+    "to": "street2",
+    "frames": 52,
+    "maxStep": 1.4464093473150663,
+    "steps": [
+     "base2-out2",
+     "out2-landing2",
+     "landing2-apron2",
+     "apron2-street2"
+    ],
+    "first": [
+     1149,
+     -9.12,
+     -1529
+    ],
+    "last": [
+     1146.79,
+     0.2,
+     -1508.32
+    ]
+   },
+   "reenter": {
+    "from": "street2",
+    "to": "base2",
+    "frames": 52,
+    "maxStep": 1.4378456106273056,
+    "steps": [
+     "apron2-street2",
+     "landing2-apron2",
+     "out2-landing2",
+     "base2-out2"
+    ],
+    "first": [
+     1146.79,
+     0.2,
+     -1508.32
+    ],
+    "last": [
+     1149,
+     -9.12,
+     -1529
+    ]
+   },
+   "otherExit": {
+    "from": "base2",
+    "to": "street3",
+    "frames": 211,
+    "maxStep": 1.4453373308678488,
+    "steps": [
+     "turn2-base2",
+     "pass2-turn2",
+     "se-pass2",
+     "se-SeastPublic",
+     "SeastPublic-east",
+     "east-NeastPublic",
+     "NeastPublic-ne",
+     "ne-pass3",
+     "pass3-lockerBend",
+     "lockerBend-turn3",
+     "turn3-base3",
+     "base3-out3",
+     "out3-landing3",
+     "landing3-apron3",
+     "apron3-street3"
+    ],
+    "first": [
+     1149,
+     -9.12,
+     -1529
+    ],
+    "last": [
+     1176.87,
+     0.2,
+     -1769.48
+    ]
+   }
+  },
+  {
+   "id": "R9-3",
+   "other": "R9-1",
+   "enter": {
+    "from": "street3",
+    "to": "base3",
+    "frames": 20,
+    "maxStep": 1.4412841496388578,
+    "steps": [
+     "apron3-street3",
+     "landing3-apron3",
+     "out3-landing3",
+     "base3-out3"
+    ],
+    "first": [
+     1176.87,
+     0.2,
+     -1769.48
+    ],
+    "last": [
+     1174.4,
+     -9.12,
+     -1749.3
+    ]
+   },
+   "same": {
+    "from": "base3",
+    "to": "street3",
+    "frames": 50,
+    "maxStep": 1.4450605523646385,
+    "steps": [
+     "base3-out3",
+     "out3-landing3",
+     "landing3-apron3",
+     "apron3-street3"
+    ],
+    "first": [
+     1174.4,
+     -9.12,
+     -1749.3
+    ],
+    "last": [
+     1176.87,
+     0.2,
+     -1769.48
+    ]
+   },
+   "reenter": {
+    "from": "street3",
+    "to": "base3",
+    "frames": 20,
+    "maxStep": 1.4412841496388578,
+    "steps": [
+     "apron3-street3",
+     "landing3-apron3",
+     "out3-landing3",
+     "base3-out3"
+    ],
+    "first": [
+     1176.87,
+     0.2,
+     -1769.48
+    ],
+    "last": [
+     1174.4,
+     -9.12,
+     -1749.3
+    ]
+   },
+   "otherExit": {
+    "from": "base3",
+    "to": "street1",
+    "frames": 192,
+    "maxStep": 1.4481022063377755,
+    "steps": [
+     "turn3-base3",
+     "lockerBend-turn3",
+     "pass3-lockerBend",
+     "ne-pass3",
+     "north-ne",
+     "nw-north",
+     "NwestPublic-nw",
+     "west-NwestPublic",
+     "west-threshold",
+     "threshold-gardenHall",
+     "gardenHall-court",
+     "court-rideFoot",
+     "rideFoot-rideTop",
+     "rideTop-street1"
+    ],
+    "first": [
+     1174.4,
+     -9.12,
+     -1749.3
+    ],
+    "last": [
+     1065.83,
+     0.77,
+     -1659.66
+    ]
+   }
+  },
+  {
+   "id": "R13-4",
+   "other": "R13-3",
+   "enter": {
+    "from": "street4",
+    "to": "base4",
+    "frames": 21,
+    "maxStep": 1.4400000000000546,
+    "steps": [
+     "apron4-street4",
+     "landing4-apron4",
+     "out4-landing4",
+     "base4-out4"
+    ],
+    "first": [
+     1282.6,
+     0.2,
+     -5389.8
+    ],
+    "last": [
+     1305.6,
+     -7,
+     -5389.8
+    ]
+   },
+   "same": {
+    "from": "base4",
+    "to": "street4",
+    "frames": 57,
+    "maxStep": 1.4400000000000546,
+    "steps": [
+     "base4-out4",
+     "out4-landing4",
+     "landing4-apron4",
+     "apron4-street4"
+    ],
+    "first": [
+     1305.6,
+     -7,
+     -5389.8
+    ],
+    "last": [
+     1282.6,
+     0.2,
+     -5389.8
+    ]
+   },
+   "reenter": {
+    "from": "street4",
+    "to": "base4",
+    "frames": 21,
+    "maxStep": 1.4400000000000546,
+    "steps": [
+     "apron4-street4",
+     "landing4-apron4",
+     "out4-landing4",
+     "base4-out4"
+    ],
+    "first": [
+     1282.6,
+     0.2,
+     -5389.8
+    ],
+    "last": [
+     1305.6,
+     -7,
+     -5389.8
+    ]
+   },
+   "otherExit": {
+    "from": "base4",
+    "to": "street3",
+    "frames": 121,
+    "maxStep": 1.4445068362593594,
+    "steps": [
+     "aisle4-base4",
+     "north4-aisle4",
+     "turn4-north4",
+     "pass-turn4",
+     "nw-pass",
+     "elbow-nw",
+     "north-elbow",
+     "ne-north",
+     "ne-base3",
+     "base3-out3",
+     "out3-street3"
+    ],
+    "first": [
+     1305.6,
+     -7,
+     -5389.8
+    ],
+    "last": [
+     1358,
+     0.2,
+     -5319.7
+    ]
+   }
+  },
+  {
+   "id": "R13-3",
+   "other": "R13-2",
+   "enter": {
+    "from": "street3",
+    "to": "base3",
+    "frames": 19,
+    "maxStep": 1.4400000000005093,
+    "steps": [
+     "out3-street3",
+     "base3-out3"
+    ],
+    "first": [
+     1358,
+     0.2,
+     -5319.7
+    ],
+    "last": [
+     1359,
+     -7,
+     -5300
+    ]
+   },
+   "same": {
+    "from": "base3",
+    "to": "street3",
+    "frames": 19,
+    "maxStep": 1.4400000000005093,
+    "steps": [
+     "base3-out3",
+     "out3-street3"
+    ],
+    "first": [
+     1359,
+     -7,
+     -5300
+    ],
+    "last": [
+     1358,
+     0.2,
+     -5319.7
+    ]
+   },
+   "reenter": {
+    "from": "street3",
+    "to": "base3",
+    "frames": 19,
+    "maxStep": 1.4400000000005093,
+    "steps": [
+     "out3-street3",
+     "base3-out3"
+    ],
+    "first": [
+     1358,
+     0.2,
+     -5319.7
+    ],
+    "last": [
+     1359,
+     -7,
+     -5300
+    ]
+   },
+   "otherExit": {
+    "from": "base3",
+    "to": "street2",
+    "frames": 163,
+    "maxStep": 1.4445068362592572,
+    "steps": [
+     "ne-base3",
+     "middle-ne",
+     "se-middle",
+     "se-turn2",
+     "turn2-corner2",
+     "corner2-lane2",
+     "lane2-base2",
+     "base2-out2",
+     "out2-street2"
+    ],
+    "first": [
+     1359,
+     -7,
+     -5300
+    ],
+    "last": [
+     1369,
+     0.2,
+     -5207.44
+    ]
+   }
+  },
+  {
+   "id": "R13-2",
+   "other": "R13-1",
+   "enter": {
+    "from": "street2",
+    "to": "base2",
+    "frames": 19,
+    "maxStep": 1.4422205101856966,
+    "steps": [
+     "out2-street2",
+     "base2-out2"
+    ],
+    "first": [
+     1369,
+     0.2,
+     -5207.44
+    ],
+    "last": [
+     1389,
+     -7,
+     -5207
+    ]
+   },
+   "same": {
+    "from": "base2",
+    "to": "street2",
+    "frames": 58,
+    "maxStep": 1.4322360140701393,
+    "steps": [
+     "base2-out2",
+     "out2-street2"
+    ],
+    "first": [
+     1389,
+     -7,
+     -5207
+    ],
+    "last": [
+     1369,
+     0.2,
+     -5207.44
+    ]
+   },
+   "reenter": {
+    "from": "street2",
+    "to": "base2",
+    "frames": 19,
+    "maxStep": 1.4422205101856966,
+    "steps": [
+     "out2-street2",
+     "base2-out2"
+    ],
+    "first": [
+     1369,
+     0.2,
+     -5207.44
+    ],
+    "last": [
+     1389,
+     -7,
+     -5207
+    ]
+   },
+   "otherExit": {
+    "from": "base2",
+    "to": "street1",
+    "frames": 160,
+    "maxStep": 1.4937536610835813,
+    "steps": [
+     "lane2-base2",
+     "corner2-lane2",
+     "turn2-corner2",
+     "se-turn2",
+     "south-se",
+     "south-rest",
+     "rest-base1",
+     "base1-out1",
+     "out1-street1"
+    ],
+    "first": [
+     1389,
+     -7,
+     -5207
+    ],
+    "last": [
+     1321.86,
+     0.2,
+     -5203.11
+    ]
+   }
+  },
+  {
+   "id": "R13-1",
+   "other": "R13-4",
+   "enter": {
+    "from": "street1",
+    "to": "base1",
+    "frames": 23,
+    "maxStep": 1.444991349455574,
+    "steps": [
+     "out1-street1",
+     "base1-out1"
+    ],
+    "first": [
+     1321.86,
+     0.2,
+     -5203.11
+    ],
+    "last": [
+     1320,
+     -7,
+     -5229
+    ]
+   },
+   "same": {
+    "from": "base1",
+    "to": "street1",
+    "frames": 79,
+    "maxStep": 1.435026132165615,
+    "steps": [
+     "base1-out1",
+     "out1-street1"
+    ],
+    "first": [
+     1320,
+     -7,
+     -5229
+    ],
+    "last": [
+     1321.86,
+     0.2,
+     -5203.11
+    ]
+   },
+   "reenter": {
+    "from": "street1",
+    "to": "base1",
+    "frames": 23,
+    "maxStep": 1.444991349455574,
+    "steps": [
+     "out1-street1",
+     "base1-out1"
+    ],
+    "first": [
+     1321.86,
+     0.2,
+     -5203.11
+    ],
+    "last": [
+     1320,
+     -7,
+     -5229
+    ]
+   },
+   "otherExit": {
+    "from": "base1",
+    "to": "street4",
+    "frames": 225,
+    "maxStep": 1.442497833620853,
+    "steps": [
+     "rest-base1",
+     "south-rest",
+     "south-se",
+     "se-middle",
+     "middle-ne",
+     "ne-north",
+     "north-elbow",
+     "elbow-nw",
+     "nw-pass",
+     "pass-turn4",
+     "turn4-north4",
+     "north4-aisle4",
+     "aisle4-base4",
+     "base4-out4",
+     "out4-landing4",
+     "landing4-apron4",
+     "apron4-street4"
+    ],
+    "first": [
+     1320,
+     -7,
+     -5229
+    ],
+    "last": [
+     1282.6,
+     0.2,
+     -5389.8
+    ]
+   }
+  }
+ ],
+ "scenarios": [
+  [
+   "R6 outdoor start to B1 by stair 3",
+   "base3",
+   "3"
+  ],
+  [
+   "Drag 180 degrees in hall, W retraces the corridor",
+   "base3",
+   "3"
+  ],
+  [
+   "Up escalator 3 continues after keyup",
+   "street3",
+   "3"
+  ],
+  [
+   "Forward, reverse and free exploration near 3, walk in and return by fixed stair",
+   "street3",
+   "3"
+  ],
+  [
+   "Services via 3 to exit 1 side WC along unpaid hall",
+   "wc",
+   "3"
+  ],
+  [
+   "Return from WC via 3 and resume run",
+   null,
+   null
+  ],
+  [
+   "Explicit entrance 1 preview and descending escalator",
+   "base1",
+   "1"
+  ],
+  [
+   "Wheelchair from approach 3 via the exterior walk and lift 1",
+   "wait1d",
+   "1"
+  ]
+ ]
+}
