@@ -87,3 +87,8 @@
 | 37–38 | 臨海二路向東南，北側步行 | [2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=om5DNb7j7GUdUwhDncq-Mg&heading=109) | 學校矮牆與植帶、鋪面分格及店面背側。 |
 | 37–38 | 由哈瑪星往西北回望 | [2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=XkA-tWUrP308Q5tRcy0a_Q&heading=302) | 拱廊兩側玻璃及門楣，維持騎樓通道。 |
 | 38–39 | 地面行穿線到終點 | [2026-06](https://www.google.com/maps/@?api=1&map_action=pano&pano=aXqcFcPEtNeEATNQeZf2YA&heading=13) | 轉角、站前車阻與棚架邊，排除 2016-08 地下穿堂視角。 |
+
+### 17、25 近景複查
+
+- 成功二路西望東門。[2024-10 對向](https://www.google.com/maps/@?api=1&map_action=pano&pano=4w63V2TfhJShT_sGiY2MyQ&heading=297) 經 MnQAibrn4vPmn-HItio2rg 至 FXFFeYCRBVhipZJOOw_bTw。[2025-11 館側](https://www.google.com/maps/@?api=1&map_action=pano&pano=zNdNOqdo23KQqQp_7jl6Eg&heading=251) 經 lrz8tMqU4ESTRgEe13h-5Q、ccIWGUwzMTBcQQbIlMT7vA。[影片 1:07–1:25](https://www.youtube.com/watch?v=rJxsuRlhP18&t=67s) 拍攝日不明。固定館名、南翼玻璃門排、門架與北翼鯨魚分片。近牆 2014-11 點有的在室內，未推定門寬或新開口。
+- [2025-11 海豚步道西腳朝東](https://www.google.com/maps/@?api=1&map_action=pano&pano=Aw1APnvQWBDMmKm-v2CluQ&heading=78) 上行至 EthlGzWGnoHRhyr1oiUm1A、OPfVcjFs_oUpPliruaTI6g、hH7kY5e7yzOHwijlGx9sUQ，另看南側 FCnAhW7G6gl5Wf-b0x4cKQ。[晨跑影片](https://www.youtube.com/watch?v=5-ImTi-H70s&t=240s) 4:00、4:23 參考上下護欄，拍攝日不明。3D 末端原高度 .14 與廣場 .082 已統一。遮罩、告示及斜視角無法量測現地唇差，仍需附尺側照。

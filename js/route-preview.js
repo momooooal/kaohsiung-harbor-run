@@ -15,7 +15,7 @@ import {harborServices, endpointActions} from './harbor-services.js?v=concourse2
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=r13dec16';
-import {bindRouteDecks,deckHeight,dolphinDescent} from './route-decks.js?v=quays27';
+import {bindRouteDecks,deckHeight,dolphinDescent} from './route-decks.js?v=west29';
 import {terraceEdge} from './west-lake-terrace.js?v=lakewalls21';
 import {centralGroundLegs} from '../data/ground-passages.js';
 import {visionTurn} from './vision-course.js';
@@ -166,7 +166,7 @@ export function mountPreview(data,route,sectionId){
   const button=e.currentTarget;button.disabled=true;let mappedSurroundings,walkingCity,routeLandmarks,restoredFootprints,clearance,stationModule,shihjiaModule,o1,exterior,recordedLane,recording,heartModule,centralDetails;try{
     audit=await loadAudit(route.variantId);
     if(harbor){
-      const run=await import('./recorded-harbor.js?v=whales20');
+      const run=await import('./recorded-harbor.js?v=west29');
       recordedLane=run.recordedLane;
       [stationModule,shihjiaModule,o1,exterior,recording]=await Promise.all([
       import('./r6-station-visit.js?v=ride29k'),import('./r7-visit.js?v=shih28k'),import('./o1-visit.js'),import('./o1-outside.js'),run.recordedRun()
@@ -195,7 +195,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=h39e'));({mappedSurroundings}=await import('./preview-surroundings.js?v=h39e'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=metro27c'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=west29'));({mappedSurroundings}=await import('./preview-surroundings.js?v=west29'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=metro27c'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);

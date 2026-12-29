@@ -8,6 +8,7 @@ import {assemblePreviewLane} from '../js/preview-lane.js';
 import clear from '../data/preview-clearance.js';
 import {c9Frame} from '../js/c9-passenger-walk.js';
 import {northWalk} from '../js/xinguang-north.js';
+import {dolphinPlazaY} from '../js/dolphin-landing.js';
 import {deckHeight,dolphinDescent} from '../js/route-decks.js';
 import {readRun,recordedLane} from '../js/recorded-harbor.js';
 
@@ -136,7 +137,12 @@ for(const [i,edge] of dolphinDescent.entries()){
   assert.ok(down<level);
   level=down;
 }
-assert.ok(Math.abs(level)<.001);
+assert.ok(Math.abs(level+.14-dolphinPlazaY)<.001,'west ramp must meet the hex paving');
+const lastRamp=dolphinDescent.at(-1);
+for(const s of [-1.3,0,1.3]){
+  const [x,z]=lastRamp.point(1,s);
+  assert.ok(Math.abs(deckHeight(lastRamp,x,z)+.14-dolphinPlazaY)<.001);
+}
 for(let j=483;j<=486;j++){
   const edge=run.oldToNew[j];
   assert.equal(source[edge],null);

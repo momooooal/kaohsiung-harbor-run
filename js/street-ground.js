@@ -1,3 +1,4 @@
+import {dolphinPlazaY} from './dolphin-landing.js';
 import {ferryFinishGround} from './harbor-ferry-finish.js?v=h39e';
 import {quayLinkGround} from './harbor-quay-link.js?v=h39d';
 import {starEdgeGround} from './harbor-star-edge.js?v=h39c';
@@ -344,9 +345,9 @@ export function streetGround(parent,points,harbor=false,central=false){
   };
   if(near.has(key(-71,-978))){
     // Walk off the end onto the continuous hexagonal plaza.
-    quad([-96,-990],[-96,-964],[-56,-990],[-56,-964],.082,'quayHex');
-    quad([-91,-964],[-79,-938],[-31,-964],[-30,-938],.082,'quayHex');
-    quad([-79,-938],[-60,-899],[-30,-938],[-31,-899],.082,'quayHex');
+    quad([-96,-990],[-96,-964],[-56,-990],[-56,-964],dolphinPlazaY,'quayHex');
+    quad([-91,-964],[-79,-938],[-31,-964],[-30,-938],dolphinPlazaY,'quayHex');
+    quad([-79,-938],[-60,-899],[-30,-938],[-31,-899],dolphinPlazaY,'quayHex');
   }
   finish('zhongshanPavers','concrete_pavement_02.jpg',0xc8c6be);
   finish('shihjiaLawnPavers','concrete_pavement_02.jpg',0xc9bfa5);

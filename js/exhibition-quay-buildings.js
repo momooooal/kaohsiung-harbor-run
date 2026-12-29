@@ -1,4 +1,5 @@
 import {marinaBerths} from './marina-berths.js?v=h39c';
+import {eastLobby} from './east-lobby.js';
 import {steppedWhaleRoof} from './whale-roof-steps.js';
 import {hallOutline,westDoor,whaleHalls} from '../data/exhibition-quay.js';
 
@@ -65,7 +66,11 @@ export function exhibitionHall({panel,beam,P,group,tree,mix}){
     const a=ring[k-1],b=ring[k],len=Math.hypot(b[0]-a[0],b[1]-a[1]),count=Math.ceil(len/3.3);
     // Right-hand (exterior) normal in local east/south coordinates.
     const normal=[-(b[1]-a[1])/len,(b[0]-a[0])/len];
-    function point(t,offset=0){return site(lerp(a[0],b[0],t)+normal[0]*offset,lerp(a[1],b[1],t)+normal[1]*offset);}
+    function point(t,offset=0){
+      // At the east end an independent normal per bay opened gaps in the glass.
+      const east=normal[0]>.55;
+      return site(lerp(a[0],b[0],t)+(east?1:normal[0])*offset,lerp(a[1],b[1],t)+(east?0:normal[1])*offset);
+    }
     function wall(t,row){
       const v=lerp(a[1],b[1],t),portal=Math.abs(v)<10.5;
       const eave=roof(v),base=portal?8:4.05;
@@ -85,7 +90,7 @@ export function exhibitionHall({panel,beam,P,group,tree,mix}){
           const tones=[0x6d888d,0x516e77,0x557580,0x7b9b9e,0x829da2,0x738e94,0x637e87];
           const color=r<3&&((j+2*k)%7)<2?0x53696a:tones[r];
           mesh.quad(xyz(p,lerp(.32,hl-.8,low)),xyz(q,lerp(.32,hr-.8,low)),xyz(q,lerp(.32,hr-.8,top)),xyz(p,lerp(.32,hl-.8,top)),color,'glass');
-          beam(P(p,lerp(.32,hl-.8,low)),P(q,lerp(.32,hr-.8,low)),.037,0xb1bfbc);
+          if(normal[0]<0)beam(P(p,lerp(.32,hl-.8,low)),P(q,lerp(.32,hr-.8,low)),.037,0xb1bfbc);
         }
         beam(P(p,.18),P(p,hl-.8),.062,0xb3bfba);
         mesh.quad(xyz(e,hl),xyz(f,hr),xyz(q,hr-.72),xyz(p,hl-.72),0x859293);
@@ -107,19 +112,25 @@ export function exhibitionHall({panel,beam,P,group,tree,mix}){
           // Glass returns at the bottom of each leaf, with a continuous
           // dark base and a second, narrow horizontal mullion rhythm.
           panel(p,q,.184,.34,.26,0x4e585a);
-          if(!portal){
-            for(let h=1.38;h<Math.min(hl,hr)-1.58;h+=1.39)
-              panel(p,q,h,.052,.22,0x3b4d55);
-            const half=point((lo+hi)*.5,-5.32);
-            beam(P(half,.23),P(half,(hl+hr)*.5-.81),.046,0x394f5a);
-          }else{
-            const foot=point((lo+hi)*.5,-5.18);
-            beam(P(foot,.14),P(foot,2.51),.059,0xd6d8d6);
-            panel(point(lo,-5.17),point(hi,-5.17),2.89,.69,.24,0x344754);
+          // Floor-parallel mullions, clipped only at the top. No second
+          // grid following the roof over the door frames.
+          for(let h=1.37;h<Math.max(hl,hr)-.79;h+=1.37){
+            if(portal&&h<3)continue;
+            const clip=Math.min(1,Math.max(0,(h+.79-hl)/(hr-hl||1)));
+            const left=h+.79>hl?clip:0,right=h+.79>hr?clip:1;
+            panel(point(lerp(lo,hi,left),-5.33),point(lerp(lo,hi,right),-5.33),h,.059,.14,0xa3b2b3);
+          }
+          const half=point((lo+hi)*.5,-5.32);
+          beam(P(half,.23),P(half,(hl+hr)*.5-.81),.039,0x344b54);
+          // Soffit, forecourt under the cantilever and folded corner reveals.
+          mesh.quad(xyz(p,.076),xyz(q,.076),xyz(f,.076),xyz(e,.076),0xbab8af);
+          if(k===6&&j===0||k===15&&j===count-1){
+            const u=k===6?p:q,w=k===6?e:f,h=k===6?hl:hr;
+            mesh.quad(xyz(u,.08),xyz(w,.08),xyz(w,h),xyz(u,h-.72),0x737f81);
           }
         }
 
-        if(portal){
+        if(portal&&normal[0]<0){
           panel(p,q,1.27,2.42,.16,0x465b60);
           for(const h of [.16,2.46])panel(p,q,h,.095,.24,0xc6ccc5);
           if(j%3===1){
@@ -206,6 +217,7 @@ export function exhibitionHall({panel,beam,P,group,tree,mix}){
       }
     }
   }
+  eastLobby({ring,roof,site,mesh,group,beam,panel,P,tree});
   // East Lobby: the flagstaffs are set back along the glazed frontage. The
   // grass island and its low tubular fence sit south of the paved access,
   // leaving the east-west approach to Chenggong Road open.

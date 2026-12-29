@@ -51,7 +51,7 @@ import {boulevardObjects,zhongshanBlocks} from './zhongshan-boulevard.js?v=lingy
 import {portStreetFurniture,yongtaiSignal} from './port-east-walk.js?v=haibian16';
 import {isLibraryFrontageRow,libraryTreePosition} from './library-boulevard.js?v=port-1';
 import {xinguangTreeRow,xinguangTreePosition,xinguangSignalControl} from './xinguang-frontage.js';
-import {waterfrontBuildings} from './exhibition-quay-buildings.js?v=h39c';
+import {waterfrontBuildings} from './exhibition-quay-buildings.js?v=west29';
 import {expoWestMarina} from './expo-west-marina.js';
 import {guoyanTowers,whaleHalls} from '../data/exhibition-quay.js';
 import {coralFrontage,terminalEnvelope} from './harbor-frontages.js?v=whales20';
@@ -63,7 +63,7 @@ import survey from '../data/preview-landmarks.js';
 import {archFrame} from './heart-arch-frame.js?v=xinde21';
 import {heartBridgeLevel} from './heart-bridge.js?v=eastarch21';
 import {terraceHeight,westLakeTerrace} from './west-lake-terrace.js?v=lakewalls21';
-import {buildRouteDecks} from './route-decks.js?v=quays27';
+import {buildRouteDecks} from './route-decks.js?v=west29';
 import {whaleWalkEdge} from './whale-trackside.js';
 import {penglaiMargins,penglaiShelters} from './penglai-walk.js?v=c13';
 import {dayiParkTrees,lovePierViaduct,lovePierPlatforms} from './love-pier-viaduct.js?v=quay21';

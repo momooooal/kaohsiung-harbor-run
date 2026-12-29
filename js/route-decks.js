@@ -1,3 +1,4 @@
+import {dolphinPlazaY,westRampGrilles} from './dolphin-landing.js';
 import {bridgeLevel} from './chenggong-path.js';
 import {cheekPairs} from './lake-parapets.js';
 import {deckWays} from '../data/route-decks.js';
@@ -23,7 +24,9 @@ function level(way,d,length){
       const shore=spans.get(way).chain,first=shore[28],second=shore[29];
       if(d<first)return Math.min(platform,platform*d/75);
       if(d<second)return platform+(westJunction-platform)*(d-first)/(second-first);
-      return westJunction*(length-d)/(length-second);
+      // The mesh and actor both add .14 to the deck profile. Finish on
+      // the plaza surface, not .14 above the datum at the last post.
+      return westJunction+(dolphinPlazaY-.14-westJunction)*(d-second)/(length-second);
     }
   }
 }
@@ -89,6 +92,7 @@ export function buildRouteDecks({harbor,nearby,key,group,beam,panel,P}){
   const materials=new Map();
   // The folded end screens belong to the long lake bridge only. Double
   // sided for the low bank view. Fade subpixel perforations in the distance.
+  const grilles=westRampGrilles(group);
   const screens=[],screenUV=[];
   function screen(points){
     for(const i of [0,1,2,2,1,3]){
@@ -207,11 +211,24 @@ export function buildRouteDecks({harbor,nearby,key,group,beam,panel,P}){
           beam(at(lo,out,1.31),at(hi,out,1.31),.036,0xa0a5a4);
           beam(top,at(lo,out,1.31),.033,0x787d7c);
           beam(at(lo,side,.12),at(hi,side,.12),.06,0x878e8e);
-          for(const h of [.26,.56,.86])beam(at(lo,side,h),at(hi,side,h),.012,0x626767);
+          grilles.span(at,side,lo,hi,(hi-lo)*len);
+          beam(at(lo,side,.69),at(hi,side,.69),.042,0x838785);
+          for(const h of [.8,.9,1,1.1]){
+            const rail=side+(out-side)*(h-.69)/.62;
+            beam(at(lo,rail,h),at(hi,rail,h),.012,0x656a6c);
+          }
           if(e===dolphinDescent.at(-1)&&j===n-1){
             beam(at(hi,side,0),at(hi,side,1.08),.05,0x7c8282);
             beam(at(hi,side,1.08),at(hi,out,1.31),.04,0x787d7c);
+            // Metal nosing follows the last slope segment and ends with it.
+            if(sign>0){
+              const strip=1-.10/len;
+              for(const [t,s] of [[strip,-half],[strip,half],[1,-half],[1,-half],[strip,half],[1,half]]){
+                verts.push(...at(t,s,.002).toArray());uv.push(1.59,span.chain[i]+t*len);
+              }
+            }
           }
+          continue;
         }
         for(const h of [.41,.71,1.08]){
           beam(at(lo,side,h),at(end,side,h),h===1.08?.055:.025,0x858b89);
@@ -247,6 +264,7 @@ export function buildRouteDecks({harbor,nearby,key,group,beam,panel,P}){
     const mesh=new THREE.Mesh(geo,surface(wood?'wood':span.id==='472258210'?'canal':harbor&&span.id==='1019915763'?'dolphin':'slab',wood));mesh.name='route-deck-'+span.id;mesh.userData.walkingSurface=true;mesh.receiveShadow=true;
     group(...point(.5)).add(mesh);
   }
+  grilles.finish(dolphinDescent.at(-1).a);
   if(screens.length){
     const geo=new THREE.BufferGeometry();
     geo.setAttribute('position',new THREE.Float32BufferAttribute(screens,3));
