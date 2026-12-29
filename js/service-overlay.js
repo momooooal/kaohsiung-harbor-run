@@ -258,7 +258,16 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide,stati
     state.reset();options.clear();hideCard();clearPins();
     activeId=null;phase='';find.disabled=false;trip.hidden=true;
   }
-  return {update,journey,destination,decorate,reset,gate:id=>options.get(id)?.gate,has:id=>options.has(id),
+  // An entrance reached on foot can still have its street card and
+  // projected pins on screen. Street updates stop until the run resumes.
+  function station(code){
+    if(code){
+      if(reading&&card.dataset.station===code)state.dismiss(reading);
+      reset();
+    }
+    find.disabled=!!code||!!activeId;
+  }
+  return {update,journey,destination,decorate,reset,station,gate:id=>options.get(id)?.gate,has:id=>options.has(id),
     dispose(){
       signals.abort();root.remove();setting.remove();expand.remove();shrink.remove();find.remove();
       extra.remove();dialog.classList.remove('service-sheet');

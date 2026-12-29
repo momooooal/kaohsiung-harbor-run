@@ -11,8 +11,8 @@ import {harborStartSurface} from './harbor-start-surface.js?v=run-music';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
 import {nearbyWalks} from './nearby-walks.js';
 import {heartApproaches,harborApproaches,addStationGates,serviceGates,gatesInReach} from './service-paths.js?v=doors31';
-import {serviceArrows} from './service-overlay.js?v=concourse27e';
-import {harborServices, endpointActions} from './harbor-services.js?v=dock2';
+import {serviceArrows} from './service-overlay.js?v=dock3';
+import {harborServices, endpointActions} from './harbor-services.js?v=dock3';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=r13dec16';
@@ -196,7 +196,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=orange31'));({mappedSurroundings}=await import('./preview-surroundings.js?v=shade31'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=orange31'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=orange31'));({mappedSurroundings}=await import('./preview-surroundings.js?v=dock3'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=orange31'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -354,10 +354,9 @@ export function mountPreview(data,route,sectionId){
       // Further away keep the named preview links in the station card.
       if(nearO1?.closest('.station-dock:not([hidden])'))return {
         code:'O1',text:'查看站內服務',open(service){
-          if(service==='toilet')startO1(nearO1.dataset.start,true,'wc');
+          if(service==='toilet'||service==='locker')startO1(nearO1.dataset.start,true,service==='toilet'?'wc':'locker'+nearO1.dataset.start.at(-1));
           else{
             nearO1.closest('.station-dock').scrollIntoView({block:'center',behavior:'instant'});
-            if(service==='locker')nearO1.closest('.station-dock').querySelector('select').focus({preventScroll:true});
           }
           return true;
         }
@@ -905,7 +904,7 @@ export function mountPreview(data,route,sectionId){
       if(!['wheelchair','cane'].includes(mode))setMode('walk');
       el('preview-mode').disabled=el('preview-travel').disabled=guides.disabled=true;
       for(const mesh of chunks.values())mesh.visible=false;
-      streetView={look,pitch,paused:false};services.setVisiting(true);arrows.hide();
+      streetView={look,pitch,paused:false};services.setVisiting(true,'O1');arrows.hide();
       hamasen.offer(null,true);hamasen.begin(start,options);paused=false;dirty=true;focusStage();
       for(const k of held)keys.add(k);
       if(!fromStreet)stage.parentElement.scrollIntoView({block:'center',behavior:'instant'});
@@ -1414,7 +1413,7 @@ export function mountPreview(data,route,sectionId){
           const join=attach(street,trace,'join'),returns=new Map();
           savedMetro={look,pitch,yaw,facingSign,mode};look=pitch=0;
           if(mode==='bike')setMode('walk');
-          services?.setVisiting(true);arrows?.hide();if(nearO1)hamasen.offer(null,true);
+          services?.setVisiting(true,base.code);arrows?.hide();if(nearO1)hamasen.offer(null,true);
           for(const m of chunks.values())m.visible=false;
           const at=recorded&&spurEnabled?mainStation(distance):distance;
           el('preview-position').dataset.distance=(heartRun?heartRun.progress(at):at).toFixed(2);

@@ -33,6 +33,8 @@ for(const code of (env.LIST||'R13 R8 R9 R7 R6 O1').split(' ')){
   const shot=async name=>fs.writeFileSync(folder+code+'-'+name+'.jpg',Buffer.from(await p.evaluate(()=>shot()),'base64'));
   async function screen(name){
     assert.equal(await q(dock).count(),1);
+    assert.equal(await q('select[aria-label="沿途服務資訊"]').isDisabled(),true,code+' locks street lookup');
+    assert.equal(await q('.service-note:visible,.service-pin:visible').count(),0,code+' no stale street services');
     await q('.run-screen').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
     await hold(200);
     await p.screenshot({path:folder+code+'-'+name+'.jpg',quality:88});
@@ -128,6 +130,7 @@ for(const code of (env.LIST||'R13 R8 R9 R7 R6 O1').split(' ')){
     await click(act);
   }
   await p.waitForFunction(()=>!document.querySelector('#preview-position').dataset.metroGoal);
+  assert.equal(await q('select[aria-label="沿途服務資訊"]').isEnabled(),true,code+' resumes street lookup');
   assert.ok(!errors.length);console.log('PASS',code);await p.close();
 }
 } catch(e){console.error(await p?.locator('#preview-position').evaluate(o=>({...o.dataset,t:o.textContent})).catch(()=>{}));throw e}finally{await browser.close()}

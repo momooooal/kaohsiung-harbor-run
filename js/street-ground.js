@@ -95,6 +95,63 @@ import {heartDoorGround} from './heart-doorways.js?v=court9a';
 import {parkDoorGround} from './wang-park-doors.js?v=jamb9b';
 import {trimGroundOverlaps} from './ground-overlaps.js';
 
+// Fill the short breaks between the existing station landings, mapped
+// footways and crossing paint. These are fitted surfaces in the same
+// east/south metre frame as the canopies, not additional walk links.
+function stationPaving(strip,near,key){
+  function slope(a,b,width,low,high){
+    const dx=b[0]-a[0],dz=b[1]-a[1],scale=(high-low)/(dx*dx+dz*dz);
+    strip([a,b],width,'slabs',([x,z])=>low+((x-a[0])*dx+(z-a[1])*dz)*scale);
+  }
+  if(near.has(key(1926,481))){
+    // R7: join the side of the pool steps to the park walk. The latter
+    // turns just short of the Minquan zebra's landing by the bollards.
+    slope([1922.17,485.87],[1927.93,479.49],3.18,.102,.184);
+    strip([[1940.69,511.34],[1940.57,509.7],[1939.15,507.44],[1934.9,502.8]],2.6,'slabs',.109);
+    strip([[1837.5,372.97],[1844.38,367.11]],2.3,'path',.063);
+  }
+  if(near.has(key(2610,1546))){
+    // R6: the west plaza stops about a metre before the first risers
+    // at either end. Overlap below the stone step, clear of the descent.
+    slope([2608.62,1545.13],[2607.53,1543.62],7.46,.072,.199);
+    slope([2498.3,1369.78],[2499.42,1371.31],7.46,.072,.199);
+    // East kerb beyond C476 and the turn onto the exit 2 apron.
+    strip([[2677.57,1515.8],[2680.65,1513.59]],2.45,'path',.064);
+    strip([[2697.09,1499],[2696.9,1496.9],[2692.9,1492.05]],2.56,'slabs',.114);
+  }
+  if(near.has(key(1505,-400))){
+    // R8: keep the low step at 2 and the shop frontage by 3 visible.
+    strip([[1500.5,-343.24],[1504.55,-344.13]],2.52,'path',.063);
+    strip([[1527.95,-381.35],[1524.1,-376.4],[1523.55,-374.94]],2.34,'path',.063);
+    strip([[1531.63,-353.62],[1533.77,-354.31]],2.36,'path',.063);
+    // The #4 stairs and lift meet at a T off the east footway.
+    strip([[1541.35,-425.3],[1556.7,-425.6],[1557.4,-428.95],[1557.39,-434.87]],2.68,'slabs',.117);
+    strip([[1554.6,-428.84],[1557.4,-428.95]],2.58,'slabs',.104);
+    slope([1506,-454.3],[1508.18,-467.75],2.56,.062,.182);
+    slope([1469.9,-542.08],[1475.52,-543.4],2.6,.063,.182);
+  }
+  if(near.has(key(1176,-1768))){
+    // R9: around the outside of the long enclosure at the north end.
+    strip([[1175.11,-1741.28],[1175.2,-1742],[1179.1,-1747],
+      [1181.7,-1768.5],[1176.87,-1769.48]],2.6,'path',.105);
+  }
+  // The outer shoulder at the bend onto the R13 park footway.
+  if(near.has(key(1287,-5370)))
+    strip([[1286.62,-5370],[1291.78,-5370]],2.28,'path',.063);
+  // Preserve all stripes. The regular asphalt strips stop short of
+  // several marked crossings at Sanduo and Wufu. Bed the existing
+  // bars on asphalt *below* those strips and all corner finishes.
+  for(const i of [233,235,237,355,391,392]){
+    const crossing=streets.crossings[i];
+    if(near.has(key(...crossing[0])))strip(crossing,3.46,'road',.046);
+  }
+  // O1: the last metre across Linhai and the level turn by the museum.
+  if(near.has(key(-1711,-1343))){
+    strip([[-1709.72,-1344.45],[-1711.09,-1342.22]],3.42,'road',.046);
+    strip([[-1487.68,-1280.47],[-1486.8,-1279.93],[-1486.19,-1278.79]],2.12,'path',.067);
+  }
+}
+
 export function streetGround(parent,points,harbor=false,central=false){
   const batches=new Map(),textures=new Map(),materials=new Map(),near=new Set();
   const key=(x,z)=>Math.floor(x/125)+','+Math.floor(z/125);
@@ -445,6 +502,7 @@ export function streetGround(parent,points,harbor=false,central=false){
     }
     return prev;
   }
+  stationPaving(strip,near,key);
   portWalkGround({strip,quad,near,key});
   centralFootways({strip,quad,near,key,finish});
   if(near.has(key(1235,-1100)))boulevardGround({strip,quad,finish});

@@ -1,4 +1,4 @@
-import {serviceOverlay} from './service-overlay.js?v=dock2';
+import {serviceOverlay} from './service-overlay.js?v=dock3';
 import {detailServices,groupResources,mapsUrl,openingHours} from './recommendations.js';
 import {panhuaApproach} from '../data/panhua-approach.js';
 import {marathonShopFront} from '../data/marathons-world-front.js';
@@ -356,8 +356,9 @@ export function harborServices(data, route, project, scene, stage, focusStage, e
     const hit=ray.intersectObjects(nearby.map(p=>p.marker))[0];
     if(hit)visit(nearby.find(p=>p.marker===hit.object));
   }
-  function setVisiting(inside){
+  function setVisiting(inside,stationCode){
     arrived=null;signature=null;
+    if(stationCode||!inside)overlay?.station(stationCode);
     if(lookup)lookup.disabled=inside;
     host.hidden=inside;tips.hidden=inside;
     if(inside&&!overlay)for(const place of places)place.marker.visible=false;
