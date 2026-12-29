@@ -1221,6 +1221,7 @@ export function mountPreview(data,route,sectionId){
       camera.position.y=target.y+1.18+pitch*2;
       const reset=!lastEye||lastEye.distanceToSquared(target)>25;
       if(reset){raisedView=false;raise=0;boom=4.5;}
+      const drift=reset?null:target.clone().sub(lastEye);
       lastEye=target;
       const direct=obstruction(target,camera.position);
       if(direct<(raisedView?2.2:1.65)){
@@ -1237,7 +1238,25 @@ export function mountPreview(data,route,sectionId){
       const length=target.distanceTo(camera.position);
       const hit=raise>.001?obstruction(target,camera.position):direct;
       const limit=clamp(hit-.16,.04*length,length);
-      boom=Math.min(limit,boom+(length-boom)*(1-Math.exp(-dt*5)));
+      let desired=length;
+      // A quick about-turn beside the C6 fence can sweep the camera
+      // into it in one frame. Probe only while turning, over the next
+      // tenth of a second, and reduce the boom before reaching the post.
+      const angle=heading-lastHeading;
+      if(!reset&&dt>0&&Math.cos(angle)<.98&&raise<.01){
+        const local=camera.position.clone().sub(target);
+        const axis=new THREE.Vector3(0,1,0);
+        let predicted=lastHeading;
+        for(let i=1;i<=5;i++){
+          predicted=turnTowards(predicted,heading,.02);
+          const start=target.clone().addScaledVector(drift,.02*i/dt);
+          const end=local.clone().applyAxisAngle(axis,predicted-lastHeading).add(start);
+          const room=obstruction(start,end)-.16;
+          desired=Math.min(desired,Math.max(length*.35,room));
+        }
+      }
+      const easing=desired<boom?17:5;
+      boom=Math.min(limit,boom+(desired-boom)*(1-Math.exp(-dt*easing)));
       camera.position.lerpVectors(target,camera.position,boom/length);
       camera.lookAt(target);
     }else{
