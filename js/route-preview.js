@@ -1,6 +1,6 @@
 import {streetTurn,turnTowards} from './street-turn.js?v=turn31';
 import {bindGreenway} from './chenggong-path.js?v=west31b';
-import {approaches,outdoorStart} from './metro-approach.js?v=walk30a';
+import {approaches,outdoorStart} from './metro-approach.js?v=doors31';
 import {loadAudit,edgeKey,advice,transitLinks} from './mobility.js';
 import {visionContactAdjustment} from './vision-bridge.js?v=heart27b';
 import {bindVisionLandings} from './vision-landing-surface.js';
@@ -10,9 +10,9 @@ import {clipHarborStationTerrain} from './station-entrance.js?v=metro27b';
 import {harborStartSurface} from './harbor-start-surface.js?v=run-music';
 import {previewCourse, nearestDistance, clearanceGeometry,stationsAlong} from './preview-course.js';
 import {nearbyWalks} from './nearby-walks.js';
-import {heartApproaches,harborApproaches,addStationGates,serviceGates,gatesInReach} from './service-paths.js?v=concourse27e';
+import {heartApproaches,harborApproaches,addStationGates,serviceGates,gatesInReach} from './service-paths.js?v=doors31';
 import {serviceArrows} from './service-overlay.js?v=concourse27e';
-import {harborServices, endpointActions} from './harbor-services.js?v=concourse27e';
+import {harborServices, endpointActions} from './harbor-services.js?v=doors31';
 import {marathonShopFront} from '../data/marathons-world-front.js';
 import {centralPosition} from './central-position.js';
 import {assemblePreviewLane} from './preview-lane.js?v=r13dec16';
@@ -584,6 +584,18 @@ export function mountPreview(data,route,sectionId){
     }
     if(visit||trip&&!trip.docked)return false;
     if(id==='shihjia')return !!shihjia&&mode!=='bike'&&approachDoor(mode==='wheelchair'?liftAt:shihjiaAt,startR7);
+    if(metro){
+      // A toilet lies by exit 1, but the walking entrance is the one
+      // actually reached. Do not switch the surface route to reach B1.
+      const base=metro.plans.find(b=>b.code==='R6');
+      if(!base)return false;
+      const gate=trip?.exitId?.split('-')[1];
+      const choice=gate||gatesInReach(gates.get(points),distance,facingSign,mode,accessible)
+        .find(g=>g.gate.station==='R6')?.gate.exitId.split('-')[1];
+      if(!choice)return false;
+      clearTrip();
+      return !!metro.walkIn('R6',false,choice,'wc');
+    }
     if(mode==='wheelchair')return false;
     const doorAt=spurEnabled?distance:fullStation(distance);
     const portal=station.nearest(doorAt);
@@ -912,7 +924,8 @@ export function mountPreview(data,route,sectionId){
     drag.moved+=Math.hypot(dx,dy);
     if(dx){
       const delta=-dx*.006;
-      if(metro?.active||station?.active)look+=delta;
+      if(metro?.active)metro.turnBy(delta);
+      else if(station?.active)look+=delta;
       else{
         const t=poseAt(distance,offset).tangent,base=Math.atan2(t.x,t.z);
         steering.drag((lastHeading??base)+look,delta,base);look=0;
@@ -971,8 +984,7 @@ export function mountPreview(data,route,sectionId){
     if(paused&&!dirty)return;dirty=false;
     let input=Number(keys.has('w'))-Number(keys.has('s'));
     if(metro?.active){
-      if(input&&!drag)look*=Math.exp(-dt*3);
-      metro.render({dt,input,turn:Number(keys.has('d'))-Number(keys.has('a')),look,pitch,third,avatar,camera,renderer,mode});return;
+      metro.render({dt,input,dragging:!!drag?.moved,turn:Number(keys.has('d'))-Number(keys.has('a')),look,pitch,third,avatar,camera,renderer,mode});return;
     }
     if(leadIn&&input<0&&!returning){
       if(trip)cancelTrip();else leadIn=null;
@@ -1253,8 +1265,8 @@ export function mountPreview(data,route,sectionId){
   }
   if(!nearbyScene){
     try{
-      const {connection,stationReturn}=await import('./metro-plan.js?v=walk30b');
-      const {metroController}=await import('./metro-visit.js?v=walk30b');
+      const {connection,stationReturn,routeJoin}=await import('./metro-plan.js?v=doors31');
+      const {metroController}=await import('./metro-visit.js?v=doors31');
       if(!active)return;
       // Measure proximity on this traversal of the recorded route, not
       // across a road. A detour walks back over the same GPX bends and
@@ -1269,8 +1281,12 @@ export function mountPreview(data,route,sectionId){
           const anchor=approach.length?full[forkIndex]:base.anchors?.[n]||street;
           const target=new THREE.Vector3(anchor.x,0,anchor.z);
           const d=nearestDistance(points,lengths,target);
-          const foot=sample(d).p;
-          cache.set(key,{approach,street,d,foot});
+          const foot=poseAt(d,0).p;
+          let extra=0,prev=street;
+          for(const [x,z] of [...approach,[foot.x,foot.z]]){
+            extra+=Math.hypot(x-prev.x,z-prev.z);prev={x,z};
+          }
+          cache.set(key,{approach,street,d,foot,extra});
         }
         return cache.get(key);
       }
@@ -1278,8 +1294,10 @@ export function mountPreview(data,route,sectionId){
         focus(){pause(false);focusStage();look=pitch=0;},
         finish:leaveMetro,
         roadGap(base,n,wheel){
-          const {d,foot,street,approach}=stationLink(base,n,wheel);
-          return Math.abs(d-distance)+(approach.length?0:Math.hypot(street.x-foot.x,street.z-foot.z));
+          // Offer the accessible detour at the branch, without pretending
+          // that the other end of the detour is a nearby entrance.
+          const {d,extra}=stationLink(base,n,wheel&&!base.accessibleJoin?.[n]);
+          return Math.abs(d-distance)+extra;
         },
         street(p){
           station?.updateStreetModel(p);shihjia?.updateStreetModel(p);mapped.update(p);structures.update(p);city?.center(p.x,p.z);skyDome.position.copy(p);
@@ -1291,8 +1309,9 @@ export function mountPreview(data,route,sectionId){
             el('preview-access').textContent='請先結束目前的導覽，再選擇捷運站入口。';return;
           }
           const plan={...base,edges:[...base.edges],nodes:{...base.nodes}};
-          const joinN=base.joins.includes(n)?n:base.joins[0];
           const wheel=mode==='wheelchair'||mode==='cane';
+          const joinN=routeJoin(base,n,wheel);
+          if(!joinN)return;
           const {approach,street,d,foot}=stationLink(base,joinN,wheel);
           const outside=plan.nodes['street'+n];
           if(base.code==='R7')shihjia?.updateStreetModel(outside);
@@ -1305,24 +1324,39 @@ export function mountPreview(data,route,sectionId){
           if(fromRoad){
             const a=sample(d).index,b=sample(distance).index;
             for(let k=a;k!==b;k+=Math.sign(b-a)){
-              const q=points[k+(b>a?1:0)];trace.push([q.x,q.z]);
+              const q=poseAt(lengths[k+(b>a?1:0)],0).p;trace.push([q.x,q.z]);
             }
             trace.push([p.x,p.z]);
           }
-          let prev=street;
-          for(const [i,[x,z]] of trace.entries()){
-            const q={x,y:.2,z,id:'join'+i,type:'street',name:'回到跑步路線'};
-            const len=Math.hypot(prev.x-x,prev.z-z,prev.y-q.y);
-            if(len<.01)continue;
-            plan.nodes[q.id]=q;plan.edges.push({a:prev,b:q,width:2.6,kind:'street',length:len});prev=q;
+          function attach(start,vertices,prefix){
+            let prev=start;
+            for(const [i,[x,z]] of vertices.entries()){
+              const q={x,y:.2,z,id:prefix+i,type:'street',name:'回到跑步路線'};
+              const len=Math.hypot(prev.x-x,prev.z-z,prev.y-q.y);
+              if(len<.01)continue;
+              plan.nodes[q.id]=q;plan.edges.push({a:prev,b:q,width:2.6,kind:'street',length:len});prev=q;
+            }
+            return prev.id;
           }
+          const join=attach(street,trace,'join'),returns=new Map();
           savedMetro={look,pitch,yaw,facingSign,mode};look=pitch=0;
           if(mode==='bike')setMode('walk');
           services?.setVisiting(true);arrows?.hide();if(nearO1)nearO1.hidden=true;
           for(const m of chunks.values())m.visible=false;
           const at=recorded&&spurEnabled?mainStation(distance):distance;
           el('preview-position').dataset.distance=(heartRun?heartRun.progress(at):at).toFixed(2);
-          return {plan,join:prev.id};
+          return {plan,join,rejoin(exit){
+            const other=routeJoin(base,exit,wheel);
+            if(!other||other===joinN||wheel&&base.accessibleJoin?.[joinN]===exit)return;
+            if(!returns.has(other)){
+              const link=stationLink(base,other,wheel);
+              const end=attach(link.street,[...link.approach,[link.foot.x,link.foot.z]],'return'+other+'-');
+              returns.set(other,{join:end,finish(){
+                distance=link.d;offset=0;destination.value='';steering.reset();
+              }});
+            }
+            return returns.get(other);
+          }};
         }});
       if(originChoice?.value&&metro){
         const code=originChoice.value,base=metro.plans.find(p=>p.code===code);

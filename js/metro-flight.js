@@ -26,10 +26,10 @@ export function dimensions(e){
 }
 // A moving stair has its own track. The fixed stair is always available
 // for stopping and turning, except at the two escalator-only portals.
-export function passage(link,code,up,free){
+export function passage(link,code,up,free,downBelt=false){
   if(!link?.exit||link.kind!=='stair'||link.garden)return link;
   if(link.shihjia)return {...link,ascending:up&&!free};
-  if(link.stairHeight)return up&&!free?kaixuanTrip(link):link;
+  if(link.stairHeight)return !free&&(up||link.exit===1&&downBelt)?kaixuanTrip(link,!up):link;
   const only=link.escalator==='only',side=crossSection(link,code);
   const motor=only?up?1:-1:up&&!free&&link.escalator!=='none'?1:0;
   const shape=dimensions(link);
@@ -62,16 +62,20 @@ export function kaixuanAxis(n,s,r,y){
   const reverse=n===1;
   return {...stationWorld(reverse?exitOneLocal.s+9.60-s:s-9.7,reverse?exitOneLocal.r-r:r),y};
 }
-function kaixuanTrip(link){
+function kaixuanTrip(link,down){
   const n=link.exit,knots=kaixuanFlights[n],top=knots[2],foot=knots.at(-1);
-  const lane=n===3?-2.475:-1.8425;
+  // Use the centres of the actual strips in metro-kaixuan.js. Exit 1's
+  // descending belt is beyond its upward neighbour, past the top rails.
+  const lane=n===3?-2.475:down?-3.1075:-1.8425;
   const turn=1.88,enter=turn*2+.58-lane,crest=enter+foot.s-top.s;
   const run=crest+top.s-lane;
-  return {...link,run,enter,crest,leave:crest+.81,lane,motor:1,length:run,turn};
+  const drive=down?{enter:run-crest,crest:run-enter,leave:run-enter+.81,motor:-1}
+    :{enter,crest,leave:crest+.81,motor:1};
+  return {...link,run,...drive,lowerTurn:enter,upperTurn:crest,lane,length:run,turn};
 }
 export function kaixuanPose(e,t){
   const knots=kaixuanFlights[e.exit],top=knots[2],foot=knots.at(-1);
-  const {lane,enter,turn,crest}=e;
+  const {lane,lowerTurn:enter,turn,upperTurn:crest}=e;
   if(e.motor){
     const p=(s,r,y=-7)=>kaixuanAxis(e.exit,s,r,y);
     if(t<turn)return p(foot.s+t,.58);

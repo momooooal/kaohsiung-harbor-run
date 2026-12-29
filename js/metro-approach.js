@@ -24,7 +24,7 @@ export function outdoorStart(home,button){
 // threshold. Split only a level outdoor link, in this visit's private plan.
 // A direct ten-metre projection would put the walker off the sidewalk.
 export function outsideFooting(plan,join,n,directions,metres=10){
-  const end=plan.nodes[join],route=directions(plan,end,'walk');
+  const end=plan.nodes[join],route=directions(plan,end,'walk',true);
   let a=plan.nodes['apron'+n]||plan.nodes[plan.code==='R9'?'street'+n:'out'+n];
   for(let i=0;i<plan.edges.length&&a!==end;i++){
     const {edge,next:b}=route.get(a)||{};

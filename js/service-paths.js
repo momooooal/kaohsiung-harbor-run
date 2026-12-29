@@ -114,10 +114,10 @@ export function addStationGates(gates,run,portals,stairs,lift,apron){
       if(p.exit===1&&!extended)continue;
       const at=extended||p.at<=fork?p.at:p.at-extra;
       add('kaixuan',at,'R6',p.exit,p.exit===3?'3 號出口走樓梯到 B1，廁所與寄物櫃在 1 號出口方向。':'1 號出口，廁所和寄物櫃在 B1。',
-        p.exit===3?walking:undefined);
+        p.exit===3?['run','walk','bike']:undefined);
     }
     if(!extended&&first){
-      add('kaixuan',fork,'R6',1,'沿延伸段到 1 號出口前。電梯門前高差待確認。',['wheelchair'],
+      add('kaixuan',fork,'R6',1,'沿延伸段到 1 號出口前。電梯門前高差待確認。',['wheelchair','cane'],
         {turn:true,detour:first.at});
     }
     add('hamasen',lengths.at(-1),'O1',2,'導引至 2 號出口外。需搭電梯請走 1 號出口。',walking);
@@ -158,7 +158,9 @@ export function gatesInReach(gates,at,dir,mode,open){
     const gate=wheel?{...entry,walk:wheel,modes:wheel.modes,entrance:wheel.points.at(-1)}:entry;
     const gap=Math.abs(gate.at-at),ahead=(gate.at-at)*dir;
     if(gap>72||gate.modes&&!gate.modes.includes(mode)||!open(gate.at))continue;
-    const rank=gap+(ahead< -2?80:0);
+    // An actual threshold outranks another door of the same station
+    // ahead on the optional connection, including on the return pass.
+    const rank=gap+(ahead< -2&&!(gate.station==='R6'&&gap<6)?80:0);
     if(!result.has(gate.id)||result.get(gate.id).rank>rank)result.set(gate.id,{gate,gap,ahead,rank});
   }
   return Array.from(result.values()).sort((a,b)=>a.rank-b.rank);

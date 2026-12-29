@@ -1,18 +1,18 @@
-import {passage,onFlight,kaixuanPose} from './metro-flight.js?v=ride29k';
+import {passage,onFlight,kaixuanPose} from './metro-flight.js?v=doors31';
 import {shihjiaStairPose,shihjiaApronPose} from './r7-entrance.js?v=ride29k';
 import {local as shihjiaLocal,comb,lower,base,lip,footing,pitch as shihjiaPitch} from '../data/r7-concourse.js';
 import {kaixuanFlights} from './r6-treads.js';
 import {parkWalk} from '../data/r9-park-walk.js?v=r9-5';
 import {stairPose} from './r9-stair-pose.js';
 import {landing,inclineLength,treadY} from '../data/r9-concourse.js?v=r9-7';
-import {level,floors} from './metro-plan.js?v=walk30b';
+import {level,floors} from './metro-plan.js?v=doors31';
 
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export const stepFree=mode=>['wheelchair','cane'].includes(mode);
 export const floorName=n=>floors[level(n.y)];
 const other=(e,n)=>e.a===n?e.b:e.a;
-const toll=e=>e.kind==='gate'?1000:e.kind==='lift'?25:0;
+const toll=(e,goal)=>e.kind==='gate'?1000:e.kind==='lift'&&goal.type!=='lift'?250:0;
 // The external doors, the top of the shallow steps and the first descending
 // tread are three distinct places. Positive values are still on the landing.
 export function beforeDescent(e,p){
@@ -24,15 +24,18 @@ export function beforeDescent(e,p){
   return ledge-depth;
 }
 // Leave paid space via an acknowledged gate. It can never win as a shortcut.
-export function directions(plan,goal,mode){
+export function directions(plan,goal,mode,surface=false){
   const table=new Map([[goal,{cost:0}]]),queue=[goal];
   while(queue.length){
     const n=queue.shift();
     for(const edge of plan.edges){
-      if(edge.a!==n&&edge.b!==n||stepFree(mode)&&(edge.steps||edge.kind==='stair'))continue;
+      if(edge.a!==n&&edge.b!==n||surface&&edge.kind!=='street'||stepFree(mode)&&(edge.steps||edge.kind==='stair'))continue;
       const v=other(edge,n);
       if(edge.escalator==='only'&&v.y>n.y&&edge.upOnly)continue;
-      const cost=table.get(n).cost+edge.length+toll(edge);
+      // A walk from A to B inside the station must not be shortened
+      // by a newly connected zebra. Exterior journeys use street edges
+      // exclusively, including on the walk back to a different run join.
+      const cost=table.get(n).cost+edge.length+toll(edge,goal)+(!surface&&edge.branch?5000:0);
       if((table.get(v)?.cost??Infinity)<=cost)continue;
       table.set(v,{cost,edge,next:n});queue.push(v);
     }
@@ -96,6 +99,11 @@ export function navigator(plan,start,mode){
   const directionsCache=new Set(directions({...plan,edges:edges.filter(e=>e.kind!=='gate')},nodes.wc,'walk').keys());
   for(const l of Object.values(lifts))cars[l.key]={...l,y:l.lower,open:0,state:'idle'};
   let at=nodes[start],e,t=0,s=1,side=0,prev=null,goal,route,free=false;
+  // The guide owns the route tangent. Dragging owns the person's heading,
+  // including while standing on a moving tread. Keep those independent so
+  // rotating the passenger can never reverse the drive or open a gate.
+  let manualHeading,mountedLook=false,origin=at;
+  let surface=false,stairs=false,downBelt=false;
   let heading=at.type==='street'?Math.PI-(plan.info[start.slice(6)]?.bearing||0)*Math.PI/180+Math.PI:0;
   // Distance along the moving belt is independent of the walking stride.
   // Synchronise the tread at the lower comb, then carry the rider even
@@ -116,17 +124,29 @@ export function navigator(plan,start,mode){
   let gate=null,action,arrived=false,travel=0,message='',hold=false;
   const point=()=>at?{x:at.x,y:at.y,z:at.z}:pose(e,t,side);
   function face(newAngle){if(Number.isFinite(newAngle))heading=angle(newAngle);}
-  function choose(id){
+  function turnBy(delta){
+    if(!Number.isFinite(delta)||!delta)return;
+    mountedLook=!!rider()||e?.kind==='lift'||at?.type==='cab';
+    if(free)face(heading+delta);
+    else manualHeading=angle((manualHeading??heading)+delta);
+  }
+  function choose(id,options={}){
     const g=nodes[id];
     if(!g)return false;
-    const r=directions(plan,g,mode);
-    if(!(at?r.has(at):r.has(e.a)||r.has(e.b))){
+    const r=directions(plan,g,mode,options.surface);
+    const door=/^street(\d+)$/.exec(id)?.[1];
+    if(!options.surface&&door&&stepFree(mode)&&!lifts[door]&&!plan.accessibleJoin?.[door]||
+      !(at?r.has(at):r.has(e.a)||r.has(e.b))){
       message='這個出口只有階梯或電扶梯，請改走 '+Object.keys(lifts).filter(i=>i!=='P').join('、')+' 號出口的電梯。';return false;
     }
+    if(at&&at!==g)origin=at;
+    manualHeading=undefined;
+    surface=!!options.surface;stairs=!!options.stairs;downBelt=!!options.downBelt;
     route=r;goal=g;arrived=at===goal;free=false;message='';hold=false;
     if(e&&e.kind!=='lift'&&!rider()){
       const cost=(n,d)=>(r.get(n)?.cost??Infinity)+d;
       s=!e.upOnly&&!e.ascending&&cost(e.a,t)<cost(e.b,e.length-t)?-1:1;
+      face(edgeAngle(e,s));
     }
     refresh();return true;
   }
@@ -210,20 +230,30 @@ export function navigator(plan,start,mode){
     }
     if(!best||!allowed(best,at))return false;
     // Direction is local to this trip, never stored in the shared plan.
-    e=passage(best,plan.code,at===best.a,free);
+    e=passage(best,plan.code,at===best.a,free||stairs,downBelt);
     t=e.a===at?0:e.length;s=(e.a===at?1:-1)*input;
     if(rider()){s=1;belt=0;}
     if(!free||rider())face(edgeAngle(e,s));
     at=null;arrived=false;prev=null;action=null;
     return true;
   }
-  function move(dt,input,turn){
+  function move(dt,input,turn,dragging=false){
     if(dt<=0)return 0;
     tickCars(dt);
     if(!rider())belt+=dt*.62;
     if(e?.kind==='lift')return 0;
     if(!input)hold=false;
     if(free&&!rider())face(heading-turn*dt*2.3);
+    if(!free&&!rider()&&!dragging&&input&&manualHeading!=null){
+      // Sideways looks resume guidance. A deliberate turn behind the
+      // shoulder retraces the trip, including across intermediate landings.
+      const back=input>0&&!mountedLook&&Math.cos(manualHeading-heading)<-.4;
+      manualHeading=undefined;
+      if(back&&goal&&origin!==at&&origin!==goal){
+        const nextOrigin=goal;
+        if(choose(origin.id,{surface,stairs}))origin=nextOrigin;
+      }
+    }
     if(!rider()&&(!input||hold||!free&&input>0&&arrived))return 0;
     if(at&&!startEdge(input))return 0;
     if(boarded())s=e.motor;
@@ -252,9 +282,9 @@ export function navigator(plan,start,mode){
     // Having cleared the upper balustrade at R6, finish crossing its
     // landing before turning toward a new destination. Never step back
     // onto the up-only track.
-    if(e.stairHeight&&e.motor&&t>=e.leave){
-      if(s<0){s=1;face(edgeAngle(e,1));}
-      next=Math.max(t,next);
+    if(e.stairHeight&&e.motor&&progress()>=e.leave){
+      if(s!==e.motor){s=e.motor;face(edgeAngle(e,s));}
+      next=e.motor===1?Math.max(t,next):Math.min(t,next);
     }
     if(e.motor&&!boarded()&&progress()<e.enter&&progress(next)>=e.enter){
       s=e.motor;face(edgeAngle(e,s));
@@ -301,7 +331,7 @@ export function navigator(plan,start,mode){
       result.push(node);
       const link=route?.get(node)?.edge;
       if(link?.exit&&link.kind==='stair'){
-        const up=node===link.a,trip=passage(link,plan.code,up,free);
+        const up=node===link.a,trip=passage(link,plan.code,up,free||stairs,downBelt);
         sample(trip,up?0:trip.length,up?trip.length:0);
       }
       node=route?.get(node)?.next;
@@ -310,10 +340,10 @@ export function navigator(plan,start,mode){
   }
   function toggle(){
     if(e?.kind==='lift'||rider())return;
-    if(free)choose(goal.id);
-    else{free=true;message='';refresh();}
+    if(free)choose(goal.id,{surface,stairs,downBelt});
+    else{free=true;face(manualHeading);manualHeading=undefined;message='';refresh();}
   }
-  return {move,activate,choose,point,path,cars,toggle,get belt(){return belt;},get phase(){return phase();},get free(){return free;},get heading(){return heading;},
+  return {move,activate,choose,point,path,cars,toggle,turnBy,get belt(){return belt;},get phase(){return phase();},get free(){return free;},get heading(){return manualHeading??heading;},
     get action(){return action;},get goal(){return goal;},get step(){return e;},get at(){return at;},
     get gate(){return gate;},get arrived(){return arrived;},get travel(){return travel;},get message(){return message;},
     get paid(){

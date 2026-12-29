@@ -1,7 +1,120 @@
 import assert from 'node:assert/strict';
-import {stations,makePlan,lockerInfo,entrance} from '../js/metro-plan.js';
+import {stations,makePlan,lockerInfo,entrance,connection,routeJoin,hallAt} from '../js/metro-plan.js';
 import {navigator,stepFree,directions,beforeDescent} from '../js/metro-motion.js';
 import {approaches,outsideFooting} from '../js/metro-approach.js';
+
+// A held look is an absolute heading, not a second offset on top of the
+// guide. Turn through the seam twice and follow the same safe corridor.
+{
+  const plan=makePlan('R6'),nav=navigator(plan,'hall3','walk');
+  nav.choose('rest');
+  const start=nav.point(),angle=nav.heading;
+  nav.turnBy(Math.PI*.5);nav.move(.025,0,0);
+  assert(Math.abs(Math.cos(nav.heading-angle))<1e-6);
+  assert.deepEqual(nav.point(),start);
+  for(let i=0;i<55;i++)nav.move(.025,1,0);
+  const p=nav.point(),gap=q=>Math.hypot(q.x-start.x,q.z-start.z);
+  assert(gap(p)>4&&nav.goal.id==='rest');
+  for(let i=0;i<2;i++){
+    nav.turnBy(Math.PI);
+    const h=nav.heading;
+    for(let j=0;j<10;j++)nav.move(.025,0,0);
+    assert.equal(h,nav.heading);
+    const before=gap(nav.point());
+    nav.move(.025,1,0);
+    assert.equal(nav.goal.id,i?'rest':'hall3');
+    assert.equal(gap(nav.point())>before,!!i);
+    assert(Math.cos(h-nav.heading)>.99);
+  }
+  nav.toggle();nav.turnBy(-Math.PI);const h=nav.heading;
+  nav.move(.035,1,0);
+  assert.equal(h,nav.heading);
+  assert(gap(nav.point())<gap(p));
+}
+
+// Exercise actual moving actors, not just adjacency. For every ordered pair
+// walk in from the street, use the public gallery, stop outside B, re-enter B
+// and exit B again. Separately trace each surface branch in both directions.
+{
+  const expected={R13:['both','up','none','both'],R8:['both','none','up','both','none','up','up'],
+    R9:['both','both','up'],R7:['up','both','up','up'],R6:['both','up','up']};
+  const lifts={R13:['1','4'],R8:['2','4'],R9:['1'],R7:['3'],R6:['1']};
+  const pairs=new Set(),doors=new Set();
+  function travel(a,id,{surface=false,wheel=false,stairs=false,downBelt=false}={}){
+    const tag=[a.at.id,'→',id].join(' '),seen=new Set([a.at.id]),belts=new Set();
+    assert(a.choose(id,{surface,stairs,downBelt}),tag);
+    for(let k=0;k<16500&&!a.arrived;k++){
+      const before=a.point();
+      assert(!a.paid&&a.action?.kind!=='gate',tag+' fare barrier');
+      if(a.action)a.activate();
+      const ride=!!a.phase;
+      a.move(.035,ride?0:1,0);
+      const now=a.point(),step=a.step;
+      assert(Math.hypot(now.x-before.x,now.y-before.y,now.z-before.z)<.17,tag+' discontinuity');
+      if(step){
+        if(step.kind==='lift'){seen.add(step.a.id);seen.add(step.b.id);}
+        if(surface)assert.equal(step.kind,'street',tag);
+        else assert(!step.branch,tag+' outside shortcut');
+        if(wheel)assert(!step.steps&&step.kind!=='stair',tag);
+        if(a.phase)belts.add(step.motor||1);
+      }
+      if(a.at)seen.add(a.at.id);
+    }
+    assert.equal(a.at?.id,id,tag);
+    assert(!a.paid);
+    return {seen,belts};
+  }
+  for(const code of Object.keys(stations)){
+    const p=makePlan(code),ns=Object.keys(p.info);
+    assert.deepEqual(Object.values(p.info).map(info=>info.escalator),expected[code]);
+    assert.deepEqual(ns.filter(n=>p.lifts[n]),lifts[code]);
+    assert.equal(routeJoin(p,'99'),undefined);
+    for(const n of ns){
+      const begin='street'+n,base=hallAt(p,n),join=connection(p,routeJoin(p,n));
+      const approach=navigator(p,join,'walk');
+      travel(approach,begin,{surface:true});
+      const inward=travel(approach,base);
+      assert(inward.seen.has('out'+n));
+      assert.deepEqual([...inward.belts],['R7','R9'].includes(code)&&n==='2'?[-1]:[]);
+      const back=travel(approach,begin);
+      assert.equal(back.belts.has(1),p.info[n].escalator!=='none',code+'-'+n);
+      travel(approach,join,{surface:true});
+      doors.add(code+'-'+n);
+      for(const m of ns){
+        if(m===n)continue;
+        const a=navigator(p,begin,'walk'),end='street'+m;
+        const {seen}=travel(a,end);
+        assert(seen.has('out'+n)&&seen.has(base),code+' '+n+' approach');
+        assert(seen.has(hallAt(p,m))&&Array.from(seen).some(id=>id==='out'+m||id==='rideTop'),code+' '+m+' exit');
+        const standing=a.point();a.move(.035,0,0);assert.deepEqual(a.point(),standing);
+        travel(a,hallAt(p,m));travel(a,end);
+        travel(a,connection(p,routeJoin(p,m)),{surface:true});
+        pairs.add(code+'-'+n+'→'+m);
+      }
+      for(const mode of ['wheelchair','cane']){
+        const attachment=routeJoin(p,n,true);
+        if(!attachment)continue;
+        const actual=p.lifts[n]?n:p.accessibleJoin[n];
+        const start=connection(p,attachment,true),waiting=entrance(p,actual,true);
+        const rider=navigator(p,start,mode);
+        travel(rider,waiting,{surface:true,wheel:true});
+        const {seen}=travel(rider,'wc',{wheel:true});
+        assert(seen.has('cab'+actual+'d'),code+'-'+n+' must descend by lift '+actual);
+        travel(rider,waiting,{wheel:true});
+        travel(rider,start,{surface:true,wheel:true});
+      }
+    }
+    console.log(code,ns.length,'street approaches,',ns.length*(ns.length-1),'unpaid ordered pairs + reentry');
+  }
+  assert.equal(doors.size,21);assert.equal(pairs.size,78);
+  const r6=makePlan('R6'),w=navigator(r6,'street3','walk');
+  const inward=travel(w,'wc');
+  assert.deepEqual([...inward.seen],['street3','out3','base3','hall3','nw','pass','sw','corner','bend','rest','wc']);
+  assert(!travel(w,'street3',{stairs:true}).belts.size);
+  const first=navigator(r6,'street1','walk');
+  assert(travel(first,'base1',{downBelt:true}).belts.has(-1));
+  assert(travel(first,'street1').belts.has(1));
+}
 
 // Join the same route graph as an approaching pedestrian. Hold forward
 // on the street and on stairs, release immediately on the ascending belt.

@@ -8,6 +8,7 @@ import {r9World,b1 as parkB1,rise,landing,rightUp,stairCentre,gateX,gateS,toilet
 // All coordinates share the outdoor east/south frame. Never splice into GPX.
 import {metroStreets} from './metro-streets.js?v=metro27c';
 import {stationLockers,lockerSizes} from '../data/station-lockers.js';
+import {addSidewalks} from './metro-sidewalks.js?v=doors31';
 
 export const stations={R13:'凹子底',R8:'三多商圈',R9:'中央公園',R7:'獅甲',R6:'凱旋'};
 export const stationRoutes={'heart-5':['R13'],'central-52':['R8','R9'],'harbor-108':['R7','R6']};
@@ -17,10 +18,24 @@ const lockers={R13:stationLockers.aozihdi,R7:stationLockers.shihjia,
       ['5 號出口兩櫃組合計',{S1:10,S2:4,S3:2,S4:24,L3:12}],
       ['5、6 號出口間店內（依店家營業時間）',{S4:16,L3:8},true]]};
 export function entrance(plan,n,accessible){
-  return accessible&&plan.streetLift?.[n]||'street'+n;
+  return accessible&&(plan.streetLift?.[n]||plan.lifts[n]?.u.id)||'street'+n;
 }
 export function connection(plan,n,accessible){
   return accessible&&plan.liftJunctions?.[n]||plan.junctions?.[n]||'street'+n;
+}
+// Keys describe physical street attachments, independent of the entrance
+// used for the visit. Never substitute the first key for a missing portal.
+export function routeJoin(plan,n,wheel=false){
+  n=String(n);
+  if(!plan.info[n]||wheel&&!plan.lifts[n]&&!plan.accessibleJoin?.[n])return;
+  return plan.joins.includes(n)?n:plan.via?.[n];
+}
+export function hallAt(plan,n,wheel=false){
+  if(wheel){
+    const lift=plan.lifts[n]||plan.lifts[plan.accessibleJoin?.[n]];
+    return lift?.d.id;
+  }
+  return plan.code==='R9'&&n==='1'?'court':'base'+n;
 }
 export const floors=['地面','B1 穿堂','B2 月台'];
 export const level=y=>y>-3?0:y>-11?1:2;
@@ -161,7 +176,8 @@ export function makePlan(code){
     row(['turn4','wait4d'],4.2);
     stair(4,'base4');
     service('pass','store2',1325,-5329,1);service('north4','store3',1311,-5366,2);
-    street('street1',['r13LiftFront',1324.56,-5200],['r13LiftToe',1324.1,-5195],'wait1u');
+    // Stay west of the tree at 1324.7, -5200.4 in r13-west-verge.
+    street('street1',['r13LiftFront',1323.15,-5200],['r13LiftToe',1324.1,-5195],'wait1u');
     // Exit 4: the stairs open onto the park. Reach the east-facing
     // elevator by rounding the south side of the tent and the long bed.
     street('street4',['park4',1282.6,-5374],['corner4',1287,-5370],
@@ -281,8 +297,8 @@ export function makePlan(code){
     street('street3',q('parkFront',57.42,131),q('parkSide',57.42,112),'zebra16');
     for(const edge of edges.slice(-3))edge.width=1.45;
     for(const edge of edges)edge.length=Math.hypot(edge.a.x-edge.b.x,edge.a.y-edge.b.y,edge.a.z-edge.b.z);
-    return {code,name:stations[code],nodes,edges,lifts,targets,info,
-      joins:['1'],junctions:{1:'sidewalk'},anchors:{1:r7Sidewalk},accessibleJoin:{1:true},nearRadius:{1:8}};
+    return addSidewalks({code,name:stations[code],nodes,edges,lifts,targets,info,
+      joins:['1'],via:{2:'1',3:'1',4:'1'},junctions:{1:'sidewalk'},anchors:{1:r7Sidewalk},accessibleJoin:{1:'3'},nearRadius:{1:8}});
   }
 
   if(code==='R9'){
@@ -367,15 +383,15 @@ export function makePlan(code){
     // In step-free mode the accessible entrance replaces the *destination*,
     // not the physical stair head. Use the accessible park connection.
     for(const edge of edges)edge.length=Math.hypot(edge.a.x-edge.b.x,edge.a.y-edge.b.y,edge.a.z-edge.b.z);
-    return {code,name:stations[code],nodes,edges,lifts,targets,info,joins:['1'],
-      streetLift:{1:rampPath[4]},junctions:{1:plaza.at(-1)},liftJunctions:{1:rampPath.at(-1)}};
+    return addSidewalks({code,name:stations[code],nodes,edges,lifts,targets,info,joins:['1','2'],via:{3:'2'},accessibleJoin:{2:'1'},
+      streetLift:{1:rampPath[4]},junctions:{1:plaza.at(-1),2:rampPath.at(-1)},liftJunctions:{1:rampPath.at(-1)}});
   }
 
   for(const edge of edges)edge.length=Math.hypot(edge.a.x-edge.b.x,edge.a.y-edge.b.y,edge.a.z-edge.b.z);
-  const access=code==='R6'?{joins:['1','3'],accessibleJoin:{3:true}}
-    :code==='R8'?{joins:['2','7'],junctions:{2:'front2'}}
-    :{joins:['4','1'],junctions:{4:'fore4'}};
-  return {...access,code,name:stations[code],nodes,edges,lifts,targets,info};
+  const access=code==='R6'?{joins:['1','3'],via:{2:'1'},accessibleJoin:{3:'1'}}
+    :code==='R8'?{joins:['1','2','7'],via:{3:'2',4:'2',5:'7',6:'7'},accessibleJoin:{1:'2',7:'2'},junctions:{1:'westKerb',2:'front2'}}
+    :{joins:['4','1'],via:{2:'4',3:'4'},junctions:{4:'fore4'}};
+  return addSidewalks({...access,code,name:stations[code],nodes,edges,lifts,targets,info});
 }
 
 // R6-1 lies on the optional station walk, not on the recorded turn at R6-3.

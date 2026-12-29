@@ -1,4 +1,4 @@
-import {reminderState} from './service-paths.js?v=concourse27e';
+import {reminderState} from './service-paths.js?v=doors31';
 import {stationExitById} from '../data/station-exits.js';
 import {mapsUrl,openingHours} from './recommendations.js';
 
@@ -142,7 +142,8 @@ export function serviceOverlay({places,stage,dialog,visit,focusStage,guide,stati
     card.dataset.station=station?.code||'';
     go.textContent=station?'查看站內服務':'帶我過去';
     back.hidden=!atDoor;skip.hidden=go.hidden=atDoor;
-    enter.hidden=!atDoor||!['R6','R7','O1'].includes(gate?.station)||['bike','wheelchair'].includes(mode);
+    enter.hidden=!atDoor||!['R6','R7','O1'].includes(gate?.station)||mode==='bike'||
+      (mode==='wheelchair'&&!(gate?.station==='R6'&&gate.exitId==='R6-1'));
     enter.textContent=gate?.station==='O1'?'進站找置物櫃':gate?.station==='R6'?'進站找廁所':'進站找服務';
     card.hidden=false;
   }
