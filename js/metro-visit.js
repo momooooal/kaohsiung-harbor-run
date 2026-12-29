@@ -154,7 +154,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
       if(!walk.choose(id,options)){legs=[];break;}
     }
   }
-  function guide(id,options={}){
+  function guide(id,options={},keepInput=false){
     if(!walk)return;
     const enRoute=legs.length&&walk.goal?.id===entrance(plan,door,stepFree(modeOf()));
     tip=null;legs=[];returning=id==='run';
@@ -180,6 +180,9 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     if(walk.choose(...first)){target.value=id;advance();}
     else{legs=[];returning=false;target.value=walk.goal?.id||'';}
     el('metro-free').textContent=walk.free?'繼續引導':'自由走動';
+    // A held forward control can enter the doorway during render. Focusing
+    // or scrolling here would release the active key / pointer capture.
+    if(keepInput)return;
     focus();redraw();
     // Keep the destination, the lift control and the direction pad together
     // when returning from the phone's native select sheet.
@@ -444,7 +447,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     elapsed+=dt;let delta=0;
     if(!walk.free&&walk.arrived&&!returning&&streetDoor(walk.at)&&input>0&&previousInput<=0){
       const outward=Math.PI-plan.info[door].bearing*Math.PI/180;
-      if(Math.cos(walk.heading-outward)<-.4)guide(hallAt(plan,door,stepFree(mode)));
+      if(Math.cos(walk.heading-outward)<-.4)guide(hallAt(plan,door,stepFree(mode)),{},true);
       else{walk.toggle();el('metro-free').textContent='繼續引導';}
     }
     previousInput=input;
@@ -452,7 +455,18 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
       const h=Math.min(.035,dt),priorGoal=walk.goal;
       delta+=walk.move(h,input,turn,dragging);dt-=h;
       if(priorGoal!==walk.goal){
-        legs=[];returning=false;target.value=walk.goal.id;
+        // A turn can retrace a private approach leg. Only the actual run
+        // join can resume the run. Keep an intermediate outdoor starting
+        // point on the path and continue over the remaining pavement.
+        const goal=walk.goal;
+        legs=[];returning=false;
+        if(goal.id===route.join||goal.id===rejoining?.join||
+           goal.type==='street'&&![...target.options].some(o=>o.value===goal.id)){
+          if(goal.id===route.join)rejoining=null;
+          returnTarget=rejoining?.join||route.join;
+          returning=true;target.value='run';
+          if(goal.id!==returnTarget)legs.push([returnTarget,{surface:true}]);
+        }else target.value=goal.id;
       }
       if(!walk.free)advance();
     }

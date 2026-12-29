@@ -578,7 +578,7 @@ export function mountPreview(data,route,sectionId){
   }
   function enterStation(id){
     if(!station||station.active||mode==='bike')return false;
-    if(id==='hamasen'&&trip?.docked){startO1(distance-joinOne<total-distance?'run1':'run2',true);return true;}
+    if(id==='hamasen'&&trip?.docked){startO1(distance-joinOne<total-distance?'run1':'run2',true,'locker');return true;}
     if(id==='shihjia'&&visit?.id===id&&distance>=total-.02&&mode!=='wheelchair'){
       endWalk();startR7(true);return true;
     }
@@ -782,10 +782,19 @@ export function mountPreview(data,route,sectionId){
   }
   function relocate(d,bearing){
     steering.reset();distance=d;facingSign=recorded&&d>=total-.01?-1:1;offset=yaw=look=pitch=0;lastHeading=null;keys.clear();dirty=true;
-    if(bearing!=null){
-      const t=poseAt(d,0).tangent,angle=Math.PI-Number(bearing)*Math.PI/180-Math.atan2(t.x,t.z)-(facingSign<0?Math.PI:0);
-      steering.drag(Math.atan2(t.x,t.z)+(facingSign<0?Math.PI:0),angle,Math.atan2(t.x,t.z));
+    if(bearing!=null||facingSign<0){
+      const t=poseAt(d,0).tangent;
+      orientStreet(bearing!=null?Math.PI-Number(bearing)*Math.PI/180:Math.atan2(t.x,t.z)+Math.PI,t);
     }
+  }
+  // At a recorded finish and on rejoining the street, start with the
+  // same heading for the rendered body, free travel and guided forward.
+  function orientStreet(heading,t){
+    const base=Math.atan2(t.x,t.z);
+    steering.reset();steering.drag(heading,0,base);
+    if(el('preview-travel').selectedIndex===1){
+      yaw=base-heading;facingSign=1;
+    }else facingSign=steering.sign;
   }
   function depart(id){
     const visit=byId.get(id);
@@ -836,11 +845,9 @@ export function mountPreview(data,route,sectionId){
       const held=[...keys],sight=pitch;
       restoreStreet();distance=n===1?joinOne:total;offset=yaw=look=0;pitch=sight;
       lastHeading=heading;phase=gait;
-      const t=poseAt(distance,0).tangent;
-      steering.reset();steering.drag(heading,0,Math.atan2(t.x,t.z));
-      facingSign=steering.sign;
-      for(const k of held)keys.add(k);
+      orientStreet(heading,poseAt(distance,0).tangent);
       destination.value=n===1?'':'hamasen';focusStage();
+      for(const k of held)keys.add(k);
     };
     hamasen=o1.hamasenVisit({scene,arrows,stage,mini,status:el('preview-position'),access:el('preview-access'),
       focus:()=>{pause(false);focusStage();},finish:resume,obstruction,
@@ -851,9 +858,9 @@ export function mountPreview(data,route,sectionId){
         updateSun(p);
       }
     });
-    startO1=(start,fromStreet=false)=>{
+    startO1=(start,fromStreet=false,service=null)=>{
       const stepFree=mode==='wheelchair'||mode==='cane';
-      const options={mode};
+      const held=fromStreet?[...keys]:[],options={mode};
       if(fromStreet){
         if(hamasen.active||metro?.active||visit)return;
         clearTrip();
@@ -861,8 +868,8 @@ export function mountPreview(data,route,sectionId){
         // path back to the western lift, never a chord across the block.
         if(stepFree&&start==='run2'){
           el('preview-access').textContent='2 號口沒有地面電梯，按 ↑ 沿臨海路回到 1 號口搭電梯。';
-          leadIn={at:joinOne,dir:-1,enter:()=>startO1('run1',true)};
-          steering.reset();yaw=0;focusStage();return;
+          leadIn={at:joinOne,dir:-1,enter:()=>startO1('run1',true,service)};
+          steering.reset();yaw=0;focusStage();for(const k of held)keys.add(k);return;
         }
         const at=start==='run1'?joinOne:total;
         const foot=poseAt(distance,offset).p;
@@ -875,7 +882,7 @@ export function mountPreview(data,route,sectionId){
           const q=poseAt(lengths[i+(b>a?1:0)],0).p;
           options.approach.push(q.setY(q.y+h));
         }
-        options.goal=start==='run1'?'hall1':'hall2';
+        options.goal=(service==='locker'?'locker':'hall')+start.at(-1);
       }else{
         // Only a requested location preview can select a different start.
         restoreStreet();useSpur(false);
@@ -888,6 +895,7 @@ export function mountPreview(data,route,sectionId){
       for(const mesh of chunks.values())mesh.visible=false;
       streetView={look,pitch,paused:false};services.setVisiting(true);arrows.hide();
       nearO1.hidden=true;hamasen.begin(start,options);paused=false;dirty=true;focusStage();
+      for(const k of held)keys.add(k);
       if(!fromStreet)stage.parentElement.scrollIntoView({block:'center',behavior:'instant'});
     };
     starts.onchange=()=>{if(starts.value){el('service-visit').close();startO1(starts.value);}starts.value='';};
@@ -1305,7 +1313,7 @@ export function mountPreview(data,route,sectionId){
   if(!nearbyScene){
     try{
       const {connection,stationReturn,routeJoin}=await import('./metro-plan.js?v=doors31');
-      const {metroController}=await import('./metro-visit.js?v=doors31');
+      const {metroController}=await import('./metro-visit.js?v=hold31');
       if(!active)return;
       // Measure proximity on this traversal of the recorded route, not
       // across a road. A detour walks back over the same GPX bends and

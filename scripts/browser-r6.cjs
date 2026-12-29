@@ -137,6 +137,21 @@ async function run(page){
   await reach('street3');
   assert(!(await frames(stepStart)).some(f=>f.ridePhase));
   await pass('Forward, reverse and free exploration near 3, walk in and return by fixed stair');
+  // Exit, turn towards the mouth and hold W. Auto-guidance must not
+  // drop the held key when focus moves from outdoors to the concourse.
+  await stage.evaluate(el=>el.scrollIntoView({block:'center'}));
+  const outside=await state(),rect=await stage.boundingBox();
+  const cx=rect.x+rect.width/2,cy=rect.y+rect.height*.63;
+  await page.mouse.move(cx-262,cy);await page.mouse.down();
+  await page.mouse.move(cx+262,cy,{steps:6});await page.mouse.up();
+  await page.waitForFunction(h=>Math.cos(Number(document.querySelector('#preview-position').dataset.metroHeading)-h)<-.97,
+    Number(outside.metroHeading),{timeout:15000});
+  await stage.focus();await page.keyboard.down('w');
+  try{
+    await page.waitForFunction(()=>document.querySelector('#preview-position').dataset.metroAt==='base3',null,{timeout:45000});
+  }finally{await page.keyboard.up('w');}
+  await pass('Street 3 turn and held reentry without pressing W again');
+  await act.click();await ride();
   await rejoin();await loc('#preview-travel').selectOption({index:0});
 
   await mainStop('walk');
