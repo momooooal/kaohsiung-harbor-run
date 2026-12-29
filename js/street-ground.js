@@ -1,3 +1,4 @@
+import {ferryFinishGround} from './harbor-ferry-finish.js?v=h39e';
 import {quayLinkGround} from './harbor-quay-link.js?v=h39d';
 import {starEdgeGround} from './harbor-star-edge.js?v=h39c';
 import {bayStreetsGround} from './harbor-bay-streets.js?v=h39b';
@@ -28,7 +29,7 @@ import {trackside,isWhaleWalk} from './whale-trackside.js';
 import {whaleReserveGround,whaleWalkVerge} from './whale-light-rail.js';
 import {whaleParkingGround} from './whale-parking-landing.js';
 import {musicApron,dayiApron} from './music-quay.js?v=quay21';
-import {fishGround} from './fishing-port.js?v=xinbin';
+import {fishGround} from './fishing-port.js?v=h39e';
 import {starGround,starRoad} from './star-promenade.js?v=quays27';
 import {libraryTurnGround} from './library-turn.js';
 import {northPaving} from './xinguang-north.js';
@@ -47,7 +48,7 @@ import {exhibitionGround} from './exhibition-edge.js?v=curb25';
 import {westTramGround} from './west-tram.js?v=curb25';
 import {greenwayGround,greenwayWalk} from './chenggong-greenway.js?v=west31b';
 import {hamasenWalk} from './hamasen-apron.js';
-import {shorePaving} from './binhai-shore.js';
+import {shorePaving} from './binhai-shore.js?v=h39e';
 import {binhaiEastGround} from './binhai-east-frontage.js';
 import {groundRoads} from './road-ownership.js';
 import {bridgeCrossingType,drawBridgeCycleStrip,bridgeLandingPaving} from './kaohsiung-bridge-crossings.js';
@@ -143,7 +144,7 @@ export function streetGround(parent,points,harbor=false,central=false){
   if(near.has(key(-700,-990)))warehouseWalk(quad,finish);
   if(near.has(key(-960,-1120)))promenadeGround(quad,finish);
   if(near.has(key(-1256,-946)))portGround(quad,finish,strip);
-  if(near.has(key(-1855,-1004)))fishGround(quad,finish);
+  if(near.has(key(-1855,-1004)))fishGround(quad,finish,harbor);
   if(near.has(key(704,-166))||near.has(key(332,-212))){
     finish('haibianBrick','concrete_pavement_02.jpg',0xf0d2bd);
     materials.get('haibianBrick').onBeforeCompile=shader=>{
@@ -674,6 +675,7 @@ export function streetGround(parent,points,harbor=false,central=false){
   siwei?.finish(quad);
   if(harbor){
     southGround({strip});
+    ferryFinishGround({quad,strip});
     quayLinkGround({quad,strip});
     starEdgeGround({quad,strip});
     bayStreetsGround({quad,strip});

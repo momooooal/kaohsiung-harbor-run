@@ -1,12 +1,12 @@
 // East to west. P3860-4003. June 2026 reaches the coloured houses;
 // August 2024 shows the bend, the old warehouse and paving change.
 // The intermediate shared lane bends away from the straight quay line.
-function portLane(s,n){
+export function portLane(s,n){
   const z=s<46?-1032.1+.146*s:s<90?-1025.38+(s-46)*.15:-1018.78+.108*(s-90);
   return [-1634-s,z+n];
 }
 
-export function fishGround(quad,finish){
+export function fishGround(quad,finish,recordedRun=false){
   finish('fishPaving','concrete_pavement_02.jpg',0xc3b9a7);
   finish('fishBand','concrete_pavement_02.jpg',0xad6661);
   const span=(a,b,l,r,type,y=.083)=>quad(portLane(a,l),portLane(a,r),portLane(b,l),portLane(b,r),y,type);
@@ -21,8 +21,11 @@ export function fishGround(quad,finish){
   span(164,369,-4.6,3.77,'fishPaving');
   span(164,369,3.77,5.05,'slabs');
   span(164,369,3.4,3.77,'fishBand',.085);
-  span(164,369,-1.44,-1.21,'fishBand',.085);
-  for(let s=166;s<369;s+=5.86)span(s,s+.32,-1.43,3.47,'fishBand',.086);
+  // The old dark grid extended all the way into the much narrower
+  // strip off No. 44. Stop it at the step in the building line.
+  const end=recordedRun?239:369;
+  span(164,end,-1.44,-1.21,'fishBand',.085);
+  for(let s=166;s<end;s+=5.86)span(s,s+.32,-1.43,3.47,'fishBand',.086);
   // Public apron, grass-grid bays and short zebra outside the coloured houses.
   quad([-2030,-1026],[-2003,-1026],[-2026,-940],[-2000,-940],.082,'slabs');
   const grid=(x,z)=>[x+.046*(z+990),z];

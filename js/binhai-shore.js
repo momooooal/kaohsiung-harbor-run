@@ -21,8 +21,9 @@ export function shorePaving(quad,strip){
   strip([[-2036.12,-1149],[-2037.07,-1181]],1.18,'road',.079);
   strip([[-2041.87,-1176],[-2042.88,-1198]],2,'road',.074);
   for(const [x,z] of pitSites){
-    rect(x,z,1.25,1.37,.102,'slabs');
-    rect(x,z,1.03,1.15,.109,'grass');
+    const w=z>=-1250?.93:1.25;
+    rect(x,z,w,1.37,.102,'slabs');
+    rect(x,z,w-.22,1.15,.109,'grass');
   }
   // The OSM single centre strip does not fill the turning lane.
   // Complete the asphalt up to the two kerbs, below all crossing paint.
@@ -171,7 +172,19 @@ export function shoreFrontage({nearby,key,panel,beam,P,tree,slab}){
     // Slender trees and guards sit against the waterfront, not in
     // the boarding strip behind the red shelter and dock row.
     for(const [x,z] of pitSites){
-      tree(x,z,z< -1300?.83:1.15,z< -1300?.8:1.14);
+      // The tree-photo trunk pivots past the edge of the narrow Gubo
+      // sidewalk when the runner turns. Lock wood to its surveyed pit
+      // and let only the crown face the camera, in either direction.
+      if(z>=-1250){
+        const p=[x,z];
+        post(p,.104,2.56,.151,0x735946);
+        for(const k of [-1,1]){
+          const branch=[x+.17,z+k*.69];
+          rail(p,branch,1.94,3.31,.09,0x725c4d);
+          rail(branch,[x+.22,z+k*1.41],3.31,3.92,.061,0x78604a);
+        }
+        tree(x,z,1.15,1.14,2.78,.5,true);
+      }else tree(x,z,z< -1300?.83:1.15,z< -1300?.8:1.14);
       if(z< -1300)for(const dx of [-.46,.46])rail([x+dx,z],[x+dx*.38,z],.12,1.51,.041,0x735845);
     }
   }

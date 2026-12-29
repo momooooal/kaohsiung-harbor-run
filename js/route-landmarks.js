@@ -1,3 +1,4 @@
+import {ferryFinishObjects} from './harbor-ferry-finish.js?v=h39e';
 import {quayLinkObjects} from './harbor-quay-link.js?v=h39d';
 import {starEdgeObjects} from './harbor-star-edge.js?v=h39c';
 import {bayStreetsObjects} from './harbor-bay-streets.js?v=h39b';
@@ -31,8 +32,8 @@ import {exhibitionEdge,officeKey} from './exhibition-edge.js?v=curb25';
 import {westTramObjects,c7Canopies} from './west-tram.js?v=curb25';
 import {greenwayObjects,westSignal} from './chenggong-greenway.js?v=west31b';
 import {hamasenFrontage,linhaiSignal} from './hamasen-apron.js';
-import {shoreFrontage} from './binhai-shore.js';
-import {fishFront} from './fishing-port.js?v=xinbin';
+import {shoreFrontage} from './binhai-shore.js?v=h39e';
+import {fishFront} from './fishing-port.js?v=h39e';
 import {portFront} from './kw2.js?v=quays27';
 import {promenadeFront} from './dayong-walk.js';
 import {pierWarehouses} from './pier-two.js';
@@ -290,6 +291,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     if(harbor){
       const kit={nearby,key,group,panel,beam,P,tree,slab};
       southDetails(kit);
+      ferryFinishObjects(kit);
       quayLinkObjects(kit);
       starEdgeObjects(kit);
       bayStreetsObjects(kit);
