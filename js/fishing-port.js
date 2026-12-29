@@ -1,5 +1,5 @@
-// East to west. P3860-4003. June 2026 reaches the coloured houses;
-// August 2024 shows the bend, the old warehouse and paving change.
+// East to west. P3860–4003. June 2026 reaches the coloured houses.
+// November 2025 shows the two aisles and south turn from opposite sides.
 // The intermediate shared lane bends away from the straight quay line.
 export function portLane(s,n){
   const z=s<46?-1032.1+.146*s:s<90?-1025.38+(s-46)*.15:-1018.78+.108*(s-90);
@@ -27,7 +27,8 @@ export function fishGround(quad,finish,recordedRun=false){
   span(164,end,-1.44,-1.21,'fishBand',.085);
   for(let s=166;s<end;s+=5.86)span(s,s+.32,-1.43,3.47,'fishBand',.086);
   // Public apron, grass-grid bays and short zebra outside the coloured houses.
-  quad([-2030,-1026],[-2003,-1026],[-2026,-940],[-2000,-940],.082,'slabs');
+  finish('marketCement','concrete_pavement_02.jpg',0xf5f8fa);
+  quad([-2030,-1026],[-2003,-1026],[-2026,-940],[-2000,-940],.082,'marketCement');
   const grid=(x,z)=>[x+.046*(z+990),z];
   const paint=(a,b,l,r,h,t)=>quad(grid(a,l),grid(a,r),grid(b,l),grid(b,r),h,t);
   for(const [a,b] of [[-1021,-990],[-986,-959]]){
@@ -41,7 +42,7 @@ export function fishGround(quad,finish,recordedRun=false){
   for(let x=-2024.7;x<-2020;x+=1.08)paint(x,x+.51,-989.35,-987.06,.09,'line');
   paint(-2014.82,-2014.42,-986,-959,.088,'grass');
   for(const [a,b] of [[-1042,-989.5],[-986.9,-953.5]]){
-    paint(-2025.47,-2020,a,b,.084,'road');
+    paint(-2025.47,-2020,a,b,.084,'marketCement');
     paint(-2027.34,-2025.46,a,b,.085,'slabs');
     paint(-2025.57,-2025.45,a,b,.09,'line');
     paint(-2027.18,-2026.94,a,b,.09,'road');
@@ -106,7 +107,7 @@ export function fishFront({panel,beam,P,tree,slab}){
       for(let a=1.1;a<3.6;a+=.67)wall(s+a,s+a+.05,-2.44,y,1.95,.04,iron);
     }
   }
-  const hues=[0xca7279,0x75aeaa,0xe99883,0xc77e59,0xdca353,0x6378ac,0xd5be70,0xbc5364,0x7e9ebb,0xd5979d,0x757ec1,0x629ea2,0xde877d,0xcc734f,0xa368a9,0xba477a,0x5babc4];
+  const hues=[0xca7279,0x75aeaa,0xe99883,0xc77e59,0xdca353,0x6378ac,0xd5be70,0xbc5364,0x7e9ebb,0xd5979d,0x757ec1,0x629ea2,0xde877d,0xcc734f,0xa368a9,0x45b2c1,0xd65589];
   let a=239;
   for(const [i,width] of [6,9,7.5,6.5,6,7,9,8,9,8,6,8,9,8,7,6,7].entries()){
     const b=a+width,c=hues[i],height=[8.6,11.15,7.8,10.3,8.9][i%5];
@@ -121,8 +122,8 @@ export function fishFront({panel,beam,P,tree,slab}){
       for(let u=a+.86;u<b-.77;u+=.55)wall(u,u+.042,-1.13,y,1.98,.066,white);
       if(i%3===0)wall(a+.61,b-.62,-.94,y-.16,.07,.07,white);
     }
-    if([1,7,11,14,15].includes(i)){
-      for(let j=0;j<15;j++)wall(a+width*j/15,a+width*(j+1)/15,-.66,3.32,.23,1.9,j%2?white:c);
+    if([1,7,11,14,15,16].includes(i)){
+      for(let j=0;j<15;j++)wall(a+width*j/15,a+width*(j+1)/15,-.66,3.32,.23,1.9,j%2?white:i>=15?0xd5b88b:c);
     }
     a=b;
   }
@@ -140,13 +141,15 @@ export function fishFront({panel,beam,P,tree,slab}){
   // return outside the parking rows and clear of the shop frontage.
   const bay=(s,n)=>[-2027.1-.045*s+n,-942.1-s];
   const strip=(a,b,n,y,h,d,c)=>panel(bay(a,n),bay(b,n),y,h,d,c);
-  strip(0,99,.65,4.8,9.54,1.39,0xa2a398);
+  // The rolled roof is the visible upper face. Stop the backing at
+  // the eave so the wall does not intersect it as a second parapet.
+  strip(0,99,.65,2.89,5.74,1.39,0xa2a398);
   for(let i=0;i<22;i++){
     const s=i*4.49;
     strip(s,s+4.52,1.51,2.78,5.35,.35,[0x465757,0x576461,0x44555a,0x3f4548][i%4]);
     for(const x of [s,s+1.49,s+2.98])strip(x,x+.09,1.73,2.78,5.35,.086,0x222e32);
     for(const y of [.33,2.54,4.33,5.24])strip(s,s+4.52,1.73,y,.085,.09,0x293437);
-    if(i>=14){
+    if(i>=14&&i!==21){
       strip(s,s+4.48,1.8,2.68,5.18,.13,0x414647);
       for(let j=0;j<13;j++)strip(s+j*.341,s+j*.341+.055,1.92,2.75,5.19,.13,0x242c2f);
       if(i%2===0){
@@ -154,6 +157,19 @@ export function fishFront({panel,beam,P,tree,slab}){
         strip(s+.73,s+3.82,2.1,1.95,2.41,.055,i===18?0x66889b:0xc5b789);
         for(let j=0;j<4;j++)strip(s+1.08,s+3.31-j*.35,2.15,2.72-j*.17,.066,.022,white);
       }
+    }else if(i===8||i===21){
+      // Timber doors with round lights at the alley and next to the brick arch.
+      for(let j=0;j<4;j++){
+        const mid=s+.56+1.12*j;
+        strip(mid-.54,mid+.54,1.85,1.79,3.43,.18,i===21?0x715141:j%2?0x916340:0xab7851);
+        for(let k=-2;k<=2;k++)strip(mid+k*.19,mid+k*.19+.008,1.941,1.8,3.35,.009,0x745039);
+        for(const [l,r,d,col] of [[1.94,1.98,.32,0x292e2e],[1.98,2,.255,0x42565a]]){
+          beam(P(bay(mid,l),2.05),P(bay(mid,r),2.05),d,col);
+        }
+        const grip=bay(mid+(j%2?-.39:.39),2.01);
+        beam(P(grip,.95),P(grip,1.43),.026,iron);
+      }
+      strip(s,s+4.49,1.87,3.55,.13,.29,iron);
     }else{
       for(const y of [.85,1.04,1.53])strip(s+.09,s+4.42,1.81,y,.055,.017,0xc7d1ca);
       for(let j=0;j<15;j++)strip(s+.16+j*.286,s+.3+j*.286,1.813,1.29,.126,.02,0xd6ddd3);
@@ -163,7 +179,11 @@ export function fishFront({panel,beam,P,tree,slab}){
   for(let i=0;i<9;i++){
     const x=j=>2.88-6.1*j/9,y=j=>5.78+4.27*Math.sin(j*.16);
     const a=bay(0,x(i)),b=bay(99,x(i)),c=bay(99,x(i+1)),d=bay(0,x(i+1));
-    slab([a,b,c,d,a],y(i),0xaaaead,p=>p===c||p===d?y(i+1)-y(i):0);
+    slab([a,b,c,d,a],y(i),i<3?0xa7a9a6:0x959d9d,p=>p===c||p===d?y(i+1)-y(i):0);
+    for(let j=0;j<=22;j++){
+      const s=j*4.49;
+      beam(P(bay(s,x(i)),y(i)+.026),P(bay(s,x(i+1)),y(i+1)+.026),.055,0xd3d4c9);
+    }
   }
   for(const s of [17,36,72,84]){
     const light=bay(s,17.59);
@@ -177,11 +197,21 @@ export function fishFront({panel,beam,P,tree,slab}){
   beam(P(crossing,4.86),P(crossing,5.04),.42,white);
   // The docking stands are beside the port, east of the walking strip.
   // No assumption that any of the bikes visible in the panorama will be here.
-  for(let z=-982;z< -965;z+=.96){
-    const p=[-2002.6,z];
-    beam(P(p,.1),P(p,.96),.088,grey);
-    panel([-2002.66,z],[-2002.3,z],.97,.2,.24,iron);
-    panel([-2002.66,z],[-2002.3,z],.87,.087,.26,0xd89739);
+  for(let i=0;i<17;i++){
+    const z=-982.46+i*1.12,x=-2002.69+.046*(z+990),p=[x,z];
+    beam(P(p,.09),P(p,.82),.084,white);
+    beam(P(p,.16),P(p,.24),.089,0xf6ad31);
+    beam(P(p,.82),P([x-.09,z],.96),.091,white);
+    panel([x-.32,z],[x-.08,z],.96,.18,.21,white);
+    panel([x-.35,z],[x-.23,z],.96,.12,.216,iron);
+    panel([x-.34,z],[x-.1,z],.862,.042,.218,0xe1ad39);
+  }
+  // Short hoops either side of the port approach. Keep the zebra open.
+  for(const z of [-990.86,-986.29]){
+    const pt=(offset,y)=>P([-2002.53,z+offset],y);
+    for(const side of [-.54,.54])beam(pt(side,.1),pt(side,.7),.044,grey);
+    beam(pt(-.54,.7),pt(.54,.7),.044,grey);
+    for(const side of [-.32,.32])beam(pt(side-.077,.7),pt(side+.077,.7),.047,0xd84635);
   }
   for(let z=-979;z< -938;z+=4.2){
     const p=[-1999.9,z];

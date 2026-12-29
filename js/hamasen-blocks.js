@@ -158,7 +158,7 @@ export function hamasenBlocks(kit){
   }
 
   if(visible([-2020,-990])){
-    for(const [a,ids,rev] of [[-1021,[0,2,3,6,9],[1,4,6,7,10]],[-986,[0,1,4,5,8],[1,2,5,7]]]){
+    for(const [a,ids,rev] of [[-1021,[2,6],[4,7]],[-986,[2],[4]]]){
       for(const i of ids)car((x,z)=>parking(-2017.32+x,a+1.39+i*2.78+z),i,.09);
       for(const i of rev)car((x,z)=>parking(-2011.65-x,a+1.39+i*2.78-z),10+i,.09);
     }
@@ -173,10 +173,19 @@ export function hamasenBlocks(kit){
       if(i%4===1)post(bay(s+.3,1.98),.25,5.33,.071,steel);
       if(i%3===1)for(let k=0;k<6;k++)east(s+.44,s+1.68,1.87,3.8+.118*k,.073,.14,steel);
     }
-    const p=arm(-2015,-957,1,-.11);
-    wall(p)(0,4.36,0,.77,1.42,.31,brick);
-    plaque(p(2.18,.16),p(2.18,1),.84,4.21,.79,'新濱町海洋廚房','#a45941','#ffefd6');
-    for(let i=0;i<7;i++)tree(...p(i*.7,-.58),.21,.84,.1,.59,true);
+    // The lettering faces north from the planted apron beyond the bend.
+    const p=arm(-2019.42,-943.04,1,-.09);
+    wall(p)(0,4.36,0,.77,1.36,.31,0xad4834);
+    plaque(p(2.18,-.17),p(2.18,-1),.84,4.17,.79,'新濱町海洋廚房','#ad4834','#ffefd6');
+    for(const [u,v,w] of [[-.44,.08,.47],[1,-.67,.42],[3.25,-.94,.71],
+      [4.95,-.88,.83],[6.09,-1.34,.53],[8.34,.36,.64],[10.2,1.44,.75]]){
+      const o=p(u,v);
+      post(o,.095,.13+w*.17,w*.69,0xb3997c);
+      for(let j=0;j<9;j++){
+        const a=j*2.4,d=(.27+j*.064)*w;
+        rod(o,p(u+d*Math.cos(a),v+d*Math.sin(a)),.15,.2+1.13*w-d*.66,.055*w,j%2?0x74864b:0x4e7155);
+      }
+    }
     // Reveal the depth of the brick lintel above the lit arcade.
     for(const y of [4.25,8.28,9.12])wall(pier)(58.88,69.32,24.27,y,.14,.29,0xc3845f);
     for(let i=0;i<7;i++)wall(pier)(59.03+i*1.65,59.16+i*1.65,24.27,6.3,4,.19,brick);
@@ -422,27 +431,85 @@ export function hamasenBlocks(kit){
         f(6.94,27.06,r-.63*d,y+1.28,.22,1.29,trim);
       }
       for(let s=7;s<28;s+=4)f(s-.1,s+.1,r-.45*d,6.51,12.98,.54,pale);
-      for(const s of [7,26.92])panel(at(s,r),at(s,r+6*d),6.54,13.03,.22,0xb9a793);
+      panel(at(7,r),at(7,r+6*d),6.54,13.03,.22,0xb9a793);
       f(7,27,r+3*d,13.11,.24,6.36,trim);
-      for(let s=3;s<=29;s+=3.2){
-        const p=at(s,d*3.73),q=at(s,d*2.38);
-        rod(p,q,.58,5.31,.025,trim);
-      }
-      for(const s of [4.1,10.5,16.9,23.3]){
-        f(s-1.14,s+1.14,3.81*d,.36,.51,.91,0xa79d8b);
-        f(s-1.28,s+1.28,3.53*d,.66,.13,1.05,0xc9bb9f);
-      }
       for(let t=9.1;t<26;t+=4){
         for(let j=0;j<6;j++)post(at(t+j*.4,6.97*d),7.24,9.29,.031,iron);
         f(t-.13,t+2.16,6.97*d,7.27,.097,.38,iron);
       }
     }
+    // Look west from Linhai 2nd Rd. Retain the two side walls and
+    // close their street ends with the distinct shop fronts.
+    // r grows towards the lane by the barber, away from Dengshan St.
+    const jamb=(r,t,h,col)=>{
+      const a=Math.min(r,t),b=Math.max(r,t),w=b-a;
+      across(a,b,26.72,(h+3)/2,h-3,.6,col);
+      f(12,26.96,t,h/2,h,.28,col);
+      f(12,26.96,(a+b)/2,h-.07,.15,w,col);
+      across(a+.045,b-.045,26.01,1.51,2.96,.14,0x30414a);
+      for(const v of [a+.18,(a+b)/2,b-.18])across(v-.114,v+.114,27.28,1.52,3.04,.41,col);
+      across(a,b,27.03,2.99,.22,1.47,trim);
+      for(let i=0;i<Math.floor((h-3)/3.04);i++){
+        const y=4.92+i*3.04;
+        for(const [l,u] of w>6?[[a+.41,a+w*.46],[a+w*.54,b-.41]]:[[a+.42,b-.43]]){
+          across(l,u,27.065,y,1.69,.12,r<0?0x57727b:0x50728b);
+          for(let j=1;j<4;j++){
+            const x=l+(u-l)*j/4;
+            across(x-.028,x+.028,27.15,y,1.68,.072,trim);
+          }
+          across(l-.1,u+.1,27.12,y-1,.12,.4,trim);
+          if(r===4.1||r===-8.98){
+            across(l,u,27.44,y-.46,.083,.08,pale);
+            for(let n=l;n<u;n+=.29)rod(at(27.44,n),at(27.44,n),y-.9,y-.45,.024,pale);
+          }
+        }
+      }
+    };
+    jamb(4.1,8.91,13.1,0xc1c2c5);
+    jamb(8.91,17.82,13.1,0xbc9682);
+    jamb(-4.21,-8.98,12.93,0x484952);
+    jamb(-8.98,-16.85,10.06,0xc9a591);
+    jamb(-16.85,-23.1,12.74,0xb4a999);
+    for(const r of [4.1,-4.21,8.91,-8.98])f(14,26.91,r,6.51,12.96,.17,r>0?0xbabdc0:0x68645f);
+    for(const v of [9.31,13.18,17.4])across(v-.26,v+.26,27.33,1.6,3.19,.85,0x49403c);
+    for(let i=0;i<7;i++)across(8.93,17.8,27.055,3.98+1.47*i,.19,.08,0xac7460);
+    across(8.91,17.82,27.66,3.16,.92,.29,0xc64c39);
+    across(8.91,17.82,27.85,3.62,.11,.09,0xa3be57);
+    plaque(at(27.829,13.36),at(29,13.36),3.16,4.13,.83,'捷特快剪','#bf4a38','#fffbdd');
+    // North shop and the vertical university sign beside the sails.
+    across(-8.94,-4.4,27.81,3.02,.24,1.06,0x23558a);
+    for(const v of [-8.44,-6.51])across(v-.12,v+.12,27.4,7.48,6.75,.69,pale);
+    across(-8.57,-6.4,27.43,4.14,.18,.71,pale);
+    across(-6.34,-4.55,27.48,8.4,2.82,.31,0x922e29);
+    across(-5.05,-4.08,27.92,8.31,5.08,.55,pale);
+    [...'國立中山大學'].forEach((c,i)=>
+      plaque(at(28.214,-4.56),at(29,-4.56),10.21-i*.755,.82,.795,c,'#e6e3d8','#1f262e'));
+    // Retracted arcade in the alley and the metal awning on its far side.
+    for(let i=0;i<17;i++){
+      const r=-22.88+i*.334;
+      across(r,r+.331,27.94,3.24,.17,1.48,i%2?iron:trim);
+      across(r,r+.331,28.63,3.07,.32,.13,i%2?iron:trim);
+    }
+    // Keep the two side streets open. Do not extend the façades across
+    // the actual gaps north or south of this row.
+    for(const r of [-3.76,4.18]){
+      post(at(28.9,r),.08,5.42,.089,steel);
+      for(const y of [.18,.65,1.12])post(at(28.9,r),y,y+.21,.104,ochre);
+      const k=Math.sign(r);
+      across(k*.7,r,28.9,5.28,.134,.13,steel);
+      across(k*.41,k*1.52,28.9,5.03,.41,.34,dark);
+      for(const j of [.61,.97,1.33])rod(at(29.05,k*j),at(29.28,k*j),5.03,5.03,.137,0x273638);
+    }
+    // Utility cabinets beyond the last clipped crown, short of the
+    // Dengshan intersection and wholly behind the painted walk.
+    for(const [m,c] of [[-58.05,0x5d826e],[-59.27,steel],[-60.38,steel],[-61.49,steel]]){
+      wall(lh)(m-.52,m+.52,-14.85,.91,1.59,.68,c);
+      wall(lh)(m-.54,m+.54,-14.85,1.75,.11,.73,trim);
+    }
     for(let i=0;i<20;i++){
       const a=i*Math.PI/20,b=(i+1)*Math.PI/20;
       rod(at(.67,3.64*Math.cos(a)),at(.67,3.64*Math.cos(b)),2.48+2.96*Math.sin(a),2.48+2.96*Math.sin(b),.10,0xc9b999);
     }
-    windows(lh,-55.9,-27.4,-14.38,5.91,9,1,2.04);
-    for(const y of [4.53,7.55])wall(lh)(-56,-27,-14.24,y,.25,.79,trim);
     for(const i of [0,1,5,7,8])car((x,z)=>lh(-49.6+i*2.8-z,7.75+x),i,.09);
   }
 

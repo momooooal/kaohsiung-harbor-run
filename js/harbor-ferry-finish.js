@@ -1,7 +1,7 @@
 // #30–39, recorded run only. Use the frame of the host shell on each
 // side of the turn. Offsets and the unmeasured finish dimensions are
 // visual approximations. None of these markings is a new walkable link.
-import {portLane as fish} from './fishing-port.js?v=h39e';
+import {portLane as fish} from './fishing-port.js?v=east29';
 import {linhaiPoint as lh} from './linhai-street.js?v=pier';
 const apron=(s,x)=>[-2027.1-.045*s+x,-942.1-s];
 const pier=(s,n)=>[-1964-.99451*s+.10468*n,-1081+.10468*s+.99451*n];
@@ -27,8 +27,21 @@ export function ferryFinishGround({quad,strip}){
   // the short zebra and the curved ends of the two parking islands.
   for(let z=-983;z<-964;z+=1.12)band(corner,-2003.91,-2002.31,z,z+.064,.093,'line');
   band(corner,-2003.98,-2003.91,-983,-964,.094,'line');
-  strip([[-2006.53,-981],[-2006.14,-969],[-2005.97,-965]],.17,'line',.092);
-  for(const k of [-1,1])strip([[-2006.18+k*.53,-966.08],[-2005.97,-965]],.162,'line',.093);
+  // White circulation arrows go north on the east aisle, opposite to
+  // the runner. Do not use the painted vehicle direction for navigation.
+  const aisle=[[-2021.39,-957.6],[-2020.7,-954.8],[-2019.42,-952.56],
+    [-2017.8,-950.91],[-2015.75,-949.9],[-2013.38,-949.46],[-2011.12,-949.7],
+    [-2009.09,-950.46],[-2007.35,-951.99],[-2006,-953.97],[-2005.49,-956.3]];
+  strip(aisle,.137,'line',.093);
+  for(const k of [-1,1])strip([[-2005.76+k*.51,-955.16],aisle.at(-1)],.152,'line',.094);
+  band(corner,-2006.89,-2006.7,-976.8,-971.1,.092,'line');
+  quad(corner(-2007.46,-976.65),corner(-2006.13,-976.65),
+    corner(-2006.84,-978.06),corner(-2006.75,-978.06),.093,'line');
+  for(const x of [-2020,-2009])band(corner,x-.052,x+.052,-986,-959,.092,'line');
+  for(let z=-982.46;z<-958;z+=4.48){
+    band(corner,-2025.43,-2020,z,z+.024,.087,'quayApron');
+    band(corner,-2009,-2002.61,z,z+.024,.087,'quayApron');
+  }
   // The portico changes to the painted lane inside the arch. The
   // adjoining car gate and island remain entirely independent.
   band(apron,15.7,97,2,3.54,.09,'xinguangGranite');
@@ -82,7 +95,7 @@ export function ferryFinishObjects({panel,beam,P}){
   // Last gable facing the market. The alley runs west, then south past
   // this wall. Keep the entrance and the docked bikes on separate faces.
   const endFace=(r,k)=>fish(366+k,r);
-  wall(endFace,-10.68,-1.58,.062,3.89,7.56,.16,0xcf4c81);
+  wall(endFace,-10.68,-1.58,.062,5.53,11.06,.16,0xd65589);
   for(const r of [-9.12,-5.67,-3.17]){
     for(const y of [1.64,5.49]){
       const h=y===1.64&&r===-5.67?2.97:1.41;

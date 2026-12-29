@@ -201,25 +201,143 @@ function boats({panel,beam,P,group}){
   craft([-2077.40,-1358],[-.05,-.9987],4);
   craft([-2080.25,-1441],[-.05,-.9987],3);
 }
+// 60 Linhai 2nd Road. The mapped footprint (-2078,-1617) has an
+// indicative 8 m extrusion. Retain its base and complete the five upper
+// window rows. The staircase and diagonal bracing return on both ends.
+function portOffice({panel,beam,P,group}){
+  const f=(l,r,n,y,h,w,c)=>panel(linhai(l,n),linhai(r,n),y,h,w,c);
+  const end=(s,l,r,y,h,w,c)=>panel(linhai(s,l),linhai(s,r),y,h,w,c);
+  const rod=(s,t,u,v,y,h,r,c)=>beam(P(linhai(s,t),y),P(linhai(u,v),h),r,c);
+  const stone=0xd0aa9d,buff=0xdacbb6,window=0x4b667c;
+  f(-56.9,-26.42,-24.27,13.78,11.64,18.8,stone);
+  f(-56.94,-26.39,-14.82,9.83,19.48,.22,stone);
+  f(-47,-36,-25,19.85,.88,5.8,buff);
+  for(let j=0;j<7;j++){
+    const s=-56.89+j*4.35;
+    if(j!==3){
+      f(s+.17,s+4.27,-14.65,1.99,1.91,.13,0x40484a);
+      for(let i=0;i<11;i++)f(s+.29+i*.36,s+.36+i*.36,-14.557,2,.97,.038,0x788385);
+    }
+    for(let i=1;i<=5;i++){
+      const y=2.44+3.11*i;
+      f(s+.14,s+4.25,-14.66,y,1.49,.12,(j+i)%4?window:0x76858e);
+      for(let k=1;k<=4;k++)f(s+k*.823,s+k*.823+.044,-14.565,y,1.51,.051,silver);
+      f(s+.05,s+4.29,-14.11,y+.83,.138,1.36,buff);
+      f(s+.11,s+4.25,-14.555,y-.776,.095,.22,buff);
+    }
+    if(j>0&&j<6)for(let i=0;i<5;i++)f(s+.06,s+4.29,-14.3,6.78+i*.15,.105,.18,0x936656);
+  }
+  for(let j=0;j<=7;j++){
+    const s=-56.89+j*4.35;
+    f(s-.106,s+.106,-14.25,11.68,15.62,1.14,stone);
+  }
+  for(const [s,d] of [[-56.89,-1],[-26.39,1]]){
+    end(s+d*.19,-32.9,-19.82,9.72,19.3,.47,0x917774);
+    for(const z of [-19.84,-25.76,-32.86])end(s+d*.89,z-.17,z+.17,9.82,19.54,1.26,stone);
+    for(let i=0;i<=6;i++){
+      const y=.51+i*3.11;
+      end(s+d*.87,-32.84,-19.89,y,.24,1.44,buff);
+      if(i===6)break;
+      rod(s+d*1.51,-32.8,s+d*1.51,-25.82,y,y+3.11,.156,buff);
+      rod(s+d*1.51,-25.82,s+d*1.51,-32.8,y,y+3.11,.156,buff);
+      for(const dir of [-1,1]){
+        const a=dir===1?-25.45:-20,b=dir===1?-20:-25.45,t=s+d*(dir===1?1.17:.63),u=y+(dir===1?0:1.555);
+        rod(t,a,t,b,u,u+1.555,.142,buff);
+        rod(t,a,t,b,u+.79,u+2.345,.044,pale);
+        for(let j=0;j<9;j++){
+          const r=a+(b-a)*j/9,v=u+1.555*j/9;
+          rod(t,r,t,r,v,v+.81,.021,pale);
+        }
+      }
+    }
+  }
+
+  // The street trees are clipped into tapering crowns. Use fixed world
+  // geometry to avoid a sprite swinging across the runner on a turn.
+  const {face,finish}=facets(group,linhai(-42,-15),'港務分公司門前雙花台');
+  for(const [a,b] of [[-56.73,-45.22],[-38.61,-26.81]]){
+    f(a,b,-14.31,.286,.403,.79,0xae9d80);
+    f(a-.03,b+.03,-14.31,.512,.102,.88,buff);
+    f(a+.08,b-.08,-14.34,.574,.049,.69,0x708144);
+    for(let j=0;j<3;j++){
+      const m=a+(b-a)*(j+.5)/3;
+      rod(m,-14.34,m,-14.34,.56,2.18,.121,0x71513e);
+      const radii=[0,.51,.93,1.15,1.26,1.28,1.18,1.08,.95,.84,.67,.53,.39,.24,0];
+      const sections=24;
+      const rings=radii.map((radius,k)=>Array.from({length:sections},(_,i)=>{
+        const alpha=tau*i/sections+.12*(k%2)+.11*j;
+        const r=radius*(1+.06*Math.sin(i*3+k*4+j+m));
+        const [x,z]=linhai(m+r*Math.sin(alpha),-14.4+r*.68*Math.cos(alpha));
+        return [x,1.04+k*(.31+j*.005)+.05*radius*Math.sin(i*5+k),z];
+      }));
+      const leaves=[0x4c6b3b,0x607b41,0x547737,0x57733e,0x607b42];
+      for(let k=1;k<rings.length;k++)for(let i=0;i<sections;i++){
+        const next=(i+1)%sections,low=rings[k-1],high=rings[k];
+        const color=k<3?0x3d5b33:leaves[(i*3+j+k*4)%5];
+        if(k>1)face(color,low[i],low[next],high[next]);
+        if(k<rings.length-1)face(color,high[next],high[i],low[i]);
+      }
+    }
+  }
+  finish();
+}
+
 // Existing east portal axis from walking-scenery.js. Arched trellises,
 // thin stringers and planters on both sides of the pedestrian forecourt.
-function forecourt({beam,P,panel,tree}){
+function forecourt({beam,P,panel,tree,group}){
   const [[x,z],[xx,zz]]=environment.portals[0],length=Math.hypot(xx-x,zz-z);
   const dx=(x-xx)/length,dz=(z-zz)/length;
   const p=(s,n)=>[x+s*dx-n*dz,z+s*dz+n*dx];
   const tube=(a,b,r,c)=>beam(P(p(a[0],a[1]),a[2]),P(p(b[0],b[1]),b[2]),r,c);
-  panel(p(-15,0),p(31,0),.082,.022,6.3,0xbdb4a3);
-  for(let i=0;i<10;i++)panel(p(i*3,-2.9),p(i*3,2.9),.098,.013,.19,0x8e9598);
+  panel(p(-15,0),p(30,0),.082,.022,8.28,0x979895);
+  for(let i=0;i<10;i++){
+    const s=i*3;
+    panel(p(s,-3.7),p(s,3.7),.098,.013,1.06,0xc9cac5);
+    panel(p(s,Math.cos(i)*1.4),p(s+3,Math.cos(i+1)*1.4),.11,.009,.19,0xd6d4cc);
+  }
+  // Two staggered tensile triangles over the outer slatted portal.
+  // Finish the small elements in one mesh in the existing portal cell.
+  const {face,finish}=facets(group,p(19,0),'西子灣隧道東口帆棚與格柵');
+  const pt=(s,n,y)=>{const [x,z]=p(s,n);return [x,y,z]};
+  for(const side of [-1,1]){
+    const t=side===1?20.76:24.24;
+    const tips=[[t-2,side*3.87,6.62],[t+2.6,side*3.87,5.31],[t+.3,-side*3.98,7.06]];
+    const mid=pt(t+.28,side*.98,5.76);
+    for(let i=0;i<3;i++){
+      const a=tips[i],b=tips[(i+1)%3];
+      face(0xf5e9cc,pt(...a),pt(...b),mid);
+      tube(a,b,.061,silver);
+    }
+    for(const s of [16.25,18.95,21.6,24.1,26.8]){
+      tube([s,side*4.03,.13],[s,side*4.03,9.08],.079,iron);
+      for(const h of [.27,.51])tube([s,side*4.03,h],[s+2.32,side*4.03,h],.041,silver);
+    }
+    for(let j=0;j<39;j++){
+      const y=.71+.217*j,r=side*(3.43+.62*Math.min(1,Math.max(0,(y-2.2)*.54)));
+      panel(p(16.17,r),p(26.94,r),y,.149,.095,j%4?0x724c38:0x835c43);
+    }
+    for(const s of [18.2,19.24]){
+      const a=side*1.89,b=side*3.03;
+      tube([s,a,.08],[s,a,.94],.055,silver);
+      tube([s,b,.08],[s,b,.94],.055,silver);
+      tube([s,a,.94],[s,b,.94],.056,silver);
+      panel(p(s,a+.08*side),p(s,b-.08*side),.6,.48,.052,0xcfbdaa);
+    }
+    const pot=p(22.53,side*2.74);
+    beam(P(pot,.11),P(pot,.54),.49,0x8a8578);
+    tree(...pot,.194,1.14,.49,.5,true);
+  }
+  finish();
   for(const side of [-1,1]){
     panel(p(.5,side*5.77),p(1.1,side*19),3.28,6.56,1.34,0x948c7b);
-    panel(p(3,side*3.36),p(29,side*3.36),.29,.49,.63,0xb6ab91);
-    for(let s=2.7;s<29;s+=1.88)tree(...p(s,side*3.43),.32+.04*Math.sin(s),1.52,.46,.5,true);
-    for(let s=3;s<=29;s+=3.2){
+    panel(p(3,side*3.36),p(16,side*3.36),.29,.49,.63,0xb6ab91);
+    for(let s=2.7;s<16;s+=1.63)tree(...p(s,side*3.43),.32+.04*Math.sin(s),1.52,.46,.5,true);
+    for(let s=2.75;s<=16;s+=1.84){
       const q=u=>[s,side*(3.73-1.35*u**2.4),.58+4.73*u];
-      for(let i=0;i<5;i++)tube(q(i/5),q((i+1)/5),.104,0xc7b590);
-      if(s<27)for(const v of [.27,.47,.72,.85]){
+      for(let i=0;i<5;i++)tube(q(i/5),q((i+1)/5),.108,0xded4bb);
+      if(s+1.84<=16)for(const v of [.27,.47,.72,.85]){
         const [a,n,h]=q(v);
-        tube([a,n,h],[a+3.2,n,h],.026,0x74775f);
+        tube([a,n,h],[a+1.84,n,h],.026,0x74775f);
       }
     }
     for(let s=0;s<11;s++)tree(...p(-4+s%4,side*(5.5+s*1.5)),1.48,1.07,3.9,.5,true);
@@ -239,7 +357,7 @@ export function westDetails(api){
   palms.finish();
   if(nearby.has(key(...wharf(170,-9))))carousel(api);
   if(nearby.has(key(-2073,-1354))){ridge(api);boats(api);}
-  if(nearby.has(key(-2082,-1592)))forecourt(api);
+  if(nearby.has(key(-2082,-1592))){portOffice(api);forecourt(api);}
 }
 
 // 2026-06, 9 捷興一街 (-iMCSRbU_c-xA-rOH1OlJw), looking southeast:

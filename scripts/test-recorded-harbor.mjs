@@ -9,6 +9,8 @@ import clear from '../data/preview-clearance.js';
 import {c9Frame} from '../js/c9-passenger-walk.js';
 import {northWalk} from '../js/xinguang-north.js';
 import {dolphinPlazaY} from '../js/dolphin-landing.js';
+import {fishGround} from '../js/fishing-port.js';
+import {hamasenWalk} from '../js/hamasen-apron.js';
 import {deckHeight,dolphinDescent} from '../js/route-decks.js';
 import {readRun,recordedLane} from '../js/recorded-harbor.js';
 
@@ -228,6 +230,33 @@ for(let i=run.oldToNew[590];i<full.length-1;i++){
   }
 }
 assert.equal(changedSides,1);
+// Compare the actual meshes with the retained course. The recording
+// has no fixes between P4003 and P4004. Avoid both planted ends.
+{
+  const surfaces=new Map();
+  const v=([x,z])=>new THREE.Vector3(x,0,z);
+  const collect=(a,b,c,d,y,material)=>{
+    if(!surfaces.has(material))surfaces.set(material,[]);
+    const triangles=surfaces.get(material);
+    triangles.push(new THREE.Triangle(v(a),v(b),v(c)),new THREE.Triangle(v(b),v(c),v(d)));
+  };
+  const under=(p,material)=>surfaces.get(material).some(t=>t.containsPoint(p));
+  fishGround(collect,()=>{},true);
+  for(let i=market;i<market+8;i++){
+    for(let k=0;k<=50;k++){
+      const p=full[i].clone().lerp(full[i+1],k/50);
+      assert.ok(under(p,'marketCement'),'south turn on market apron');
+      assert.ok(!under(p,'grass')&&!under(p,'grassBlock'),'keep clear of both islands');
+    }
+  }
+  hamasenWalk(collect,()=>{});
+  for(let i=office-1;i<=office;i++){
+    for(let k=0;k<=50;k++){
+      const p=full[i].clone().lerp(full[i+1],k/50);
+      assert.ok(under(p,'binhaiPaint'),'both directions stay on the north green strip at the office');
+    }
+  }
+}
 assert.equal(source[run.oldToNew[629]],629);
 for(const [i,old] of source.entries()){
   if(old===null)continue;

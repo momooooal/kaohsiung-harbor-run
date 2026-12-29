@@ -195,7 +195,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=west29'));({mappedSurroundings}=await import('./preview-surroundings.js?v=west29'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=metro27c'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=east29'));({mappedSurroundings}=await import('./preview-surroundings.js?v=east29'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=metro27c'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -1100,11 +1100,14 @@ export function mountPreview(data,route,sectionId){
       const right=new THREE.Vector3(-forward.z,0,forward.x);
       // Centre the chase view over the narrow east-side paint. A
       // full shoulder offset peers through the colonnade or the trees.
-      // The green path under the Xinbin arch starts before the ferry
-      // junction. Ease in on the straight apron, so the reverse camera
-      // stays inside the illuminated ribs as it leaves the tunnel.
-      const onQuay=run&&!visit&&(run.nearFerry(toFull(index))||Math.abs(p.x+2029)<8);
-      const market=onQuay?clamp((-p.z-1015)/18,0,1)*clamp((1264+p.z)/10,0,1):0;
+      // The normal right shoulder touches the coloured shop shutters
+      // going west and crosses the warehouse glass on the return. Taper
+      // separately on the two sides of the parking area. The camera stays
+      // centred from the warehouse to the arch and past the ferry.
+      const shops=run&&!visit ? clamp((-p.x-1855)/16,0,1)*clamp((p.x+2015)/12,0,1)
+        *clamp((25-Math.abs(p.z+995))/12,0,1) : 0;
+      const warehouse=run&&!visit ? clamp((-p.x-2014)/10,0,1)*clamp((-p.z-950)/14,0,1) : 0;
+      const market=Math.max(shops,warehouse*clamp((1264+p.z)/10,0,1));
       // Ease the camera back over the walker in both directions. The
       // side view at the Linhai shops would otherwise enter the pillars.
       const arcade=run&&!visit?clamp(((spurEnabled?mainStation(distance):distance)-run.linhaiAt+15)/15,0,1):0;

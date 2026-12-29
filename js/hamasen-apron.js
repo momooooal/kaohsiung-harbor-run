@@ -31,7 +31,16 @@ export function hamasenWalk(quad,strip){
   edge([[-14.9,14.6],[-18.66,8.41],[-20.6,5.06],[-22.44,3.26]],4.92,'binhaiBrick',.087);
   edge([[-12.7,13.6],[-16.4,7],[-17.98,4.19],[-20.18,2.36],[-22.6,2.09]],.15,'parkCurbRed',.09);
   patch(-29.5,13,-16,-11.1,.089,'slabs');
-  patch(-56,-29.5,-15,-13.56,.089,'path');
+  patch(-57,-29.5,-15,-13.56,.089,'path');
+  edge([[-56.8,-11.45],[-23.1,-11.45]],.107,'parkCurbRed',.096);
+  edge([[-23,-11.55],[-22.56,-11.92],[-22.38,-12.31],[-22.38,-15.29]],.106,'parkCurbRed',.097);
+  edge([[-53,2.14],[-55,2.42],[-56.28,3.08],[-57.42,4.28],[-58.07,6.4]],1.87,'binhaiPaint',.092);
+  edge([[-23.1,2.04],[-52.86,2.04],[-54.9,2.26],[-56.28,2.98],[-57.47,4.22],[-58.17,6.36]],.115,'parkCurbRed',.096);
+  for(let m=-55.8;m<-29.6;m+=1.64)patch(m,m+.021,-14.83,-13.68,.092,'quayApron');
+  for(const m of [-52.2,-44.12,-30.54]){
+    patch(m,m+.58,-13.96,-13.67,.095,'quayApron');
+    for(let i=0;i<6;i++)patch(m+i*.094,m+i*.094+.031,-13.96,-13.67,.096,'slabs');
+  }
   for(let r=-10.89;r<=1.84;r+=1.06)patch(-21.42,-17.83,r,r+.51,.094,'line');
   // The side road interrupts the north footway, not the entire block.
   patch(-14.1,.42,-16.1,-10.98,.092,'road');
@@ -132,21 +141,27 @@ export function hamasenFrontage({nearby,key,panel,beam,P,tree,group}){
   }
   if(active(-26)){
     // Harbour office on the north edge, set back from the painted walk.
-    face(-56.2,-26.9,-14.56,.36,.56,.32,0xb2a184);
-    face(-46.82,-36.8,-14.39,3.68,.92,.25,0x352f27);
-    plate('臺灣港務股份有限公司高雄港務分公司',-41.81,-14.23,3.68,9.84,.85,'#302b22','#eed49b');
-    for(const m of [-45.6,-44.42,-43.24,-42.06,-40.88,-39.7,-38.52]){
-      face(m-.54,m+.54,-14.38,1.92,2.6,.09,glass);
-      post(m-.56,-14.31,.65,3.22,.046,alloy);
+    // Keep a recess between the two stone beds. The sign projects
+    // over the doors, not over a continuous plinth across the opening.
+    face(-46.82,-36.8,-14.07,3.68,.92,1.36,0x352f27);
+    plate('臺灣港務股份有限公司高雄港務分公司',-41.81,-13.367,3.68,9.84,.85,'#302b22','#eed49b');
+    for(const m of [-43.51,-42.38,-41.25,-40.12]){
+      face(m-.544,m+.544,-14.61,1.68,3.02,.09,0x2c3838);
+      post(m-.56,-14.53,.1,3.22,.042,alloy);
+      face(m-.54,m+.54,-14.54,1.11,.054,.07,alloy);
+      face(m-.54,m+.54,-14.54,2.67,.057,.07,alloy);
+      post(m+(m < -41.82 ? .43 : -.43),-14.47,.91,1.5,.025,alloy);
     }
-    for(const m of [-54.42,-51.77,-48.33,-33.76,-30.74,-27.86]){
-      face(m-.91,m+.91,-14.18,.42,.68,.8,0xa3927e);
-      tree(...at(m,-14.14),.58,.36,.57);
-    }
+    for(const m of [-44.38,-39.25])face(m-.33,m+.33,-14.19,1.66,3.13,.93,0x3c3631);
+    // Paired transformer poles on the lane corner, clear of the turn.
     for(const m of [-25.9,-24.7]){
-      side(m,-15.06,-13.72,1.32,2.57,.88,slate);
-      for(let y=.18;y<2.31;y+=.44)beam(P(at(m-.4,-13.66),y),P(at(m+.38,-13.66),y+.46),.084,0xeeb93c);
+      post(m,-14.59,.08,9.25,.163,0xb3a997);
+      side(m,-15.06,-14.06,1.32,2.57,.79,slate);
+      for(let y=.18;y<2.31;y+=.44)beam(P(at(m-.36,-14),y),P(at(m+.36,-14),y+.46),.084,0xeeb93c);
+      side(m,-15.49,-13.68,8.52,.14,.16,alloy);
+      post(m,-14.18,5.17,6.37,.33,0x416573);
     }
+    for(const h of [5.14,6.51,8.16])face(-26.3,-24.32,-14.43,h,.12,.65,slate);
     // Cast-iron drainage and the end post at the parking side.
     side(-23.3,4.88,7.16,.098,.02,.44,slate);
     for(let k=0;k<14;k++)face(-23.51,-23.08,5+k*.15,.117,.027,.042,alloy);
