@@ -1,3 +1,4 @@
+import {streetTurn,turnTowards} from './street-turn.js?v=turn31';
 import {bindGreenway} from './chenggong-path.js?v=west31b';
 import {approaches,outdoorStart} from './metro-approach.js?v=walk30a';
 import {loadAudit,edgeKey,advice,transitLinks} from './mobility.js';
@@ -36,7 +37,7 @@ export function previewPage(data,route){
  const itinerary=harbor?['中山三路・獅甲站外','凱旋站 3 號出口','時代大道南側','高雄展覽館',
    '總圖','泓荒之力折返','新光路北側','光榮碼頭','高流','駁二','鼓山輪渡站','西子灣隧道口','哈瑪星站 2 號出口']:
    recordingRoute?['凹子底站北側','博愛橋西側','西湖南岸','盤花公園','願景橋南端折返','西湖景觀橋','東西湖跨路拱橋','博愛橋東側','忠言路口']:route.stopIds.map(id=>names.get(id));
- return `<section class="wrap page-body"><h1>3D 路線探索</h1><label>選擇路線 <select id="preview-route">${data.routes.map(r=>`<option value="${r.variantId}" ${r===route?'selected':''}>${r.name}</option>`).join('')}</select></label><h2>${heading}</h2><p>${summary}</p><p>場景供路線預覽，實際通行請依現場指示。騎乘與無障礙條件請在出發前確認。</p><button class="btn dark" id="preview-start">開始探索</button> <a href="#/run/${route.variantId}">查看路線與資源</a><div class="run-actions">${endpointActions(data,route,endpoints)}</div><output id="preview-error" role="status"></output><section id="preview-controls" hidden><div class="run-actions"><label>移動方式 <select id="preview-mode">${Object.entries(MODES).map(([id,m])=>`<option value="${id}">${m.name}</option>`).join('')}</select></label><select aria-label="探索方式" id="preview-travel"><option>路線導覽</option><option>自由探索</option></select><button id="preview-camera">切換至第三人稱</button><button id="preview-pause">暫停</button><label>前往沿途地點 <select id="preview-stop"><option value="">選擇地點</option></select></label>${harbor?'':route.variantId==='heart-5'?'<label><input id="preview-spur" type="checkbox"> 延伸探索：過願景橋至北岸再返回</label>':''}<label>陰影 <select id="preview-quality"><option value="near">近景日照</option><option value="on">細緻</option><option value="off">關閉陰影</option></select></label><label><input type="checkbox" id="preview-guides"> 顯示地面導引</label><button id="preview-reset">回到起點</button></div>${harbor?'<div class="o1-entry" hidden><label>哈瑪星站導覽 <select id="o1-start"><option value="">找置物櫃、轉輕軌</option><option value="run1">從 1 號出口外出發</option><option value="run2">從 2 號出口外出發</option><option value="platform">從捷運月台出發</option><option value="c14">從輕軌 C14 出發</option></select></label><span>↑ 順跑、↓ 逆跑。可在店家或車站附近點「互動」。</span></div>':''}<div id="preview-stage"  tabindex="0" aria-label="可用方向鍵移動的路線場景"><canvas id="preview-mini" width="150" height="110" aria-label="路徑與面向"></canvas></div><div class="run-actions" aria-label="移動控制">${['←','↑','↓','→'].map((t,i)=>`<button class="btn outline" data-move="${['a','w','s','d'][i]}">${t}</button>`).join('')}</div>${visitPanel}<p id="preview-access"></p><output id="preview-position"></output><small> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://github.com/momooooal/kaohsiung-harbor-run/blob/main/DATA-SOURCES.md">場景素材署名</a></small></section><h2>沿途經過</h2><p>${itinerary.join(' → ')}</p></section>`;
+ return `<section class="wrap page-body"><h1>3D 路線探索</h1><label>選擇路線 <select id="preview-route">${data.routes.map(r=>`<option value="${r.variantId}" ${r===route?'selected':''}>${r.name}</option>`).join('')}</select></label><h2>${heading}</h2><p>${summary}</p><p>場景供路線預覽，實際通行請依現場指示。騎乘與無障礙條件請在出發前確認。</p><button class="btn dark" id="preview-start">開始探索</button> <a href="#/run/${route.variantId}">查看路線與資源</a><div class="run-actions">${endpointActions(data,route,endpoints)}</div><output id="preview-error" role="status"></output><section id="preview-controls" hidden><div class="run-actions"><label>移動方式 <select id="preview-mode">${Object.entries(MODES).map(([id,m])=>`<option value="${id}">${m.name}</option>`).join('')}</select></label><select aria-label="探索方式" id="preview-travel"><option>路線導覽</option><option>自由探索</option></select><button id="preview-camera">切換至第三人稱</button><button id="preview-pause">暫停</button><label>前往沿途地點 <select id="preview-stop"><option value="">選擇地點</option></select></label>${harbor?'':route.variantId==='heart-5'?'<label><input id="preview-spur" type="checkbox"> 延伸探索：過願景橋至北岸再返回</label>':''}<label>陰影 <select id="preview-quality"><option value="near">近景日照</option><option value="on">細緻</option><option value="off">關閉陰影</option></select></label><label><input type="checkbox" id="preview-guides"> 顯示地面導引</label><button id="preview-reset">回到起點</button></div>${harbor?'<div class="o1-entry" hidden><label>哈瑪星站導覽 <select id="o1-start"><option value="">找置物櫃、轉輕軌</option><option value="run1">從 1 號出口外出發</option><option value="run2">從 2 號出口外出發</option><option value="platform">從捷運月台出發</option><option value="c14">從輕軌 C14 出發</option></select></label><span>左右拖曳轉身，↑ 前進、↓ 反向。可在店家或車站附近點「互動」。</span></div>':''}<div id="preview-stage"  tabindex="0" aria-label="可用方向鍵移動的路線場景"><canvas id="preview-mini" width="150" height="110" aria-label="路徑與面向"></canvas></div><div class="run-actions" aria-label="移動控制">${['←','↑','↓','→'].map((t,i)=>`<button class="btn outline" data-move="${['a','w','s','d'][i]}">${t}</button>`).join('')}</div>${visitPanel}<p id="preview-access"></p><output id="preview-position"></output><small> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://github.com/momooooal/kaohsiung-harbor-run/blob/main/DATA-SOURCES.md">場景素材署名</a></small></section><h2>沿途經過</h2><p>${itinerary.join(' → ')}</p></section>`;
 }
 
 const waterfrontStarts={
@@ -330,6 +331,7 @@ export function mountPreview(data,route,sectionId){
   const scale=Math.min(134/(bounds.max.x-bounds.min.x||1),94/(bounds.max.z-bounds.min.z||1));
   const flat=p=>[75+(p.x-(bounds.min.x+bounds.max.x)/2)*scale,55+(p.z-(bounds.min.z+bounds.max.z)/2)*scale];
   let mode='run',avatar=routeActor(mode),distance=origin,offset=0,yaw=0,facingSign=1,third=false,paused=false;
+  const steering=streetTurn();
   let last=0,frame,dirty=true,phase=0,inStride=false,look=0,pitch=0,drag=null,lastHeading=null,active=true;
 
   let spurEnabled=false;
@@ -447,7 +449,7 @@ export function mountPreview(data,route,sectionId){
   }
   function clearTrip(){
     if(!trip)return;
-    facingSign=trip.sign;trip=null;returning=false;leadIn=null;
+    steering.reset();facingSign=trip.sign;trip=null;returning=false;leadIn=null;
     arrows.hide();services.overlay.reset();keys.clear();dirty=true;
     services.setVisiting(false);
   }
@@ -498,7 +500,7 @@ export function mountPreview(data,route,sectionId){
     returnPath={points,lengths,total,distance,offset,yaw,facingSign,sign,
       lead:stationsAlong(lead).at(-1),id:destination.value};
     visit=walk;points=course;lengths=stationsAlong(points);total=lengths.at(-1);
-    distance=offset=yaw=0;facingSign=1;keys.clear();
+    steering.reset();distance=offset=yaw=0;facingSign=1;keys.clear();
     // Keep the original dashes around the junction during a guided visit.
     // The branch gets its own arrows, plus the two colours on the minimap.
     if(!trip)clearGuides();
@@ -510,7 +512,7 @@ export function mountPreview(data,route,sectionId){
   function endWalk(){
     if(!visit)return;
     ({points,lengths,total,distance,offset,yaw}=returnPath);
-    facingSign=-returnPath.sign;destination.value=returnPath.id;
+    steering.reset();facingSign=-returnPath.sign;destination.value=returnPath.id;
     visit=null;returnPath=null;keys.clear();clearGuides();dirty=true;
     clearTrip();
     services?.setVisiting(false);delete el('preview-position').dataset.serviceDistance;
@@ -523,7 +525,7 @@ export function mountPreview(data,route,sectionId){
     if(visit||station?.active||Math.abs(at-distance)>75)return false;
     if(at===distance&&offset===0){enter();return true;}
     leadIn={at,enter,dir:Math.sign(at-distance)||1};
-    look=pitch=yaw=0;pause(false);focusStage();
+    steering.reset();look=pitch=yaw=0;pause(false);focusStage();
     return true;
   }
   function restoreStreet(){
@@ -767,10 +769,10 @@ export function mountPreview(data,route,sectionId){
     destination.add(option);
   }
   function relocate(d,bearing){
-    distance=d;facingSign=recorded&&d>=total-.01?-1:1;offset=yaw=look=pitch=0;lastHeading=null;keys.clear();dirty=true;
+    steering.reset();distance=d;facingSign=recorded&&d>=total-.01?-1:1;offset=yaw=look=pitch=0;lastHeading=null;keys.clear();dirty=true;
     if(bearing!=null){
       const t=poseAt(d,0).tangent,angle=Math.PI-Number(bearing)*Math.PI/180-Math.atan2(t.x,t.z)-(facingSign<0?Math.PI:0);
-      look=Math.atan2(Math.sin(angle),Math.cos(angle));
+      steering.drag(Math.atan2(t.x,t.z)+(facingSign<0?Math.PI:0),angle,Math.atan2(t.x,t.z));
     }
   }
   function depart(id){
@@ -878,15 +880,16 @@ export function mountPreview(data,route,sectionId){
   el('preview-camera').onpointerdown=e=>{if(document.activeElement===stage)e.preventDefault();};
   el('preview-reset').onclick=()=>depart(harbor?'shihjia-approach':route.stopIds[0]);
   el('preview-pause').onclick=()=>pause(!paused);
-  el('preview-travel').onchange=()=>{if(!trip)leadIn=null;yaw=look=0;keys.clear();dirty=true;};
+  el('preview-travel').onchange=()=>{if(!trip)leadIn=null;steering.reset();yaw=look=0;keys.clear();dirty=true;};
   const aliases={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
   // A new press at a shared start/finish can depart along either connected
   // leg. Holding the button through a completed lap still stops at the end.
   const closed=origin===0&&main[0].distanceToSquared(main.at(-1))<.0025;
   function press(key){
     if(!metro?.active&&closed&&!visit&&!station?.active&&!keys.has(key)&&Math.abs(offset)<.01){
-      if(key==='s'&&distance===0)distance=total;
-      else if(key==='w'&&distance===total)distance=0;
+      const direction=(key==='w'?1:key==='s'?-1:0)*steering.sign;
+      if(direction<0&&distance===0)distance=total;
+      else if(direction>0&&distance===total)distance=0;
     }
     keys.add(key);
   }
@@ -901,10 +904,24 @@ export function mountPreview(data,route,sectionId){
   window.addEventListener('blur',()=>pause(true),opt);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);},opt);
   stage.style.touchAction='none';
-  stage.addEventListener('pointerdown',e=>{if(drag)return;stage.focus({preventScroll:true});stage.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};},opt);
+  stage.addEventListener('pointerdown',e=>{if(drag||e.button!==0||e.target.closest('button,a,input,select,summary,[role="button"]'))return;stage.focus({preventScroll:true});stage.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};},opt);
   stage.addEventListener('pointermove',e=>{
     if(drag?.id!==e.pointerId)return;
-    drag.moved+=Math.hypot(e.clientX-drag.x,e.clientY-drag.y);look-=(e.clientX-drag.x)*.006;pitch=clamp(pitch+(e.clientY-drag.y)*.004,-.60,.55);
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.moved&&Math.hypot(dx,dy)<6)return;
+    drag.moved+=Math.hypot(dx,dy);
+    if(dx){
+      const delta=-dx*.006;
+      if(metro?.active||station?.active)look+=delta;
+      else{
+        const t=poseAt(distance,offset).tangent,base=Math.atan2(t.x,t.z);
+        steering.drag((lastHeading??base)+look,delta,base);look=0;
+        if(!leadIn&&!trip&&el('preview-travel').selectedIndex===1){
+          yaw=base-steering.target;facingSign=1;
+        }else if(!trip&&!leadIn)facingSign=steering.sign;
+      }
+    }
+    pitch=clamp(pitch+(e.clientY-drag.y)*.004,-.60,.55);
     drag.x=e.clientX;drag.y=e.clientY;dirty=true;
   },opt);
   stage.addEventListener('pointerup',e=>{if(!metro?.active&&!station?.active&&drag?.id===e.pointerId&&drag.moved<6)services?.pick(e,camera);},opt);
@@ -980,12 +997,14 @@ export function mountPreview(data,route,sectionId){
     if(harbor&&spurEnabled&&!visit&&!trip&&(distance<forkDistance-16||distance>fullLengths[joinIndex]+16))useSpur(false);
     // Sample just inside the next directed edge so reversing at its first
     // vertex also selects the correct walking speed and posture.
+    const free=!leadIn&&!trip&&el('preview-travel').selectedIndex===1;
+    if(!leadIn&&!trip&&!free)input*=steering.sign;
     if(visit&&input<0&&distance<=.001){endWalk();return;}
     const speedSegment=visit?null:segments[toFull(sample(distance+input*Math.cos(yaw)*.01).index)];
     const pushing=mode==='bike'&&(visit||speedSegment?.modes.bike.status==='dismount');
     const move=input*MODES[pushing?'walk':mode].speed*dt;
-    const turn=Number(keys.has('d'))-Number(keys.has('a')),free=!leadIn&&!trip&&el('preview-travel').selectedIndex===1;
-    if(free)yaw+=turn*dt*MODES[mode].turn;
+    const turn=Number(keys.has('d'))-Number(keys.has('a'));
+    if(free&&turn){steering.follow();yaw+=turn*dt*MODES[mode].turn;}
     const stride=move*Math.cos(yaw);
     const travel=greenway?.lanes&&!visit?greenway.lanes.step(spurEnabled?distance:fullStation(distance),stride,mode==='bike'):stride;
     const next=leadIn?distance+Math.sign(move)*Math.min(Math.abs(travel),Math.abs(leadIn.at-distance)):
@@ -1084,13 +1103,16 @@ export function mountPreview(data,route,sectionId){
         nearO1.dataset.start=id;nearO1.textContent='哈瑪星 '+id.at(-1)+' 號口・找置物櫃';
       }
     }
-    if(move&&(walked||offset!==previousOffset))facingSign=Math.sign(move);
+    if(move&&(walked||offset!==previousOffset)){
+      facingSign=Math.sign(move);
+      if(!drag)steering.follow();
+    }
     // At an exterior stop face the entrance, never advance through it.
     const face=trip?.docked&&trip.face||(!free&&!returning&&facingSign>0&&distance>=total-.5&&visit?.lookAtDoor);
-    const heading=face?Math.atan2(face.x-p.x,face.z-p.z):Math.atan2(tangent.x,tangent.z)-yaw+(facingSign<0?Math.PI:0);
-    if(lastHeading===null)lastHeading=heading;
-    const angle=heading-lastHeading;
-    lastHeading+=clamp(Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-dt*13)),-dt*4.8,dt*4.8);
+    const heading=steering.target??(face?Math.atan2(face.x-p.x,face.z-p.z):Math.atan2(tangent.x,tangent.z)-yaw+(facingSign<0?Math.PI:0));
+    lastHeading=turnTowards(lastHeading,heading,dt);
+    const hud=el('preview-position').dataset;
+    hud.heading=lastHeading.toFixed(4);hud.side=offset.toFixed(3);
     const facing=new THREE.Vector3(Math.sin(lastHeading),0,Math.cos(lastHeading));
     const sole=restingContactY(mode);
     const streetFloor=station?.streetContact?.(p)??groundContact(index,p,tangent)??restroomApproachFloor(p.x,p.z);
@@ -1102,7 +1124,6 @@ export function mountPreview(data,route,sectionId){
     const walkingBike=mode==='bike'&&(visit||segments[toFull(index)]?.modes.bike.status==='dismount');
     const walkingHeight=walkingBike&&streetFloor?(sole-restingContactY('walk'))*streetFloor.weight:0;
     phase+=Math.abs(step);if(!paused)inStride=Math.abs(step)>.0001;avatar.pose(phase,inStride,walkingBike,walkingHeight);
-    if(!drag&&inStride&&!free)look*=Math.exp(-dt*2.2);
     const gaze=lastHeading+look,forward=new THREE.Vector3(Math.sin(gaze),0,Math.cos(gaze));
     if(third){
       const target=p.clone().setY(p.y+(mode==='wheelchair'?1.12:1.32));
@@ -1134,7 +1155,10 @@ export function mountPreview(data,route,sectionId){
       const lobby=visit?.portal?clamp((14-p.distanceTo(visit.portal))/6,0,1):0;
       const westAxis=greenway?.lanes&&!visit?clamp((1657-p.z)/18,0,1)*clamp((p.z-1295)/25,0,1)
         *clamp((28-Math.abs(p.x-1514-(p.z-1620)*.363))/11,0,1):0;
-      const shoulder=1.65-1.48*Math.max(market,arcade,westWalk,westAxis,corridor,forecourt,longde,grove,lobby);
+      // Keep the boom on the park walk while rounding the row of trees
+      // near the literature museum. A full right shoulder clipped at 3554.5 m.
+      const parkBend=parkStation&&!visit?clamp((24-Math.hypot(p.x-735,p.z+1716))/12,0,1):0;
+      const shoulder=1.65-1.48*Math.max(market,arcade,westWalk,westAxis,corridor,forecourt,longde,grove,lobby,parkBend);
       camera.position.copy(target).addScaledVector(forward,-3.85).addScaledVector(right,shoulder);
       camera.position.y=target.y+1.18+pitch*2;
       const reset=!lastEye||lastEye.distanceToSquared(target)>25;
