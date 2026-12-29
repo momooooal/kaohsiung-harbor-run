@@ -195,7 +195,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=east29'));({mappedSurroundings}=await import('./preview-surroundings.js?v=east29'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=metro27c'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=east29'));({mappedSurroundings}=await import('./preview-surroundings.js?v=shade31'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=metro27c'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -788,6 +788,7 @@ export function mountPreview(data,route,sectionId){
   else if(sectionId)depart(['exhibition-park','exhibition-marina'].includes(sectionId)?'exhibition':sectionId);
   const quality=el('preview-quality');quality.value='near';
   let shadowX=Infinity,shadowZ=Infinity;
+  let boom=4.5,raise=0,raisedView=false,lastEye=null;
   function sunlight(){
     const detailed=quality.value==='on',span=detailed?32:23;
     renderer.shadowMap.enabled=quality.value!=='off';renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -930,11 +931,19 @@ export function mountPreview(data,route,sectionId){
   const resize=()=>{if(!active)return;renderer.setSize(stage.clientWidth,stage.clientHeight);camera.aspect=stage.clientWidth/(stage.clientHeight||1);updateLens();dirty=true;};
   const observer=new ResizeObserver(resize);observer.observe(stage);resize();
   function updateSun(p){
-    const sx=Math.round(p.x/5)*5,sz=Math.round(p.z/5)*5;
-    if(sx!==shadowX||sz!==shadowZ){
-      shadowX=sx;shadowZ=sz;sun.position.set(sx+32,48,sz-24);sun.target.position.set(sx,0,sz);
-      renderer.shadowMap.needsUpdate=true;
-    }
+    // Project the ground into the light's right/up axes. Snapping world X/Z
+    // by 5 m shifted the PCF sample phase by almost half a texel.
+    if(!renderer.shadowMap.enabled)return;
+    const maps=sun.shadow,texel=2*maps.camera.right/maps.mapSize.x;
+    const vertical=48/Math.hypot(48,40);
+    const across=-.6*p.x-.8*p.z,along=.8*p.x-.6*p.z;
+    // Recenter inside a dead band, even on a diagonal or a reversal.
+    if(Math.hypot(across-shadowX,along-shadowZ)<(quality.value==='on'?.7:2.4))return;
+    shadowX=Math.round(across/texel)*texel;
+    shadowZ=Math.round(along*vertical/texel)*texel/vertical;
+    const x=-.6*shadowX+.8*shadowZ,z=-.8*shadowX-.6*shadowZ;
+    sun.position.set(x+32,48,z-24);sun.target.position.set(x,0,z);
+    renderer.shadowMap.needsUpdate=true;
   }
   function tick(now){
     frame=requestAnimationFrame(tick);
@@ -1081,7 +1090,7 @@ export function mountPreview(data,route,sectionId){
     const heading=face?Math.atan2(face.x-p.x,face.z-p.z):Math.atan2(tangent.x,tangent.z)-yaw+(facingSign<0?Math.PI:0);
     if(lastHeading===null)lastHeading=heading;
     const angle=heading-lastHeading;
-    lastHeading+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-dt*13));
+    lastHeading+=clamp(Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-dt*13)),-dt*4.8,dt*4.8);
     const facing=new THREE.Vector3(Math.sin(lastHeading),0,Math.cos(lastHeading));
     const sole=restingContactY(mode);
     const streetFloor=station?.streetContact?.(p)??groundContact(index,p,tangent)??restroomApproachFloor(p.x,p.z);
@@ -1128,12 +1137,29 @@ export function mountPreview(data,route,sectionId){
       const shoulder=1.65-1.48*Math.max(market,arcade,westWalk,westAxis,corridor,forecourt,longde,grove,lobby);
       camera.position.copy(target).addScaledVector(forward,-3.85).addScaledVector(right,shoulder);
       camera.position.y=target.y+1.18+pitch*2;
-      let hit=obstruction(target,camera.position);
-      if(hit<1.65){const raised=target.clone().addScaledVector(forward,-1.55);raised.y+=2.65;const overhead=obstruction(target,raised);if(overhead>hit+.4){camera.position.copy(raised);hit=overhead;}}
-      if(Number.isFinite(hit))camera.position.lerpVectors(target,camera.position,clamp((hit-.16)/target.distanceTo(camera.position),.04,1));
+      const reset=!lastEye||lastEye.distanceToSquared(target)>25;
+      if(reset){raisedView=false;raise=0;boom=4.5;}
+      lastEye=target;
+      const direct=obstruction(target,camera.position);
+      if(direct<(raisedView?2.2:1.65)){
+        const raised=target.clone().addScaledVector(forward,-1.55);raised.y+=2.65;
+        raisedView=obstruction(target,raised)>direct+(raisedView?.12:.4);
+      }else raisedView=false;
+      // Contract immediately at a real obstacle. Ease back out after it,
+      // rechecking the interpolated line rather than lerping through a wall.
+      raise+=((raisedView?1:0)-raise)*(reset?1:1-Math.exp(-dt*8));
+      if(raise>.001){
+        const raised=target.clone().addScaledVector(forward,-1.55);raised.y+=2.65;
+        camera.position.lerp(raised,raise);
+      }
+      const length=target.distanceTo(camera.position);
+      const hit=raise>.001?obstruction(target,camera.position):direct;
+      const limit=clamp(hit-.16,.04*length,length);
+      boom=Math.min(limit,boom+(length-boom)*(1-Math.exp(-dt*5)));
+      camera.position.lerpVectors(target,camera.position,boom/length);
       camera.lookAt(target);
     }else{
-      camera.position.copy(p);camera.position.y+=MODES[walkingBike?'walk':mode].eye+.14+groundOffset+walkingHeight;
+      lastEye=null;camera.position.copy(p);camera.position.y+=MODES[walkingBike?'walk':mode].eye+.14+groundOffset+walkingHeight;
       const aim=camera.position.clone().add(forward);
       // Look up to the wayfinding sign only on the interior approach.
       const signLift=visit?.id==='dreammall'&&visit.portal&&facingSign>0

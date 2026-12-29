@@ -93,6 +93,7 @@ export {uncoveredRoadRuns} from './road-ownership.js';
 // does not stretch at long segments. Existing detailed street surfaces sit above.
 import {heartDoorGround} from './heart-doorways.js?v=court9a';
 import {parkDoorGround} from './wang-park-doors.js?v=jamb9b';
+import {trimGroundOverlaps} from './ground-overlaps.js';
 
 export function streetGround(parent,points,harbor=false,central=false){
   const batches=new Map(),textures=new Map(),materials=new Map(),near=new Set();
@@ -108,6 +109,8 @@ export function streetGround(parent,points,harbor=false,central=false){
     if(file&&!map){
       map=surfaceTexture(file);
       map.wrapS=map.wrapT=THREE.RepeatWrapping;
+      // Preserve the near paving courses when the runner looks along a street.
+      map.anisotropy=4;
       textures.set(file,map);
     }
     materials.set(name,new THREE.MeshLambertMaterial({map,color:new THREE.Color(color).convertSRGBToLinear(),side:THREE.DoubleSide}));
@@ -279,11 +282,14 @@ export function streetGround(parent,points,harbor=false,central=false){
   finish('binhaiBrick','concrete_pavement_02.jpg',0xd4b2a2);
   materials.get('binhaiBrick').onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-      vec2 blocks=vUv*vec2(20.,37.);blocks.x+=.5*mod(floor(blocks.y),2.);
+      vec2 blocks=vUv*vec2(20.,37.);
+      vec2 footprint=fwidth(blocks);
+      float detail=1.-smoothstep(.17,.55,max(footprint.x,footprint.y));
+      blocks.x+=.5*mod(floor(blocks.y),2.);
       float joint=max(abs(fract(blocks.x)-.5),abs(fract(blocks.y)-.5));
-      float variation=.95+.05*sin(floor(blocks.x)*11.7+floor(blocks.y)*4.2);
+      float variation=.95+.05*detail*sin(floor(blocks.x)*11.7+floor(blocks.y)*4.2);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.49,.235,.173)*variation,.74);
-      diffuseColor.rgb*=1.-.18*smoothstep(.42,.49,joint)*(1.-smoothstep(.17,.55,max(fwidth(blocks.x),fwidth(blocks.y))));`);
+      diffuseColor.rgb*=1.-.18*smoothstep(.42,.49,joint)*detail;`);
   };
   xinguangPavers(materials.get('xinguangGranite'),true);
   finish('tactileSand',null,0xbda06d);
@@ -354,9 +360,10 @@ export function streetGround(parent,points,harbor=false,central=false){
   lawnPaverMaterial(materials.get('shihjiaLawnPavers'));
   materials.get('zhongshanPavers').onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-      vec2 grid=vUv*vec2(12.,20.);grid.x+=.5*mod(floor(grid.y),2.);
+      vec2 grid=vUv*vec2(12.,20.),footprint=fwidth(grid);
+      grid.x+=.5*mod(floor(grid.y),2.);
       float joint=max(abs(fract(grid.x)-.5),abs(fract(grid.y)-.5));
-      diffuseColor.rgb*=1.-.17*smoothstep(.43,.49,joint)*(1.-smoothstep(.16,.50,max(fwidth(grid.x),fwidth(grid.y))));`);
+      diffuseColor.rgb*=1.-.17*smoothstep(.43,.49,joint)*(1.-smoothstep(.16,.50,max(footprint.x,footprint.y)));`);
   };
   // Red and grey square pavers at the western bridge landing, November 2025.
   finish('westLanding','concrete_pavement_02.jpg',0xc9c2b5);
@@ -410,9 +417,9 @@ export function streetGround(parent,points,harbor=false,central=false){
       siwei?.covered(a,b,c,d);
       for(const box of xingzhong)box.covered(a,b,c,d);
     }
-    const id=cell+type;if(!batches.has(id))batches.set(id,{x,z,type,pos:[],uv:[]});
+    const id=cell+type;if(!batches.has(id))batches.set(id,{type,pos:[]});
     const batch=batches.get(id);
-    for(const p of [a,c,b,b,c,d]){batch.pos.push(p[0],typeof h==='function'?h(p):h,p[1]);batch.uv.push(p[0]*.20,p[1]*.20);}
+    for(const p of [a,c,b,b,c,d])batch.pos.push(p[0],typeof h==='function'?h(p):h,p[1]);
   }
   function normal(a,b){const dx=b[0]-a[0],dz=b[1]-a[1],k=1/(Math.hypot(dx,dz)||1);return [-dz*k,dx*k];}
   function strip(line,width,type,h,lanes=0){
@@ -759,7 +766,7 @@ export function streetGround(parent,points,harbor=false,central=false){
       for(let j=inset;j+.47<len;j+=1.05)quad(p(j,-halfWidth),p(j,halfWidth),p(j+.47,-halfWidth),p(j+.47,halfWidth),.084,'line');
     }
   }
-  const objects=[];
+  const objects=[],surfaces=Array.from(batches.values());
   const areaFinishes={junctionPavers:'xinguangPavers',timesPavers:'westLanding',westLakeFan:'westLakeFan',stationPavers:'zhongshanPavers',shihjiaLawnPavers:'shihjiaLawnPavers',
     retailSidewalk:'retailSidewalk',shidaiPavers:'shidaiPavers',shidaiWestPavers:'shidaiWestPavers',retailConcrete:'retailConcrete',dreamAvenue:'dreamAvenue',mallPlaza:'mallPlaza',painted_walk:'paintedWalk',grass:'grass',paving_stones:'slabs'};
   // Independently surveyed ground polygons. Street strips, paint and the
@@ -769,17 +776,20 @@ export function streetGround(parent,points,harbor=false,central=false){
     const island=use==='traffic_island',h=grade??(island?.062:id.startsWith('shihjia-')?.074:use==='sidewalk'?.067:.045);
     const contour=ring.map(([x,z])=>new THREE.Vector2(x,z));
     const triangles=THREE.ShapeUtils.triangulateShape(contour,[]);
-    const geo=new THREE.BufferGeometry();
-    geo.setAttribute('position',new THREE.Float32BufferAttribute(ring.flatMap(([x,z])=>[x,h,z]),3));
-    geo.setAttribute('uv',new THREE.Float32BufferAttribute(ring.flatMap(([x,z])=>[x*.2,z*.2]),2));
-    geo.setIndex(triangles.flatMap(([a,b,c])=>[c,b,a]));
-    geo.computeVertexNormals();geo.computeBoundingBox();
     const type=id==='haibian-8361'&&materials.has('haibianBrick')?'haibianBrick':id==='909621616'?'islandSoil':areaFinishes[surface]||'path';
-    const mesh=new THREE.Mesh(geo,materials.get(type));mesh.receiveShadow=true;
-    parent.add(mesh);objects.push([mesh,geo.boundingBox]);
+    const pos=[];
+    for(const [a,b,c] of triangles)for(const i of [c,b,a])pos.push(ring[i][0],h,ring[i][1]);
+    surfaces.push({type,pos});
   }
-  for(const batch of batches.values()){
-    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(batch.pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(batch.uv,2));geo.computeVertexNormals();
+  trimGroundOverlaps(surfaces);
+  for(const batch of surfaces){
+    if(!batch.pos.length)continue;
+    const uv=new Float32Array(batch.pos.length/3*2);
+    for(let i=0,j=0;i<batch.pos.length;i+=3){
+      uv[j++]=batch.pos[i]*.2;
+      uv[j++]=batch.pos[i+2]*.2;
+    }
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(batch.pos,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.computeVertexNormals();
     geo.computeBoundingBox();
     const mesh=new THREE.Mesh(geo,materials.get(batch.type));mesh.receiveShadow=true;parent.add(mesh);objects.push([mesh,geo.boundingBox]);
   }

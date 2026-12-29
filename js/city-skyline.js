@@ -46,37 +46,51 @@ export function citySkyline(scene,route,harbor=false){
       const [a,b,c]=ids.map(i=>[ring[i][0],height,ring[i][1]]);tri(a,b,c,[1,0],true);
     }
   }
-  const material=new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:`
+  // Keep the near facade in front throughout the 247–350 m overlap,
+  // regardless of draw order. Use the runner, not the orbit camera, for LOD.
+  const eye=new THREE.Vector2();
+  const material=new THREE.ShaderMaterial({side:THREE.DoubleSide,polygonOffset:true,
+    polygonOffsetFactor:1,polygonOffsetUnits:3,uniforms:{streetEye:{value:eye}},
+    extensions:{derivatives:true},vertexShader:`
     attribute vec3 tint;attribute vec2 detail;varying vec3 tone,world;varying vec2 facade,kind;
     void main(){tone=tint;kind=detail;facade=uv;world=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
   `,fragmentShader:`
     varying vec3 tone,world;varying vec2 facade,kind;
+    uniform vec2 streetEye;
     void main(){
-      float d=length(world.xz-cameraPosition.xz);
+      float d=length(world.xz-streetEye);
+      vec2 grid=facade/3.5;
+      vec2 footprint=max(fwidth(grid),vec2(.0001));
+      vec2 steelGrid=(facade.x+vec2(facade.y,-facade.y)*.61)/4.8;
+      float cornerWidth=max(fwidth(steelGrid.x),fwidth(steelGrid.y));
+      vec2 bayGrid=facade/vec2(2.9,173./41.);
+      float bayWidth=max(fwidth(bayGrid.x),fwidth(bayGrid.y));
       if((kind.x<.5 || kind.x>4.5) && d<247.)discard;
       if(kind.x>2.5 && kind.x<3.5 && d<335.)discard;
       bool skyline=kind.x>3.5;
       float fade=skyline?smoothstep(1990.,2270.,d):smoothstep(1120.,1480.,d);if(fade>.998)discard;
-      vec2 cell=fract(facade/vec2(3.5,3.5));
-      float panes=step(.12,cell.x)*step(cell.x,.87)*step(.19,cell.y)*step(cell.y,.85)*(1.-kind.y);
+      vec2 cell=fract(grid);
+      vec2 coverage=1.-smoothstep(vec2(.375,.33)-footprint*.5,vec2(.375,.33)+footprint*.5,abs(cell-vec2(.495,.52)));
+      float tiny=smoothstep(.25,.8,max(footprint.x,footprint.y));
+      float panes=mix(coverage.x*coverage.y,.495,tiny)*(1.-kind.y);
       float quality=1.-smoothstep(170.,750.,d);
       vec3 surface=tone*(1.-panes*(.10+.21*quality));
       vec3 haze=vec3(.73,.79,.80);surface=mix(surface,haze,.14+.49*smoothstep(100.,1250.,d)+fade*.36);
       if(skyline){
-        float spandrel=step(.77,cell.y);
+        float spandrel=mix(smoothstep(.77-footprint.y*.5,.77+footprint.y*.5,cell.y),.23,smoothstep(.24,.72,footprint.y));
         vec3 glass=mix(vec3(.19,.28,.32),vec3(.41,.49,.51),spandrel*.33+panes*.25);
         surface=mix(glass,haze,.14+.34*smoothstep(200.,1840.,d)+fade*.52);
       }else if(kind.x>2.5){
-        vec2 diamonds=abs(fract((facade.x+vec2(facade.y,-facade.y)*.61)/4.8+.5)-.5);
-        vec3 glaze=mix(vec3(.24,.34,.39),vec3(.65,.69,.69),1.-smoothstep(.02,.07,min(diamonds.x,diamonds.y)));
+        vec2 diamonds=abs(fract(steelGrid+.5)-.5);
+        vec3 glaze=mix(vec3(.24,.34,.39),vec3(.65,.69,.69),mix(1.-smoothstep(.02,.07,min(diamonds.x,diamonds.y)),.17,smoothstep(.08,.5,cornerWidth)));
         surface=mix(glaze,haze,.35+.55*smoothstep(335.,1300.,d));
       }else if(kind.x>1.5){
         // Forty-one storeys with pale slab edges and darker window bays.
-        vec2 bay=fract(facade/vec2(2.9,173./41.));
+        vec2 bay=fract(bayGrid);
         float band=smoothstep(.74,.83,bay.y);
         float pier=1.-smoothstep(.025,.10,abs(bay.x-.5));
         vec3 glazing=mix(vec3(.23,.31,.34),vec3(.41,.49,.51),.5+.5*sin(facade.x*.27));
-        glazing=mix(glazing,vec3(.61,.63,.60),max(band,pier*.62));
+        glazing=mix(glazing,vec3(.61,.63,.60),mix(max(band,pier*.62),.28,smoothstep(.11,.5,bayWidth)));
         surface=mix(glazing,haze,.20+.47*smoothstep(260.,1360.,d));
         if(kind.y>.5)surface=mix(surface,haze,.32);
       }
@@ -90,6 +104,6 @@ export function citySkyline(scene,route,harbor=false){
     const mesh=new THREE.Mesh(geo,material);scene.add(mesh);meshes.push([mesh,id==='sky85'?2300:1520]);
   }
   tiles.clear();
-  return {update(p){mall?.update(p);for(const [mesh,limit] of meshes)mesh.visible=mesh.geometry.boundingBox.distanceToPoint(p)<limit+(mesh.visible?60:0);},
+  return {update(p){eye.set(p.x,p.z);mall?.update(p);for(const [mesh,limit] of meshes)mesh.visible=mesh.geometry.boundingBox.distanceToPoint(p)<limit+(mesh.visible?60:0);},
     dispose(){mall?.dispose();for(const [mesh] of meshes){scene.remove(mesh);mesh.geometry.dispose();}material.dispose();}};
 }
