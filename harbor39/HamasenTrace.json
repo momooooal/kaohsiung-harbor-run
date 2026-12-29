@@ -1,0 +1,521 @@
+{
+  "url": "https://momooooal.github.io/kaohsiung-harbor-run/?qa=orange31#/explore/run/harbor-108/from/o1-run1",
+  "fast": 450,
+  "mobile": true,
+  "walks": [
+    {
+      "name": "O1-1-turn",
+      "from": "run1",
+      "goal": "hall1",
+      "turn": true,
+      "frames": 115,
+      "maxStep": 0.8784543243675739,
+      "maxDoorEye": 0.9156445817017631,
+      "steps": [
+        "run1-link1",
+        "link1-link2",
+        "link2-link3",
+        "link3-link4",
+        "link4-link5",
+        "link6-link7",
+        "link9-door1",
+        "door1-exit1",
+        "exit1-street1",
+        "street1-stairs1"
+      ],
+      "first": [
+        -1702.51,
+        0.1,
+        -1356.205
+      ],
+      "last": [
+        -1702.51,
+        0.1,
+        -1356.205
+      ]
+    },
+    {
+      "name": "O1-1-enter",
+      "from": "run1",
+      "goal": "hall1",
+      "turn": false,
+      "frames": 219,
+      "maxStep": 0.8784543243675739,
+      "maxDoorEye": 0.9740513333495245,
+      "steps": [
+        "run1-link1",
+        "link1-link2",
+        "link2-link3",
+        "link3-link4",
+        "link4-link5",
+        "link6-link7",
+        "link9-door1",
+        "door1-exit1",
+        "exit1-street1",
+        "street1-stairs1",
+        "stairs1-foyer1",
+        "foyer1-liftTurn",
+        "liftTurn-westTurn",
+        "westTurn-westHall",
+        "westHall-side1",
+        "side1-corner1",
+        "corner1-hall1"
+      ],
+      "first": [
+        -1702.51,
+        0.1,
+        -1356.205
+      ],
+      "last": [
+        -1604.066,
+        -5.36,
+        -1319.982
+      ]
+    },
+    {
+      "name": "O1-1-same",
+      "from": "hall1",
+      "goal": "run1",
+      "turn": false,
+      "frames": 219,
+      "maxStep": 0.8784543243672611,
+      "maxDoorEye": 0.8790204775771768,
+      "steps": [
+        "hall1-corner1",
+        "corner1-side1",
+        "side1-westHall",
+        "westHall-westTurn",
+        "westTurn-liftTurn",
+        "liftTurn-foyer1",
+        "foyer1-stairs1",
+        "stairs1-street1",
+        "street1-exit1",
+        "door1-link9",
+        "link9-link8",
+        "link6-link5",
+        "link5-link4",
+        "link4-link3",
+        "link3-link2",
+        "link2-link1",
+        "link1-run1"
+      ],
+      "first": [
+        -1604.066,
+        -5.36,
+        -1319.982
+      ],
+      "last": [
+        -1702.51,
+        0.1,
+        -1356.205
+      ]
+    },
+    {
+      "name": "O1-1-reenter",
+      "from": "run1",
+      "goal": "hall1",
+      "turn": false,
+      "frames": 219,
+      "maxStep": 0.8784543243675739,
+      "maxDoorEye": 0.9740513333495245,
+      "steps": [
+        "run1-link1",
+        "link1-link2",
+        "link2-link3",
+        "link3-link4",
+        "link4-link5",
+        "link6-link7",
+        "link9-door1",
+        "door1-exit1",
+        "exit1-street1",
+        "street1-stairs1",
+        "stairs1-foyer1",
+        "foyer1-liftTurn",
+        "liftTurn-westTurn",
+        "westTurn-westHall",
+        "westHall-side1",
+        "side1-corner1",
+        "corner1-hall1"
+      ],
+      "first": [
+        -1702.51,
+        0.1,
+        -1356.205
+      ],
+      "last": [
+        -1604.066,
+        -5.36,
+        -1319.982
+      ]
+    },
+    {
+      "name": "O1-1-other",
+      "from": "hall1",
+      "goal": "run2",
+      "turn": false,
+      "frames": 169,
+      "maxStep": 0.8782084035126921,
+      "maxDoorEye": 0.8899224685331498,
+      "steps": [
+        "hall1-hallTurn",
+        "hallTurn-turn2",
+        "turn2-foyer2",
+        "foyer2-stairs2",
+        "stairs2-street2",
+        "street2-exit2",
+        "exit2-door2",
+        "door2-link18",
+        "link18-link17",
+        "link16-link15",
+        "link14-link13",
+        "link13-link12",
+        "link12-run2"
+      ],
+      "first": [
+        -1604.066,
+        -5.36,
+        -1319.982
+      ],
+      "last": [
+        -1503.909,
+        0.16,
+        -1288.468
+      ]
+    },
+    {
+      "name": "O1-2-turn",
+      "from": "run2",
+      "goal": "hall2",
+      "turn": true,
+      "frames": 57,
+      "maxStep": 0.8781007914813498,
+      "maxDoorEye": 0.8876857552083377,
+      "steps": [
+        "run2-link12",
+        "link12-link13",
+        "link13-link14",
+        "link14-link15",
+        "link16-link17",
+        "link18-door2",
+        "exit2-street2",
+        "street2-stairs2"
+      ],
+      "first": [
+        -1503.909,
+        0.16,
+        -1288.468
+      ],
+      "last": [
+        -1503.909,
+        0.16,
+        -1288.468
+      ]
+    },
+    {
+      "name": "O1-2-enter",
+      "from": "run2",
+      "goal": "hall2",
+      "turn": false,
+      "frames": 51,
+      "maxStep": 0.8782084035124993,
+      "maxDoorEye": 0.877360245281341,
+      "steps": [
+        "run2-link12",
+        "link12-link13",
+        "link13-link14",
+        "link14-link15",
+        "link16-link17",
+        "link18-door2",
+        "exit2-street2",
+        "street2-stairs2",
+        "stairs2-foyer2",
+        "foyer2-turn2",
+        "turn2-hall2"
+      ],
+      "first": [
+        -1503.909,
+        0.16,
+        -1288.468
+      ],
+      "last": [
+        -1516.977,
+        -5.36,
+        -1267.627
+      ]
+    },
+    {
+      "name": "O1-2-same",
+      "from": "hall2",
+      "goal": "run2",
+      "turn": false,
+      "frames": 51,
+      "maxStep": 0.8783643890776619,
+      "maxDoorEye": 0.8782084035125718,
+      "steps": [
+        "hall2-turn2",
+        "turn2-foyer2",
+        "foyer2-stairs2",
+        "stairs2-street2",
+        "street2-exit2",
+        "exit2-door2",
+        "door2-link18",
+        "link17-link16",
+        "link14-link13",
+        "link13-link12",
+        "link12-run2"
+      ],
+      "first": [
+        -1516.977,
+        -5.36,
+        -1267.627
+      ],
+      "last": [
+        -1503.909,
+        0.16,
+        -1288.468
+      ]
+    },
+    {
+      "name": "O1-2-reenter",
+      "from": "run2",
+      "goal": "hall2",
+      "turn": false,
+      "frames": 51,
+      "maxStep": 0.8782084035124993,
+      "maxDoorEye": 0.877360245281341,
+      "steps": [
+        "run2-link12",
+        "link12-link13",
+        "link13-link14",
+        "link14-link15",
+        "link16-link17",
+        "link18-door2",
+        "exit2-street2",
+        "street2-stairs2",
+        "stairs2-foyer2",
+        "foyer2-turn2",
+        "turn2-hall2"
+      ],
+      "first": [
+        -1503.909,
+        0.16,
+        -1288.468
+      ],
+      "last": [
+        -1516.977,
+        -5.36,
+        -1267.627
+      ]
+    },
+    {
+      "name": "O1-wc",
+      "from": "hall2",
+      "goal": "wc",
+      "turn": false,
+      "frames": 38,
+      "maxStep": 1.1931336890727813,
+      "maxDoorEye": 0,
+      "steps": [
+        "hall2-turn2",
+        "turn2-foyer2",
+        "foyer2-arcade2",
+        "arcade2-access2",
+        "access2-passage2",
+        "passage2-wc"
+      ],
+      "first": [
+        -1516.977,
+        -5.36,
+        -1267.627
+      ],
+      "last": [
+        -1498.853,
+        -5.36,
+        -1283.422
+      ]
+    },
+    {
+      "name": "O1-wc-return",
+      "from": "wc",
+      "goal": "hall2",
+      "turn": false,
+      "frames": 38,
+      "maxStep": 1.1931336890727813,
+      "maxDoorEye": 0,
+      "steps": [
+        "wc-passage2",
+        "passage2-access2",
+        "access2-arcade2",
+        "arcade2-foyer2",
+        "foyer2-turn2",
+        "turn2-hall2"
+      ],
+      "first": [
+        -1498.853,
+        -5.36,
+        -1283.422
+      ],
+      "last": [
+        -1516.977,
+        -5.36,
+        -1267.627
+      ]
+    },
+    {
+      "name": "O1-2-other",
+      "from": "hall2",
+      "goal": "run1",
+      "turn": false,
+      "frames": 350,
+      "maxStep": 0.8784543243675739,
+      "maxDoorEye": 0.8773602452814616,
+      "steps": [
+        "hall2-turn2",
+        "turn2-hallTurn",
+        "hallTurn-hall1",
+        "hall1-corner1",
+        "corner1-side1",
+        "side1-westHall",
+        "westHall-westTurn",
+        "westTurn-liftTurn",
+        "liftTurn-foyer1",
+        "foyer1-stairs1",
+        "stairs1-street1",
+        "street1-exit1",
+        "door1-link9",
+        "link9-link8",
+        "link7-link6",
+        "link5-link4",
+        "link4-link3",
+        "link3-link2",
+        "link2-link1",
+        "link1-run1"
+      ],
+      "first": [
+        -1516.977,
+        -5.36,
+        -1267.627
+      ],
+      "last": [
+        -1702.51,
+        0.1,
+        -1356.205
+      ]
+    },
+    {
+      "name": "O1-transfer",
+      "from": "run1",
+      "goal": "c14",
+      "turn": false,
+      "frames": 305,
+      "maxStep": 1.19353969351672,
+      "maxDoorEye": 1.1931336890725883,
+      "steps": [
+        "run1-link1",
+        "link1-link2",
+        "link2-link3",
+        "link3-link4",
+        "link4-link5",
+        "link5-link6",
+        "link8-link9",
+        "link9-door1",
+        "exit1-street1",
+        "street1-stairs1",
+        "stairs1-foyer1",
+        "foyer1-liftTurn",
+        "liftTurn-westTurn",
+        "westTurn-westHall",
+        "westHall-side1",
+        "side1-corner1",
+        "corner1-hall1",
+        "hall1-hallTurn",
+        "hallTurn-turn2",
+        "turn2-foyer2",
+        "foyer2-stairs2",
+        "stairs2-street2",
+        "street2-exit2",
+        "door2-link18",
+        "link18-link17",
+        "link16-link20",
+        "link20-link21",
+        "link21-link22",
+        "link22-link23",
+        "link23-link24",
+        "link24-link25",
+        "link25-link26",
+        "link26-link27",
+        "link27-link28",
+        "link28-link29",
+        "link29-link30"
+      ],
+      "first": [
+        -1702.51,
+        0.1,
+        -1356.205
+      ],
+      "last": [
+        -1468.03,
+        0.37,
+        -1269.172
+      ]
+    },
+    {
+      "name": "O1-transfer-return",
+      "from": "c14",
+      "goal": "run1",
+      "turn": false,
+      "frames": 305,
+      "maxStep": 1.1935396935167202,
+      "maxDoorEye": 1.192285620143098,
+      "steps": [
+        "c14-link30",
+        "link30-link29",
+        "link29-link28",
+        "link28-link27",
+        "link27-link26",
+        "link26-link25",
+        "link25-link24",
+        "link24-link23",
+        "link23-link22",
+        "link22-link21",
+        "link21-link20",
+        "link20-link16",
+        "link17-link18",
+        "link18-door2",
+        "exit2-street2",
+        "street2-stairs2",
+        "stairs2-foyer2",
+        "foyer2-turn2",
+        "turn2-hallTurn",
+        "hallTurn-hall1",
+        "hall1-corner1",
+        "corner1-side1",
+        "side1-westHall",
+        "westHall-westTurn",
+        "westTurn-liftTurn",
+        "liftTurn-foyer1",
+        "foyer1-stairs1",
+        "stairs1-street1",
+        "street1-exit1",
+        "door1-link9",
+        "link9-link8",
+        "link6-link5",
+        "link5-link4",
+        "link4-link3",
+        "link3-link2",
+        "link2-link1",
+        "link1-run1"
+      ],
+      "first": [
+        -1468.03,
+        0.37,
+        -1269.172
+      ],
+      "last": [
+        -1702.51,
+        0.1,
+        -1356.205
+      ]
+    }
+  ]
+}
