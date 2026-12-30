@@ -1,6 +1,7 @@
 import {o1Stops,o1Path,o1Approach} from './o1-path.js?v=dock2';
 import {createO1Interior} from './o1-interior.js?v=stream2';
 import {streetWarmup} from './street-warmup.js?v=stream2';
+import {hallView} from './o1-street-buffer.js';
 import {o1Local,o1Nodes,o1Yaw,o1TreadCount,o1Faces as faces} from './o1-layout.js?v=dock2';
 import {o1Portals,o1WestLift} from './o1-outside.js?v=o1belt1';
 import {streetOpening} from './metro-mouth.js?v=stream3';
@@ -108,6 +109,7 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
   // A second camera layer in this same scene, used only behind the solid
   // B1 ceiling. Keep both street wells and the outside lift in full view.
   const hallLayer=30,include=o=>o.layers.enable(hallLayer);
+  const corridor=hallView(hallLayer);
   let model,player,route,d,gait,heading,auto,sign,where,source,exit,oldMessage;
   let stepFree,forwardSign,turnInput=0,ride,queued,rideLook,manual,boom,slope,joining,steering;
   let useBelts,seconds=0,reveal=0;
@@ -153,6 +155,7 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     // Height fraction matches the same moving tread in either direction.
     model.updateBelts(seconds,ride?.name,ride?.name?clamp(o1Local(where.xyz)[1]/6,0,1):0);
     if(!enclosed||fresh)opening.open(scene,p,'O1',fresh);
+    else opening.prime(scene,p);
   }
   const dock=stationDock(stage,true),{badge,select:choose,go,stairs,back,act,enter,note}=dock;
   let offerKey,feeFor,pending,openGate,called,closing,returnTo,paid,stepOption;
@@ -256,6 +259,7 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
       '站內動線及櫃位為示意，請依現場指示。';
   }
   function stop(){
+    corridor.clear(renderer);
     dock.hide();offerKey=null;
     if(!route)return;
     if(player)scene.add(player);
@@ -571,12 +575,12 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     drawPlan(mini,route,where,gaze,d);describe(level);
     status.dataset.metroCamera=camera.position.toArray().map(v=>v.toFixed(3)).join(',');
     if(underRoof){
-      const mask=camera.layers.mask;
       player.traverse(include);
-      camera.layers.set(hallLayer);
-      try{renderer.render(scene,camera);}
-      finally{camera.layers.mask=mask;}
-    }else renderer.render(scene,camera);
+      corridor.draw(scene,camera,renderer);
+    }else{
+      corridor.clear(renderer);
+      renderer.render(scene,camera);
+    }
     if(returnTo&&where.id==='run'+returnTo){
       const n=returnTo;returnTo=null;finish(n,{heading,gait});
     }

@@ -3,6 +3,7 @@ import '../assets/three.min.js';
 import {hamasenVisit} from '../js/o1-visit.js';
 import {createO1Interior} from '../js/o1-interior.js';
 import {o1Portals} from '../js/o1-outside.js';
+import {hallView} from '../js/o1-street-buffer.js';
 
 // Exercise the real exposure thresholds and three.js meshes. The test
 // observes the upload queue without requiring a real GPU or transit UI.
@@ -64,4 +65,30 @@ const early=hamasenVisit({scene:new THREE.Scene(),stage:element()});
 early.expose(at(230));early.expose(at(142));
 assert.equal(fills,expected,'finish all signs on early entry');
 early.dispose();
+// The enclosed renderer must not alter any parent, shadow setting or
+// camera layer after a draw, including an interrupted render.
+const block=new THREE.Scene(),hall=hallView(30),cam=new THREE.PerspectiveCamera(70,1,.1,400);
+const interior=ground(block,[0,0,-8]);interior.layers.enable(30);
+const outside=Array.from({length:24},(_,i)=>ground(block,[0,0,-12-i]));
+for(const m of outside)m.castShadow=true;
+const other=ground(block,[0,0,50]);
+block.updateMatrixWorld(true);
+const submitted=new Set();
+const check={shadowMap:{enabled:true,needsUpdate:false},render(s,c){
+  assert.equal(s,block);assert.equal(c,cam);
+  assert.ok(c.layers.test(interior.layers));
+  assert.ok(!c.layers.test(other.layers));
+  const batch=outside.filter(m=>c.layers.test(m.layers));
+  assert.ok(batch.length<=6);
+  for(const m of batch){assert.ok(!m.castShadow);submitted.add(m);}
+}};
+for(let i=0;i<6;i++)hall.draw(block,cam,check);
+assert.equal(submitted.size,outside.length);
+assert.ok(outside.every(m=>m.layers.mask===1&&m.castShadow&&m.parent===block));
+hall.clear(check);
+assert.ok(check.shadowMap.needsUpdate);
+assert.throws(()=>hall.draw(block,cam,{render(){throw Error('interrupted');}}),/interrupted/);
+assert.ok(outside.every(m=>m.layers.mask===1&&m.castShadow));
+assert.equal(cam.layers.mask,1);
+hall.clear();
 console.log('O1 full-detail staging',objects,'objects,',maps,'textures and',expected,'fills; both cuts, reversal and early entry passed.');

@@ -28,6 +28,10 @@ export function centralParkVisit({scene,stage,camera,renderer,mini,status,access
   const solids=[],roof=stationModel(scene,false,solids);
   const shaft=stationModel(roof.group,true,solids);
   roof.group.userData.metroPlaceholder='R9';
+  // This roof and lift are replaced together when the live R9 opens.
+  // They are never the pavement over a well. Do not invalidate their
+  // prepared shaders as the subterranean station comes into range.
+  roof.group.userData.metroShell=true;
   canopy(roof);upperSquare(roof);liftApron(roof);
   const setCar=passengerLift(shaft);
   shaft.finish();

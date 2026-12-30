@@ -171,12 +171,12 @@ export function mountPreview(data,route,sectionId){
       const run=await import('./recorded-harbor.js?v=west29');
       recordedLane=run.recordedLane;
       [stationModule,shihjiaModule,o1,exterior,recording]=await Promise.all([
-      import('./r6-station-visit.js?v=ride29k'),import('./r7-visit.js?v=turn32'),import('./o1-visit.js?v=stream2'),import('./o1-outside.js?v=o1belt1'),run.recordedRun()
+      import('./r6-station-visit.js?v=ride29k'),import('./r7-visit.js?v=turn32'),import('./o1-visit.js?v=stream4'),import('./o1-outside.js?v=o1belt1'),run.recordedRun()
       ]);
     }
     if(home==='central-52'){
       const [station,bay,river,shopping,park,waterfront,avenue]=await Promise.all([
-        import('./r9-visit.js?v=stream3'),
+        import('./r9-visit.js?v=stream4'),
         import('./central-bay-detail.js?v=central27a'),
         import('./central-river-detail.js?v=central27b'),
         import('./central-shopping-detail.js?v=central27a'),
@@ -865,7 +865,7 @@ export function mountPreview(data,route,sectionId){
       focus:()=>{pause(false);focusStage();},finish:resume,obstruction,
       resetLook(){look=pitch=0;dirty=true;},
       updateStreet(p){
-        mapped.update(p);structures.update(p);city?.center(p.x,p.z);skyDome.position.copy(p);
+        mapped.update(p,warm);structures.update(p,warm);city?.center(p.x,p.z,warm);warm?.step();skyDome.position.copy(p);
         ground.position.x=p.x;ground.position.z=p.z;grass.offset.set(p.x*90/620,-p.z*90/620);
         updateSun(p);
       }
