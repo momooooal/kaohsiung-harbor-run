@@ -3,7 +3,7 @@ import {crossSection,dimensions,wellDepth} from './metro-flight.js?v=dock1';
 import {kaixuanFit} from './metro-kaixuan.js?v=dock1';
 import {shihjiaRoom} from './metro-shihjia.js?v=dock1';
 import {directions} from './metro-motion.js?v=dock1';
-import {stationModel} from './r9-model.js?v=metro27b';
+import {stationModel} from './r9-model.js?v=stream2';
 import {canopy,exitCourt} from './r9-exit.js?v=ride29k';
 import {upperSquare} from './r9-square.js?v=r9-7';
 import {concourse} from './r9-hall.js?v=dock1';
@@ -925,10 +925,10 @@ export function buildRoom(plan,THREE,paintQueue=null){
   function parkStairs(){
     // Keep the entire film-built public concourse in the same unscaled
     // coordinate frame as the escalator, the street and the accessible lift.
-    garden=stationModel(room);
+    garden=stationModel(room,false,[],paintQueue);
     readers=concourse(garden,true);
     canopy(garden);upperSquare(garden);liftApron(garden);updateGarden=exitCourt(garden);
-    tower=stationModel(room);setTower=passengerLift(tower);
+    tower=stationModel(room,false,[],paintQueue);setTower=passengerLift(tower);
     for(const m of [garden,tower]){
       m.finish();m.group.traverse(o=>o.layers.enable(0));
     }

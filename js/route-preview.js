@@ -1,5 +1,5 @@
 import {streetTurn,turnTowards} from './street-turn.js?v=turn31';
-import {streetWarmup} from './street-warmup.js';
+import {streetWarmup} from './street-warmup.js?v=stream2';
 import {bindGreenway} from './chenggong-path.js?v=west31b';
 import {approaches,outdoorStart,r13Attachment} from './metro-approach.js?v=stream1';
 import {loadAudit,edgeKey,advice,transitLinks} from './mobility.js';
@@ -1343,7 +1343,7 @@ export function mountPreview(data,route,sectionId){
   if(!nearbyScene){
     try{
       const {connection,stationReturn,routeJoin}=await import('./metro-plan.js?v=dock1');
-      const {metroController}=await import('./metro-visit.js?v=stream1');
+      const {metroController}=await import('./metro-visit.js?v=stream2');
       if(!active)return;
       // Measure proximity on this traversal of the recorded route, not
       // across a road. A detour walks back over the same GPX bends and
@@ -1373,7 +1373,7 @@ export function mountPreview(data,route,sectionId){
         }
         return cache.get(key);
       }
-      metro=metroController({home,stage,scene,mini,renderer,sectionId,modeOf:()=>mode,redraw(){dirty=true;},
+      metro=metroController({home,stage,scene,mini,renderer,camera,sectionId,modeOf:()=>mode,redraw(){dirty=true;},
         focus(){pause(false);focusStage();look=pitch=0;},
         finish:leaveMetro,
         roadGap(base,n,wheel){

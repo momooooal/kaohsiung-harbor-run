@@ -1,10 +1,12 @@
 // The station is still exposed at 145 m. Prepare the detached room as we
 // approach, then hand that same object to the street and indoor controller.
-export function stationBuffer(base,create,renderer){
+export function stationBuffer(base,create,renderer,{junction,prepare}={}){
   const doors=base?Object.keys(base.info).map(n=>base.nodes['out'+n]):[];
   const paints=[];
-  let staged=null,leaving=false;
+  let staged=null,leaving=false,work=null;
   function dispose(){
+    work?.cancel();
+    work=null;
     paints.length=0;
     staged?.dispose();
     staged=null;
@@ -12,17 +14,24 @@ export function stationBuffer(base,create,renderer){
   function approach(p){
     if(!base)return;
     const range=Math.min(...doors.map(d=>Math.hypot(d.x-p.x,d.z-p.z)));
-    if(range>285){dispose();leaving=false;return;}
+    // R9's west park turn is over 250 m away from the nearest station
+    // door. Stage before that turn, but do not show or relocate a door.
+    const approachRange=junction&&!leaving?
+      Math.min(range,Math.hypot(junction.x-p.x,junction.z-p.z)):range;
+    if(approachRange>285){dispose();leaving=false;return;}
     // Don't build a second station immediately after crossing the 180 m
     // unload boundary. A reversal still has time to prepare the room.
     if(leaving&&range>=180)return;
     if(!staged){
-      if(range<255)staged=create(base,paints);
+      if(approachRange<255)staged=create(base,paints);
       return;
     }
     if(paints.length){
       const texture=paints.shift()();
       renderer?.initTexture?.(texture);
+    }else if(prepare){
+      work??=prepare(staged.room);
+      work.step(p);
     }
   }
   function take(plan){
@@ -34,6 +43,7 @@ export function stationBuffer(base,create,renderer){
     for(const paint of paints)paint();
     paints.length=0;
     const room=staged;
+    work=null;
     staged=null;
     return room;
   }

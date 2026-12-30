@@ -2,12 +2,13 @@ import {stationDock,stationFrame} from './station-dock.js?v=dock1';
 import {makePlan,entrance,connection,hallAt,routeJoin,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=dock1';
 import {navigator,stepFree,floorName,directions,beforeDescent} from './metro-motion.js?v=dock1';
 import {approaches,outsideFooting} from './metro-approach.js?v=stream1';
-import {buildRoom} from './metro-room.js?v=stream1';
-import {stationBuffer} from './station-buffer.js';
+import {buildRoom} from './metro-room.js?v=stream2';
+import {stationBuffer} from './station-buffer.js?v=stream2';
+import {streetWarmup} from './street-warmup.js?v=stream2';
 import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=ride29k';
 import {liftModels} from './metro-lifts.js?v=stream1';
 import {restingContactY} from './route-actor.js?v=r9-3';
-import {streetOpening} from './metro-mouth.js?v=stream1';
+import {streetOpening} from './metro-mouth.js?v=stream2';
 import {MODES} from './explore.js';
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -45,7 +46,7 @@ function drawMini(ctx,plan,walk,p,heading){
   ctx.fillStyle='#ec591d';ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(-5,-5);ctx.lineTo(5,-5);ctx.closePath();ctx.fill();ctx.restore();
 }
 
-export function metroController({home,stage,scene,mini,street,roadGap,begin,finish,focus,redraw,sectionId,modeOf,renderer}){
+export function metroController({home,stage,scene,mini,street,roadGap,begin,finish,focus,redraw,sectionId,modeOf,renderer,camera}){
   const codes=stationRoutes[home];if(!codes)return;
   const plans=codes.map(makePlan);
   // Distances to secondary doors follow their actual pavement and zebra.
@@ -80,9 +81,22 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   // One shell per station, shared by street, service picker and direct
   // visits. Keep it mounted across the threshold, including the lift.
   const opening=streetOpening(plans);
-  // Each of the two southern approaches leads to one large concourse.
-  const nextRoom=stationBuffer(plans.find(p=>p.code==='R6'||p.code==='R8'),
-    (base,queue)=>buildRoom(base,THREE,queue),renderer);
+  // At Central Park a visitor can enter the walk from across the park.
+  // Prepare the same room, materials and cutouts with the ground closed.
+  function preparePark(room){
+    const warm=renderer&&camera?streetWarmup(renderer,scene,camera):null;
+    warm?.queue(room);
+    return {step(p){opening.prime(scene,p);warm?.step();},cancel(){opening.close();}};
+  }
+  const createRoom=(base,queue)=>buildRoom(base,THREE,queue);
+  const buffers=new Map();
+  for(const base of plans){
+    if(!['R6','R8','R9'].includes(base.code))continue;
+    const park=base.code==='R9'?{
+      junction:base.nodes[connection(base,'1',false)],prepare:preparePark
+    }:undefined;
+    buffers.set(base.code,stationBuffer(base,createRoom,renderer,park));
+  }
   let shellPlan,building,standby,clock=0;
   function release(){
     if(!building)return;
@@ -94,7 +108,9 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   function expose(base,p,nav){
     const fresh=shellPlan?.code!==base.code;
     if(fresh){
-      release();shellPlan=base;building=nextRoom.take(base);
+      release();
+      for(const [code,buffer] of buffers)if(code!==base.code)buffer.dispose();
+      shellPlan=base;building=buffers.get(base.code)?.take(base)??createRoom(base);
       building.room.children.filter(o=>o.isLight).forEach(l=>l.visible=false);
       building.room.userData.metroShell=true;
       scene.add(building.room);
@@ -308,7 +324,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
       building.update(building.nav.cars,false,building.room,p,clock*.62);standby.update(building.room,building.nav.cars);
     }else{
       release();
-      nextRoom.approach(p);
+      for(const buffer of buffers.values())buffer.approach(p);
     }
     let gap=Infinity;nearby=null;
     if(!hidden)for(const {base:pl,n,join,start,extra} of approachesByMode[Number(stepFree(mode))]){
@@ -501,5 +517,5 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   return {get active(){return !!walk;},get choosing(){return false;},start,walkIn,update,render,stop,plans,stationChoice,
     turnBy(delta){walk?.turnBy(delta);},
     openDirect(){if(direct)start(direct[1].toUpperCase(),direct[2]);},
-    release,dispose(){stop();release();nextRoom.dispose();for(const e of exteriors){scene.remove(e.group);e.dispose();}dock.dispose();unframe();}};
+    release,dispose(){stop();release();for(const buffer of buffers.values())buffer.dispose();for(const e of exteriors){scene.remove(e.group);e.dispose();}dock.dispose();unframe();}};
 }

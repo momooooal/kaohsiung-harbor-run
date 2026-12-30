@@ -69,12 +69,30 @@ export function streetOpening(plans){
   // duplicate varyings and uniforms when both shaders are installed.
   const tag=plans.length===1&&plans[0].openings?plans[0].code:'';
   const uniform='openStation'+tag;
+  // O1 is encountered after the other stations. Only add its second
+  // shader hook to batches that can reach one of the three street wells.
+  // Bound the same run-in, lateral width and underside extension as well().
+  const bounds=tag==='O1'&&plans[0].openings.map(({x,z,u,v,r,depth})=>{
+    const endX=x+u*(depth+2.75),endZ=z+v*(depth+2.75);
+    return new THREE.Box3(new THREE.Vector3(Math.min(x,endX)-r,-1.41,Math.min(z,endZ)-r),
+      new THREE.Vector3(Math.max(x,endX)+r,.97,Math.max(z,endZ)+r));
+  });
+  const box=bounds&&new THREE.Box3(),pending=new Set();
+  function intersects(o){
+    if(!bounds||o.isInstancedMesh||o.isSkinnedMesh||!o.geometry?.attributes?.position)return true;
+    if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+    if(!o.geometry.boundingBox)return true;
+    o.updateWorldMatrix(true,false);
+    box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+    return bounds.some(b=>b.intersectsBox(box));
+  }
   let last,checkedAt=-Infinity;
   // Some paving tiles are streamed in after the camera has stopped. A
   // position-only invalidation used to leave their slabs across the opening.
   function prepare(material){
-    if(!material||seen.has(material)||material.userData?.facadeOnly||material.isShaderMaterial||material.isSpriteMaterial)return;
+    if(!material||seen.has(material))return;
     seen.add(material);
+    if(material.userData?.facadeOnly||material.userData?.awayFromStation||material.isShaderMaterial||material.isSpriteMaterial)return;
     const compile=material.onBeforeCompile.bind(material),cache=material.customProgramCacheKey();
     material.onBeforeCompile=(shader,renderer)=>{
       compile(shader,renderer);
@@ -99,9 +117,7 @@ export function streetOpening(plans){
     material.customProgramCacheKey=()=>cache+'/well/'+key;
     material.needsUpdate=true;
   }
-  return {
-    open(scene,p,code,force=false){
-      enabled.value=1+plans.findIndex(base=>base.code===code);
+  function collect(scene,p,force){
       const now=performance.now();
       if(!force&&last&&Math.hypot(last.x-p.x,last.z-p.z)<6&&now-checkedAt<350)return;
       checkedAt=now;
@@ -112,19 +128,36 @@ export function streetOpening(plans){
         // the mapped streets. Keep its facades and station assets intact.
         if(o.isScene&&o!==scene){
           for(const floor of o.children){
-            if(floor.isMesh&&floor.geometry.type==='PlaneGeometry'&&floor.position.y<=0)
-              prepare(floor.material);
+            if(floor.isMesh&&floor.geometry.type==='PlaneGeometry'&&floor.position.y<=0&&
+              !seen.has(floor.material)&&intersects(floor))pending.add(floor.material);
           }
           return;
         }
         if(o.isMesh){
-          if(Array.isArray(o.material))o.material.forEach(prepare);
-          else prepare(o.material);
+          const materials=o.material;
+          if(Array.isArray(materials)){
+            if(materials.some(m=>!seen.has(m)&&!pending.has(m))&&intersects(o))
+              for(const m of materials)if(!seen.has(m))pending.add(m);
+          }else if(!seen.has(materials)&&!pending.has(materials)&&intersects(o))pending.add(materials);
         }
         o.children.forEach(scan);
       };
       scan(scene);
+  }
+  return {
+    // Compile with the cut disabled before opening the station. A single
+    // shared material can supply many street tiles, including later arrivals.
+    prime(scene,p){
+      collect(scene,p,false);
+      const next=pending.values().next();
+      if(!next.done){pending.delete(next.value);prepare(next.value);}
     },
-    close(){enabled.value=0;last=null;}
+    open(scene,p,code,force=false){
+      collect(scene,p,force||!enabled.value);
+      enabled.value=1+plans.findIndex(base=>base.code===code);
+      pending.forEach(prepare);
+      pending.clear();
+    },
+    close(){enabled.value=0;last=null;pending.clear();}
   };
 }

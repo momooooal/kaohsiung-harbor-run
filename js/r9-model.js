@@ -2,7 +2,7 @@ import {b1,r9Azimuth,r9World} from '../data/r9-concourse.js?v=r9-5';
 
 // Model coordinates: x across, s towards the park, h above B1. The same
 // boxes used to draw solid partitions constrain the visitor and camera.
-export function stationModel(scene,worldSpace=false,solids=[]){
+export function stationModel(scene,worldSpace=false,solids=[],paintQueue=null){
   const group=new THREE.Group(),origin=r9World(0,0);
   group.position.set(origin.x,b1,origin.z);
   group.rotation.y=r9Azimuth;
@@ -45,10 +45,16 @@ export function stationModel(scene,worldSpace=false,solids=[]){
     if(!textures.has(name)){
       const canvas=document.createElement('canvas');
       canvas.width=width;canvas.height=height;
-      paint(canvas.getContext('2d'),width,height);
       const map=new THREE.CanvasTexture(canvas);
       map.encoding=THREE.sRGBEncoding;map.anisotropy=4;
       map.wrapS=map.wrapT=THREE.RepeatWrapping;
+      const draw=()=>{
+        paint(canvas.getContext('2d'),width,height);
+        map.needsUpdate=true;
+        return map;
+      };
+      if(paintQueue)paintQueue.push(draw);
+      else draw();
       textures.set(name,map);
     }
     return textures.get(name);
