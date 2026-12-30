@@ -50,7 +50,7 @@ function spans(start,end,p,q,plates,own){
   return pieces;
 }
 
-export function buildRoom(plan,THREE){
+export function buildRoom(plan,THREE,paintQueue=null){
   const room=new THREE.Scene(),code=plan.code,F=finishes[code],hall=F.height;
   room.background=new THREE.Color(0xc4c5c2);
   room.add(new THREE.HemisphereLight(0xfffdf7,0xd9e0ec,.79));
@@ -71,8 +71,16 @@ export function buildRoom(plan,THREE){
   function canvas(key,w,h,paint){
     if(maps.has(key))return maps.get(key);
     const el=document.createElement('canvas');el.width=w;el.height=h;
-    paint(el.getContext('2d'),w,h);
     const tex=new THREE.CanvasTexture(el);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=4;
+    // A staged room has no parent until its final paint. Keep the original
+    // resolution, UVs and closures, including the seeded stone finishes.
+    const draw=()=>{
+      paint(el.getContext('2d'),w,h);
+      tex.needsUpdate=true;
+      return tex;
+    };
+    if(paintQueue)paintQueue.push(draw);
+    else draw();
     const mat=new THREE.MeshBasicMaterial({map:tex});
     maps.set(key,mat);materials.add(mat);return mat;
   }
@@ -1071,6 +1079,8 @@ export function buildRoom(plan,THREE){
     items.forEach(([matrix,color],i)=>{batch.setMatrixAt(i,matrix);batch.setColorAt(i,color);});
     batch.frustumCulled=false;staticGroup.add(batch);
   }
+  batches.clear();
+  maps.clear();
   return {room,staticGroup,update(_lifts,gateOpen=false,world=room,pose,belt=0){
     motors.tick(belt,pose);
     shihjia?.update(gateOpen,belt);

@@ -1,6 +1,7 @@
 import {streetTurn,turnTowards} from './street-turn.js?v=turn31';
+import {streetWarmup} from './street-warmup.js';
 import {bindGreenway} from './chenggong-path.js?v=west31b';
-import {approaches,outdoorStart} from './metro-approach.js?v=doors31';
+import {approaches,outdoorStart,r13Attachment} from './metro-approach.js?v=stream1';
 import {loadAudit,edgeKey,advice,transitLinks} from './mobility.js';
 import {visionContactAdjustment} from './vision-bridge.js?v=heart27b';
 import {bindVisionLandings} from './vision-landing-surface.js';
@@ -196,7 +197,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=orange31'));({mappedSurroundings}=await import('./preview-surroundings.js?v=dock3'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=orange31'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=stream1'));({mappedSurroundings}=await import('./preview-surroundings.js?v=stream1'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=stream1'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -220,6 +221,7 @@ export function mountPreview(data,route,sectionId){
   scene.add(new THREE.HemisphereLight(0xfffbef,0x879188,1.02));const sun=new THREE.DirectionalLight(0xffedcc,1.22);sun.position.set(-30,60,25);scene.add(sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(768,768);Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,far:150});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0008;
 
   const recorded=run??heartRun;
+  const warm=run?streetWarmup(renderer,scene,camera):null;
   const {full,fullLengths,main,mainLengths,origin,forkIndex,joinIndex}=recorded??savedLane;
   const {rawIndices,laneIndices}=run??savedLane;
   let visit=null,returnPath=null;
@@ -1151,7 +1153,10 @@ export function mountPreview(data,route,sectionId){
       for(const [i,g] of chunks)if(Math.abs(i-chunk)>2){scene.remove(g);g.dispose?.();chunks.delete(i);}
       for(let i=Math.max(0,chunk-2);i<=Math.min(Math.floor((points.length-2)/16),chunk+2);i++)if(!chunks.has(i))build(i);
     }
-    mapped.update(p);structures.update(p);city?.center(p.x,p.z);
+    // Zhongshan Rd, from just south of Shihjia to the Shidai junction.
+    const approach=warm&&p.z>700&&p.z<1575&&p.x>2000?warm:null;
+    mapped.update(p,approach);structures.update(p);city?.center(p.x,p.z,approach);
+    warm?.step();
     // Northbound from Shidai the logistics frontage is visible across
     // the open tram corridor. Fade to the usual range on side streets.
     if(greenway){
@@ -1338,7 +1343,7 @@ export function mountPreview(data,route,sectionId){
   if(!nearbyScene){
     try{
       const {connection,stationReturn,routeJoin}=await import('./metro-plan.js?v=dock1');
-      const {metroController}=await import('./metro-visit.js?v=dock2');
+      const {metroController}=await import('./metro-visit.js?v=stream1');
       if(!active)return;
       // Measure proximity on this traversal of the recorded route, not
       // across a road. A detour walks back over the same GPX bends and
@@ -1346,14 +1351,20 @@ export function mountPreview(data,route,sectionId){
       const links=new WeakMap();
       function stationLink(base,n,wheel){
         if(!links.has(points))links.set(points,new Map());
-        const cache=links.get(points),key=base.code+'-'+n+'-'+wheel;
+        const inbound=base.code==='R13'&&distance>forkDistance;
+        const cache=links.get(points),key=base.code+'-'+n+'-'+wheel+'-'+inbound;
         if(!cache.has(key)){
           const approach=stationReturn(base,n,wheel,full,forkIndex,joinIndex,spurEnabled);
-          const street=base.nodes[connection(base,approach.length?'1':n,wheel)];
+          const start=base.nodes[connection(base,approach.length?'1':n,wheel)];
+          const link=heartRun&&base.code==='R13'?r13Attachment(base,n,start,heartRun,inbound):null;
+          const street=link?.street??start;
           const anchor=approach.length?full[forkIndex]:base.anchors?.[n]||street;
           const target=new THREE.Vector3(anchor.x,0,anchor.z);
-          const d=nearestDistance(points,lengths,target);
+          const d=link?(spurEnabled?fullStation(link.d):link.d):nearestDistance(points,lengths,target);
           const foot=poseAt(d,0).p;
+          // Trigger at this leg's turn off the route. The rest of the
+          // R13 walk (including westKerb → fore4) is on the street graph,
+          // not an extra straight-line gap across the forecourt.
           let extra=0,prev=street;
           for(const [x,z] of [...approach,[foot.x,foot.z]]){
             extra+=Math.hypot(x-prev.x,z-prev.z);prev={x,z};
@@ -1362,7 +1373,7 @@ export function mountPreview(data,route,sectionId){
         }
         return cache.get(key);
       }
-      metro=metroController({home,stage,scene,mini,sectionId,modeOf:()=>mode,redraw(){dirty=true;},
+      metro=metroController({home,stage,scene,mini,renderer,sectionId,modeOf:()=>mode,redraw(){dirty=true;},
         focus(){pause(false);focusStage();look=pitch=0;},
         finish:leaveMetro,
         roadGap(base,n,wheel){

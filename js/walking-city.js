@@ -1,5 +1,5 @@
 import {mappedBuilding,mappedHeight,mappedColour,undergroundBuildings} from './mapped-building.js';
-import {routeLandmarks} from './route-landmarks.js?v=orange31';
+import {routeLandmarks} from './route-landmarks.js?v=stream1';
 import {shihjiaTowerKey} from './shihjia-alignment.js';
 import {shihjiaSchoolFootprints} from './shihjia-school.js';
 import {isChenggongShopFace,chenggongApartmentHeight} from './chenggong-frontage.js';
@@ -12,7 +12,7 @@ import {walkingScenery} from './walking-scenery.js?v=cseven16';
 import {northBase} from './xinguang-north.js';
 import {addRouteArchitecture} from './route-architecture.js?v=jamb9b';
 import {dormitory,parkDoors} from './wang-park-doors.js?v=jamb9b';
-import {walkingCorridors,streetShells} from './walking-corridors.js?v=run-arcade';
+import {walkingCorridors,streetShells} from './walking-corridors.js?v=stream1';
 import infill from '../data/walking-infill.js';
 import environment from '../data/walking-environment.js';
 import legs from '../data/walking-legs.js';
@@ -266,6 +266,7 @@ export function walkingCity(start=0, contextOnly=false, replaced=shihjiaSchoolFo
     if(contextOnly){mesh.visible=false;streetTiles.push(mesh);}
   }
   tiles.clear();
+  positions.length=colors.length=styles.length=0;
   const tileCenter=new THREE.Vector2(Infinity,Infinity),eye=new THREE.Vector3();
   // Long triangles clipped at the near plane can cover centimetre-separated
   // harbour surfaces on mobile WebGL. Subdivide the fallback ground and
@@ -294,7 +295,7 @@ export function walkingCity(start=0, contextOnly=false, replaced=shihjiaSchoolFo
     const sign=new THREE.Sprite(new THREE.SpriteMaterial({map}));sign.position.set(x,4,z);sign.scale.set(8,1.5,1);scene.add(sign);markers.push(sign);
   });
   let at=start?ends[start-1]:0,segment=0,exit=null,approach=null,approachAt=0,sideOffset=0;
-  function center(x,z){
+  function center(x,z,warm){
     eye.set(x,1.5,z);
     if(contextOnly&&Math.hypot(x-tileCenter.x,z-tileCenter.y)>15){
       tileCenter.set(x,z);
@@ -308,9 +309,11 @@ export function walkingCity(start=0, contextOnly=false, replaced=shihjiaSchoolFo
       stationLayer=routeLandmarks(scene,[new THREE.Vector3(stationCenter[0],0,stationCenter[1])],true);
     }
     stationLayer?.update(eye);
-    scenery.setCenter(x,z);centerArchitecture(x,z);corridors.center(x,z);
+    scenery.setCenter(x,z);centerArchitecture(x,z);corridors.center(x,z,warm);
     for(const {model,range,bounds} of approaches){
-      model.visible=bounds.distanceToPoint(eye)<range+(model.visible?24:0);
+      const d=bounds.distanceToPoint(eye);
+      model.visible=d<range+(model.visible?24:0);
+      if(!model.visible&&d<range+65)warm?.queue(model);
     }
     sun.position.set(x-42,66,z+28);sun.target.position.set(x,0,z);
   }

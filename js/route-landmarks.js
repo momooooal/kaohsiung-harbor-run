@@ -582,6 +582,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
     if(placeholder)mesh.userData.metroPlaceholder=placeholder;
     rows.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,color.setHex(c).convertSRGBToLinear());});mesh.frustumCulled=false;g.add(mesh);
   }
+  batches.clear();
   // Roofs, piers and railings can extend well beyond their batching cell.
   // Measure each instance once; this version of Three uses shared bounds for
   // the underlying box/cylinder geometry, not all its placed instances.

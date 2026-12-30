@@ -81,9 +81,10 @@ export function liftModels(THREE,room,cars){
     parts.push({car,c,doors});
   }
   room.add(group);
-  return {update(world){
+  return {update(world,activeCars=cars){
     if(group.parent!==world)world.add(group);
-    for(const {car,c,doors} of parts){
+    for(const {car,c:initial,doors} of parts){
+      const c=activeCars[initial.key]??initial;
       car.position.y=c.y;
       for(const {leaf,height,s,face} of doors){
         const aligned=face?(!c.through||face===(c.y===c.upper?1:-1)):c.y===height;

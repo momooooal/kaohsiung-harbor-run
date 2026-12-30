@@ -1,12 +1,13 @@
 import {stationDock,stationFrame} from './station-dock.js?v=dock1';
 import {makePlan,entrance,connection,hallAt,routeJoin,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=dock1';
 import {navigator,stepFree,floorName,directions,beforeDescent} from './metro-motion.js?v=dock1';
-import {approaches,outsideFooting} from './metro-approach.js?v=doors31';
-import {buildRoom} from './metro-room.js?v=dock1';
+import {approaches,outsideFooting} from './metro-approach.js?v=stream1';
+import {buildRoom} from './metro-room.js?v=stream1';
+import {stationBuffer} from './station-buffer.js';
 import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=ride29k';
-import {liftModels} from './metro-lifts.js?v=ride29k';
+import {liftModels} from './metro-lifts.js?v=stream1';
 import {restingContactY} from './route-actor.js?v=r9-3';
-import {streetOpening} from './metro-mouth.js?v=ride29p';
+import {streetOpening} from './metro-mouth.js?v=stream1';
 import {MODES} from './explore.js';
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -44,7 +45,7 @@ function drawMini(ctx,plan,walk,p,heading){
   ctx.fillStyle='#ec591d';ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(-5,-5);ctx.lineTo(5,-5);ctx.closePath();ctx.fill();ctx.restore();
 }
 
-export function metroController({home,stage,scene,mini,street,roadGap,begin,finish,focus,redraw,sectionId,modeOf}){
+export function metroController({home,stage,scene,mini,street,roadGap,begin,finish,focus,redraw,sectionId,modeOf,renderer}){
   const codes=stationRoutes[home];if(!codes)return;
   const plans=codes.map(makePlan);
   // Distances to secondary doors follow their actual pavement and zebra.
@@ -79,6 +80,9 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   // One shell per station, shared by street, service picker and direct
   // visits. Keep it mounted across the threshold, including the lift.
   const opening=streetOpening(plans);
+  // Each of the two southern approaches leads to one large concourse.
+  const nextRoom=stationBuffer(plans.find(p=>p.code==='R6'||p.code==='R8'),
+    (base,queue)=>buildRoom(base,THREE,queue),renderer);
   let shellPlan,building,standby,clock=0;
   function release(){
     if(!building)return;
@@ -90,16 +94,15 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   function expose(base,p,nav){
     const fresh=shellPlan?.code!==base.code;
     if(fresh){
-      release();shellPlan=base;building=buildRoom(base,THREE);
+      release();shellPlan=base;building=nextRoom.take(base);
       building.room.children.filter(o=>o.isLight).forEach(l=>l.visible=false);
       building.room.userData.metroShell=true;
       scene.add(building.room);
       standby=liftModels(THREE,building.room,nav.cars);
     }
-    if(fresh||nav===walk&&nav!==building.nav){
-      if(!fresh){standby.dispose();standby=liftModels(THREE,building.room,nav.cars);}
-      building.nav=nav;
-    }
+    // The street preview and the traveller share one lift mesh. Only its
+    // motion state changes when the traveller starts a new itinerary.
+    building.nav=nav;
     if(fresh)setMetroReplacement(scene,base.code,true);
     opening.open(scene,p,base.code,fresh);
   }
@@ -302,8 +305,11 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
       dist(p,base.nodes['out'+n])<(shellPlan?.code===base.code?180:145)));
     if(local){
       expose(local,p,shellPlan?.code===local.code?building.nav:navigator(local,'street1','walk'));
-      building.update(building.nav.cars,false,building.room,p,clock*.62);standby.update(building.room);
-    }else release();
+      building.update(building.nav.cars,false,building.room,p,clock*.62);standby.update(building.room,building.nav.cars);
+    }else{
+      release();
+      nextRoom.approach(p);
+    }
     let gap=Infinity;nearby=null;
     if(!hidden)for(const {base:pl,n,join,start,extra} of approachesByMode[Number(stepFree(mode))]){
       const d=extra+(roadGap?roadGap(pl,join,stepFree(mode)):dist(p,pl.anchors?.[join]||start));
@@ -439,7 +445,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     street(new THREE.Vector3(p.x,p.y,p.z));
     expose(plan,p,walk);
     building.update(walk.cars,walk.gate,building.room,p,walk.belt);
-    standby.update(building.room);
+    standby.update(building.room,walk.cars);
     player=avatar.root;
     if(player.parent!==scene)scene.add(player);
     const facing=walk.heading;
@@ -495,5 +501,5 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   return {get active(){return !!walk;},get choosing(){return false;},start,walkIn,update,render,stop,plans,stationChoice,
     turnBy(delta){walk?.turnBy(delta);},
     openDirect(){if(direct)start(direct[1].toUpperCase(),direct[2]);},
-    release,dispose(){stop();release();for(const e of exteriors){scene.remove(e.group);e.dispose();}dock.dispose();unframe();}};
+    release,dispose(){stop();release();nextRoom.dispose();for(const e of exteriors){scene.remove(e.group);e.dispose();}dock.dispose();unframe();}};
 }

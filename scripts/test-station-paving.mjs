@@ -15,7 +15,11 @@ import {centralShoppingDetail} from '../js/central-shopping-detail.js';
 import {centralParkDetail} from '../js/central-park-detail.js';
 import {parkEntrance} from '../js/r7-lift.js';
 import {parkGarden} from '../js/r9-garden.js';
-import {makePlan,stationRoutes} from '../js/metro-plan.js';
+import {makePlan,stationRoutes,entrance} from '../js/metro-plan.js';
+import {directions} from '../js/metro-motion.js';
+import {measureTrack} from '../js/recording-track.js';
+import {recordedHeart} from '../js/recorded-heart.js';
+import {r13Attachment} from '../js/metro-approach.js';
 import {buildRoom} from '../js/metro-room.js';
 import {metroExterior,setMetroReplacement} from '../js/metro-exterior.js';
 import {o1Approaches,o1LiftWalk,o1Transfer,o1LevelTransfer} from '../js/o1-outside.js';
@@ -103,9 +107,32 @@ function checkStation(scene,code,edges,update){
   console.log(code,edges.length,'street links,',count,'paving checks');
 }
 
+function parkLinks(plan,lane){
+  const xml=readFileSync('assets/gpx/kaohsiung-heart-vision-bridge-20261220.gpx','utf8');
+  const track=measureTrack([[...xml.matchAll(/<trkpt lat="([^"]+)" lon="([^"]+)"/g)].map(m=>[+m[1],+m[2]])]);
+  const run=recordedHeart(lane,track,project),links=[];
+  for(const returning of [false,true])for(const n of ['1','4']){
+    const node=plan.nodes[n==='4'?'fore4':'street1'];
+    const {street:a,d}=r13Attachment(plan,n,node,run,returning);
+    for(const mode of ['walk','wheelchair']){
+      const door=plan.nodes[entrance(plan,n,mode==='wheelchair')];
+      assert.ok(directions(plan,door,mode,true).has(a),'R13 '+n+' inaccessible from '+a.id);
+      assert.ok(directions(plan,a,mode,true).has(door),'R13 '+n+' no return to '+a.id);
+    }
+    const target=returning?(n==='1'?5028:5153):(n==='1'?187:20);
+    assert.ok(Math.abs(run.progress(d)-target)<2,'R13 '+n+' wrong GPX leg: '+run.progress(d));
+    const i=run.mainLengths.findIndex(m=>m>=d);
+    const b=run.main[i-1].clone().lerp(run.main[i],
+      (d-run.mainLengths[i-1])/(run.mainLengths[i]-run.mainLengths[i-1]));
+    assert.ok(Math.hypot(a.x-b.x,a.z-b.z)<7.2);
+    if(Math.hypot(a.x-b.x,a.z-b.z)>.001)links.push({a,b:Object.assign(b,{y:.2,id:'run'+target})});
+  }
+  return links;
+}
+
 for(const [id,codes] of Object.entries(stationRoutes)){
   const route=routes.find(r=>r.variantId===id),harbor=id==='harbor-108',central=id==='central-52';
-  const {full}=assemblePreviewLane(previewCourse(route),id,project,clearance[id].edges);
+  const lane=assemblePreviewLane(previewCourse(route),id,project,clearance[id].edges),{full}=lane;
   const scene=new THREE.Group(),city=id==='heart-5'?null:walkingCity(0,true,restoredFootprints,full,central);
   if(city)scene.add(city.scene);
   const mapped=mappedSurroundings(project,scene,full,city,central,harbor);
@@ -117,7 +144,9 @@ for(const [id,codes] of Object.entries(stationRoutes)){
     const park=code==='R7'?parkEntrance(scene):code==='R9'?parkGarden(scene):null;
     scene.add(ext.group,room.room);
     setMetroReplacement(scene,code,true);
-    checkStation(scene,code,plan.edges.filter(e=>e.kind==='street'),update);
+    const streets=plan.edges.filter(e=>e.kind==='street');
+    if(code==='R13')streets.push(...parkLinks(plan,lane));
+    checkStation(scene,code,streets,update);
     setMetroReplacement(scene,code,false);
     scene.remove(room.room);room.dispose();ext.dispose();park?.dispose();
   }

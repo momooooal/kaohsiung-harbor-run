@@ -73,7 +73,7 @@ export function streetOpening(plans){
   // Some paving tiles are streamed in after the camera has stopped. A
   // position-only invalidation used to leave their slabs across the opening.
   function prepare(material){
-    if(!material||seen.has(material)||material.isShaderMaterial||material.isSpriteMaterial)return;
+    if(!material||seen.has(material)||material.userData?.facadeOnly||material.isShaderMaterial||material.isSpriteMaterial)return;
     seen.add(material);
     const compile=material.onBeforeCompile.bind(material),cache=material.customProgramCacheKey();
     material.onBeforeCompile=(shader,renderer)=>{

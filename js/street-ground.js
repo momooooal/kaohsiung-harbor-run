@@ -851,5 +851,12 @@ export function streetGround(parent,points,harbor=false,central=false){
     geo.computeBoundingBox();
     const mesh=new THREE.Mesh(geo,materials.get(batch.type));mesh.receiveShadow=true;parent.add(mesh);objects.push([mesh,geo.boundingBox]);
   }
-  return {update(p){for(const [m,b] of objects)m.visible=b.distanceToPoint(p)<(m.visible?405:375);},dispose(){for(const [m] of objects)m.geometry.dispose();for(const m of materials.values())m.dispose();for(const t of textures.values())t.dispose();}};
+  batches.clear();near.clear();surfaces.length=0;
+  return {update(p,warm){
+    for(const [m,b] of objects){
+      const d=b.distanceToPoint(p);
+      m.visible=d<(m.visible?405:375);
+      if(!m.visible&&d<440)warm?.queue(m);
+    }
+  },dispose(){for(const [m] of objects)m.geometry.dispose();for(const m of materials.values())m.dispose();for(const t of textures.values())t.dispose();}};
 }

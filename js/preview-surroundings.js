@@ -26,11 +26,11 @@ import {c7Canopies} from './west-tram.js?v=curb25';
 import {c6RoofKeys} from './chenggong-c6.js?v=wharf24';
 import {chenggongSouthFootprints} from './chenggong-south.js?v=west31b';
 import {surfaceTexture} from './daylight.js';
-import {streetFrontages} from './street-frontages.js?v=transfer21';
+import {streetFrontages} from './street-frontages.js?v=stream1';
 import streets from '../data/route-streets.js';
 import {bankKeys} from './c6-east-bank.js';
 import {antaiFootprint} from './heart-doorways.js?v=court9a';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=dock3';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=stream1';
 import {theatreKey} from './r9-park-features.js';
 import {addRouteArchitecture} from './route-architecture.js?v=jamb9b';
 import {courtShells} from './heart-run-court.js?v=rim4';
@@ -237,7 +237,7 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false,ha
  }
  let last=new THREE.Vector2(Infinity,Infinity);
  return {
-  update(position){skyline.update(position);roads.update(position);frontages.update(position);updateArchitecture(position.x,position.z);const point=new THREE.Vector2(position.x,position.z);if(last.distanceTo(point)<18)return;last=point;
+  update(position,warm){skyline.update(position);roads.update(position,warm);frontages.update(position,warm);updateArchitecture(position.x,position.z);const point=new THREE.Vector2(position.x,position.z);if(last.distanceTo(point)<18)return;last=point;
    for(const site of sites){const d=site.bounds.distanceToPoint(point),range=site.corner||site.tongmeng?1100:305;if(d<range&&!site.object)site.object=mesh(site);if(d>range+45&&site.object){group.remove(site.object);site.object.geometry.dispose();site.object=null;}} },
   leavesBank(from,to){
     if(riverChannel?.offUpperWalk(to.x,to.z)&&!riverChannel.offUpperWalk(from.x,from.z))return true;

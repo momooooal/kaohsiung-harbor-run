@@ -46,6 +46,9 @@ export function streetFrontages(parent, routePoints, replaced) {
   const texture=new THREE.CanvasTexture(atlas);texture.encoding=THREE.sRGBEncoding;texture.wrapS=THREE.RepeatWrapping;
   const walls=new THREE.MeshLambertMaterial({map:texture,vertexColors:true,side:THREE.DoubleSide});
   const solids=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+  // No paving in these batches. A late block on Zhongshan used to pay
+  // for every stairwell cut the first time its windows entered view.
+  walls.userData.facadeOnly=solids.userData.facadeOnly=true;
   const color=new THREE.Color();
   function tri(batch,a,b,c,tint,uv) {
     batch.pos.push(...a,...b,...c);color.setHex(tint).convertSRGBToLinear();
@@ -107,7 +110,20 @@ export function streetFrontages(parent, routePoints, replaced) {
   }
   function release(c){for(const o of c.objects){parent.remove(o);o.geometry.dispose();}c.objects.length=0;}
   const eye=new THREE.Vector2();
-  return {update(p){eye.set(p.x,p.z);for(const c of cells.values()){const d=c.bounds.distanceToPoint(eye);if(d<305&&!c.objects.length)mount(c);else if(d>365&&c.objects.length)release(c);}},
+  return {update(p,warm){
+    eye.set(p.x,p.z);
+    for(const c of cells.values()){
+      const d=c.bounds.distanceToPoint(eye);
+      if(!c.objects.length&&d<(warm?365:305)){
+        mount(c);
+        for(const o of c.objects){
+          o.visible=d<305;
+          if(!o.visible)warm.queue(o);
+        }
+      }else if(c.objects.length&&d>365)release(c);
+      else if(d<305&&c.objects[0]?.visible===false)for(const o of c.objects)o.visible=true;
+    }
+  },
     dispose(){for(const c of cells.values())release(c);texture.dispose();walls.dispose();solids.dispose();}};
 }
 

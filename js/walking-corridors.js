@@ -185,7 +185,13 @@ export function walkingCorridors(scene,scenery,sharedGround=false){
     if(sharedGround&&build===xinguangStreet)continue;
     const kit=streetKit(scene,materials,geometries,textures,x,z,bearing);build(kit,sharedGround);groups.push(kit.finish());
   }
-  return {center(x,z){for(const g of groups)g.visible=Math.hypot(g.position.x-x,g.position.z-z)<230},dispose(){for(const t of textures.values())t.dispose()}};
+  return {center(x,z,warm){
+    for(const g of groups){
+      const d=Math.hypot(g.position.x-x,g.position.z-z);
+      g.visible=d<230;
+      if(!g.visible&&d<295)warm?.queue(g);
+    }
+  },dispose(){for(const t of textures.values())t.dispose()}};
 }
 
 function workshopCorner({box,pavement,post,beam,sign,scooter,car,signal}){

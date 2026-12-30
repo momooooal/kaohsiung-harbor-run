@@ -1,3 +1,17 @@
+import {nearestDistance} from './preview-course.js';
+
+// The same forecourt faces both legs of the recording. Select the leg
+// first, then project onto that leg only. Use the existing sidewalk nodes
+// for the short connections, never a chord through the stair enclosure.
+export function r13Attachment(plan,n,street,run,returning){
+  const split=run.forkIndex;
+  if(n==='1'&&!returning)street=plan.edges.find(e=>e.branch&&e.b===plan.nodes.street1).a;
+  if(n==='4'&&returning)street=plan.nodes.westKerb;
+  const p=new THREE.Vector3(street.x,0,street.z);
+  const start=returning?split:0,end=returning?run.main.length:split+1;
+  return {street,d:nearestDistance(run.main.slice(start,end),run.mainLengths.slice(start,end),p)};
+}
+
 // Public approaches on the three running routes. "hall" is the unpaid
 // landing reached on foot, never a service or a position across a gate.
 export const approaches={
