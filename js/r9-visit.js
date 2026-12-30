@@ -9,7 +9,8 @@ import {canopy,exitCourt} from './r9-exit.js?v=ride29k';
 import {MODES} from './explore.js';
 import {parkWalk,marks,parkJoin} from '../data/r9-park-walk.js?v=r9-5';
 import {upperSquare} from './r9-square.js?v=r9-5';
-import {parkGarden} from './r9-garden.js?v=r9-7';
+import {prepareGarden} from './r9-garden.js?v=stream3';
+import {streetWarmup} from './street-warmup.js?v=stream2';
 import {restingContactY} from './route-actor.js?v=r9-3';
 import {turnTowards} from './street-turn.js?v=turn31';
 
@@ -21,7 +22,7 @@ const toiletAt=walkLine(hallPath.slice(0,hallPath.indexOf(toiletDoor)+1)).length
 const clip=THREE.MathUtils.clamp;
 const hallEnd=approach.length-(walkToRide.at(-1)[1]-downPath.at(-1)[1]);
 
-export function centralParkVisit({scene,stage,camera,mini,status,access,sky,finish,focus,resetLook,signal,loadPark}){
+export function centralParkVisit({scene,stage,camera,renderer,mini,status,access,sky,finish,focus,resetLook,signal,loadPark}){
   // Separate the old shaft from the park canopy. Keep all of its
   // original collision boxes for the filmed visit, including ramp edges.
   const solids=[],roof=stationModel(scene,false,solids);
@@ -32,12 +33,32 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
   shaft.finish();
   roof.finish();
   roof.group.traverse(o=>o.layers.enable(0));
-  let garden,loadedAt;
+  let garden,loadedAt,staging,gardenWarm;
+  const warm=()=>renderer&&camera?streetWarmup(renderer,scene,camera):null;
+  const roofWarm=warm();
   function updateStreetModel(p){
-    if(roof.group.userData.beforeMetro==null)roof.group.visible=Math.hypot(p.x-roof.group.position.x,p.z-roof.group.position.z)<360;
+    const toRoof=Math.hypot(p.x-roof.group.position.x,p.z-roof.group.position.z);
+    if(roof.group.userData.beforeMetro==null)roof.group.visible=toRoof<360;
+    if(toRoof<470){roofWarm?.queue(roof.group);roofWarm?.step();}
     const distance=Math.hypot(Math.max(0,Math.abs(p.x-938)-155),Math.max(0,Math.abs(p.z+1603)-104));
-    if(distance<257&&!garden)garden=parkGarden(scene);
-    if(garden&&distance>350){garden.dispose();garden=null;}
+    if(!garden&&distance<325){
+      staging??=prepareGarden();
+      if(distance<257){
+        garden=staging.attach(scene);
+        staging=gardenWarm=null;
+      }else{
+        const ready=staging.step();
+        if(ready&&renderer&&!gardenWarm){
+          gardenWarm=warm();
+          gardenWarm?.queue(ready);
+        }
+        gardenWarm?.step();
+      }
+    }
+    if(distance>350){
+      garden?.dispose();staging?.dispose();
+      garden=staging=gardenWarm=null;
+    }
   }
   function syncPark(point){
     const v=new THREE.Vector3(point.x,point.y,point.z);
@@ -488,6 +509,6 @@ export function centralParkVisit({scene,stage,camera,mini,status,access,sky,fini
   }
   return {begin,render,stop,turnBy,streetContact,join:wufuJoin,get active(){return enabled;},
     updateStreetModel,
-    dispose(){stop();ui.remove();garden?.dispose();shaft.dispose();roof.dispose();scene.remove(light,sun);sky.layers.disable(1);}
+    dispose(){stop();ui.remove();garden?.dispose();staging?.dispose();shaft.dispose();roof.dispose();scene.remove(light,sun);sky.layers.disable(1);}
   };
 }

@@ -349,6 +349,9 @@ export function streetGround(parent,points,harbor=false,central=false){
       diffuseColor.rgb*=1.-.18*smoothstep(.42,.49,joint)*detail;`);
   };
   xinguangPavers(materials.get('xinguangGranite'),true);
+  // These forecourt slabs share a finish but none cover an entrance.
+  // Keep the street shader when passing a station on the harbor run.
+  if(harbor)materials.get('xinguangGranite').userData.awayFromStation=true;
   finish('tactileSand',null,0xbda06d);
   finish('quayApron','asphalt_02.jpg',0xcdc9ba);
   finish('dayiOchre','asphalt_02.jpg',0xc09b73);

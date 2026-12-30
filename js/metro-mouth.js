@@ -124,6 +124,10 @@ export function streetOpening(plans){
       last={x:p.x,z:p.z};
       const scan=o=>{
         if(o.userData.metroShell||o.userData.metroActor)return;
+        // Static landmark bounds include every instance in world space.
+        // A non-intersecting block needs no extra O1 program variants.
+        const extent=o.userData.bounds;
+        if(bounds&&extent?.isBox3&&!bounds.some(b=>b.intersectsBox(extent)))return;
         // walking-city is a nested scene with its own pavement below
         // the mapped streets. Keep its facades and station assets intact.
         if(o.isScene&&o!==scene){

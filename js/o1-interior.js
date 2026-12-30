@@ -15,8 +15,9 @@ import {stationLockers} from '../data/station-lockers.js';
 const PI=Math.PI, H=PI/2, white=0xeae8e0, steel=0xa8afb0, dark=0x505658;
 const black=0x21282d, amber=0xf4c334, light=0xfffbed, blue=0x1e5671;
 
-export function createO1Interior(scene){
+export function createO1Interior(scene,paints=null){
   const group=new THREE.Group(),cameraObstacles=[];
+  group.visible=!paints;
   group.name='O1 哈瑪星站 · 月台與穿堂';
   group.userData.metroShell=true;
   group.position.set(...o1World([0,0,0]));group.rotation.y=o1Yaw;
@@ -65,8 +66,16 @@ export function createO1Interior(scene){
   function texture(key,w,h,draw,tiled=false){
     if(textures.has(key))return textures.get(key);
     const canvas=document.createElement('canvas');
-    canvas.width=w;canvas.height=h;draw(canvas.getContext('2d'),w,h);
     const map=new THREE.CanvasTexture(canvas);
+    const paint=()=>{
+      // Allocate one backing store per step. These static signs are
+      // uploaded to WebGL once; they do not need a second GPU surface.
+      canvas.width=w;canvas.height=h;
+      draw(canvas.getContext('2d',{willReadFrequently:true}),w,h);
+      map.needsUpdate=true;
+    };
+    if(paints)paints.push(paint);
+    else paint();
     if(tiled)map.wrapS=map.wrapT=THREE.RepeatWrapping;
     map.encoding=THREE.sRGBEncoding;map.anisotropy=4;
     const mat=tiled?new THREE.MeshLambertMaterial({map}):
@@ -127,9 +136,15 @@ export function createO1Interior(scene){
       ctx.fillRect(64*i,64*j,64,64);
       ctx.strokeStyle='#898889';ctx.lineWidth=1.3;ctx.strokeRect(64*i,64*j,64,64);
     }
-    for(let i=0;i<20000;i++){
-      ctx.fillStyle=i%2?'#48474624':'#faf8f43a';
-      ctx.fillRect(i*311.744%w,(i*i*7.43)%h,1.8,1.75);
+    for(let first=0;first<20000;first+=1000){
+      const grain=()=>{
+        for(let i=first;i<first+1000;i++){
+          ctx.fillStyle=i%2?'#48474624':'#faf8f43a';
+          ctx.fillRect(i*311.744%w,(i*i*7.43)%h,1.8,1.75);
+        }
+      };
+      if(paints)paints.push(grain);
+      else grain();
     }
   },true);
   const roof=texture('roof',256,256,(ctx,w,h)=>{
@@ -892,17 +907,25 @@ export function createO1Interior(scene){
     panel(-45.44,2.38,3.66,2.15,.76,H,'輕軌  C14','←  2 號出口','#ffdf58','#2d3538');
 
   }
-  platform();passage();lobbyOne();lobbyTwo();
-  updateBelts(0);updateGates(0,null);
-  for(const {geometry,material,block,items} of parts.values()){
-    const mesh=new THREE.InstancedMesh(geometry,material,items.length);
-    mesh.userData.o1Owners=items.map(([, ,id])=>id);
-    items.forEach(([matrix,colour],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,colour);});
-    mesh.frustumCulled=false;
-    group.add(mesh);
-    if(block)cameraObstacles.push(mesh);
+  function assemble(){
+    updateBelts(0);updateGates(0,null);
+    for(const {geometry,material,block,items} of parts.values()){
+      const mesh=new THREE.InstancedMesh(geometry,material,items.length);
+      mesh.userData.o1Owners=items.map(([, ,id])=>id);
+      items.forEach(([matrix,colour],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,colour);});
+      mesh.frustumCulled=false;
+      group.add(mesh);
+      if(block)cameraObstacles.push(mesh);
+    }
+    parts.clear();
+    group.updateMatrixWorld(true);
   }
-  group.updateMatrixWorld(true);
+  // New labels append their paint jobs while building each level. The
+  // visitor drains the entire queue before exposing any of the station.
+  for(const build of [platform,passage,lobbyOne,lobbyTwo,assemble]){
+    if(paints)paints.push(build);
+    else build();
+  }
   return {group,cameraObstacles,cars,updateBelts,updateGates,dispose(){
     group.parent?.remove(group);
     for(const mesh of group.children)if(mesh.isInstancedMesh)mesh.dispose?.();

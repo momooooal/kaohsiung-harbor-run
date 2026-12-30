@@ -19,7 +19,40 @@ function along(line,d,side=0){
 
 // One world-space park, also visible to runners who never open the station.
 export function parkGarden(scene){
-  const m=stationModel(scene,true);
+  return prepareGarden().attach(scene);
+}
+
+// Keep the unfinished garden out of both the renderer and station cutout
+// traversal. Each yield preserves the original single random stream shared
+// by paving, trees, shade and surface grain.
+export function prepareGarden(){
+  const m=stationModel(new THREE.Group(),true),extra=[];
+  const stages=plant(m,extra);
+  let ready,disposed=false;
+  function step(){
+    if(!ready&&!disposed){
+      const next=stages.next();
+      if(next.done)ready=next.value;
+    }
+    return ready&&m.group;
+  }
+  function dispose(){
+    if(disposed)return;
+    disposed=true;
+    stages.return();
+    m.group.parent?.remove(m.group);
+    for(const item of extra)item.dispose();
+    m.dispose();
+  }
+  return {step,dispose,attach(scene){
+    if(disposed)throw new Error('Garden preparation was cancelled');
+    while(!ready)step();
+    scene.add(m.group);
+    return {group:m.group,obstruct:ready,dispose};
+  }};
+}
+
+function* plant(m,extra){
   m.group.name='中央公園 · 水舞廣場至中華三路';
   const blocks=[],shadows=[];
   let seed=909;
@@ -54,15 +87,18 @@ export function parkGarden(scene){
     });
     return patch(v,uv,idx,paint,shade);
   }
+  function grain(c,w,h){
+    const data=c.getImageData(0,0,w,h);
+    for(let i=0;i<data.data.length;i+=4){
+      const s=(random()-.5)*35;
+      for(let j=0;j<3;j++)data.data[i+j]+=s;
+    }
+    c.putImageData(data,0,0);
+  }
   function grained(name,fill,draw){
     return m.texture(name,512,512,(c,w,h)=>{
       c.fillStyle=fill;c.fillRect(0,0,w,h);draw(c);
-      const data=c.getImageData(0,0,w,h);
-      for(let i=0;i<data.data.length;i+=4){
-        const s=(random()-.5)*35;
-        for(let j=0;j<3;j++)data.data[i+j]+=s;
-      }
-      c.putImageData(data,0,0);
+      grain(c,w,h);
     });
   }
   const granite=grained('Square ashlar','#bcb6a8',c=>{
@@ -72,9 +108,11 @@ export function parkGarden(scene){
       c.fillRect(i*128,j*128,128,128);c.strokeRect(i*128,j*128,128,128);
     }
   });
+  yield;
   const buff=grained('Exposed aggregate','#ac9675',c=>{
     for(let i=0;i<8100;i++){c.fillStyle=i%2?'#d2b183':'#927958';c.fillRect(random()*512,random()*512,2,3);}
   });
+  yield;
   const path=grained('Garden green','#91ae84',c=>{
     for(let i=0;i<1600;i++){
       c.fillStyle=i%3?'rgba(187,174,137,.14)':'rgba(99,160,129,.19)';
@@ -82,6 +120,7 @@ export function parkGarden(scene){
     }
     c.strokeStyle='#727962';c.lineWidth=1.4;c.strokeRect(0,0,512,512);
   });
+  yield;
   const cobble=grained('Fan setts','#655f56',c=>{
     // Circular courses centred on alternating joints. A full tile contains
     // two staggered rows; leave real mortar gaps round the individual setts.
@@ -101,6 +140,7 @@ export function parkGarden(scene){
       c.restore();
     }
   });
+  yield;
   // 00:12–01:04, dry fountain apron with two curved aggregate bands,
   // inset outlets, rectangular access seams and a separate landing.
   strip([world(0,upperEdge-.1),world(0,40)],19.96,granite,3.3,y);
@@ -147,6 +187,7 @@ export function parkGarden(scene){
 
   // Sun and shade are baked from the positions of these groves. All trees
   // share trunk and crown geometry, but not silhouettes or planting rhythm.
+  yield;
   const turf=grained('Lawn','#758849',c=>{
     for(let i=0;i<14000;i++){c.fillStyle=i%2?'#5b6e39':'#a29563';c.fillRect(random()*512,random()*512,1.5,5);}
   });
@@ -157,6 +198,8 @@ export function parkGarden(scene){
   const olive=[0x465d27,0x5f7639,0x334d32,0x426735,0x70863d,0x597335];
   const foliage=surfaceTexture('tree.png');
   const trees=new THREE.SpriteMaterial({map:foliage,alphaTest:.34,transparent:false});
+  extra.push(foliage,trees);
+  yield;
   function grove(x,z,h){
     const crown=new THREE.Sprite(trees);
     crown.position.set(x,h/2-.18,z);crown.scale.set(h*.95,h,1);
@@ -295,7 +338,9 @@ export function parkGarden(scene){
       }
     }
   }
+  yield;
   eastPromenade({m,strip,patch,granite,buff,grained,point,angle,part,beam,bar,solid,tree,shrub,shade,oval});
+  yield;
   // Project soft shade on the walking surface, even with real-time shadows
   // off. Combine the blotches into a single transparent draw.
   const v=[],uv=[],ids=[],alpha=[];
@@ -423,12 +468,22 @@ export function parkGarden(scene){
   // shortcut from the stainless barriers to the zebra).
   strip(edgeLine(0),2*curbInset,granite,2.7,.073,0,0xb1b3b2);
   part([847,-1528],.076,.79,.008,1.25,0x584739,t+Math.PI*.5);
-  const leafPattern=grained('Canopy grain','#bec395',c=>{
+  yield;
+  const leafPattern=m.texture('Canopy grain',512,512,c=>{
+    c.fillStyle='#bec395';c.fillRect(0,0,512,512);
+  });
+  {
+    const c=leafPattern.image.getContext('2d');
     for(let i=0;i<12500;i++){
+      if(i&&i%625===0)yield;
       c.fillStyle=['#fcffde','#9cba81','#707e55','#dee0ac','#737b5c','#dde9bc'][i%6];
       c.beginPath();c.ellipse(random()*512,random()*512,random()*7+.7,2.4,random()*6,0,Math.PI*2);c.fill();
     }
-  });
+    yield;
+    grain(c,512,512);
+    leafPattern.needsUpdate=true;
+  }
+  yield;
   m.finish();m.group.traverse(o=>{
     o.layers.set(0);
     if(o.geometry===frond)o.material=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});
@@ -440,5 +495,5 @@ export function parkGarden(scene){
     const a=r9World(p.x,p.s);
     return blocks.some(({p:[x,z],r})=>(a.x-x)**2+(a.z-z)**2<(r+pad)**2);
   }
-  return {group:m.group,obstruct,dispose(){foliage.dispose();trees.dispose();m.dispose();}};
+  return obstruct;
 }

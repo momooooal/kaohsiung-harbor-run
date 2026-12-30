@@ -8,7 +8,7 @@ import {streetWarmup} from './street-warmup.js?v=stream2';
 import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=ride29k';
 import {liftModels} from './metro-lifts.js?v=stream1';
 import {restingContactY} from './route-actor.js?v=r9-3';
-import {streetOpening} from './metro-mouth.js?v=stream2';
+import {streetOpening} from './metro-mouth.js?v=stream3';
 import {MODES} from './explore.js';
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);

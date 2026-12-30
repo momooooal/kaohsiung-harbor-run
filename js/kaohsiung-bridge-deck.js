@@ -140,6 +140,8 @@ export function drawKaohsiungTrafficDeck({nearby,key,group,beam,panel,P}){
     const [c,file]=finishes[name],map=file?surfaceTexture(file):null;
     if(map)map.wrapS=map.wrapT=THREE.RepeatWrapping;
     const mat=new THREE.MeshLambertMaterial({map,color:new THREE.Color(c).convertSRGBToLinear(),side:THREE.DoubleSide});
+    // Dedicated deck materials, never part of a station apron.
+    mat.userData.awayFromStation=true;
     if(map)mat.addEventListener('dispose',()=>map.dispose());
     if(name==='stone')mat.onBeforeCompile=s=>{
       s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>

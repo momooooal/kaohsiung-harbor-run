@@ -1,8 +1,9 @@
 import {o1Stops,o1Path,o1Approach} from './o1-path.js?v=dock2';
-import {createO1Interior} from './o1-interior.js?v=dock2';
-import {o1Local,o1Yaw,o1TreadCount,o1Faces as faces} from './o1-layout.js?v=dock2';
+import {createO1Interior} from './o1-interior.js?v=stream2';
+import {streetWarmup} from './street-warmup.js?v=stream2';
+import {o1Local,o1Nodes,o1Yaw,o1TreadCount,o1Faces as faces} from './o1-layout.js?v=dock2';
 import {o1Portals,o1WestLift} from './o1-outside.js?v=o1belt1';
-import {streetOpening} from './metro-mouth.js?v=orange31';
+import {streetOpening} from './metro-mouth.js?v=stream3';
 import {stationLockers,lockerSizes} from '../data/station-lockers.js';
 import {restingContactY} from './route-actor.js?v=r9-3';
 import {stationDock} from './station-dock.js?v=dock1';
@@ -102,24 +103,56 @@ function apertures(){
   openings.push({x:x-u*1.29,z:z-v*1.29,u,v,r:1.32,depth:2.58});
   return streetOpening([{code:'O1',openings}]);
 }
-export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows,focus,finish,obstruction}){
+export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows,focus,finish,obstruction,renderer,camera}){
   const ray=new THREE.Raycaster(),opening=apertures();
+  // A second camera layer in this same scene, used only behind the solid
+  // B1 ceiling. Keep both street wells and the outside lift in full view.
+  const hallLayer=30,include=o=>o.layers.enable(hallLayer);
   let model,player,route,d,gait,heading,auto,sign,where,source,exit,oldMessage;
   let stepFree,forwardSign,turnInput=0,ride,queued,rideLook,manual,boom,slope,joining,steering;
   let useBelts,seconds=0,reveal=0;
-  function expose(p,dt=0){
-    const near=o1Portals.some(({exit:{center:[x,z]}})=>Math.hypot(p.x-x,p.z-z)<(model?.group.visible?170:145));
-    if(!route&&!near){
+  let warming=null,priming=false;
+  const paints=[];
+  function expose(p,dt=0,enclosed=false){
+    const distance=Math.min(...o1Portals.map(({exit:{center:[x,z]}})=>Math.hypot(p.x-x,p.z-z)));
+    if(!route&&distance>=(model?.group.visible?170:145)){
       if(model?.group.visible){model.group.visible=false;opening.close();}
+      // On the approach from Linhai Rd, keep the cut closed and the real
+      // station invisible until the usual exposure boundary. The route
+      // also passes near O1 earlier at the waterfront, beyond 240 m.
+      if(distance<240){
+        priming=true;
+        opening.prime(scene,p);
+        if(!model){
+          model=createO1Interior(scene,paints);
+          if(renderer&&camera)warming=streetWarmup(renderer,scene,camera);
+        }else if(paints.length){
+          paints.shift()();
+          if(!paints.length)warming?.queue(model.group);
+        }else warming?.step();
+      }else if(priming&&distance>275){
+        priming=false;opening.close();
+        if(paints.length||warming){
+          paints.length=0;warming=null;model.dispose();model=null;
+        }
+      }
       return;
     }
     const fresh=!model?.group.visible;
     model??=createO1Interior(scene);
+    // A user can also start at the station or reach it before a frame
+    // budget has been available. Never show an unfinished sign or floor.
+    if(fresh){
+      for(const paint of paints)paint();
+      paints.length=0;warming=null;priming=false;
+      model.group.traverse(include);
+      for(const light of scene.children)if(light.isLight)include(light);
+    }
     model.group.visible=true;
     seconds+=dt;
     // Height fraction matches the same moving tread in either direction.
     model.updateBelts(seconds,ride?.name,ride?.name?clamp(o1Local(where.xyz)[1]/6,0,1):0);
-    opening.open(scene,p,'O1',fresh);
+    if(!enclosed||fresh)opening.open(scene,p,'O1',fresh);
   }
   const dock=stationDock(stage,true),{badge,select:choose,go,stairs,back,act,enter,note}=dock;
   let offerKey,feeFor,pending,openGate,called,closing,returnTo,paid,stepOption;
@@ -465,7 +498,10 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     const p=coord(where),[x,y]=o1Local(where.xyz);
     if(!where.indoor)exit=p.x< -1610?1:2;
     else if(x>55)exit=1;else if(x< -39)exit=2;
-    updateStreet(p);expose(p,dt);
+    // Stream the surrounding blocks as before, so whichever door the
+    // player chooses is ready. There are no street cuts in this corridor.
+    const enclosed=where.indoor&&p.y<=-5&&x>o1Nodes.stairs2[0]+16&&x<o1Nodes.westTurn[0]-10;
+    updateStreet(p);expose(p,dt,enclosed);
     player=avatar.root;
     if(player.parent!==scene)scene.add(player);
     player.position.copy(p);player.position.y-=restingContactY(mode);
@@ -525,15 +561,22 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
       y< -5.99?'B2 月台':y>5.99?exit+' 號出口':Math.abs(y)<.01?'B1 穿堂':'樓梯與電扶梯';
     const dir=auto?1:forwardSign,end=dir>0?route.length:0;
     const bound=d+dir*Math.min(25,Math.abs(end-d));
+    const underRoof=enclosed&&camera.position.y< -1.6;
     if(!ride&&Math.abs(bound-d)>1)arrows.draw(d,bound,t=>{
       const point=route.sample(t),v=coord(point);
       if(point.edge?.some(n=>steps.includes(n.id)||/^(up|down)[12](Foot|Head)$/.test(n.id)))v.y+=.12;
       return v;
-    },scene);
+    },scene,underRoof?hallLayer:0);
     else arrows.hide();
     drawPlan(mini,route,where,gaze,d);describe(level);
     status.dataset.metroCamera=camera.position.toArray().map(v=>v.toFixed(3)).join(',');
-    renderer.render(scene,camera);
+    if(underRoof){
+      const mask=camera.layers.mask;
+      player.traverse(include);
+      camera.layers.set(hallLayer);
+      try{renderer.render(scene,camera);}
+      finally{camera.layers.mask=mask;}
+    }else renderer.render(scene,camera);
     if(returnTo&&where.id==='run'+returnTo){
       const n=returnTo;returnTo=null;finish(n,{heading,gait});
     }

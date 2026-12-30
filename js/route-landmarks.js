@@ -45,7 +45,7 @@ import {terminalC9Frontage,haibianArcade,haibianArcadeKey} from './terminal-c9-f
 import {c9LobbyFront} from './c9-lobby-front.js';
 import {isShizhongJunctionSignal} from './shizhong-junction.js';
 import {bridgeSignalApproach,drawBridgeSignalCorners} from './kaohsiung-bridge-crossings.js';
-import {drawKaohsiungTrafficDeck} from './kaohsiung-bridge-deck.js?v=port-1';
+import {drawKaohsiungTrafficDeck} from './kaohsiung-bridge-deck.js?v=stream2';
 import {centralStreetEdges} from './central-street-edges.js?v=minsheng21';
 import {boulevardObjects,zhongshanBlocks} from './zhongshan-boulevard.js?v=lingya16';
 import {portStreetFurniture,yongtaiSignal} from './port-east-walk.js?v=haibian16';
@@ -589,7 +589,13 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
   for(const g of groups.values()){
     g.userData.bounds=fixedModelBounds(g);
   }
-  return {update(p){for(const g of groups.values())g.visible=g.userData.bounds.distanceToPoint(p)<(g.visible?385:350);},dispose(){
+  return {update(p,warm){
+    for(const g of groups.values()){
+      const d=g.userData.bounds.distanceToPoint(p);
+      g.visible=d<(g.visible?385:350);
+      if(!g.visible&&d<415)warm?.queue(g);
+    }
+  },dispose(){
     releaseWalks();
     for(const g of groups.values()){
       parent.remove(g);g.traverse(o=>{if(o.isInstancedMesh)o.dispose?.();else if(o.isMesh){o.geometry.dispose();o.material.dispose();}});

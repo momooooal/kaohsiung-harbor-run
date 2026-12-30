@@ -171,12 +171,12 @@ export function mountPreview(data,route,sectionId){
       const run=await import('./recorded-harbor.js?v=west29');
       recordedLane=run.recordedLane;
       [stationModule,shihjiaModule,o1,exterior,recording]=await Promise.all([
-      import('./r6-station-visit.js?v=ride29k'),import('./r7-visit.js?v=turn32'),import('./o1-visit.js?v=dock2'),import('./o1-outside.js?v=o1belt1'),run.recordedRun()
+      import('./r6-station-visit.js?v=ride29k'),import('./r7-visit.js?v=turn32'),import('./o1-visit.js?v=stream2'),import('./o1-outside.js?v=o1belt1'),run.recordedRun()
       ]);
     }
     if(home==='central-52'){
       const [station,bay,river,shopping,park,waterfront,avenue]=await Promise.all([
-        import('./r9-visit.js?v=turn32'),
+        import('./r9-visit.js?v=stream3'),
         import('./central-bay-detail.js?v=central27a'),
         import('./central-river-detail.js?v=central27b'),
         import('./central-shopping-detail.js?v=central27a'),
@@ -197,7 +197,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=stream1'));({mappedSurroundings}=await import('./preview-surroundings.js?v=stream1'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=stream1'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=stream2'));({mappedSurroundings}=await import('./preview-surroundings.js?v=stream2'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=stream2'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -366,7 +366,7 @@ export function mountPreview(data,route,sectionId){
     }):null;
   let streetView;
   if(parkStation){
-    station=stationModule.centralParkVisit({scene,stage,camera,mini,sky:skyDome,
+    station=stationModule.centralParkVisit({scene,stage,camera,renderer,mini,sky:skyDome,
       status:el('preview-position'),access:el('preview-access'),signal:controller.signal,
       loadPark:p=>{
         mapped.update(p);structures.update(p);city?.center(p.x,p.z);
@@ -861,7 +861,7 @@ export function mountPreview(data,route,sectionId){
       destination.value=n===1?'':'hamasen';focusStage();
       for(const k of held)keys.add(k);
     };
-    hamasen=o1.hamasenVisit({scene,arrows,stage,mini,status:el('preview-position'),access:el('preview-access'),
+    hamasen=o1.hamasenVisit({scene,renderer,camera,arrows,stage,mini,status:el('preview-position'),access:el('preview-access'),
       focus:()=>{pause(false);focusStage();},finish:resume,obstruction,
       resetLook(){look=pitch=0;dirty=true;},
       updateStreet(p){
@@ -1155,7 +1155,9 @@ export function mountPreview(data,route,sectionId){
     }
     // Zhongshan Rd, from just south of Shihjia to the Shidai junction.
     const approach=warm&&p.z>700&&p.z<1575&&p.x>2000?warm:null;
-    mapped.update(p,approach);structures.update(p);city?.center(p.x,p.z,approach);
+    // Street and deck finishes can enter view well ahead of the runner,
+    // e.g. the Xinguang paving and the southeast end of Kaohsiung Bridge.
+    mapped.update(p,warm);structures.update(p,warm);city?.center(p.x,p.z,approach);
     warm?.step();
     // Northbound from Shidai the logistics frontage is visible across
     // the open tram corridor. Fade to the usual range on side streets.
@@ -1343,7 +1345,7 @@ export function mountPreview(data,route,sectionId){
   if(!nearbyScene){
     try{
       const {connection,stationReturn,routeJoin}=await import('./metro-plan.js?v=dock1');
-      const {metroController}=await import('./metro-visit.js?v=stream2');
+      const {metroController}=await import('./metro-visit.js?v=stream3');
       if(!active)return;
       // Measure proximity on this traversal of the recorded route, not
       // across a road. A detour walks back over the same GPX bends and
