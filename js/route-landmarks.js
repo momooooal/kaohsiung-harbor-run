@@ -55,7 +55,7 @@ import {waterfrontBuildings} from './exhibition-quay-buildings.js?v=west29';
 import {expoWestMarina} from './expo-west-marina.js';
 import {guoyanTowers,whaleHalls} from '../data/exhibition-quay.js';
 import {coralFrontage,terminalEnvelope} from './harbor-frontages.js?v=whales20';
-import {waterfrontWalks} from './waterfront-walks.js?v=h39b';
+import {waterfrontWalks} from './waterfront-walks.js?v=stream5';
 import {libraryPlaza} from './library-plaza.js?v=arcades23';
 import {surfaceTexture} from './daylight.js';
 import streets from '../data/route-streets.js';
@@ -153,7 +153,7 @@ for(const key of bankEnclosures)restoredFootprints.add(key);
 for(const id of o1ShelterKeys)restoredFootprints.add(id);
 for(const id of linhaiFootprints)restoredFootprints.add(id);
 restoredFootprints.add('-1539,-1305'); // Open fuel canopy, not a full-height infill block.
-export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false,harbor=false,centralDetails=[]) {
+export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false,harbor=false,centralDetails=[],sharedPaving) {
   const box=new THREE.BoxGeometry(),round=new THREE.CylinderGeometry(1,1,1,10);
   const material=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});
   const batches=new Map(),groups=new Map(),dummy=new THREE.Object3D(),axis=new THREE.Vector3(0,1,0);
@@ -575,7 +575,7 @@ export function routeLandmarks(parent,points,precinctOnly=false,hasR9Model=false
   if(!precinctOnly)corridorDetails({nearby,key,group,points,beam,panel,slab,P,tree});
   cityStreetDetails({nearby,key,panel,beam,tree,P});
   drawBridgeSignalCorners({nearby,key,panel,beam,P,group});
-  const releaseWalks=waterfrontWalks({nearby,key,group,panel,beam,P,tree});
+  const releaseWalks=waterfrontWalks({nearby,key,group,panel,beam,P,tree,sharedPaving});
   const color=new THREE.Color();
   for(const {g,shape,rows,placeholder} of batches.values()){
     const mesh=new THREE.InstancedMesh(shape,material,rows.length);

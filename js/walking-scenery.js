@@ -13,7 +13,7 @@ import {stationStreetFurniture} from './kaixuan-road-fork.js';
 
 // Public way geometry is in the same east/south metre grid as walking-legs.
 // Heights, tree spacing, street furnishings and materials are interpretive.
-export function walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings=false},withSky=true){
+export function walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings=false,sharedPaving},withSky=true){
   const textures=[],shapes=[],plants=[],shrubs=[],dummy=new THREE.Object3D();
   function texture(file){
     const map=surfaceTexture(file);
@@ -279,6 +279,7 @@ export function walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings=false}
     dummy.position.set(x,y,z);dummy.rotation.set(0,yaw,0);dummy.scale.set(w,h,d);dummy.updateMatrix();
     thickets.setMatrixAt(i,dummy.matrix);thickets.setColorAt(i,tint(ink));
   });thickets.frustumCulled=false;scene.add(thickets);
+  shapes.length=shrubs.length=0;
   const foliage=texture('tree.png');
   const trees=new THREE.InstancedMesh(new THREE.PlaneGeometry(),new THREE.MeshBasicMaterial({map:foliage,color:0xd3d8bd,alphaTest:.33,side:THREE.DoubleSide}),plants.length*2);
   trees.userData.treeTrunks=plants;
@@ -292,8 +293,9 @@ export function walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings=false}
     for(let k=0;k<2;k++){dummy.rotation.set(0,i*.33+k*Math.PI/2,0);dummy.updateMatrix();trees.setMatrixAt(i*2+k,dummy.matrix)}
     dummy.rotation.set(-Math.PI/2,0,-.45);dummy.position.set(x+1,.102,z+1.1);dummy.scale.set(h*.95,h*1.32,1);dummy.updateMatrix();shadows.setMatrixAt(i,dummy.matrix);
   });trees.frustumCulled=shadows.frustumCulled=false;scene.add(trees,shadows);
-  const asphalt=texture('asphalt_02.jpg'),brick=texture('herringbone_pavement.jpg');
-  const masonry=texture('brick_wall_001.jpg'),lawn=texture('aerial_grass_rock.jpg');
+  const finish=sharedPaving?.get??texture;
+  const asphalt=finish('asphalt_02.jpg'),brick=finish('herringbone_pavement.jpg');
+  const masonry=finish('brick_wall_001.jpg'),lawn=finish('aerial_grass_rock.jpg');
   for(const t of [asphalt,brick,masonry,lawn])t.wrapS=t.wrapT=THREE.RepeatWrapping;
   const sky=withSky?daylightSky(scene):null;
   return {asphalt,brick,masonry,lawn,setCenter(x,z){sky?.position.set(x,0,z)},dispose(){textures.forEach(t=>t.dispose())}};

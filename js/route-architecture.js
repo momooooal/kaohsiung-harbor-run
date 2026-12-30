@@ -246,6 +246,8 @@ export function addRouteArchitecture(scene, buildings, legs, profiles, coffeeInt
     mesh.castShadow=mesh.receiveShadow=true; mesh.frustumCulled=false; mesh.visible=false;scene.add(mesh);
     meshes.push([mesh,chunk.bounds]);
   }
+  // Instance buffers now own the transforms. Only the boxes are used later.
+  chunks.clear();
   let lastX=Infinity,lastZ=Infinity;const eye=new THREE.Vector2();
   return (x,z)=>{
     if(Math.abs(x-lastX)+Math.abs(z-lastZ)<10)return;

@@ -23,7 +23,7 @@ import streets from '../data/route-streets.js';
 import {stationExits} from '../data/station-exits.js';
 import {clipHarborStationTerrain} from './station-entrance.js?v=r7-1';
 import {paintedCrossing,parkCrossing,curbInset,edgeLine} from './r9-park-features.js?v=r9-8';
-import {surfaceTexture} from './daylight.js';
+import {pavingMaps} from './paving-maps.js';
 import {whaleCourtGround} from './whale-aprons.js';
 import {terminalPavingBend} from './terminal-bend.js?v=h39c';
 import {trackside,isWhaleWalk} from './whale-trackside.js';
@@ -152,8 +152,8 @@ function stationPaving(strip,near,key){
   }
 }
 
-export function streetGround(parent,points,harbor=false,central=false){
-  const batches=new Map(),textures=new Map(),materials=new Map(),near=new Set();
+export function streetGround(parent,points,harbor=false,central=false,shared){
+  const batches=new Map(),textures=shared??pavingMaps(),materials=new Map(),near=new Set();
   const key=(x,z)=>Math.floor(x/125)+','+Math.floor(z/125);
   for(let i=0;i<points.length;i++){
     const a=points[i],b=points[i+1]||a,n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/80));
@@ -162,14 +162,7 @@ export function streetGround(parent,points,harbor=false,central=false){
   function finish(name,file,color){
     // Paving finishes differ by tint and use identical wrapping and UVs.
     // Keep a single GPU texture per source within this scene.
-    let map=textures.get(file)??null;
-    if(file&&!map){
-      map=surfaceTexture(file);
-      map.wrapS=map.wrapT=THREE.RepeatWrapping;
-      // Preserve the near paving courses when the runner looks along a street.
-      map.anisotropy=4;
-      textures.set(file,map);
-    }
+    const map=file?textures.get(file):null;
     materials.set(name,new THREE.MeshLambertMaterial({map,color:new THREE.Color(color).convertSRGBToLinear(),side:THREE.DoubleSide}));
   }
   finish('road','asphalt_02.jpg',0xc2c4bf);finish('path','concrete_pavement_02.jpg',0xd3c8b8);
@@ -855,11 +848,17 @@ export function streetGround(parent,points,harbor=false,central=false){
     const mesh=new THREE.Mesh(geo,materials.get(batch.type));mesh.receiveShadow=true;parent.add(mesh);objects.push([mesh,geo.boundingBox]);
   }
   batches.clear();near.clear();surfaces.length=0;
+  let initialized=false;
   return {update(p,warm){
     for(const [m,b] of objects){
       const d=b.distanceToPoint(p);
+      // Each ground batch owns its geometry. Release only its GPU buffers
+      // on leaving the visible band. Three re-uploads the intact CPU mesh
+      // on a return visit. Materials, textures and visibility are unchanged.
+      if((harbor||central)&&initialized&&m.visible&&d>=405)m.geometry.dispose();
       m.visible=d<(m.visible?405:375);
       if(!m.visible&&d<440)warm?.queue(m);
     }
-  },dispose(){for(const [m] of objects)m.geometry.dispose();for(const m of materials.values())m.dispose();for(const t of textures.values())t.dispose();}};
+    initialized=true;
+  },dispose(){for(const [m] of objects)m.geometry.dispose();for(const m of materials.values())m.dispose();if(!shared)textures.dispose();}};
 }

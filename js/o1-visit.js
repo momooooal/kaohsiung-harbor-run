@@ -1,7 +1,7 @@
 import {o1Stops,o1Path,o1Approach} from './o1-path.js?v=dock2';
 import {createO1Interior} from './o1-interior.js?v=stream2';
 import {streetWarmup} from './street-warmup.js?v=stream2';
-import {hallView} from './o1-street-buffer.js';
+import {hallView} from './o1-street-buffer.js?v=stream5';
 import {o1Local,o1Nodes,o1Yaw,o1TreadCount,o1Faces as faces} from './o1-layout.js?v=dock2';
 import {o1Portals,o1WestLift} from './o1-outside.js?v=o1belt1';
 import {streetOpening} from './metro-mouth.js?v=stream3';
@@ -576,7 +576,7 @@ export function hamasenVisit({stage,scene,mini,status,access,updateStreet,arrows
     status.dataset.metroCamera=camera.position.toArray().map(v=>v.toFixed(3)).join(',');
     if(underRoof){
       player.traverse(include);
-      corridor.draw(scene,camera,renderer);
+      corridor.draw(scene,camera,renderer,x);
     }else{
       corridor.clear(renderer);
       renderer.render(scene,camera);

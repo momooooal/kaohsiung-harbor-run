@@ -30,9 +30,9 @@ import {streetFrontages} from './street-frontages.js?v=stream1';
 import streets from '../data/route-streets.js';
 import {bankKeys} from './c6-east-bank.js';
 import {antaiFootprint} from './heart-doorways.js?v=court9a';
-import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=stream2';
+import {streetGround,uncoveredRoadRuns} from './street-ground.js?v=stream5';
 import {theatreKey} from './r9-park-features.js';
-import {addRouteArchitecture} from './route-architecture.js?v=jamb9b';
+import {addRouteArchitecture} from './route-architecture.js?v=stream5';
 import {courtShells} from './heart-run-court.js?v=rim4';
 import {boaiShells,dashunRearWing} from './boai-walk.js?v=xinde21';
 import {aozihdiArcade,isAozihdiArcade} from './aozihdi-arcade.js';
@@ -59,7 +59,7 @@ import context from '../data/preview-context.js';
 import blocks from '../data/walking-blocks.js';
 
 // The walking survey stores east/south metres around this geographic origin.
-export function mappedSurroundings(project,scene,points,city,hasR9Model=false,harbor=false){
+export function mappedSurroundings(project,scene,points,city,hasR9Model=false,harbor=false,paving){
  const origin=project([22.61,120.29]);
  const east=project([22.61,120.29+1/102820]).x-origin.x;
  const south=project([22.61-1/110750,120.29]).z-origin.z;
@@ -178,7 +178,7 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false,ha
  sites.push({height:0,style:3,ring:shore});
  sites.push({height:0,style:3,ring:innerMarinaWater});
  for(const ring of [...context.green,...survey.green])sites.push({height:0,ring,style:5});
- const roads=streetGround(scene,points,harbor,hasR9Model);
+ const roads=streetGround(scene,points,harbor,hasR9Model,paving);
  const frontages=streetFrontages(group,points,zhongshanInfill);
  for(const [kind,ring] of streets.areas)sites.push({height:0,ring,style:kind==='water'?3:kind==='green'?5:6});
  for(const [width,source] of [...(city?[]:blocks.roads),...context.roads,...survey.roads])for(const line of isEastSpan(source)?[]:uncoveredRoadRuns(source)){

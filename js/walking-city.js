@@ -1,5 +1,5 @@
 import {mappedBuilding,mappedHeight,mappedColour,undergroundBuildings} from './mapped-building.js';
-import {routeLandmarks} from './route-landmarks.js?v=stream2';
+import {routeLandmarks} from './route-landmarks.js?v=stream5';
 import {shihjiaTowerKey} from './shihjia-alignment.js';
 import {shihjiaSchoolFootprints} from './shihjia-school.js';
 import {isChenggongShopFace,chenggongApartmentHeight} from './chenggong-frontage.js';
@@ -8,9 +8,9 @@ import {coffeeWindow} from './coffee-window.js';
 import {ferryStreet,detailedFerryBuildings} from './ferry-street.js?v=quay15';
 import {binhaiStreetShell} from './binhai-east-frontage.js';
 import {formerPlantFootprints} from '../data/shihjia-zhongshan-aprons.js';
-import {walkingScenery} from './walking-scenery.js?v=cseven16';
+import {walkingScenery} from './walking-scenery.js?v=stream5';
 import {northBase} from './xinguang-north.js';
-import {addRouteArchitecture} from './route-architecture.js?v=jamb9b';
+import {addRouteArchitecture} from './route-architecture.js?v=stream5';
 import {dormitory,parkDoors} from './wang-park-doors.js?v=jamb9b';
 import {walkingCorridors,streetShells} from './walking-corridors.js?v=stream1';
 import infill from '../data/walking-infill.js';
@@ -30,7 +30,7 @@ import {uncoveredRoadRuns} from './street-ground.js';
 
 // Local east/south metre coordinates, derived from OSM. Floor counts without
 // recorded heights use an indicative extrusion, not a surveyed facade.
-export function walkingCity(start=0, contextOnly=false, replaced=shihjiaSchoolFootprints, routePoints=null,central=false){
+export function walkingCity(start=0, contextOnly=false, replaced=shihjiaSchoolFootprints, routePoints=null,central=false,sharedPaving){
   if(central)replaced=new Set([...replaced,...centralCanopies,sanduoStationFootprint]);
   const scene=new THREE.Scene();
   scene.background=new THREE.Color(0xc6dfe3);scene.fog=new THREE.Fog(0xc6dfe3,90,430);
@@ -164,7 +164,7 @@ export function walkingCity(start=0, contextOnly=false, replaced=shihjiaSchoolFo
   }
   const ferryGroup=new THREE.Group();scene.add(ferryGroup);
   const releaseFerry=ferryStreet(ferryGroup);
-  const scenery=walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings:contextOnly},!contextOnly);
+  const scenery=walkingScenery(scene,{polygon,ribbon,tint,sharedCrossings:contextOnly,sharedPaving},!contextOnly);
   const corridors=walkingCorridors(scene,scenery,contextOnly);
   const finishes=stationFinishes();
   // Match the west-facing O1 stair opening in the harbor route model only.

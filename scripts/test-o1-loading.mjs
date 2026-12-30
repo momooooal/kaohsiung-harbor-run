@@ -70,6 +70,10 @@ early.dispose();
 const block=new THREE.Scene(),hall=hallView(30),cam=new THREE.PerspectiveCamera(70,1,.1,400);
 const interior=ground(block,[0,0,-8]);interior.layers.enable(30);
 const outside=Array.from({length:24},(_,i)=>ground(block,[0,0,-12-i]));
+const city=new THREE.InstancedMesh(interior.geometry,interior.material,1);
+city.frustumCulled=false;block.add(city);
+const large=new THREE.Mesh(new THREE.PlaneGeometry(1,1,200,200),interior.material);
+large.position.z=-8;block.add(large);
 for(const m of outside)m.castShadow=true;
 const other=ground(block,[0,0,50]);
 block.updateMatrixWorld(true);
@@ -79,15 +83,24 @@ const check={shadowMap:{enabled:true,needsUpdate:false},render(s,c){
   assert.ok(c.layers.test(interior.layers));
   assert.ok(!c.layers.test(other.layers));
   const batch=outside.filter(m=>c.layers.test(m.layers));
-  assert.ok(batch.length<=6);
+  assert.ok(!c.layers.test(city.layers)&&!c.layers.test(large.layers));
+  assert.ok(batch.length<=3);
   for(const m of batch){assert.ok(!m.castShadow);submitted.add(m);}
 }};
-for(let i=0;i<6;i++)hall.draw(block,cam,check);
-assert.equal(submitted.size,outside.length);
+for(const [enter,pass,leave] of [[128,60,19],[-31,50,86]]){
+  submitted.clear();
+  hall.draw(block,cam,check,enter);
+  hall.draw(block,cam,check,pass);
+  assert.equal(submitted.size,0,'no outdoor preload on descent');
+  for(let i=0;i<8;i++)hall.draw(block,cam,check,leave);
+  assert.equal(submitted.size,outside.length);
+  hall.clear(check);
+}
 assert.ok(outside.every(m=>m.layers.mask===1&&m.castShadow&&m.parent===block));
 hall.clear(check);
 assert.ok(check.shadowMap.needsUpdate);
-assert.throws(()=>hall.draw(block,cam,{render(){throw Error('interrupted');}}),/interrupted/);
+hall.draw(block,cam,check,60);
+assert.throws(()=>hall.draw(block,cam,{render(){throw Error('interrupted');}},15),/interrupted/);
 assert.ok(outside.every(m=>m.layers.mask===1&&m.castShadow));
 assert.equal(cam.layers.mask,1);
 hall.clear();

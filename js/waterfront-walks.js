@@ -4,6 +4,7 @@ import {clipStationGround} from './station-entrance.js';
 import {stationPrecincts,hasStationPrecinct} from './station-precincts.js?v=h39b';
 import streets from '../data/route-streets.js';
 import {surfaceTexture} from './daylight.js';
+import {pavingMaps} from './paving-maps.js';
 import {parkLakeside} from './central-park-lakeside.js';
 import {landingPlanting} from './hedong-landing.js';
 
@@ -38,7 +39,7 @@ function alignment(line){
   return {at,cumulative,length:cumulative.at(-1)};
 }
 
-export function waterfrontWalks({nearby,key,group,panel,beam,P,tree}){
+export function waterfrontWalks({nearby,key,group,panel,beam,P,tree,sharedPaving}){
   const paths=sites.flatMap(site=>{
     const feature=streets.roads.find(r=>r[4][0][0]===site.anchor[0]&&r[4][0][1]===site.anchor[1]);
     if(!feature)return [];
@@ -50,14 +51,13 @@ export function waterfrontWalks({nearby,key,group,panel,beam,P,tree}){
   const precinct=hasStationPrecinct(nearby,key);
   const lake=nearby.has(key(915,-1730));
   if(!paths.length&&!precinct&&!lake)return ()=>{};
-  const textures=[],materials=new Map(),meshes=[];
+  const textures=[],materials=new Map(),meshes=[],paving=sharedPaving??pavingMaps();
   function surface(name,file,tint){
-    const map=surfaceTexture(file);map.wrapS=map.wrapT=THREE.RepeatWrapping;map.anisotropy=4;textures.push(map);
+    const map=paving.get(file,name==='timber'?Math.PI/2:0);
     materials.set(name,new THREE.MeshLambertMaterial({map,color:new THREE.Color(tint).convertSRGBToLinear(),side:THREE.DoubleSide}));
   }
   surface('grass','aerial_grass_rock.jpg',0xcad5ad);surface('stone','concrete_pavement_02.jpg',0xd4d2c7);
   surface('timber','wood_planks_grey.jpg',0xbda284);surface('brick','herringbone_pavement.jpg',0xe5a188);
-  materials.get('timber').map.rotation=Math.PI/2;
   for(const [name,rgb,strength] of [['grass','vec3(.097,.185,.051)',.56],['brick','vec3(.43,.235,.147)',.51],['timber','vec3(.28,.216,.157)',.42]]){
     const mat=materials.get(name);
     mat.customProgramCacheKey=()=>name;
@@ -281,5 +281,5 @@ export function waterfrontWalks({nearby,key,group,panel,beam,P,tree}){
     g.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));g.computeVertexNormals();
     const m=new THREE.Mesh(g,materials.get(b.name));m.receiveShadow=b.name!=='shade';group(...b.at).add(m);meshes.push(m);
   }
-  return ()=>{for(const m of meshes){m.parent?.remove(m);if(!m.isInstancedMesh)m.geometry.dispose();else m.dispose?.();}crownGeometry.dispose();crownMaterial.dispose();for(const m of materials.values())m.dispose();for(const t of textures)t.dispose();};
+  return ()=>{for(const m of meshes){m.parent?.remove(m);if(!m.isInstancedMesh)m.geometry.dispose();else m.dispose?.();}crownGeometry.dispose();crownMaterial.dispose();for(const m of materials.values())m.dispose();for(const t of textures)t.dispose();if(!sharedPaving)paving.dispose();};
 }

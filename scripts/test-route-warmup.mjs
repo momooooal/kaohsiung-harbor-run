@@ -11,6 +11,7 @@ import clearance from '../data/preview-clearance.js';
 import {streetGround} from '../js/street-ground.js';
 import {routeLandmarks} from '../js/route-landmarks.js';
 import {streetWarmup} from '../js/street-warmup.js';
+import {pavingMaps} from '../js/paving-maps.js';
 import {makePlan} from '../js/metro-plan.js';
 import {mouths} from '../js/metro-mouth.js';
 import {o1Portals,o1WestLift} from '../js/o1-outside.js';
@@ -35,7 +36,21 @@ function pose(d){
   if(xy)[p.x,p.z]=xy;
   return p.setY(.2);
 }
-const scene=new THREE.Scene(),roads=streetGround(scene,points,true),fixed=routeLandmarks(scene,points,false,false,true);
+const paving=pavingMaps(),scene=new THREE.Scene(),roads=streetGround(scene,points,true,false,paving);
+const fixed=routeLandmarks(scene,points,false,false,true,[],paving);
+const stoneMap=paving.get('concrete_pavement_02.jpg');
+const planks=paving.get('wood_planks_grey.jpg');
+assert.equal(planks.rotation,0);
+assert.notEqual(planks,paving.get('wood_planks_grey.jpg',Math.PI/2));
+assert.equal(stoneMap.anisotropy,4);
+let onRoad=0,onQuay=0,released=0;
+stoneMap.addEventListener('dispose',()=>released++);
+scene.traverse(o=>{
+  if(o.material?.map===stoneMap){
+    if(o.parent===scene)onRoad++;else onQuay++;
+  }
+});
+assert.ok(onRoad&&onQuay,'road and waterfront share one stone texture');
 const portals=['R6','R7','R8','R9','R13'].flatMap(code=>mouths(makePlan(code)));
 for(const {exit,foot} of o1Portals){
   const [x,,z]=foot(0,1);
@@ -77,5 +92,17 @@ for(const [at,mesh,visible] of [[3072.58,slab,slab],[7022.92,stone,stone.parent]
   assert.equal(visible.visible,true);
   assert.equal(mesh.parent,parent);
 }
+const data=slab.geometry.attributes.position.array;
+let discarded=0;
+slab.geometry.addEventListener('dispose',()=>discarded++);
+roads.update(pose(3080));
+assert.ok(slab.visible);
+roads.update(pose(7030));roads.update(pose(7040));
+assert.equal(discarded,1);
+roads.update(pose(3080));
+assert.ok(slab.visible&&slab.geometry.attributes.position.array===data);
 roads.dispose();fixed.dispose();
+assert.equal(released,0);
+paving.dispose();
+assert.equal(released,1);
 console.log('Harbor real GPX at 3.07 and 7.02 km: warmed before visibility, '+isolated+' mesh bounds clear of station apertures.');
