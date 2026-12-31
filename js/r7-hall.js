@@ -1,7 +1,7 @@
 import {floor,base,lockerS,local} from '../data/r7-concourse.js';
-import {stationModel} from './r9-model.js?v=r9-5';
+import {stationModel} from './r9-model.js?v=stream7';
 import {exit3} from '../data/r7-access.js';
-import {align} from './r7-entrance.js?v=shih28k';
+import {align} from './r7-entrance.js?v=stream7';
 
 const steel=0xb6bdc2,panel=0xebeae6,dark=0x66635f,warm=0xfffcf0,red=0xc73442;
 const right=Math.PI/2,left=-right,back=Math.PI,lit='glow',metal='metal';

@@ -91,8 +91,8 @@ export function liftModels(THREE,room,cars){
         leaf.position.x=s*(.41+(aligned?c.open:0)*.82);
       }
     }
-  },dispose(){
-    group.parent?.remove(group);geometry.dispose();for(const m of mats.values())m.dispose();
-    for(const m of textures){m.geometry.dispose();m.material.map.dispose();m.material.dispose();}
+  },dispose(drop=item=>item.dispose()){
+    group.parent?.remove(group);drop(geometry);for(const m of mats.values())drop(m);
+    for(const m of textures){drop(m.geometry);drop(m.material.map);drop(m.material);}
   }};
 }

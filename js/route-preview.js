@@ -172,12 +172,12 @@ export function mountPreview(data,route,sectionId){
       const run=await import('./recorded-harbor.js?v=west29');
       recordedLane=run.recordedLane;
       [stationModule,shihjiaModule,o1,exterior,recording]=await Promise.all([
-      import('./r6-station-visit.js?v=ride29k'),import('./r7-visit.js?v=turn32'),import('./o1-visit.js?v=stream6'),import('./o1-outside.js?v=o1belt1'),run.recordedRun()
+      import('./r6-station-visit.js?v=ride29k'),import('./r7-visit.js?v=stream7'),import('./o1-visit.js?v=stream6'),import('./o1-outside.js?v=o1belt1'),run.recordedRun()
       ]);
     }
     if(home==='central-52'){
       const [station,bay,river,shopping,park,waterfront,avenue]=await Promise.all([
-        import('./r9-visit.js?v=stream4'),
+        import('./r9-visit.js?v=stream7'),
         import('./central-bay-detail.js?v=central27a'),
         import('./central-river-detail.js?v=central27b'),
         import('./central-shopping-detail.js?v=central27a'),
@@ -198,7 +198,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=stream5'));({mappedSurroundings}=await import('./preview-surroundings.js?v=stream5'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=stream5'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=stream5'));({mappedSurroundings}=await import('./preview-surroundings.js?v=stream7'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=stream5'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -1347,7 +1347,7 @@ export function mountPreview(data,route,sectionId){
   if(!nearbyScene){
     try{
       const {connection,stationReturn,routeJoin}=await import('./metro-plan.js?v=dock1');
-      const {metroController}=await import('./metro-visit.js?v=stream3');
+      const {metroController}=await import('./metro-visit.js?v=stream7');
       if(!active)return;
       // Measure proximity on this traversal of the recorded route, not
       // across a road. A detour walks back over the same GPX bends and

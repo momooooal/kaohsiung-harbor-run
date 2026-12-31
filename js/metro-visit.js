@@ -1,12 +1,12 @@
 import {stationDock,stationFrame} from './station-dock.js?v=dock1';
 import {makePlan,entrance,connection,hallAt,routeJoin,stationRoutes,stations,lockerInfo,floors,level} from './metro-plan.js?v=dock1';
-import {navigator,stepFree,floorName,directions,beforeDescent} from './metro-motion.js?v=dock1';
+import {navigator,stepFree,floorName,directions,beforeDescent} from './metro-motion.js?v=stream7';
 import {approaches,outsideFooting} from './metro-approach.js?v=stream1';
-import {buildRoom} from './metro-room.js?v=stream2';
-import {stationBuffer} from './station-buffer.js?v=stream2';
+import {buildRoom} from './metro-room.js?v=stream7';
+import {stationBuffer,stationRetirement} from './station-buffer.js?v=stream7';
 import {streetWarmup} from './street-warmup.js?v=stream2';
 import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=ride29k';
-import {liftModels} from './metro-lifts.js?v=stream1';
+import {liftModels} from './metro-lifts.js?v=stream7';
 import {restingContactY} from './route-actor.js?v=r9-3';
 import {streetOpening} from './metro-mouth.js?v=stream3';
 import {MODES} from './explore.js';
@@ -97,13 +97,14 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     }:undefined;
     buffers.set(base.code,stationBuffer(base,createRoom,renderer,park));
   }
+  const retired=stationRetirement();
   let shellPlan,building,standby,clock=0;
-  function release(){
+  function release(drop){
     if(!building)return;
     opening.close();
     scene.remove(building.room);
     setMetroReplacement(scene,shellPlan.code,false);
-    standby.dispose();building.dispose();building=shellPlan=standby=null;
+    standby.dispose(drop);building.dispose(drop);building=shellPlan=standby=null;
   }
   function expose(base,p,nav){
     const fresh=shellPlan?.code!==base.code;
@@ -316,6 +317,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   };
   function update(p,mode,hidden,dt=0){
     if(walk)return;
+    retired.step();
     clock+=dt;
     const local=plans.find(base=>Object.keys(base.info).some(n=>
       dist(p,base.nodes['out'+n])<(shellPlan?.code===base.code?180:145)));
@@ -323,7 +325,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
       expose(local,p,shellPlan?.code===local.code?building.nav:navigator(local,'street1','walk'));
       building.update(building.nav.cars,false,building.room,p,clock*.62);standby.update(building.room,building.nav.cars);
     }else{
-      release();
+      release(retired.enqueue);
       for(const buffer of buffers.values())buffer.approach(p);
     }
     let gap=Infinity;nearby=null;
@@ -423,6 +425,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
     dock.fees(here&&n?.bank?lockerInfo(n):[]);
   }
   function render({dt,input,turn,dragging,pitch,third,avatar,camera,renderer,mode}){
+    retired.step();
     elapsed+=dt;let delta=0;
     if(automatic&&(input||turn||dragging))automate(false);
     if(pending&&!walk.phase&&walk.step?.kind!=='lift'&&!Object.values(walk.cars).some(c=>c.state!=='idle')){
@@ -517,5 +520,5 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   return {get active(){return !!walk;},get choosing(){return false;},start,walkIn,update,render,stop,plans,stationChoice,
     turnBy(delta){walk?.turnBy(delta);},
     openDirect(){if(direct)start(direct[1].toUpperCase(),direct[2]);},
-    release,dispose(){stop();release();for(const buffer of buffers.values())buffer.dispose();for(const e of exteriors){scene.remove(e.group);e.dispose();}dock.dispose();unframe();}};
+    release,dispose(){stop();release();retired.flush();for(const buffer of buffers.values())buffer.dispose();for(const e of exteriors){scene.remove(e.group);e.dispose();}dock.dispose();unframe();}};
 }

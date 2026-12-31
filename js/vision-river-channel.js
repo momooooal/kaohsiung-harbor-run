@@ -1,4 +1,5 @@
 import river from '../data/preview-river.js';
+import {riverBankCut} from './river-bank-cut.js';
 
 // Both shores belong to the same OSM water polygon as the rest of Love
 // River. In the June 2026 views the river lies below the deck and the
@@ -18,28 +19,14 @@ const start=-316,end=270; // meet the Longxin channel at its exact end section
 const positions=[...new Set([start,end,-285,-268,-70,-40,...north.concat(south).map(p=>p[0])])]
   .filter(x=>x>=start&&x<=end).sort((a,b)=>a-b);
 const banks=positions.map(x=>[x,ordinate(north,x),ordinate(south,x)]);
-const n=value=>value.toFixed(3);
-const branches=banks.slice(1).map(([x,b,c],i)=>{
-  const [u,d,e]=banks[i];
-  return 'if(p.x<'+n(x)+'){vec2 banks=mix(vec2('+n(d)+','+n(e)+'),vec2('+n(b)+','+n(c)+'),(p.x-('+n(u)+'))/'+n(x-u)+');return p.y>banks.x&&p.y<banks.y;}';
-}).join('\n');
 
-function cut(material){
-  const before=material.onBeforeCompile.bind(material),cache=material.customProgramCacheKey();
-  material.onBeforeCompile=(shader,renderer)=>{
-    before(shader,renderer);
-    shader.vertexShader='varying vec2 visionRiverXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nvisionRiverXZ=(modelMatrix*vec4(transformed,1.)).xz;');
-    shader.fragmentShader='varying vec2 visionRiverXZ;\nbool insideVisionReach(vec2 p){if(p.x< -316.||p.x>=270.||p.y< -4510.||p.y> -4350.)return false;\n'+branches+'\nreturn false;}\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',
-      '#include <clipping_planes_fragment>\nif(insideVisionReach(visionRiverXZ))discard;');
-  };
-  material.customProgramCacheKey=()=>cache+'/vision-river';
-}
-
-export function visionRiverChannel(scene,points,water,park){
+export function visionRiverChannel(scene,points,water,park,riverSurface=water){
   if(!points.some(p=>p.x> -285&&p.x< -140&&p.z> -4550&&p.z< -4400))return;
-  const wet=water.clone(),wetKey=water.customProgramCacheKey();
-  wet.onBeforeCompile=water.onBeforeCompile;wet.customProgramCacheKey=()=>wetKey+'/vision-water-surface';
+  const {cut,dispose}=riverBankCut(banks,'vision','vision-river');
+  // This mesh ends at X=270, exactly where the Longxin cut begins.
+  // Use its original ripples without compiling a second, unreachable cut.
+  const wet=riverSurface.clone();
+  wet.onBeforeCompile=riverSurface.onBeforeCompile;wet.customProgramCacheKey=riverSurface.customProgramCacheKey;
   const faces=[],walls=[];
   const quad=(v,a,b,c,d)=>v.push(...a,...b,...c,...a,...c,...d);
   const section=([x,n,s])=>{
@@ -60,5 +47,5 @@ export function visionRiverChannel(scene,points,water,park){
     const mesh=new THREE.Mesh(geo,material);mesh.name=name;scene.add(mesh);return mesh;
   });
   cut(water);cut(park);
-  return {cutTerrain:cut,dispose(){for(const mesh of parts){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}}};
+  return {cutTerrain:cut,dispose(){dispose();for(const mesh of parts){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}}};
 }

@@ -1,9 +1,9 @@
 import {movingSteps} from './metro-drives.js?v=ride29k';
 import {crossSection,dimensions,wellDepth} from './metro-flight.js?v=dock1';
 import {kaixuanFit} from './metro-kaixuan.js?v=dock1';
-import {shihjiaRoom} from './metro-shihjia.js?v=dock1';
-import {directions} from './metro-motion.js?v=dock1';
-import {stationModel} from './r9-model.js?v=stream2';
+import {shihjiaRoom} from './metro-shihjia.js?v=stream7';
+import {directions} from './metro-motion.js?v=stream7';
+import {stationModel} from './r9-model.js?v=stream7';
 import {canopy,exitCourt} from './r9-exit.js?v=ride29k';
 import {upperSquare} from './r9-square.js?v=r9-7';
 import {concourse} from './r9-hall.js?v=dock1';
@@ -1092,14 +1092,14 @@ export function buildRoom(plan,THREE,paintQueue=null){
       if(tower.group.parent!==world)world.add(tower.group);
     }
     for(const {mesh,edge} of shutters)mesh.visible=gateOpen!==true&&gateOpen!==edge;
-  },dispose(){
-    shihjia?.dispose();
-    garden?.dispose();
-    if(tower){tower.group.parent?.remove(tower.group);tower.dispose();}
-    staticGroup.traverse(m=>{if(m.isInstancedMesh)m.dispose?.();});
+  },dispose(drop=item=>item.dispose()){
+    shihjia?.dispose(drop);
+    garden?.dispose(drop);
+    if(tower){tower.group.parent?.remove(tower.group);tower.dispose(drop);}
+    staticGroup.traverse(m=>{if(m.isInstancedMesh&&m.dispose)drop(m);});
     room.remove(staticGroup);
-    for(const mat of materials){mat.map?.dispose();mat.dispose();}
-    stone.dispose();flat.dispose();
-    for(const geo of geometries)geo.dispose();
+    for(const mat of materials){if(mat.map)drop(mat.map);drop(mat);}
+    drop(stone);drop(flat);
+    for(const geo of geometries)drop(geo);
   }};
 }

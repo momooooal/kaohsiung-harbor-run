@@ -1,8 +1,8 @@
 // Restore the filmed R7 hall in the shared, multi-exit metro visit.
 // Keep the original horizontal datum. Only reconcile the vertical distance
 // between the original entrance treads and the B1 graph.
-import {entrance} from './r7-entrance.js?v=ride29k';
-import {shihjiaHall} from './r7-hall.js?v=dock1';
+import {entrance} from './r7-entrance.js?v=stream7';
+import {shihjiaHall} from './r7-hall.js?v=stream7';
 import {floor,top} from '../data/r7-concourse.js';
 
 export function shihjiaRoom(room,plan){
@@ -20,6 +20,6 @@ export function shihjiaRoom(room,plan){
       animate(belt);
       for(const {mesh,edge} of hall.shutters)mesh.visible=gateOpen!==true&&gateOpen!==edge;
     },
-    dispose(){hall.dispose();model.dispose();}
+    dispose(drop){hall.dispose(drop);model.dispose(drop);}
   };
 }

@@ -1,5 +1,5 @@
 import {world,local,floor,footing,angle,stairs,top,base,lip,stairX,upX,comb,lower,liftY,pitch} from '../data/r7-concourse.js';
-import {stationModel} from './r9-model.js?v=r9-5';
+import {stationModel} from './r9-model.js?v=stream7';
 
 const steel=0xbfc7ce,brass=0xe7b747,metal='metal';
 export function align(model){

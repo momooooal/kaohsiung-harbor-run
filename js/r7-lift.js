@@ -1,5 +1,5 @@
-import {stationModel} from './r9-model.js?v=metro27b';
-import {align} from './r7-entrance.js?v=shih28k';
+import {stationModel} from './r9-model.js?v=stream7';
+import {align} from './r7-entrance.js?v=stream7';
 import {floor} from '../data/r7-concourse.js';
 import {exit3,parkEdge,riseAt} from '../data/r7-access.js';
 

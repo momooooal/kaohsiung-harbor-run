@@ -3,13 +3,13 @@ import {passengerLift,liftApron} from './r9-lift.js?v=r9-7';
 import {b1,liftTower,gateS,hallPath,toiletDoor,walkToRide,walkToLift,downPath,walkLine,treadY,
   r9World,r9Azimuth,landing,rightUp,inclineLength,rise} from '../data/r9-concourse.js?v=r9-7';
 import {stairPose} from './r9-stair-pose.js?v=r9-5';
-import {stationModel} from './r9-model.js?v=metro27b';
+import {stationModel} from './r9-model.js?v=stream7';
 import {concourse} from './r9-hall.js?v=park28d';
 import {canopy,exitCourt} from './r9-exit.js?v=ride29k';
 import {MODES} from './explore.js';
 import {parkWalk,marks,parkJoin} from '../data/r9-park-walk.js?v=r9-5';
 import {upperSquare} from './r9-square.js?v=r9-5';
-import {prepareGarden} from './r9-garden.js?v=stream3';
+import {prepareGarden} from './r9-garden.js?v=stream7';
 import {streetWarmup} from './street-warmup.js?v=stream2';
 import {restingContactY} from './route-actor.js?v=r9-3';
 import {turnTowards} from './street-turn.js?v=turn31';

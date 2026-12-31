@@ -49,3 +49,27 @@ export function stationBuffer(base,create,renderer,{junction,prepare}={}){
   }
   return {approach,take,dispose};
 }
+
+// Leaving R7 on the recorded course crosses the 180 m boundary at
+// 398.96 m. Remove the room at once, but do not delete hundreds of GL
+// objects in that same frame. A new entry always owns a fresh room.
+export function stationRetirement(){
+  const pending=new Set();
+  return {
+    enqueue(resource){pending.add(resource);},
+    step(){
+      if(!pending.size)return;
+      const deadline=performance.now()+1.5;
+      let count=0;
+      for(const resource of pending){
+        pending.delete(resource);
+        resource.dispose();
+        if(++count===12||performance.now()>=deadline)break;
+      }
+    },
+    flush(){
+      for(const resource of pending)resource.dispose();
+      pending.clear();
+    }
+  };
+}

@@ -1,5 +1,5 @@
 import {passage,onFlight,kaixuanPose} from './metro-flight.js?v=dock1';
-import {shihjiaStairPose,shihjiaApronPose} from './r7-entrance.js?v=ride29k';
+import {shihjiaStairPose,shihjiaApronPose} from './r7-entrance.js?v=stream7';
 import {local as shihjiaLocal,comb,lower,base,lip,footing,pitch as shihjiaPitch} from '../data/r7-concourse.js';
 import {kaixuanFlights} from './r6-treads.js';
 import {parkWalk} from '../data/r9-park-walk.js?v=r9-5';

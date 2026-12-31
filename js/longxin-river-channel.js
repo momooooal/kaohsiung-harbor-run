@@ -1,4 +1,5 @@
 import river from '../data/preview-river.js';
+import {riverBankCut} from './river-bank-cut.js';
 import {bankBreaks,benchLevel,appendBankSection,cutBankMaterial,offUpperWalk} from './panhua-south-bank.js?v=bankwalk16';
 
 // The two monotone shores between Longgu and Longxin are part of the same
@@ -23,24 +24,6 @@ function bankStations(){
 }
 
 const stations=bankStations();
-const literal=n=>n.toFixed(4);
-const clipCode=stations.slice(1).map(([x,n,s],i)=>{
-  const [px,pn,ps]=stations[i];
-  return 'if(p.x<'+literal(x)+'){vec2 banks=mix(vec2('+literal(pn)+','+literal(ps)+'),vec2('+literal(n)+','+literal(s)+'),(p.x-'+literal(px)+')/'+literal(x-px)+');return p.y>banks.x&&p.y<banks.y;}';
-}).join('\n');
-
-function cutChannel(material){
-  const existing=material.onBeforeCompile.bind(material);
-  const baseKey=material.customProgramCacheKey();
-  material.onBeforeCompile=(shader,renderer)=>{
-    existing(shader,renderer);
-    shader.vertexShader='varying vec2 shorePosition;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nshorePosition=(modelMatrix*vec4(transformed,1.)).xz;');
-    shader.fragmentShader='varying vec2 shorePosition;\nbool inChannel(vec2 p){if(p.x<270.||p.x>=1164.||p.y< -4735.||p.y> -4350.)return false;\n'+clipCode+'\nreturn false;}\n'+
-      shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(inChannel(shorePosition))discard;');
-  };
-  material.customProgramCacheKey=()=>baseKey+'/longxin-river';
-}
 
 function mesh(scene,positions,material,name){
   const geo=new THREE.BufferGeometry();
@@ -54,7 +37,9 @@ function mesh(scene,positions,material,name){
 
 export function longxinRiverChannel(scene,points,water,park){
   if(!points.some(p=>p.x>270&&p.x<1164&&p.z> -4735&&p.z< -4350))return null;
+  const {cut:cutChannel,dispose}=riverBankCut(stations,'longxin','longxin-river');
   const surface=water.clone();surface.onBeforeCompile=water.onBeforeCompile;
+  surface.customProgramCacheKey=water.customProgramCacheKey;
   const concrete=new THREE.MeshLambertMaterial({color:0x89877c,side:THREE.DoubleSide});
   const waterFaces=[],bankFaces=[],upperBank={ledge:[],slope:[],steps:[],risers:[]};
   const quad=(array,a,b,c,d)=>array.push(...a,...b,...c,...a,...c,...d);
@@ -92,7 +77,8 @@ export function longxinRiverChannel(scene,points,water,park){
   }
   cutChannel(water);cutChannel(park);
   cutBankMaterial(park);
-  return {cutTerrain(material){cutChannel(material);cutBankMaterial(material);},offUpperWalk,dispose(){
+  return {surface,cutTerrain(material){cutChannel(material);cutBankMaterial(material);},offUpperWalk,dispose(){
+    dispose();
     for(const part of parts){scene.remove(part);part.geometry.dispose();part.material.dispose();}
   }};
 }

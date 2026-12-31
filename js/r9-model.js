@@ -128,15 +128,15 @@ export function stationModel(scene,worldSpace=false,solids=[],paintQueue=null){
     }
     return range;
   }
-  function dispose(){
+  function dispose(drop=item=>item.dispose()){
     scene.remove(group);
     const geometry=new Set([cube,tube]),paints=new Set(Object.values(materials));
     group.traverse(o=>{
       if(!o.isMesh)return;
-      if(o.isInstancedMesh)o.dispose?.();
+      if(o.isInstancedMesh&&o.dispose)drop(o);
       geometry.add(o.geometry);paints.add(o.material);
     });
-    for(const item of [...geometry,...paints,...textures.values()])item.dispose();
+    for(const item of [...geometry,...paints,...textures.values()])drop(item);
   }
   return {group,box,beam,instance,mesh,texture,tile,poster,sign,blocked,cameraRange,finish,dispose};
 }

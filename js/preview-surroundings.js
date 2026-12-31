@@ -13,8 +13,8 @@ import {binhaiStopFootprint} from './binhai-harbor-stop.js';
 import {binhaiStreetShell} from './binhai-east-frontage.js';
 import {citySkyline} from './city-skyline.js?v=shade31';
 import {retailBuildingKeys} from './decathlon-forecourt.js';
-import {longxinRiverChannel} from './longxin-river-channel.js?v=rivergrove16';
-import {visionRiverChannel} from './vision-river-channel.js?v=vision16';
+import {longxinRiverChannel} from './longxin-river-channel.js?v=stream7';
+import {visionRiverChannel} from './vision-river-channel.js?v=stream7';
 import {bankEnclosures} from './tongmeng-quay.js?v=hexi21';
 import {shihjiaTowerKey} from './shihjia-alignment.js';
 import {parkGalleryKey} from './wang-park-frontage.js';
@@ -114,7 +114,7 @@ export function mappedSurroundings(project,scene,points,city,hasR9Model=false,ha
  const parking=surfaceTexture('asphalt_02.jpg');parking.wrapS=parking.wrapT=THREE.RepeatWrapping;parking.repeat.set(.18,.18);materials[6].map=parking;
  const skyline=citySkyline(scene,points,harbor);
  const riverChannel=longxinRiverChannel(scene,points,materials[3],materials[5]);
- const visionWater=visionRiverChannel(scene,points,materials[3],materials[5]);
+ const visionWater=visionRiverChannel(scene,points,materials[3],materials[5],riverChannel?.surface);
  const facade=document.createElement('canvas');facade.width=128;facade.height=96;
  const ink=facade.getContext('2d');ink.fillStyle='#d9d2bf';ink.fillRect(0,0,128,96);ink.fillStyle='#a8a598';ink.fillRect(0,84,128,10);
  for(const x of [12,70]){ink.fillStyle='#736f66';ink.fillRect(x,23,40,47);ink.fillStyle='#718b92';ink.fillRect(x+3,26,34,39);ink.fillStyle='#b6c3c2';ink.fillRect(x+18,26,3,39);ink.fillRect(x-2,69,44,3);}
