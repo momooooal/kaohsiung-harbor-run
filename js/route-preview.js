@@ -172,7 +172,7 @@ export function mountPreview(data,route,sectionId){
       const run=await import('./recorded-harbor.js?v=west29');
       recordedLane=run.recordedLane;
       [stationModule,shihjiaModule,o1,exterior,recording]=await Promise.all([
-      import('./r6-station-visit.js?v=ride29k'),import('./r7-visit.js?v=turn32'),import('./o1-visit.js?v=stream5'),import('./o1-outside.js?v=o1belt1'),run.recordedRun()
+      import('./r6-station-visit.js?v=ride29k'),import('./r7-visit.js?v=turn32'),import('./o1-visit.js?v=stream6'),import('./o1-outside.js?v=o1belt1'),run.recordedRun()
       ]);
     }
     if(home==='central-52'){

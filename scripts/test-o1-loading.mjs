@@ -70,30 +70,46 @@ early.dispose();
 const block=new THREE.Scene(),hall=hallView(30),cam=new THREE.PerspectiveCamera(70,1,.1,400);
 const interior=ground(block,[0,0,-8]);interior.layers.enable(30);
 const outside=Array.from({length:24},(_,i)=>ground(block,[0,0,-12-i]));
-const city=new THREE.InstancedMesh(interior.geometry,interior.material,1);
+const city=new THREE.InstancedMesh(interior.geometry,interior.material,6000);
 city.frustumCulled=false;block.add(city);
+const tiles=Array.from({length:91},()=>{
+  const tile=new THREE.InstancedMesh(interior.geometry,interior.material,250);
+  tile.frustumCulled=false;block.add(tile);return tile;
+});
 const large=new THREE.Mesh(new THREE.PlaneGeometry(1,1,200,200),interior.material);
 large.position.z=-8;block.add(large);
 for(const m of outside)m.castShadow=true;
 const other=ground(block,[0,0,50]);
 block.updateMatrixWorld(true);
 const submitted=new Set();
+let frame=0,prev;
 const check={shadowMap:{enabled:true,needsUpdate:false},render(s,c){
   assert.equal(s,block);assert.equal(c,cam);
   assert.ok(c.layers.test(interior.layers));
   assert.ok(!c.layers.test(other.layers));
   const batch=outside.filter(m=>c.layers.test(m.layers));
+  const draws=tiles.filter(m=>c.layers.test(m.layers));
+  if(draws.length){
+    assert.equal(draws.length,1);
+    assert.equal(batch.length,0);
+    assert.ok(frame-prev>=3);
+    prev=frame;
+    submitted.add(draws[0]);
+  }
+  frame++;
   assert.ok(!c.layers.test(city.layers)&&!c.layers.test(large.layers));
   assert.ok(batch.length<=3);
   for(const m of batch){assert.ok(!m.castShadow);submitted.add(m);}
 }};
 for(const [enter,pass,leave] of [[128,60,19],[-31,50,86]]){
   submitted.clear();
+  prev=-Infinity;
   hall.draw(block,cam,check,enter);
   hall.draw(block,cam,check,pass);
   assert.equal(submitted.size,0,'no outdoor preload on descent');
-  for(let i=0;i<8;i++)hall.draw(block,cam,check,leave);
-  assert.equal(submitted.size,outside.length);
+  for(let i=0;i<280;i++)hall.draw(block,cam,check,leave);
+  assert.equal(submitted.size,outside.length+tiles.length);
+  assert.ok(tiles.every(m=>m.layers.mask===1));
   hall.clear(check);
 }
 assert.ok(outside.every(m=>m.layers.mask===1&&m.castShadow&&m.parent===block));

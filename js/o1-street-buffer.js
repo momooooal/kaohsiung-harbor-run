@@ -2,14 +2,14 @@
 // stays on layer 0. Submit a few of the upcoming draws behind that roof
 // with the original camera. compile() alone cannot upload their geometry.
 export function hallView(layer){
-  const indoor=1<<layer,queue=[],last=new THREE.Vector3();
+  const indoor=1<<layer,queue=[],instances=[],last=new THREE.Vector3();
   const frustum=new THREE.Frustum(),matrix=new THREE.Matrix4();
-  let pending=new WeakMap(),active=false,west=-Infinity,east=Infinity;
+  let pending=new WeakMap(),active=false,west=-Infinity,east=Infinity,cooldown=0;
   function clear(renderer){
     if(!active)return;
     active=false;
     west=-Infinity;east=Infinity;
-    queue.length=0;
+    queue.length=instances.length=cooldown=0;
     pending=new WeakMap();
     if(renderer?.shadowMap?.enabled)renderer.shadowMap.needsUpdate=true;
   }
@@ -27,14 +27,16 @@ export function hallView(layer){
       frustum.setFromProjectionMatrix(matrix);
       scene.traverseVisible(o=>{
         if(!o.isMesh||!(o.layers.mask&1)||(o.layers.mask&indoor))return;
-        // In particular, the city-wide instance groups have no per-street
-        // frustum bounds. Leave them to the normal outdoor renderer.
-        if(o.isInstancedMesh||!o.frustumCulled||o.geometry.attributes.position?.count>20000)return;
-        if(!frustum.intersectsObject(o))return;
+        // Three r128's shared primitive bounds do not describe all the
+        // instances in a block. Use the same visibility as the street draw.
+        if(o.isInstancedMesh){
+          if(o.count*o.geometry.attributes.position.count>130000)return;
+        }else if(!o.frustumCulled||o.geometry.attributes.position?.count>20000)return;
+        if(o.frustumCulled&&!frustum.intersectsObject(o))return;
         const version=o.material.version??0;
         if(pending.get(o)===version)return;
         pending.set(o,version);
-        queue.push(o);
+        (o.isInstancedMesh?instances:queue).push(o);
       });
     }
     const mask=camera.layers.mask,borrowed=[];
@@ -42,9 +44,16 @@ export function hallView(layer){
       camera.layers.set(layer);
       // Keep the warm-up bounded even in a dense block. Use existing
       // layers for the actor, lights, guidance and all station geometry.
-      for(let budget=3;approaching&&budget>0&&queue.length;){
-        const mesh=queue.pop();
+      // At the east end ~90 batches would otherwise all be submitted
+      // again on the first exterior frame. Allow one every third frame,
+      // with no additional uploads on that frame.
+      const batches=instances.length&&cooldown===0;
+      if(cooldown>0)cooldown--;
+      const jobs=batches?instances:queue;
+      for(let budget=batches?1:3;approaching&&budget>0&&jobs.length;){
+        const mesh=jobs.pop();
         if(!mesh.visible||!mesh.parent)continue;
+        if(batches)cooldown=2;
         borrowed.push([mesh,mesh.layers.mask,mesh.castShadow]);
         mesh.layers.enable(layer);
         mesh.castShadow=false;
