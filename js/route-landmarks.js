@@ -83,7 +83,7 @@ import {restroomShellKeys} from './panhua-restroom.js?v=lakewalls21';
 import {westLakeShore} from './west-lake-shore.js?v=bridgeview21';
 import {panhuaBridges} from './panhua-bridges.js?v=shennong21';
 import {panhuaQuay} from './panhua-quay.js?v=lakewalls21';
-import {chenggongFrontage,steelTowerKey} from './chenggong-frontage.js?v=west31b';
+import {chenggongFrontage,steelTowerKey} from './chenggong-frontage.js?v=stream9';
 import {hedongLanding} from './hedong-landing.js';
 import {c6RoofKeys} from './chenggong-c6.js?v=wharf24';
 import {chenggongSouth,chenggongSouthFootprints} from './chenggong-south.js?v=west31b';

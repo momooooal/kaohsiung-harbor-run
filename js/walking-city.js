@@ -1,5 +1,5 @@
 import {mappedBuilding,mappedHeight,mappedColour,undergroundBuildings} from './mapped-building.js';
-import {routeLandmarks} from './route-landmarks.js?v=stream5';
+import {routeLandmarks} from './route-landmarks.js?v=stream9';
 import {shihjiaTowerKey} from './shihjia-alignment.js';
 import {shihjiaSchoolFootprints} from './shihjia-school.js';
 import {isChenggongShopFace,chenggongApartmentHeight} from './chenggong-frontage.js';

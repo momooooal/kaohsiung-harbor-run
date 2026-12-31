@@ -72,7 +72,11 @@ export function streetOpening(plans){
   // O1 is encountered after the other stations. Only add its second
   // shader hook to batches that can reach one of the three street wells.
   // Bound the same run-in, lateral width and underside extension as well().
-  const bounds=tag==='O1'&&plans[0].openings.map(({x,z,u,v,r,depth})=>{
+  // R13 is already active at the start of the bridge run. Its stair and
+  // lift cuts are exactly the mouths below (no R9 garden). Avoid compiling
+  // those discard tests on the distant shore, towers and park as well.
+  const limited=tag==='O1'||plans.length===1&&plans[0].code==='R13';
+  const bounds=limited&&mouths(plans[0]).map(({x,z,u,v,r,depth})=>{
     const endX=x+u*(depth+2.75),endZ=z+v*(depth+2.75);
     return new THREE.Box3(new THREE.Vector3(Math.min(x,endX)-r,-1.41,Math.min(z,endZ)-r),
       new THREE.Vector3(Math.max(x,endX)+r,.97,Math.max(z,endZ)+r));

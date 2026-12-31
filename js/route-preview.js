@@ -198,7 +198,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=stream5'));({mappedSurroundings}=await import('./preview-surroundings.js?v=stream7'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=stream5'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=stream9'));({mappedSurroundings}=await import('./preview-surroundings.js?v=stream9'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=stream9'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -223,7 +223,7 @@ export function mountPreview(data,route,sectionId){
 
   const recorded=run??heartRun;
   const onParkRoute=home==='central-52'&&!nearbyScene;
-  const warm=(run||onParkRoute)?streetWarmup(renderer,scene,camera):null;
+  const warm=(recorded||onParkRoute)?streetWarmup(renderer,scene,camera):null;
   const {full,fullLengths,main,mainLengths,origin,forkIndex,joinIndex}=recorded??savedLane;
   const {rawIndices,laneIndices}=run??savedLane;
   let visit=null,returnPath=null;
@@ -1160,7 +1160,11 @@ export function mountPreview(data,route,sectionId){
     // workshop corner, terminal envelope and waterfront paving before
     // the turns on Chenggong and Haibian Rd. Keep the original visibility
     // distances, including the smaller corridor batches in walkingCity.
-    const approach=run?p.z>700&&p.z<1575&&p.x>2000:onParkRoute&&!visit&&distance<1250;
+    // The heart recording sees the lake bridge, banks and Panhua tiles
+    // from both directions. Prepare them on their first approach; the
+    // same queue remembers those finishes on the way back and after R13.
+    const approach=run?p.z>700&&p.z<1575&&p.x>2000:
+      !visit&&(!!heartRun||onParkRoute&&distance<1250);
     const street=(run||approach)?warm:null;
     // Street and deck finishes can enter view well ahead of the runner,
     // e.g. the Xinguang paving and the southeast end of Kaohsiung Bridge.
@@ -1352,7 +1356,7 @@ export function mountPreview(data,route,sectionId){
   if(!nearbyScene){
     try{
       const {connection,stationReturn,routeJoin}=await import('./metro-plan.js?v=dock1');
-      const {metroController}=await import('./metro-visit.js?v=stream7');
+      const {metroController}=await import('./metro-visit.js?v=stream9');
       if(!active)return;
       // Measure proximity on this traversal of the recorded route, not
       // across a road. A detour walks back over the same GPX bends and

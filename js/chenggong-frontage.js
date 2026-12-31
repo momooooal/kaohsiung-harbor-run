@@ -157,6 +157,9 @@ export function chenggongFrontage({nearby,key,group,slab,panel,beam,P,tree}){
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
   geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geometry.computeVertexNormals();
   const glass=new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide});
+  // The entire CSC curtain wall starts 4.4 m above the street. It never
+  // needs the station aperture shader, even after visiting Shihjia.
+  glass.userData.facadeOnly=true;
   glass.onBeforeCompile=s=>{
     s.vertexShader='varying vec2 steelUV;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nsteelUV=uv;');
     s.fragmentShader='varying vec2 steelUV;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>

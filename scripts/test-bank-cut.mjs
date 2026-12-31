@@ -31,7 +31,12 @@ function compile(material){
 const wet=scene.getObjectByName('願景橋下水面').material;
 assert.equal(longxin.surface.customProgramCacheKey(),wet.customProgramCacheKey());
 assert.ok(!compile(wet).uniforms.longxinBanks);
-assert.ok(compile(wet).uniforms.openStation);
+// Neither river patch reaches R13. They share their original water
+// program even while the terrain at the station is cut open.
+for(const material of [wet,longxin.surface]){
+  assert.equal(compile(material).uniforms.openStation,undefined);
+  assert.ok(!material.customProgramCacheKey().includes('/well/R13'));
+}
 const [original,park,terrain]=[water,grass,ground].map(compile);
 assert.ok(terrain.fragmentShader.includes('belowParkWalk'));
 assert.ok(terrain.fragmentShader.includes('bankTurf'));

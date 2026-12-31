@@ -326,6 +326,14 @@ export function streetGround(parent,points,harbor=false,central=false,shared){
       float nearTile=1.-smoothstep(.18,.48,max(fwidth(grid.x),fwidth(grid.y)));
       diffuseColor.rgb*=1.-.23*nearTile*smoothstep(.44,.49,max(edge.x,edge.y));`);
   };
+  // The quay and Hamasen share a paving finish. Keep the station cut on
+  // the western batches without adding its shader to the first quay draw.
+  if(harbor){
+    const shore=materials.get('westShoreTiles'),quay=shore.clone();
+    quay.onBeforeCompile=shore.onBeforeCompile;
+    quay.userData.awayFromStation=true;
+    materials.set('bayShoreTiles',quay);
+  }
   finish('xinguangPavers','concrete_pavement_02.jpg',0xd4c5b8);
   xinguangPavers(materials.get('xinguangPavers'));
   finish('xinguangGranite','concrete_pavement_02.jpg',0xd0cfca);
@@ -421,6 +429,9 @@ export function streetGround(parent,points,harbor=false,central=false,shared){
   // Red and grey square pavers at the western bridge landing, November 2025.
   finish('westLanding','concrete_pavement_02.jpg',0xc9c2b5);
   finish('bridgeLanding','concrete_pavement_02.jpg',0xb7babb);
+  // The park loop sees these same pavers again on the way back to Xinguang.
+  // Neither the bridge nor the exhibition district intersects R8/R9.
+  if(central)materials.get('bridgeLanding').userData.awayFromStation=true;
   materials.get('bridgeLanding').onBeforeCompile=s=>{
     s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
       vec2 tile=vUv*vec2(14.,17.);
@@ -845,7 +856,8 @@ export function streetGround(parent,points,harbor=false,central=false,shared){
     }
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(batch.pos,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.computeVertexNormals();
     geo.computeBoundingBox();
-    const mesh=new THREE.Mesh(geo,materials.get(batch.type));mesh.receiveShadow=true;parent.add(mesh);objects.push([mesh,geo.boundingBox]);
+    const bay=harbor&&batch.type==='westShoreTiles'&&geo.boundingBox.min.x>0&&geo.boundingBox.max.x<1400;
+    const mesh=new THREE.Mesh(geo,materials.get(bay?'bayShoreTiles':batch.type));mesh.receiveShadow=true;parent.add(mesh);objects.push([mesh,geo.boundingBox]);
   }
   batches.clear();near.clear();surfaces.length=0;
   let initialized=false;
