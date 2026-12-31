@@ -95,3 +95,54 @@ while(progress(resume)<187.11)resume+=.01;
 for(let d=resume;d<3250;d+=.38)tick(d);
 for(const {cell,at,seen} of targets)assert.equal(seen,at>3000?2:1,cell);
 console.log('Heart-5, total preparation operations',operations);
+
+// A real draw is required for deferred GPU pipelines in the first turn.
+// Verify that all seven variants are present and startup leaves the caller's
+// objects, visibility, viewport and shadow settings intact on either exit.
+const original = new Map();
+scene.traverse(o=>original.set(o,[o.visible,o.frustumCulled,o.parent]));
+for(const fail of [false,true]){
+  const v=new THREE.Vector4(0,0,772,384),s=new THREE.Vector4(4,8,600,380);
+  let view=v.clone(),rect=s.clone(),test=fail,count=0;
+  const shadowMap={autoUpdate:fail,needsUpdate:true,enabled:true};
+  const renderer={
+    shadowMap,
+    getViewport:o=>o.copy(view),getScissor:o=>o.copy(rect),getScissorTest:()=>test,
+    setViewport:(a,...b)=>a.isVector4?view.copy(a):view.set(a,...b),
+    setScissor:(a,...b)=>a.isVector4?rect.copy(a):rect.set(a,...b),
+    setScissorTest:a=>test=a,
+    render(scope,cam){
+      assert.equal(++count,1);
+      assert.equal(test,true);
+      assert.equal(view.w,2);
+      assert.equal(rect.z,2);
+      assert.equal(shadowMap.autoUpdate,false);
+      assert.equal(shadowMap.needsUpdate,false);
+      assert.ok(shadowMap.enabled);
+      assert.ok(cam.isPerspectiveCamera);
+      const meshes=scope.children.filter(o=>o.isMesh);
+      const finishes=meshes.map(o=>o.material);
+      assert.equal(meshes.length,7);
+      assert.equal(new Set(finishes).size,7);
+      assert.equal(finishes.filter(m=>m.userData.bendFinish).length,3);
+      assert.equal(finishes.filter(m=>m.alphaTest===.55).length,2);
+      assert.ok(finishes.some(m=>m.alphaTest===.57));
+      assert.ok(finishes.some(m=>m.vertexColors&&m.transparent));
+      assert.ok(meshes.every(o=>!o.frustumCulled&&o.visible&&original.has(o)));
+      if(fail)throw Error('interrupted');
+    }
+  };
+  const prime=()=>streetWarmup(renderer,scene,new THREE.PerspectiveCamera()).primeRiverBend(fixed);
+  if(fail)assert.throws(prime,/interrupted/);
+  else prime();
+  assert.equal(count,1);
+  assert.ok(view.equals(v)&&rect.equals(s));
+  assert.equal(test,fail);
+  assert.deepEqual(shadowMap,{autoUpdate:fail,needsUpdate:true,enabled:true});
+  for(const [o,[visible,culled,parent]] of original){
+    assert.equal(visible,o.visible);
+    assert.equal(culled,o.frustumCulled);
+    assert.ok(parent===o.parent);
+  }
+}
+console.log('Bo’ai startup pipeline and state restoration passed');

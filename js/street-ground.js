@@ -231,7 +231,10 @@ export function streetGround(parent,points,harbor=false,central=false,shared){
     finish('campusAthletics','aerial_grass_rock.jpg',0xffffff);
     campusTrackMaterial(materials.get('campusAthletics'));
   }
-  if(near.has(key(798,-4640)))cutBankMaterial(materials.get('grass'));
+  if(near.has(key(798,-4640))){
+    cutBankMaterial(materials.get('grass'));
+    materials.get('grass').userData.bendFinish=true;
+  }
   // Across the water the Jan 2026 view shows the light hard surface. Its
   // joints are indistinct, so retain only a subdued, unpatterned grain.
   finish('panhuaStone','concrete_pavement_02.jpg',0xe3ded3);
@@ -244,6 +247,7 @@ export function streetGround(parent,points,harbor=false,central=false,shared){
     // Grey running strip, reddish square-paved margins. Texture origin
     // stays in world space across tile boundaries and on the return.
     finish('bankAsphalt','asphalt_02.jpg',0xffffff);
+    materials.get('bankAsphalt').userData.bendFinish=true;
     materials.get('bankAsphalt').onBeforeCompile=shader=>{
       shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
         diffuseColor.rgb=vec3(.164,.169,.164)+.38*diffuseColor.rgb;`);
@@ -460,6 +464,7 @@ export function streetGround(parent,points,harbor=false,central=false,shared){
       diffuseColor.rgb*=1.-.14*nearTile*smoothstep(.43,.49,max(joint.x,joint.y));`);
   };
   finish('grassBlock','concrete_pavement_02.jpg',0xa9aba1);
+  materials.get('grassBlock').userData.bendFinish=true;
   materials.get('grassBlock').onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
       vec2 grid=vUv*18.;

@@ -1,5 +1,5 @@
 import {streetTurn,turnTowards} from './street-turn.js?v=turn31';
-import {streetWarmup} from './street-warmup.js?v=stream2';
+import {streetWarmup} from './street-warmup.js?v=stream10';
 import {bindGreenway} from './chenggong-path.js?v=west31b';
 import {approaches,outdoorStart,r13Attachment} from './metro-approach.js?v=stream1';
 import {loadAudit,edgeKey,advice,transitLinks} from './mobility.js';
@@ -198,7 +198,7 @@ export function mountPreview(data,route,sectionId){
     if(crypto.subtle&&entry){const bytes=new TextEncoder().encode(JSON.stringify(clearanceGeometry(route,course)));
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(entry.geometry===digest)clearance=entry.edges;}
     else if(!crypto.subtle&&(harbor||heartModule))clearance=entry?.edges;
-    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=stream9'));({mappedSurroundings}=await import('./preview-surroundings.js?v=stream9'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=stream9'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
+    ({routeLandmarks,restoredFootprints}=await import('./route-landmarks.js?v=stream9'));({mappedSurroundings}=await import('./preview-surroundings.js?v=stream10'));if(route.variantId!=='heart-5')({walkingCity}=await import('./walking-city.js?v=stream9'));}catch{button.disabled=false;button.textContent='重新載入場景';return;}if(!button.isConnected)return;
   el('preview-error').textContent='';
   const raw=course.coordinates;
   const project=([y,x])=>new THREE.Vector3((x-120.29)*102820,0,(22.61-y)*110750);
@@ -1469,6 +1469,7 @@ export function mountPreview(data,route,sectionId){
   if(o1Entry)startO1(o1Entry);
   else if(requestGuide==='kaixuan-exit-3'&&metro)metro.start('R6','3',false,'wc');
   else if(requestGuide)beginWalk(requestGuide);
+  if(heartRun)warm.primeRiverBend(fixed);
   tick(performance.now());
  };
  return ()=>cleanup();
