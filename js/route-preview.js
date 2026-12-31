@@ -1377,7 +1377,7 @@ export function mountPreview(data,route,sectionId){
         }
         return cache.get(key);
       }
-      metro=metroController({home,stage,scene,mini,renderer,camera,sectionId,modeOf:()=>mode,redraw(){dirty=true;},
+      metro=metroController({home,stage,scene,mini,renderer,camera,terrain:land,sectionId,modeOf:()=>mode,redraw(){dirty=true;},
         focus(){pause(false);focusStage();look=pitch=0;},
         finish:leaveMetro,
         roadGap(base,n,wheel){

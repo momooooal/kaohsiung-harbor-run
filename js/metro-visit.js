@@ -8,7 +8,7 @@ import {streetWarmup} from './street-warmup.js?v=stream2';
 import {metroExterior,setMetroReplacement} from './metro-exterior.js?v=ride29k';
 import {liftModels} from './metro-lifts.js?v=stream7';
 import {restingContactY} from './route-actor.js?v=r9-3';
-import {streetOpening} from './metro-mouth.js?v=stream3';
+import {streetOpening} from './metro-mouth.js?v=stream7';
 import {MODES} from './explore.js';
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -46,7 +46,7 @@ function drawMini(ctx,plan,walk,p,heading){
   ctx.fillStyle='#ec591d';ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(-5,-5);ctx.lineTo(5,-5);ctx.closePath();ctx.fill();ctx.restore();
 }
 
-export function metroController({home,stage,scene,mini,street,roadGap,begin,finish,focus,redraw,sectionId,modeOf,renderer,camera}){
+export function metroController({home,stage,scene,mini,street,roadGap,begin,finish,focus,redraw,sectionId,modeOf,renderer,camera,terrain}){
   const codes=stationRoutes[home];if(!codes)return;
   const plans=codes.map(makePlan);
   // Distances to secondary doors follow their actual pavement and zebra.
@@ -81,6 +81,7 @@ export function metroController({home,stage,scene,mini,street,roadGap,begin,fini
   // One shell per station, shared by street, service picker and direct
   // visits. Keep it mounted across the threshold, including the lift.
   const opening=streetOpening(plans);
+  if(home==='heart-5')opening.prepare(terrain);
   // At Central Park a visitor can enter the walk from across the park.
   // Prepare the same room, materials and cutouts with the ground closed.
   function preparePark(room){

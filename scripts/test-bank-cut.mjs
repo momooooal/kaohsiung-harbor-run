@@ -14,8 +14,14 @@ const longxin=longxinRiverChannel(scene,points,water,grass);
 const vision=visionRiverChannel(scene,points,water,grass,longxin.surface);
 for(const channel of [longxin,vision])channel.cutTerrain(ground);
 for(const material of [water,grass,ground])scene.add(new THREE.Mesh(new THREE.PlaneGeometry(),material));
-const plan=makePlan('R13');
-streetOpening([plan]).open(scene,plan.nodes.out4,'R13');
+const plan=makePlan('R13'),opening=streetOpening([plan]);
+opening.prepare(ground);
+const initial=compile(ground),version=ground.version,key=ground.customProgramCacheKey();
+assert.equal(initial.uniforms.openStation.value,0);
+opening.open(scene,plan.nodes.out4,'R13');
+assert.equal(initial.uniforms.openStation.value,1);
+assert.equal(ground.version,version);
+assert.equal(ground.customProgramCacheKey(),key);
 function compile(material){
   const shader={uniforms:{},vertexShader:'#include <begin_vertex>\n#include <project_vertex>',
     fragmentShader:'#include <clipping_planes_fragment>\n#include <map_fragment>'};
@@ -67,4 +73,6 @@ for(const [id,name] of [['longxinBanks','河灣兩岸擋土面'],['visionBanks',
   assert.ok(max<.001,id+' diverged by '+max+' m');
   console.log(name,count,'samples. Max difference vs model:',(max*1000).toFixed(3),'mm');
 }
+opening.close();
+assert.equal(initial.uniforms.openStation.value,0);
 longxin.dispose();vision.dispose();assert.equal(released,2);

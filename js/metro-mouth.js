@@ -149,6 +149,9 @@ export function streetOpening(plans){
       scan(scene);
   }
   return {
+    // R13 starts inside the approach radius. Use the same disabled
+    // ground program from the first frame and when the wells open.
+    prepare,
     // Compile with the cut disabled before opening the station. A single
     // shared material can supply many street tiles, including later arrivals.
     prime(scene,p){
