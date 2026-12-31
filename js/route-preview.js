@@ -222,7 +222,8 @@ export function mountPreview(data,route,sectionId){
   scene.add(new THREE.HemisphereLight(0xfffbef,0x879188,1.02));const sun=new THREE.DirectionalLight(0xffedcc,1.22);sun.position.set(-30,60,25);scene.add(sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(768,768);Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,far:150});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0008;
 
   const recorded=run??heartRun;
-  const warm=run?streetWarmup(renderer,scene,camera):null;
+  const onParkRoute=home==='central-52'&&!nearbyScene;
+  const warm=(run||onParkRoute)?streetWarmup(renderer,scene,camera):null;
   const {full,fullLengths,main,mainLengths,origin,forkIndex,joinIndex}=recorded??savedLane;
   const {rawIndices,laneIndices}=run??savedLane;
   let visit=null,returnPath=null;
@@ -1155,11 +1156,15 @@ export function mountPreview(data,route,sectionId){
       for(const [i,g] of chunks)if(Math.abs(i-chunk)>2){scene.remove(g);g.dispose?.();chunks.delete(i);}
       for(let i=Math.max(0,chunk-2);i<=Math.min(Math.floor((points.length-2)/16),chunk+2);i++)if(!chunks.has(i))build(i);
     }
-    // Zhongshan Rd, from just south of Shihjia to the Shidai junction.
-    const approach=warm&&p.z>700&&p.z<1575&&p.x>2000?warm:null;
+    // Zhongshan Rd on the recorded run. On the park loop prepare the
+    // workshop corner, terminal envelope and waterfront paving before
+    // the turns on Chenggong and Haibian Rd. Keep the original visibility
+    // distances, including the smaller corridor batches in walkingCity.
+    const approach=run?p.z>700&&p.z<1575&&p.x>2000:onParkRoute&&!visit&&distance<1250;
+    const street=(run||approach)?warm:null;
     // Street and deck finishes can enter view well ahead of the runner,
     // e.g. the Xinguang paving and the southeast end of Kaohsiung Bridge.
-    mapped.update(p,warm);structures.update(p,warm);city?.center(p.x,p.z,approach);
+    mapped.update(p,street);structures.update(p,street);city?.center(p.x,p.z,approach?warm:null);
     warm?.step();
     // Northbound from Shidai the logistics frontage is visible across
     // the open tram corridor. Fade to the usual range on side streets.
